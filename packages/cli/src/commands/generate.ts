@@ -20,6 +20,7 @@ import { askNewFields, cancelled, interactive } from './field-prompts.ts';
 const KINDS = {
   'backend-resource': { hint: 'contract + table + lib with service and controller', placeholder: 'invoice' },
   'backend-changelog': { hint: "a resource's change log: its writes, GET :id/changes, optionally its own partition", placeholder: 'invoice' },
+  'backend-fsm': { hint: "a resource's state machine: status column, states, transition, POST :id/status", placeholder: 'invoice' },
   'backend-lib': { hint: 'an empty Nest lib in packages/backend', placeholder: 'reports' },
   'backend-app': { hint: 'a NestJS app in apps/', placeholder: 'worker' },
   contract: { hint: 'Zod schemas and response types in packages/contracts', placeholder: 'invoice' },
@@ -36,9 +37,9 @@ const KINDS = {
 type Kind = keyof typeof KINDS;
 
 /** Kinds named after a resource (singular or plural). */
-const RESOURCE_KINDS: Kind[] = ['backend-resource', 'backend-changelog', 'contract', 'frontend-resource', 'frontend-list', 'frontend-detail', 'frontend-form', 'frontend-actions', 'frontend-data', 'frontend-nav'];
+const RESOURCE_KINDS: Kind[] = ['backend-resource', 'backend-changelog', 'backend-fsm', 'contract', 'frontend-resource', 'frontend-list', 'frontend-detail', 'frontend-form', 'frontend-actions', 'frontend-data', 'frontend-nav'];
 /** Kinds with an --app: a backend app, or a frontend one. */
-const BACKEND_APP_KINDS: Kind[] = ['backend-resource', 'backend-changelog', 'backend-lib'];
+const BACKEND_APP_KINDS: Kind[] = ['backend-resource', 'backend-changelog', 'backend-fsm', 'backend-lib'];
 const FRONTEND_APP_KINDS: Kind[] = ['frontend-resource', 'frontend-list', 'frontend-detail', 'frontend-form', 'frontend-actions', 'frontend-data', 'frontend-nav', 'frontend-lib'];
 /** Kinds that go into the app or into a frontend lib (--lib); backend-resource takes --lib too, a backend lib. */
 const LIB_KINDS: Kind[] = ['frontend-resource', 'frontend-list', 'frontend-detail', 'frontend-form', 'frontend-actions', 'frontend-data'];
@@ -62,6 +63,8 @@ interface GenerateOptions {
   dryRun?: boolean;
   force?: boolean;
   yes?: boolean;
+  statuses?: string;
+  initial?: string;
 }
 
 async function askKind(value: string | undefined, options: GenerateOptions): Promise<Kind> {
@@ -202,7 +205,7 @@ async function changelogPartition(root: string, name: string, options: GenerateO
 }
 
 /**
- * The resource of `backend-changelog`, checked before anything is asked:
+ * The resource of `backend-changelog` and `backend-fsm`, checked before anything is asked:
  * as given when it exists; else picked from the resources (the closest
  * first) when interactive; else an error naming the closest one.
  */
@@ -224,6 +227,28 @@ async function changelogResource(root: string, name: string, options: GenerateOp
       options: resources.map((value) => ({ value, label: value, hint: value === guess ? 'closest' : undefined })),
     }),
   );
+}
+
+/**
+ * The statuses of `backend-fsm`: --statuses, or none when the table has a
+ * status column (its values), or asked (unless -y: the generator fails).
+ */
+async function fsmStatuses(root: string, name: string, options: GenerateOptions): Promise<string[]> {
+  if (options.statuses) {
+    return options.statuses.split(',').map((value) => value.trim()).filter(Boolean);
+  }
+  const source = new Changes(new FsTree(root, false)).read(tableFile(resourceNames(name))) ?? '';
+  if (/\bstatus\s*:/.test(source) || !interactive(options)) {
+    return [];
+  }
+  const answer = cancelled<string>(
+    await p.text({
+      message: 'Statuses, in order (each moves to the next, the last is final; edit <singular>.states.ts after)',
+      placeholder: 'draft,open,closed',
+      validate: (value) => ((value ?? '').split(',').filter((v) => v.trim()).length < 2 ? 'At least two, separated by commas.' : undefined),
+    }),
+  );
+  return answer.split(',').map((value) => value.trim()).filter(Boolean);
 }
 
 const NEW_LIB = '\0new';
@@ -348,6 +373,8 @@ export function generateCommand() {
     .option('--no-changelog', 'backend-resource: no change log')
     .option('--partition', 'backend-changelog, backend-resource with a change log: a partition of changelog.change of its own (asked when interactive)')
     .option('--no-partition', 'backend-changelog, backend-resource: no partition of its own (its rows go to change_default)')
+    .option('--statuses <list>', 'backend-fsm: the statuses, comma-separated, in order (asked when the table has no status column)')
+    .option('--initial <status>', 'backend-fsm: the status a new record is born in (default the first)')
     .option('--port <port>', 'backend-app, frontend-app: default port')
     .option('--backend-url <url>', "frontend-app: the app's API (BACKEND_URL)")
     .option('--icon <name>', 'frontend-resource, frontend-list, frontend-nav: lucide-react icon (e.g. ReceiptIcon)')
@@ -371,6 +398,7 @@ Examples:
   dafne g backend-resource invoice --changelog --partition
   dafne g backend-changelog customer            # asks whether it gets a partition of its own
   dafne g backend-changelog customer --partition   # on a logged resource: only the partition
+  dafne g backend-fsm invoice --statuses draft,sent,paid   # then edit invoice.states.ts
   dafne g backend-lib reports
   dafne g backend-app worker --port 3002
   dafne g frontend-app billing-web --port 4001
@@ -386,7 +414,7 @@ Same as: nx g @dafne/cli:<kind> <name> ...`,
       }
       const kind = await askKind(kindArg, options);
       let name = await askName(nameArg, kind, options);
-      if (kind === 'backend-changelog') {
+      if (kind === 'backend-changelog' || kind === 'backend-fsm') {
         name = await changelogResource(root, name, options);
       }
       const only = (option: string, kinds: Kind[], set: unknown) => {
@@ -401,6 +429,8 @@ Same as: nx g @dafne/cli:<kind> <name> ...`,
       only('--partition', ['backend-resource', 'backend-changelog'], options.partition);
       only('--app', [...BACKEND_APP_KINDS, ...FRONTEND_APP_KINDS], options.app);
       only('--lib', [...LIB_KINDS, 'backend-resource'], options.lib);
+      only('--statuses', ['backend-fsm'], options.statuses);
+      only('--initial', ['backend-fsm'], options.initial);
       only('--port', ['backend-app', 'frontend-app'], options.port);
       only('--backend-url', ['frontend-app'], options.backendUrl);
       only('--icon', ICON_KINDS, options.icon);
@@ -434,6 +464,15 @@ Same as: nx g @dafne/cli:<kind> <name> ...`,
       }
       if (kind === 'backend-changelog' && (await changelogPartition(root, name, options))) {
         args.push('--partition');
+      }
+      if (kind === 'backend-fsm') {
+        const statuses = await fsmStatuses(root, name, options);
+        if (statuses.length) {
+          args.push(`--statuses=${statuses.join(',')}`);
+        }
+        if (options.initial) {
+          args.push(`--initial=${options.initial}`);
+        }
       }
       if (options.app) {
         args.push(`--app=${options.app}`);

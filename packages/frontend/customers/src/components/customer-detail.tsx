@@ -15,6 +15,7 @@ import {
   SquareUserIcon,
   TextIcon,
   LanguagesIcon,
+  LinkIcon,
 } from "lucide-react";
 import type { ReactNode } from "react";
 import CopyButton from "@dafne/frontend-ui/components/copy-button";
@@ -85,6 +86,13 @@ export function CustomerDetails({
         <Detail icon={TextIcon} label={t("customers.fields.notes")} wide>
           {customer.notes ? (
             <TextEditorContent html={customer.notes} className="font-normal" />
+          ) : (
+            "—"
+          )}
+        </Detail>
+        <Detail icon={LinkIcon} label={t("customers.fields.paymentTermId")}>
+          {customer.paymentTermId ? (
+            <code className="font-sans text-xs">{customer.paymentTermId}</code>
           ) : (
             "—"
           )}

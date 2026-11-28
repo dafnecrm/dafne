@@ -24,6 +24,9 @@
       "path": "../notifications"
     },
     {
+      "path": "../invoices"
+    },
+    {
       "path": "../fsm"
     },
     {

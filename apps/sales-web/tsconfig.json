@@ -23,7 +23,8 @@
         "@dafne/frontend-users",
         "@dafne/frontend-documents",
         "@dafne/frontend-logger",
-        "@dafne/frontend-tasks"
+        "@dafne/frontend-tasks",
+        "@dafne/frontend-invoices"
       ]
     }
   },

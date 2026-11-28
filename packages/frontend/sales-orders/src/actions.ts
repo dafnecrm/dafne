@@ -5,10 +5,10 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { BackendError, backendFetch } from "@dafne/frontend-api/server";
 import { salesOrderSchema, type SalesOrderFormValues } from "./schema.ts";
-import { getSalesOrderItem, listSalesOrderChanges, listSalesOrders } from "./server.ts";
+import { getSalesOrder, getSalesOrderItem, listSalesOrderChanges, listSalesOrders } from "./server.ts";
 import type { ChangesPage } from "@dafne/frontend-changelog";
-import type { SalesOrderDetail, SalesOrdersList } from "./types.ts";
-import type { SalesOrderItem } from "@dafne/contracts";
+import type { ListedSalesOrder, SalesOrderDetail, SalesOrdersList } from "./types.ts";
+import type { SalesOrderItem, SalesOrderStatus } from "@dafne/contracts";
 
 /*
  * Sales order mutations shared by the apps. The backend checks the session (forwarded by
@@ -38,7 +38,7 @@ async function actionError(error: unknown): Promise<ActionError> {
   return {
     error: error.message || t("common.errors.generic"),
     status: error.status,
-    messageKey: error.body.messageKey,
+    messageKey: error.body.messageKey
   };
 }
 
@@ -53,7 +53,7 @@ export async function saveSalesOrder(
   id: number | null,
   values: SalesOrderFormValues,
   path: string,
-  options?: { reprice?: boolean },
+  options?: { reprice?: boolean }
 ): Promise<ActionError> {
   // Any POST can call this: only redirect within the app.
   if (!/^\/[\w/-]*$/.test(path)) {
@@ -73,8 +73,8 @@ export async function saveSalesOrder(
         : "/sales-orders",
       {
         method: id ? "PUT" : "POST",
-        body: JSON.stringify(parsed.data),
-      },
+        body: JSON.stringify(parsed.data)
+      }
     );
     savedId = ((await res.json()) as SalesOrderDetail).id;
   } catch (error) {
@@ -92,16 +92,85 @@ export async function saveSalesOrder(
  * Deletes a sales order (logically: the backend sets deletedAt). The
  * caller refreshes or leaves the page. Returns an error message when it fails.
  */
-export async function deleteSalesOrder(
-  id: number,
-): Promise<ActionError | null> {
+export async function deleteSalesOrder(id: number): Promise<ActionError | null> {
   try {
     await backendFetch(`/sales-orders/${encodeURIComponent(id)}`, {
-      method: "DELETE",
+      method: "DELETE"
     });
     return null;
   } catch (error) {
     return await actionError(error);
+  }
+}
+
+/** A sales order as a picker shows it: enough to name it. */
+export type SalesOrderOption = Pick<ListedSalesOrder, "id" | "type">;
+
+/**
+ * The sales orders whose id is equal to `id` (all when blank), sorted by
+ * id: the first `limit`, for a picker that searches as the user types
+ * (CustomerSelect). Server actions, since backendFetch only runs on the
+ * server.
+ */
+export async function searchSalesOrders({
+  search = "",
+  customerId,
+  invoiceable = false,
+  status,
+  limit = 20
+}: {
+  search: string;
+  customerId?: string | null;
+  /** Only the orders an invoice can still be made from (an item no invoice holds). */
+  invoiceable?: boolean;
+  /** Only the orders in this status. */
+  status?: SalesOrderStatus;
+  limit?: number;
+}): Promise<SalesOrderOption[]> {
+  const query = search.trim();
+  const list = await listSalesOrders({
+    // The backend allows up to 100.
+    limit: Math.min(Math.max(limit, 1), 100),
+    offset: 0,
+    filters: {
+      id: query,
+      customerId: customerId ?? "",
+      ...(invoiceable && { invoiceable: "true" }),
+      ...(status && { status }),
+    }
+  });
+  return list.items.map(({ id, type }) => ({ id, type }));
+}
+
+/**
+ * The sales order with this `id`, for a picker that already has a value
+ * (e.g. editing an order); null when it doesn't exist or was deleted.
+ */
+export async function getSalesOrderOption(id: string): Promise<SalesOrderOption | null> {
+  try {
+    const { type } = await getSalesOrder(id);
+    return { id: Number(id), type };
+  } catch (error) {
+    if (error instanceof BackendError && error.status === 404) {
+      return null;
+    }
+    throw error;
+  }
+}
+
+/**
+ * A sales order with its items, for a client component (e.g. the invoice
+ * form, picking the items to invoice). Null when it doesn't exist or was
+ * deleted.
+ */
+export async function fetchSalesOrder(id: string): Promise<SalesOrderDetail | null> {
+  try {
+    return await getSalesOrder(id);
+  } catch (error) {
+    if (error instanceof BackendError && error.status === 404) {
+      return null;
+    }
+    throw error;
   }
 }
 
@@ -110,10 +179,7 @@ export async function deleteSalesOrder(
  * component: backendFetch only runs on the server). Null when it doesn't
  * exist or its order was deleted.
  */
-export async function fetchSalesOrderItem(
-  salesOrderId: number,
-  position: number,
-): Promise<SalesOrderItem | null> {
+export async function fetchSalesOrderItem(salesOrderId: number, position: number): Promise<SalesOrderItem | null> {
   try {
     return await getSalesOrderItem(salesOrderId, position);
   } catch (error) {
@@ -130,7 +196,7 @@ export async function fetchSalesOrderItem(
  */
 export async function getSalesOrderChanges(
   id: number,
-  query: { limit: number; offset: number },
+  query: { limit: number; offset: number }
 ): Promise<ChangesPage | ActionError> {
   try {
     return await listSalesOrderChanges(id, query);
@@ -146,12 +212,12 @@ export async function getSalesOrderChanges(
  */
 export async function getCustomerSalesOrders(
   customerId: number,
-  query: { limit: number; offset: number },
+  query: { limit: number; offset: number }
 ): Promise<SalesOrdersList | ActionError> {
   try {
     return await listSalesOrders({
       ...query,
-      filters: { customerId: String(customerId) },
+      filters: { customerId: String(customerId) }
     });
   } catch (error) {
     return await actionError(error);

@@ -70,10 +70,13 @@ export const en = {
     savedWith: "The item is saved with the sales order.",
     singular: "Sales order item",
   },
+  loading: "Loading sales orders",
   new: "New order",
   newDescription: "The order's customer, type and items.",
+  noneFound: "No sales order found",
   notFound: "This order no longer exists.",
   noun: "orders",
+  placeholder: "Choose a sales order",
   saveChangesAndUpdatePrices: "Save changes and update prices",
   sections: {
     details: "Details",

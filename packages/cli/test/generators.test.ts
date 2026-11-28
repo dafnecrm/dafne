@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { flushChanges } from 'nx/src/generators/tree.js';
 import backendAppGenerator from '../src/generators/backend-app/generator.ts';
 import backendChangelogGenerator from '../src/generators/backend-changelog/generator.ts';
+import backendFsmGenerator from '../src/generators/backend-fsm/generator.ts';
 import backendLibGenerator from '../src/generators/backend-lib/generator.ts';
 import backendResourceGenerator from '../src/generators/backend-resource/generator.ts';
 import contractGenerator from '../src/generators/contract/generator.ts';
@@ -265,6 +266,95 @@ describe('backend-changelog', () => {
 
   it('explains that users are logged by @dafne/backend-auth', async () => {
     await expect(generate(backendChangelogGenerator, { name: 'user' })).rejects.toThrow(/Users are logged already.*@dafne\/backend-auth/);
+  });
+});
+
+describe('backend-fsm', () => {
+  const dir = 'packages/backend/invoices/src';
+
+  it('adds the status column, the contract, the states, the transition and the wiring', async () => {
+    await generate(backendResourceGenerator, { name: 'invoice', fields: ['number:string:required'] });
+    const changes = await generate(backendFsmGenerator, { name: 'invoices', statuses: 'draft,sent,paid' });
+    expect(changes).toContain(`CREATE ${dir}/invoice.states.ts`);
+    expect(changes).toContain(`CREATE ${dir}/invoice.transition.ts`);
+
+    const table = read('packages/backend/database/src/tables/invoices.ts');
+    expect(table).toMatch(/@api nosave[\s\S]*status: text\('status', \{ enum: \['draft', 'sent', 'paid'\] \}\)\s*\.notNull\(\)\s*\.default\('draft'\)/);
+    const contract = read('packages/contracts/src/invoices.ts');
+    expect(contract).toContain("export const INVOICE_STATUSES = ['draft', 'sent', 'paid'] as const;");
+    expect(contract).toContain('export const invoiceStatusBodySchema = z.strictObject({');
+    expect(contract).toContain("status: z.enum(INVOICE_STATUSES, { error: msg('invoices.status.required') }),");
+    expect(contract).toMatch(/interface InvoiceDetail[\s\S]*nextStatuses: InvoiceStatus\[\];/);
+
+    const states = read(`${dir}/invoice.states.ts`);
+    expect(states).toContain("export const INVOICE_STATE_MACHINE = 'invoice';");
+    expect(states).toMatch(/INVOICE_STATES: StatesConfig<InvoiceStatus, number> = \{\s*draft: \{\s*sent: \{\},?\s*\},\s*sent: \{\s*paid: \{\},?\s*\},?\s*\};/);
+    expect(read(`${dir}/invoice.transition.ts`)).toContain('export class InvoiceTransition extends StateTransition<InvoiceStatus, number>');
+
+    const module = read(`${dir}/invoices.module.ts`);
+    expect(module).toMatch(/FsmModule\.forFeature<InvoiceStatus, number>\(\{\s*name: INVOICE_STATE_MACHINE,\s*transition: InvoiceTransition,\s*states: INVOICE_STATES,?\s*\}\)/);
+    expect(module).not.toContain('StatusChangelog');
+
+    const service = read(`${dir}/invoices.service.ts`);
+    expect(service).toMatch(/@InjectStateMachine\(INVOICE_STATE_MACHINE\)\s*private readonly stateMachine: StateMachine<InvoiceStatus, number>,/);
+    expect(service).toContain('return { ...found, nextStatuses: this.nextStatuses(found.status) };');
+    expect(service.match(/await this\.stateMachine\.transition\(id, body\.status, \{\s*tx,\s*user: actor,?\s*\}\);/g)).toHaveLength(2);
+    expect(service).toMatch(/async changeInvoiceStatus\(\s*id: number,\s*status: InvoiceStatus,\s*user: SessionUser,?\s*\): Promise<InvoiceDetail> \{/);
+    expect(service).toContain("import type { SessionUser } from '@dafne/backend-session';");
+    // Saved by the machine only.
+    expect(service).not.toMatch(/status: body\.status/);
+
+    const spec = read(`${dir}/invoices.service.spec.ts`);
+    expect(spec).toMatch(/\{\s*provide: getStateMachineToken\(INVOICE_STATE_MACHINE\),\s*useValue: stateMachine,?\s*\}/);
+    expect(spec).toContain('stateMachine.nextStatuses.mockReturnValue([]);');
+    expect(spec).not.toContain('.resolves.toBe(found)');
+
+    const controller = read(`${dir}/invoices.controller.ts`);
+    expect(controller).toContain("@Post(':id/status')");
+    expect(controller).toMatch(/return this\.invoicesService\.changeInvoiceStatus\(\s*id,\s*body\.status,\s*session\.user,?\s*\);/);
+    expect(controller).toContain("@Post('next-statuses')");
+
+    expect(read(`${dir}/index.ts`)).toContain("export * from './invoice.states.js';");
+    expect(read('packages/backend/invoices/package.json')).toContain('"@dafne/backend-fsm": "workspace:*"');
+    expect(read('packages/backend/invoices/tsconfig.json')).toContain('"../fsm"');
+    expect(read('apps/sales-api/package.json')).toContain('"@dafne/backend-fsm": "workspace:*"');
+    expect(read('tsconfig.json')).toContain('./packages/backend/fsm');
+  });
+
+  it('is idempotent', async () => {
+    await generate(backendResourceGenerator, { name: 'invoice' });
+    await generate(backendFsmGenerator, { name: 'invoice', statuses: ['draft', 'paid'] });
+    const before = ['invoices.service.ts', 'invoices.controller.ts', 'invoices.module.ts', 'invoices.service.spec.ts'].map((f) => read(`${dir}/${f}`));
+    const contract = read('packages/contracts/src/invoices.ts');
+    expect(await generate(backendFsmGenerator, { name: 'invoice' })).toEqual([]);
+    expect(['invoices.service.ts', 'invoices.controller.ts', 'invoices.module.ts', 'invoices.service.spec.ts'].map((f) => read(`${dir}/${f}`))).toEqual(before);
+    expect(read('packages/contracts/src/invoices.ts')).toBe(contract);
+  });
+
+  it('logs the status changes of a logged resource, before or after its change log', async () => {
+    await generate(backendResourceGenerator, { name: 'invoice', changelog: true });
+    await generate(backendFsmGenerator, { name: 'invoice', statuses: 'draft,paid', initial: 'draft' });
+    const changelog = read(`${dir}/invoice.changelog.ts`);
+    expect(changelog).toMatch(/export const InvoiceStatusChangelog =\s*changelogTransitionHook\(INVOICES_RESOURCE\);/);
+    expect(changelog).toMatch(/import \{[^}]*changelogTransitionHook[^}]*\} from '@dafne\/backend-changelog';/);
+    const module = read(`${dir}/invoices.module.ts`);
+    expect(module).toMatch(/imports: \[ChangelogModule\],?\s*post: \[InvoiceStatusChangelog\]/);
+
+    await generate(backendResourceGenerator, { name: 'payment', fields: ['amount:int'] });
+    await generate(backendFsmGenerator, { name: 'payment', statuses: 'due,paid' });
+    await generate(backendChangelogGenerator, { name: 'payment' });
+    const payments = 'packages/backend/payments/src';
+    expect(read(`${payments}/payment.changelog.ts`)).toMatch(/fields: \['amount'\]/);
+    expect(read(`${payments}/payments.module.ts`)).toContain('post: [PaymentStatusChangelog]');
+  });
+
+  it('keeps an existing status column, and refuses a table without one and no statuses', async () => {
+    await generate(backendResourceGenerator, { name: 'invoice', fields: ['status:enum:values=open|closed:default=open:required:api=nosave'] });
+    await generate(backendFsmGenerator, { name: 'invoice' });
+    expect(read(`${dir}/invoice.states.ts`)).toMatch(/open: \{\s*closed: \{\},?\s*\}/);
+    await generate(backendResourceGenerator, { name: 'payment' });
+    await expect(generate(backendFsmGenerator, { name: 'payment' })).rejects.toThrow(/no status column.*--statuses/);
+    await expect(generate(backendFsmGenerator, { name: 'payment', statuses: 'a,b', initial: 'c' })).rejects.toThrow(/initial status "c"/);
   });
 });
 

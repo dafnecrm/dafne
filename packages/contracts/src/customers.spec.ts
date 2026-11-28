@@ -54,6 +54,7 @@ describe('customerBodySchema', () => {
       addresses: [],
       notes: null,
       language: null,
+      paymentTermId: null,
     });
   });
 

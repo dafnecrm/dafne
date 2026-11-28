@@ -105,6 +105,15 @@ export const listSalesOrdersQuerySchema = z.strictObject({
   status: z.enum(SALES_ORDER_STATUSES).optional(),
   customerId: z.string().regex(/^\s*\d{0,9}\s*$/).optional(),
   typeId: z.string().max(5).optional(),
+  /**
+   * `true`: only orders with an item no invoice holds yet (invoices hold
+   * their order's items by position; deleted and cancelled ones don't
+   * count), the orders an invoice can still be made from.
+   */
+  invoiceable: z
+    .enum(['true', 'false'])
+    .transform((value) => value === 'true')
+    .optional(),
   /** Defaults to id. */
   sortBy: z.enum(SALES_ORDER_SORT_FIELDS).optional(),
   /** Defaults to desc. */

@@ -29,6 +29,7 @@
     "@dafne/frontend-documents": "workspace:*",
     "@dafne/frontend-forms": "workspace:*",
     "@dafne/frontend-geo": "workspace:*",
+    "@dafne/frontend-invoices": "workspace:*",
     "@dafne/frontend-logger": "workspace:*",
     "@dafne/frontend-permissions": "workspace:*",
     "@dafne/frontend-products": "workspace:*",

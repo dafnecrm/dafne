@@ -21,6 +21,7 @@ import { UOM_CONVERSIONS_MESSAGES } from "@dafne/frontend-products/uom-conversio
 import { QUOTATIONS_MESSAGES } from "@dafne/frontend-sales-orders/quotations";
 import { DOCUMENT_TEMPLATES_MESSAGES, DOCUMENTS_MESSAGES } from "@dafne/frontend-documents";
 import { TASKS_MESSAGES } from "@dafne/frontend-tasks";
+import { INVOICES_MESSAGES } from "@dafne/frontend-invoices";
 
 /**
  * The locale of the current render. Server Components read the [locale]
@@ -76,6 +77,7 @@ export default getRequestConfig(async ({ locale, requestLocale }) => {
       documents: DOCUMENTS_MESSAGES[resolved],
       // Scheduled tasks texts, shipped by @dafne/frontend-tasks.
       tasks: TASKS_MESSAGES[resolved],
+      invoices: INVOICES_MESSAGES[resolved],
     },
   };
 });

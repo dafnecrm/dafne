@@ -36,6 +36,7 @@ The kind is the name of the generator: `backend-*`, `frontend-*` or
 | Kind                | What it creates                                                        |
 | ------------------- | ---------------------------------------------------------------------- |
 | `backend-resource`  | contract + table + Nest lib with module, service, controller and specs |
+| `backend-fsm`       | a resource's state machine: status column, states, transition, `POST :id/status` |
 | `backend-lib`       | an empty Nest lib, `@dafne/backend-<name>`                              |
 | `backend-app`       | a NestJS app in `apps/<name>`                                           |
 | `contract`          | a contract in `packages/contracts`                                     |
@@ -149,6 +150,44 @@ A `ref` adds a foreign key to the table in `to`:
 | `detail`              | in the detail, not in the list  |
 | `filter` / `nofilter` | force or prevent filtering      |
 | `sort` / `nosort`     | force or prevent sorting        |
+
+### `g backend-fsm`
+
+```sh
+dafne g backend-fsm invoice --statuses draft,sent,paid   # each moves to the next; paid is final
+dafne g backend-fsm invoice --statuses draft,sent,paid --initial sent
+dafne g backend-fsm activity                             # the table has a status enum: its values
+```
+
+Gives an existing resource a state machine (`@dafne/backend-fsm`):
+
+- **Table and contract:** a `status` column, an enum, `NOT NULL`, default
+  the initial status (`--initial`, else the first), `@api nosave` (the
+  service's insert and update never write it), unless the table has
+  one; then the contract is synced with it. It also gets
+  `<singular>StatusBodySchema` and `nextStatuses` in the detail.
+- **`<singular>.states.ts`:** `<S>_STATE_MACHINE` and `<S>_STATES`, each
+  status moving to the next. Edit it: which status moves to which, with
+  the guards and hooks of each passage.
+- **`<singular>.transition.ts`:** reads the status (`FOR UPDATE`) and
+  writes it.
+- **Module:** `FsmModule.forFeature`. A resource with a change log also
+  logs its status changes (`changelogTransitionHook`, in the machine's
+  post hooks), and `g backend-changelog` on a resource with a machine
+  does the same.
+- **Service:** the machine injected, `get` answering `nextStatuses`, the
+  body's `status` moved through it on create and update (same
+  transaction), `change<S>Status` and `nextStatuses`. Its spec gets a
+  stand-in machine.
+- **Controller:** `POST :id/status` and `POST next-statuses`.
+- **Packages:** `@dafne/backend-fsm` in the lib and the app, with the
+  references.
+
+Left to you: who may change the status (a `changeStatus` permission in
+`packages/contracts/src/permissions.ts` and `@Can` on the route), the
+migration when the column is new (`pnpm dafne db generate`), and the
+pages (`pnpm dafne sync frontend-resource <resource>`). Running it again
+changes nothing.
 
 ### `g backend-lib`
 

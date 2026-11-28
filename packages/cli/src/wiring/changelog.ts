@@ -9,6 +9,7 @@ import { listResources } from '../fields/operations.ts';
 import { readBody } from '../sync/body.ts';
 import { arrayProperty, decoratorObject, editSource, ensureArrayElement, ensureNamedImport, insertImportLine } from './ast.ts';
 import { ensureDependency, ensureExportStar, ensureReference } from './backend.ts';
+import { wireStatusChangelog } from './fsm.ts';
 
 /* A resource's change log: @dafne/backend-changelog wired into its module and controller, and its own partition. */
 
@@ -46,7 +47,7 @@ export function unknownResourceMessage(input: string, resources: readonly string
 }
 
 /** Where a resource's backend code is: its lib, and the folder of its module. */
-function resourceDir(changes: Changes, names: ResourceNames, input: string) {
+export function resourceDir(changes: Changes, names: ResourceNames, input: string) {
   const service = serviceFile(changes, names);
   if (!changes.exists(service)) {
     throw new Error(unknownResourceMessage(input, crudResources(changes)));
@@ -96,10 +97,9 @@ export function addChangelog(
     }
     wireModule(changes, modulePath, names);
     useResourceConstant(changes, `${dir}/${p.kebab}.service.ts`, names);
+    // A state machine logs the status changes (changelogTransitionHook).
     if (/\bFsmModule\.forFeature\b/.test(changes.read(modulePath) ?? '')) {
-      changes.warn(
-        `${modulePath}: ${p.lower} have a state machine. Log its status changes too: changelogTransitionHook(${c.resource}) in its post hooks, with imports: [ChangelogModule] (see sales-orders.module.ts).`,
-      );
+      wireStatusChangelog(changes, dir, names);
     }
   }
   wireController(changes, `${dir}/${p.kebab}.controller.ts`, names);

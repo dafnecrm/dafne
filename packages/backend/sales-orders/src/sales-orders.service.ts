@@ -1,7 +1,8 @@
 import { schema, type Database } from '@dafne/backend-database';
 import { InjectDrizzle } from '@nestjs/drizzle';
 import { BadRequestException, Injectable, Logger, NotFoundException } from '@nestjs/common';
-import { and, asc, desc, eq, isNull, ilike, type Column, type SQL } from 'drizzle-orm';
+import { and, asc, desc, eq, exists, isNull, ilike, ne, notExists, sql, type Column, type SQL } from 'drizzle-orm';
+import { QueryBuilder } from 'drizzle-orm/pg-core';
 import {
   SALES_ORDER_FILTER_FIELDS,
   type SalesOrderFilterField,
@@ -15,12 +16,11 @@ import {
 } from '@dafne/contracts';
 import { PostgresErrorCode, rethrowPostgresError } from '@dafne/backend-common';
 import { InjectStateMachine, StateMachine } from '@dafne/backend-fsm';
-import { ProductsService } from '@dafne/backend-products';
+import { priceItems, ProductsService, type PricedItem } from '@dafne/backend-products';
 import type { SessionUser } from '@dafne/backend-session';
 import type { SalesOrderStatus } from '@dafne/contracts';
 import { SALES_ORDER_STATE_MACHINE } from './sales-order.states.js';
 import { SALES_ORDERS_RESOURCE } from './sales-order.changelog.js';
-import { priceItems, type PricedItem } from './items/price-items.js';
 import {
   CrudHooksRegistry,
   type Actor,
@@ -42,7 +42,7 @@ export interface CreateSalesOrderOptions {
   prices?: PricedItem[];
 }
 
-const { salesOrder, salesOrderItem, customer, salesOrderType } = schema;
+const { salesOrder, salesOrderItem, customer, salesOrderType, invoice, invoiceItems } = schema;
 
 /** Escapes LIKE wildcards so the value is matched literally. */
 const escapeLike = (value: string) => value.replace(/[\\%_]/g, '\\$&');
@@ -59,6 +59,37 @@ const EXACT_FILTERS: Partial<Record<SalesOrderFilterField, (value: string) => nu
 
 /** Sales orders that haven't been deleted. */
 const notDeleted = isNull(salesOrder.deletedAt);
+
+const qb = new QueryBuilder();
+
+/**
+ * The order has an item that no invoice holds: none of the order's
+ * invoices (not deleted, not cancelled) has an item at its position.
+ */
+export const hasUninvoicedItem = exists(
+  qb
+    .select({ one: sql`1` })
+    .from(salesOrderItem)
+    .where(
+      and(
+        eq(salesOrderItem.orderId, salesOrder.id),
+        notExists(
+          qb
+            .select({ one: sql`1` })
+            .from(invoiceItems)
+            .innerJoin(invoice, eq(invoice.id, invoiceItems.invoiceId))
+            .where(
+              and(
+                eq(invoice.salesOrderId, salesOrderItem.orderId),
+                eq(invoiceItems.position, salesOrderItem.position),
+                isNull(invoice.deletedAt),
+                ne(invoice.status, 'cancelled'),
+              ),
+            ),
+        ),
+      ),
+    ),
+);
 
 /** Only the user's ID and name, for "created by" / "updated by". */
 const userSummary = { columns: { id: true, name: true } } as const;
@@ -138,6 +169,9 @@ export class SalesOrdersService
       // As a plain Column: eq can't type a union of columns against number | string.
       return [exact ? eq(salesOrder[field] as Column, exact(value)) : ilike(salesOrder[field], `%${escapeLike(value)}%`)];
     });
+    if (query.invoiceable) {
+      filters.push(hasUninvoicedItem);
+    }
     const where = and(notDeleted, ...filters) as SQL;
     const direction = sortDirection === 'asc' ? asc : desc;
 

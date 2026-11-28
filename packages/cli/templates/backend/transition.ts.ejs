@@ -1,0 +1,31 @@
+import { schema } from '@dafne/backend-database';
+import { StateTransition, type Transaction, type TransitionContext } from '@dafne/backend-fsm';
+import { msg, type <%= s.pascal %>Status } from '@dafne/contracts';
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { and, eq, isNull } from 'drizzle-orm';
+
+const { <%= s.camel %> } = schema;
+
+/** Reads and writes the status of <%= p.lower %> that aren't deleted. */
+@Injectable()
+export class <%= s.pascal %>Transition extends StateTransition<<%= s.pascal %>Status, <%= idType %>> {
+  async currentStatus(id: <%= idType %>, tx: Transaction): Promise<<%= s.pascal %>Status> {
+    // FOR UPDATE: a second change of the same <%= s.lower %> waits for this one.
+    const [found] = await tx
+      .select({ status: <%= s.camel %>.status })
+      .from(<%= s.camel %>)
+      .where(and(eq(<%= s.camel %>.id, id), isNull(<%= s.camel %>.deletedAt)))
+      .for('update');
+    if (!found) {
+      throw new NotFoundException(msg('<%= p.camel %>.notFound'));
+    }
+    return found.status;
+  }
+
+  async execute({ id, to, tx, user }: TransitionContext<<%= s.pascal %>Status, <%= idType %>>): Promise<void> {
+    await tx
+      .update(<%= s.camel %>)
+      .set({ status: to, updatedAt: new Date(), ...(user && { updatedById: user.id }) })
+      .where(eq(<%= s.camel %>.id, id));
+  }
+}

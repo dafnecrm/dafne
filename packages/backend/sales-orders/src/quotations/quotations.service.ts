@@ -24,9 +24,8 @@ import {
   type Transaction,
 } from '@dafne/backend-crud';
 import { InjectStateMachine, StateMachine } from '@dafne/backend-fsm';
-import { ProductsService } from '@dafne/backend-products';
+import { priceItems, ProductsService, type PricedItem } from '@dafne/backend-products';
 import type { SessionUser } from '@dafne/backend-session';
-import { priceItems, type PricedItem } from '../items/price-items.js';
 import { QUOTATIONS_RESOURCE } from './quotation.changelog.js';
 import { QUOTATION_STATE_MACHINE } from './quotation.transition.js';
 

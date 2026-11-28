@@ -226,7 +226,9 @@
     "uomConversions": "Conversions",
     "uoms": "Units of measure",
     "userGroups": "User groups",
-    "users": "Users"
+    "users": "Users",
+    "invoices": "Invoices",
+    "paymentTerms": "Payment terms"
   },
   "sidebar": {
     "description": "Displays the mobile sidebar.",
@@ -238,5 +240,33 @@
     "dark": "Dark",
     "light": "Light",
     "system": "System"
+  },
+  "paymentTerms": {
+    "title": "Payment terms",
+    "singular": "Payment term",
+    "new": "New payment term",
+    "all": "All payment terms",
+    "noun": "payment terms",
+    "create": "Create payment term",
+    "editMeta": "Edit payment term",
+    "newDescription": "The payment term's details.",
+    "editDescription": "Saving replaces the payment term's details.",
+    "empty": {
+      "title": "No payment terms found",
+      "filtered": "No payment term where {filter}.",
+      "none": "Add your first payment term to get started."
+    },
+    "deleteDescription": "The payment term will no longer be listed or editable.",
+    "notFound": "This payment term no longer exists.",
+    "sections": {
+      "details": "Details"
+    },
+    "fields": {
+      "createdAt": "Added",
+      "id": "Code",
+      "description": "Description",
+      "active": "Active",
+      "days": "Days to due date"
+    }
   }
 }

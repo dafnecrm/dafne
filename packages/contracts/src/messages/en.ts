@@ -80,6 +80,7 @@ export const en = {
     language: { required: 'Choose the language' },
     name: { required: 'Enter the name' },
     notFound: 'Customer not found',
+    paymentTermId: { notFound: 'Choose the payment term from the list' },
     phone: { invalid: 'Enter a valid phone number' },
     type: {
       locked: "The type can't be changed after the customer is created",
@@ -245,6 +246,18 @@ export const en = {
     lastname: { required: 'Enter the last name' },
     notFound: 'User not found',
     role: { superAdminRequired: 'Only a super-admin can grant the super-admin role' },
+  },
+  invoices: {
+    notFound: 'Invoice not found',
+    status: { required: 'Choose the status' },
+    customerId: { required: 'Enter the customer id', notFound: 'Choose the customer from the list' },
+    salesOrderId: { required: 'Enter the sales order id', notFound: 'Choose the sales order from the list' },
+  },
+  paymentTerms: {
+    notFound: 'Payment term not found',
+    id: { required: 'Enter the id', taken: 'This id is already in use' },
+    description: { required: 'Enter the description' },
+    days: { required: 'Enter the days' },
   },
 };
 

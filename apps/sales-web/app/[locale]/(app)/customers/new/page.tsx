@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
-import { useTranslations } from "next-intl";
 import { getTranslations } from "next-intl/server";
+import { Suspense } from "react";
+import { Skeleton } from "@dafne/frontend-ui/components/skeleton";
 import {
   PageContent,
   PageContentBody,
@@ -10,6 +11,7 @@ import {
 } from "@dafne/frontend-ui/components/page-content";
 import { CustomerForm } from "@dafne/frontend-customers/components/customer-form";
 import { customersTable } from "@/lib/customers-table";
+import { listPaymentTermOptions } from "@/lib/payment-terms";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("customers");
@@ -17,7 +19,19 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default function NewCustomerPage() {
-  const t = useTranslations("customers");
+  return (
+    <Suspense fallback={<Skeleton className="h-96 w-full" />}>
+      <NewCustomer />
+    </Suspense>
+  );
+}
+
+/** Loads the payment terms the form offers. */
+async function NewCustomer() {
+  const [t, paymentTerms] = await Promise.all([
+    getTranslations("customers"),
+    listPaymentTermOptions(),
+  ]);
   return (
     <PageContent>
       <PageContentHeader>
@@ -25,7 +39,7 @@ export default function NewCustomerPage() {
         <PageContentDescription>{t("newDescription")}</PageContentDescription>
       </PageContentHeader>
       <PageContentBody>
-        <CustomerForm path={customersTable.path} />
+        <CustomerForm path={customersTable.path} paymentTerms={paymentTerms} />
       </PageContentBody>
     </PageContent>
   );

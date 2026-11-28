@@ -95,6 +95,7 @@ export const customerBodySchema = z
     notes: optionalText(z.string().max(65535)),
     /** Blank: the documents use the user's language. */
     language: optionalText(z.enum(CUSTOMER_LANGUAGES, { error: msg('customers.language.required') })),
+    paymentTermId: optionalText(z.string().max(5)),
     /** In display order; at most one address of each type. */
     addresses: z
       .array(customerAddressBodySchema)
@@ -206,6 +207,7 @@ export interface CustomerDetail extends ListedCustomer {
   vatNumber: string | null;
   notes: string | null;
   language: CustomerLanguage | null;
+  paymentTermId: string | null;
   /** Always null: deleted customers aren't returned. */
   deletedAt: Date | null;
 }

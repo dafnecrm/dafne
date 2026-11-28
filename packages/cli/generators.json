@@ -12,6 +12,11 @@
       "schema": "./src/generators/backend-changelog/schema.json",
       "description": "The change log of a resource: its writes in the changelog schema, GET :id/changes, optionally a partition of its own."
     },
+    "backend-fsm": {
+      "factory": "./src/generators/backend-fsm/generator.ts",
+      "schema": "./src/generators/backend-fsm/schema.json",
+      "description": "The state machine of a resource: its status column, states and transition, POST :id/status and POST next-statuses."
+    },
     "backend-lib": {
       "factory": "./src/generators/backend-lib/generator.ts",
       "schema": "./src/generators/backend-lib/schema.json",

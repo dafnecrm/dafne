@@ -10,7 +10,7 @@ import {
   PostgresErrorInterceptor,
 } from '@dafne/backend-common';
 import { DatabaseModule } from '@dafne/backend-database';
-import { CustomersModule } from '@dafne/backend-customers';
+import { CustomersModule, PaymentTermsModule } from '@dafne/backend-customers';
 import { ActivitiesModule } from '@dafne/backend-activities';
 import { GeoModule } from '@dafne/backend-geo';
 import { ProductsModule } from '@dafne/backend-products';
@@ -22,6 +22,7 @@ import { PermissionsModule } from '@dafne/backend-permissions';
 import { DocumentsModule } from '@dafne/backend-documents';
 import { LoggerModule } from '@dafne/backend-logger';
 import { TasksClientModule } from '@dafne/backend-tasks';
+import { InvoicesModule } from '@dafne/backend-invoices';
 
 @Module({
   imports: [
@@ -66,6 +67,8 @@ import { TasksClientModule } from '@dafne/backend-tasks';
     DocumentsModule,
     // TasksClient: starts the scheduled tasks of apps/sales-tasks (queue at REDIS_URL).
     TasksClientModule,
+    InvoicesModule,
+    PaymentTermsModule,
   ],
   controllers: [ApiController],
   providers: [

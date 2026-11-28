@@ -57,6 +57,14 @@ export function ensureNamedImport(
   name: string,
   { typeOnly = false }: { typeOnly?: boolean } = {},
 ) {
+  // Imported already, maybe by another line from the module (`import type { … }` next to `import { … }`).
+  const imported = file
+    .getImportDeclarations()
+    .filter((decl) => decl.getModuleSpecifierValue() === module)
+    .some((decl) => decl.getNamedImports().some((n) => n.getName() === name));
+  if (imported) {
+    return;
+  }
   const existing = file.getImportDeclaration(
     (decl) => decl.getModuleSpecifierValue() === module,
   );

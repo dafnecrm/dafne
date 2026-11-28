@@ -17,6 +17,7 @@ export const PERMISSIONS = {
   Uom: ['create', 'update', 'delete'],
   UomConversion: ['create', 'update', 'delete'],
   SalesOrder: ['create', 'update', 'delete', 'changeStatus'],
+  Invoice: ['create', 'update', 'delete', 'changeStatus'],
   Quotation: ['create', 'update', 'delete', 'changeStatus'],
   DocumentTemplate: ['create', 'update', 'delete'],
 } as const;

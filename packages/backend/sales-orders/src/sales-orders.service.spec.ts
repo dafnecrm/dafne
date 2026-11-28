@@ -6,7 +6,8 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { and, asc, desc, eq, isNull } from 'drizzle-orm';
 import { salesOrderBodySchema, type SalesOrderBodyInput } from '@dafne/contracts';
 import { getStateMachineToken } from '@dafne/backend-fsm';
-import { SalesOrdersService } from './sales-orders.service.js';
+import { PgDialect } from 'drizzle-orm/pg-core';
+import { hasUninvoicedItem, SalesOrdersService } from './sales-orders.service.js';
 import { SALES_ORDER_STATE_MACHINE } from './sales-order.states.js';
 import { CrudHooksRegistry, type Actor } from '@dafne/backend-crud';
 import { ProductsService } from '@dafne/backend-products';
@@ -121,6 +122,25 @@ describe('SalesOrdersService', () => {
       expect(select.where).toHaveBeenCalledWith(
         and(notDeleted, eq(salesOrder.id, 12)),
       );
+    });
+
+    it('lists only the orders with an item no invoice holds, with invoiceable', async () => {
+      await service.list({ invoiceable: true });
+
+      expect(select.where).toHaveBeenCalledWith(and(notDeleted, hasUninvoicedItem));
+      expect(db.$count).toHaveBeenCalledWith(salesOrder, and(notDeleted, hasUninvoicedItem));
+    });
+
+    it('matches the items by position, ignoring deleted and cancelled invoices', () => {
+      const { sql, params } = new PgDialect().sqlToQuery(hasUninvoicedItem);
+
+      expect(sql).toMatch(/^exists \(select 1 from "sales"\."sales_order_item" where \(\("sales"\."sales_order_item"\."order_id" = "sales"\."sales_order"\."id"\)/);
+      expect(sql).toContain('not exists (select 1 from "sales"."invoice_item"');
+      expect(sql).toContain('"sales"."invoice"."sales_order_id" = "sales"."sales_order_item"."order_id"');
+      expect(sql).toContain('"sales"."invoice_item"."position" = "sales"."sales_order_item"."position"');
+      expect(sql).toContain('"sales"."invoice"."deleted_at" is null');
+      expect(sql).toContain('"sales"."invoice"."status" <> $1');
+      expect(params).toEqual(['cancelled']);
     });
 
     it('pages and sorts', async () => {

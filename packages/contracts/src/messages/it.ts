@@ -77,6 +77,7 @@ export const it: ContractMessages = {
     language: { required: 'Scegli la lingua' },
     name: { required: 'Inserisci il nome' },
     notFound: 'Cliente non trovato',
+    paymentTermId: { notFound: "Scegli il termine di pagamento dall'elenco" },
     phone: { invalid: 'Inserisci un numero di telefono valido' },
     type: {
       locked: 'Il tipo non può essere cambiato dopo la creazione del cliente',
@@ -242,5 +243,20 @@ export const it: ContractMessages = {
     lastname: { required: 'Inserisci il cognome' },
     notFound: 'Utente non trovato',
     role: { superAdminRequired: 'Solo un super-admin può assegnare il ruolo super-admin' },
+  },
+  invoices: {
+    notFound: 'Fattura non trovata',
+    status: { required: 'Scegli lo stato' },
+    customerId: { required: "Inserisci l'id del cliente", notFound: "Scegli il cliente dall'elenco" },
+    salesOrderId: {
+      required: "Inserisci l'id dell'ordine di vendita",
+      notFound: "Scegli l'ordine di vendita dall'elenco",
+    },
+  },
+  paymentTerms: {
+    notFound: 'Termine di pagamento non trovato',
+    id: { required: 'Inserisci il codice', taken: 'Questo codice è già in uso' },
+    description: { required: 'Inserisci la descrizione' },
+    days: { required: 'Inserisci i giorni' },
   },
 };
