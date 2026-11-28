@@ -98,6 +98,7 @@ export function customerFormOpts(customer?: CustomerDetail) {
       vatNumber: customer?.vatNumber ?? "",
       notes: customer?.notes ?? "",
       language: customer?.language ?? "",
+      paymentTermId: customer?.paymentTermId ?? "",
     } satisfies CustomerFormValues as CustomerFormValues,
   });
 }

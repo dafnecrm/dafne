@@ -1,0 +1,16 @@
+import type { StatesConfig } from '@dafne/backend-fsm';
+import type { <%= s.pascal %>Status } from '@dafne/contracts';
+
+/** The <%= p.lower %>' state machine, to inject with @InjectStateMachine. */
+export const <%= s.constant %>_STATE_MACHINE = '<%= s.camel %>';
+
+/**
+ * The statuses <%= s.a %> can move to from each status, with the guards
+ * and hooks of each passage (`{ guards: [...], pre: [...], post: [...] }`).
+ * A status missing here is final. <%= s.pascal %>Transition writes the change.
+ */
+export const <%= s.constant %>_STATES: StatesConfig<<%= s.pascal %>Status, <%= idType %>> = {
+<% transitions.forEach(([from, tos]) => { %>  <%= from %>: {
+<% tos.forEach((to) => { %>    <%= to %>: {},
+<% }) %>  },
+<% }) %>};

@@ -154,6 +154,12 @@
     },
     {
       "path": "./packages/frontend/tasks"
+    },
+    {
+      "path": "./packages/backend/invoices"
+    },
+    {
+      "path": "./packages/frontend/invoices"
     }
   ]
 }

@@ -1,10 +1,10 @@
 import type { Transaction } from '@dafne/backend-crud';
 import { msg, multiplyDecimal, type ProductSaleUnit, type SalesOrderItemBody } from '@dafne/contracts';
-import type { ProductsService } from '@dafne/backend-products';
+import type { ProductsService } from './products.service.js';
 import { BadRequestException, NotFoundException } from '@nestjs/common';
 
 /*
- * The items of documents with products (sales orders, quotations): the same
+ * The items of documents with products (sales orders, quotations, invoices): the same
  * body, the same columns, priced the same way. Each document inserts the
  * rows into its own table, with its own key.
  */

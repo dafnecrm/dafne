@@ -35,6 +35,10 @@ in `states` and provides them itself.
 
 That's why `states` holds classes, not instances.
 
+A resource gets its machine from the CLI: `dafne g backend-fsm <resource>
+--statuses draft,open,closed` writes the status column, the states, the
+transition, the wiring and `POST :id/status` (`docs/cli.md`).
+
 ## `imports` and `providers`
 
 The transition, guards and hooks live **in the FSM's dynamic module**,

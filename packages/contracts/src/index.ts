@@ -29,3 +29,5 @@ export * from './uom-conversions.ts';
 export * from './quotations.ts';
 export * from './document-templates.ts';
 export * from './tasks.ts';
+export * from './invoices.ts';
+export * from './payment-terms.ts';

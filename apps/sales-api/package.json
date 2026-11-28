@@ -46,6 +46,7 @@
     "@dafne/backend-documents": "workspace:*",
     "@dafne/backend-fsm": "workspace:*",
     "@dafne/backend-geo": "workspace:*",
+    "@dafne/backend-invoices": "workspace:*",
     "@dafne/backend-logger": "workspace:*",
     "@dafne/backend-migrator": "workspace:*",
     "@dafne/backend-permissions": "workspace:*",

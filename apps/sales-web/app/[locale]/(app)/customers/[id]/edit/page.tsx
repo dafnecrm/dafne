@@ -12,6 +12,7 @@ import { BreadcrumbLabel } from "@/components/page-breadcrumb";
 import { Skeleton } from "@dafne/frontend-ui/components/skeleton";
 import { CustomerForm } from "@dafne/frontend-customers/components/customer-form";
 import { customersTable } from "@/lib/customers-table";
+import { listPaymentTermOptions } from "@/lib/payment-terms";
 import { loadCustomer } from "../load-customer";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -33,7 +34,10 @@ async function EditCustomer({
   params,
 }: Pick<PageProps<"/[locale]/customers/[id]/edit">, "params">) {
   const customer = await loadCustomer((await params).id);
-  const t = await getTranslations();
+  const [t, paymentTerms] = await Promise.all([
+    getTranslations(),
+    listPaymentTermOptions(customer.paymentTermId),
+  ]);
 
   return (
     <PageContent>
@@ -50,7 +54,11 @@ async function EditCustomer({
         </PageContentDescription>
       </PageContentHeader>
       <PageContentBody>
-        <CustomerForm customer={customer} path={customersTable.path} />
+        <CustomerForm
+          customer={customer}
+          path={customersTable.path}
+          paymentTerms={paymentTerms}
+        />
       </PageContentBody>
     </PageContent>
   );

@@ -57,7 +57,7 @@ keep it in line when these rules change. Each project has its own
   and inputs, the `nx` field of a `package.json` its outputs.
 - **New backend libs, apps, resources, contracts, frontend apps, libs and
   pages come from the `dafne` CLI** (`dafne g <kind> <name>`, the kind being
-  the generator's name: `backend-resource|backend-changelog|backend-lib|backend-app`,
+  the generator's name: `backend-resource|backend-changelog|backend-fsm|backend-lib|backend-app`,
   `contract`, `frontend-resource` and its parts
   `frontend-list|detail|form|actions|data|nav`, `frontend-app`,
   `frontend-lib`), which runs this workspace's own Nx generators
@@ -141,7 +141,10 @@ keep it in line when these rules change. Each project has its own
   (`ChangelogModule.forFeature('<resource>', { fields })`, plus
   `changelogTransitionHook` for its state machine), with the CLI:
   `dafne g backend-changelog <resource>` (or `backend-resource
-  --changelog`), `--partition` for a partition of its own.
+  --changelog`), `--partition` for a partition of its own. A state
+  machine (`@dafne/backend-fsm`: status column, states, transition,
+  `POST :id/status`) comes from `dafne g backend-fsm <resource>
+  --statuses a,b,c`.
 - **Logs and telemetry** (`docs/observability.md`): the APIs log with
   Nest's `Logger` or pino (`@dafne/backend-logger`, `LoggerModule.forRoot({
   app })` and `useAppLogger`), and start OpenTelemetry before the app

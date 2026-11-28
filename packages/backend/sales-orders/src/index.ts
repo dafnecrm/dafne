@@ -15,5 +15,4 @@ export * from './quotations/quotation.states.js';
 export * from './quotations/quotation.transition.js';
 export * from './quotations/quotation.guards.js';
 export * from './quotations/quotation.hooks.js';
-export * from './items/price-items.js';
 export * from './items/document-hooks.js';

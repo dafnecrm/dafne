@@ -12,6 +12,7 @@ import {
 import { salesSchema } from './sales.js';
 import { user } from '../auth.js';
 import { country } from './countries.js';
+import { paymentTerm } from './payment-terms.js';
 
 /**
  * A customer managed by the users. Deletion is logical: `deletedAt` is set
@@ -39,6 +40,15 @@ export const customer = salesSchema.table(
      * @api detail
      */
     language: text('language', { enum: ['it', 'en'] }),
+    /**
+     * The customer's payment term: its days give the due date of the
+     * customer's invoices. Null: due on the invoice's date.
+     * @api detail
+     */
+    paymentTermId: varchar('payment_term_id', { length: 5 }).references(
+      () => paymentTerm.id,
+      { onDelete: 'restrict' },
+    ),
     createdAt: timestamp('created_at', { precision: 3, withTimezone: true })
       .defaultNow()
       .notNull(),
@@ -101,7 +111,7 @@ export const customerAddress = salesSchema.table(
 );
 
 export const customerRelations = defineRelationsPart(
-  { user, customer, customerAddress, country },
+  { user, customer, customerAddress, country, paymentTerm },
   (r) => ({
     customer: {
       addresses: r.many.customerAddress({
@@ -117,6 +127,10 @@ export const customerRelations = defineRelationsPart(
         from: r.customer.updatedById,
         to: r.user.id,
         alias: 'customerUpdatedBy',
+      }),
+      paymentTerm: r.one.paymentTerm({
+        from: r.customer.paymentTermId,
+        to: r.paymentTerm.id,
       }),
     },
     customerAddress: {

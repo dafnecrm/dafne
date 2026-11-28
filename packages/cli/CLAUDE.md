@@ -33,8 +33,26 @@ erasable syntax (no enums, namespaces or constructor parameter properties;
     chained to the last one) for `changelog.change_<plural>`: one
     `CREATE TABLE … PARTITION OF`, or, when the resource was logged
     already, the version that moves its rows out of `change_default`. A
-    module with a state machine gets a warning: its
-    `changelogTransitionHook` is added by hand.
+    module with a state machine also logs its status changes
+    (`wireStatusChangelog`, `wiring/fsm.ts`).
+  - `backend-fsm`: `addStateMachine` (`wiring/fsm.ts`) gives a resource a
+    state machine: the `status` column (`--statuses`, `--initial`; an
+    enum, NOT NULL, `@api nosave`) unless the table has one, then
+    `syncOne`; `<s>StatusBodySchema` and `nextStatuses` (a `known`
+    member of the detail for the sync) in the contract;
+    `<singular>.states.ts` and `<singular>.transition.ts`
+    (`templates/backend/states.ts`, `transition.ts`; each status moves
+    to the next); `FsmModule.forFeature` in the module, and
+    `wireStatusChangelog` when it's logged (`changelogTransitionHook` in
+    `<singular>.changelog.ts` and the machine's post hooks, `status` out
+    of the logged fields); the service (the machine injected, `get`'s
+    `return found;` with `nextStatuses`, a transition before `return id;`
+    in `create` and after the `rowCount` check in `update`,
+    `change<S>Status`, `nextStatuses`), its spec (a stand-in machine),
+    the controller (`POST :id/status`, `POST next-statuses`), the
+    packages. Each step skipped when done; a service that isn't the
+    template's gets warnings. Permissions and pages stay with the user
+    (the next steps say so).
   - `backend-lib`: an empty lib, named as given (not pluralized).
   - `backend-app`: a Nest app in `apps/<name>` (`templates/app`), which
     migrates on startup with `MIGRATE_ON_START=true` (`@dafne/backend-migrator`),
@@ -95,8 +113,9 @@ erasable syntax (no enums, namespaces or constructor parameter properties;
 - `src/index.ts`, `src/commands/`: the `dafne` command (commander, clack).
   `generate.ts` asks for what's missing (for a backend resource, a new
   lib or an existing one, the id, the fields, with the questions in `field-prompts.ts`, whether it keeps a change log;
-  for `backend-resource --changelog` and `backend-changelog`, whether it gets a partition of its own; `backend-changelog`
-  first checks the resource exists, `crudResources`, and offers the closest, `core/names.ts` `closest`) and runs `nx g`: its
+  for `backend-resource --changelog` and `backend-changelog`, whether it gets a partition of its own; for `backend-fsm`
+  without a status column, the statuses; `backend-changelog` and `backend-fsm`
+  first check the resource exists, `crudResources`, and offers the closest, `core/names.ts` `closest`) and runs `nx g`: its
   kinds are the generators' names, and it rejects options a kind doesn't
   take. `remove.ts` (`dafne remove backend-db-column`: asks for the table
   and the columns, runs the generator, then `db generate` unless

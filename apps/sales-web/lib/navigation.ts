@@ -12,7 +12,8 @@ import {
   BriefcaseBusinessIcon, KeyRoundIcon,
   LayoutDashboardIcon,
   SparklesIcon,
-  BoxDashedIcon, SettingsIcon
+  BoxDashedIcon, SettingsIcon,
+  ReceiptIcon
 } from "lucide-react";
 
 /**
@@ -88,6 +89,7 @@ export const NAV_SECTIONS: NavSection[] = [
       },
       { title: "quotations", href: "/quotations", icon: BoxDashedIcon },
       { title: "salesOrders", href: "/sales-orders", icon: PackageIcon },
+      { title: "invoices", href: "/invoices", icon: ReceiptIcon },
     ],
   },
   {
@@ -112,6 +114,7 @@ export const NAV_SECTIONS: NavSection[] = [
         icon: BriefcaseBusinessIcon,
         items: [
           { title: "salesOrderTypes", href: "/admin/sales-order-types", icon: BoxesLinkedIcon },
+          { title: "paymentTerms", href: "/payment-terms", icon: CalendarClockIcon },
         ],
       },
       {

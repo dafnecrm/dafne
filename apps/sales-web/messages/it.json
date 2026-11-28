@@ -226,7 +226,9 @@
     "uomConversions": "Conversioni",
     "uoms": "Unità di misura",
     "userGroups": "Gruppi utenti",
-    "users": "Utenti"
+    "users": "Utenti",
+    "invoices": "Fatture",
+    "paymentTerms": "Termini di pagamento"
   },
   "sidebar": {
     "description": "Mostra la barra laterale su mobile.",
@@ -238,5 +240,33 @@
     "dark": "Scuro",
     "light": "Chiaro",
     "system": "Sistema"
+  },
+  "paymentTerms": {
+    "title": "Termini di pagamento",
+    "singular": "Termine di pagamento",
+    "new": "Nuovo termine di pagamento",
+    "all": "Tutti i termini di pagamento",
+    "noun": "termini di pagamento",
+    "create": "Crea termine di pagamento",
+    "editMeta": "Modifica termine di pagamento",
+    "newDescription": "I dati del termine di pagamento.",
+    "editDescription": "Salvando si sostituiscono i dati del termine di pagamento.",
+    "empty": {
+      "title": "Nessun termine di pagamento trovato",
+      "filtered": "Nessun termine di pagamento dove {filter}.",
+      "none": "Aggiungi il primo termine di pagamento per iniziare."
+    },
+    "deleteDescription": "Il termine di pagamento non sarà più elencato né modificabile.",
+    "notFound": "Questo termine di pagamento non esiste più.",
+    "sections": {
+      "details": "Dettagli"
+    },
+    "fields": {
+      "createdAt": "Aggiunto",
+      "id": "Codice",
+      "description": "Descrizione",
+      "active": "Attivo",
+      "days": "Giorni"
+    }
   }
 }

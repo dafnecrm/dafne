@@ -135,7 +135,11 @@ export function syncContract(
   });
   step((file) => syncInterface(path, file, `Listed${s.pascal}`, pick('listed').map(member), isColumn, report, { known: new Set() }));
   step((file) =>
-    syncInterface(path, file, `${s.pascal}Detail`, pick('detail').map(member), isColumn, report, { known: relations, inherited: listedKeys }),
+    syncInterface(path, file, `${s.pascal}Detail`, pick('detail').map(member), isColumn, report, {
+      // nextStatuses: what a state machine adds (dafne g backend-fsm).
+      known: new Set([...relations, 'nextStatuses']),
+      inherited: listedKeys,
+    }),
   );
 
   step(importHelpers);

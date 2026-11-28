@@ -1,0 +1,79 @@
+import { PlusIcon } from "lucide-react";
+import type { Metadata } from "next";
+import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { getTranslations } from "next-intl/server";
+import { Suspense } from "react";
+import {
+  PageContent,
+  PageContentAction,
+  PageContentBody,
+  PageContentDescription,
+  PageContentHeader,
+  PageContentTitle,
+} from "@dafne/frontend-ui/components/page-content";
+import { Button } from "@dafne/frontend-ui/components/button";
+import { Skeleton } from "@dafne/frontend-ui/components/skeleton";
+import { getTableParams } from "@dafne/frontend-data-table";
+import { listPaymentTerms } from "@/lib/payment-terms";
+import { paymentTermsTable } from "@/lib/payment-terms-table";
+import { requireUser } from "@/lib/session";
+import { PaymentTermsTable } from "./payment-terms-table";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations();
+  return { title: t("paymentTerms.title") };
+}
+
+export default function PaymentTermsPage({
+  searchParams,
+}: PageProps<"/[locale]/payment-terms">) {
+  const t = useTranslations();
+  return (
+    <PageContent>
+      <PageContentHeader>
+        <PageContentTitle>{t("paymentTerms.title")}</PageContentTitle>
+        <PageContentDescription>{t("common.listHint")}</PageContentDescription>
+        <PageContentAction>
+          <Button
+            variant="outline"
+            size="sm"
+            nativeButton={false}
+            render={<Link href="/payment-terms/new" />}
+          >
+            <PlusIcon data-icon="inline-start" />
+            {t("paymentTerms.new")}
+          </Button>
+        </PageContentAction>
+      </PageContentHeader>
+      <PageContentBody>
+        {/* The session and the query are read per request. */}
+        <Suspense fallback={<Skeleton className="h-72 w-full" />}>
+          <PaymentTermsList searchParams={searchParams} />
+        </Suspense>
+      </PageContentBody>
+    </PageContent>
+  );
+}
+
+/** Fetches one page; the client table renders it. */
+async function PaymentTermsList({
+  searchParams,
+}: Pick<PageProps<"/[locale]/payment-terms">, "searchParams">) {
+  await requireUser();
+  const params = getTableParams(await searchParams, paymentTermsTable);
+  const data = await listPaymentTerms({
+    limit: params.pageSize,
+    offset: params.offset,
+    filters: params.filters,
+    sort: params.sort,
+  });
+
+  return (
+    <PaymentTermsTable
+      paymentTerms={data.items}
+      total={data.total}
+      params={params}
+    />
+  );
+}

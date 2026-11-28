@@ -67,10 +67,13 @@ export const it: SalesOrdersMessages = {
     savedWith: "La linea viene salvata con l'ordine di vendita.",
     singular: "Linea ordine",
   },
+  loading: "Loading sales orders",
   new: "Nuovo ordine",
   newDescription: "Il cliente, il tipo e le righe dell'ordine.",
+  noneFound: "Nessun ordine trovato",
   notFound: "Questo ordine non esiste più.",
   noun: "ordini",
+  placeholder: "Scegli un ordine di vendita",
   saveChangesAndUpdatePrices: "Salva le modifiche e aggiorna i prezzi",
   sections: {
     details: "Dettaglio",

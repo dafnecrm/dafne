@@ -15,6 +15,7 @@ import { SalesOrderIsDraftHook } from './sales-order.hooks.js';
 import { DocumentsModule } from '@dafne/backend-documents';
 import { SalesOrderDocumentSource } from './sales-order.document.ts';
 import { CustomersModule } from '@dafne/backend-customers';
+import { InvoicesModule } from '@dafne/backend-invoices';
 
 @Module({
   imports: [
@@ -36,7 +37,8 @@ import { CustomersModule } from '@dafne/backend-customers';
       name: SALES_ORDER_STATE_MACHINE,
       transition: SalesOrderTransition,
       states: SALES_ORDER_STATES,
-      imports: [ChangelogModule],
+      // InvoicesService: completing an order creates its invoice (CreateInvoiceFromSalesOrder).
+      imports: [ChangelogModule, InvoicesModule],
       post: [SalesOrderStatusChangelog],
     }),
     DocumentsModule,

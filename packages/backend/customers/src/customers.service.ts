@@ -51,7 +51,8 @@ const notDeleted = isNull(customer.deletedAt);
 
 /**
  * Turns the Postgres errors a body can cause into client errors: a taken
- * email (409), an address country that isn't in the countries table (400).
+ * email (409), an address country that isn't in the countries table or a
+ * payment term that doesn't exist (400).
  */
 const rethrowConstraint = rethrowPostgresError([
   {
@@ -65,6 +66,14 @@ const rethrowConstraint = rethrowPostgresError([
     error: () =>
       new BadRequestException([
         `addresses: ${msg('customers.addresses.country')}`,
+      ]),
+  },
+  {
+    code: PostgresErrorCode.FOREIGN_KEY_VIOLATION,
+    constraint: /payment_term_id/,
+    error: () =>
+      new BadRequestException([
+        `paymentTermId: ${msg('customers.paymentTermId.notFound')}`,
       ]),
   },
 ]);
@@ -200,6 +209,7 @@ export class CustomersService
             phone: body.phone,
             notes: body.notes,
             language: body.language,
+            paymentTermId: body.paymentTermId,
             createdAt: now,
             updatedAt: now,
             createdById: actor.id,
@@ -238,6 +248,7 @@ export class CustomersService
             phone: body.phone,
             notes: body.notes,
             language: body.language,
+            paymentTermId: body.paymentTermId,
             updatedById: actor.id,
             // The time of this change.
             updatedAt: new Date(),

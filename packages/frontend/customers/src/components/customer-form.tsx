@@ -16,6 +16,7 @@ import {
   LanguagesIcon,
   EllipsisVerticalIcon,
   CopyIcon,
+  CalendarClockIcon,
 } from "lucide-react";
 import { LANGUAGES } from "@dafne/contracts";
 import { useState } from "react";
@@ -34,7 +35,10 @@ import {
   customerFormOpts,
   customerSchema,
 } from "../schema.ts";
-import { CustomerAddressRow, CustomerAddressTable } from "./customer-address-table.tsx";
+import {
+  CustomerAddressRow,
+  CustomerAddressTable,
+} from "./customer-address-table.tsx";
 import { DetailSection } from "@dafne/frontend-ui/components/detail";
 import { InputGroupAddon } from "@dafne/frontend-ui/components/input-group";
 import {
@@ -55,9 +59,12 @@ import {
 export function CustomerForm({
   customer,
   path,
+  paymentTerms = [],
 }: {
   customer?: CustomerDetail;
   path: string;
+  /** The payment terms the customer can have (the app loads them). */
+  paymentTerms?: readonly { id: string; description: string }[];
 }) {
   const t = useTranslations();
   const typeOptions = useOptionLabels(CUSTOMER_TYPE_OPTIONS);
@@ -82,7 +89,7 @@ export function CustomerForm({
   const [addressSheet, setAddressSheet] = useState<{
     open: boolean;
     index: number | null;
-    copyFromIndex?: number | null
+    copyFromIndex?: number | null;
   }>({ open: false, index: null, copyFromIndex: null });
 
   const cancelHref = customer
@@ -199,6 +206,22 @@ export function CustomerForm({
                 </field.SelectField>
               )}
             </form.AppField>
+            <form.AppField name="paymentTermId">
+              {(field) => (
+                <field.SelectField
+                  label={t("customers.fields.paymentTermId")}
+                  emptyLabel={t("customers.paymentTerm.none")}
+                  options={paymentTerms.map((term) => ({
+                    value: term.id,
+                    label: term.description,
+                  }))}
+                >
+                  <InputGroupAddon>
+                    <CalendarClockIcon />
+                  </InputGroupAddon>
+                </field.SelectField>
+              )}
+            </form.AppField>
             <form.AppField name="notes">
               {(field) => (
                 <field.TextEditorField
@@ -285,7 +308,9 @@ export function CustomerForm({
                           </DropdownMenuTrigger>
                           <DropdownMenuContent>
                             <DropdownMenuGroup>
-                              <DropdownMenuLabel>{t("common.actions")}</DropdownMenuLabel>
+                              <DropdownMenuLabel>
+                                {t("common.actions")}
+                              </DropdownMenuLabel>
                               <DropdownMenuItem
                                 onClick={() =>
                                   setAddressSheet({
@@ -306,7 +331,9 @@ export function CustomerForm({
                                     disabled={
                                       addressTypeOptions(
                                         customerType,
-                                        addresses.state.value.map((a) => a.type),
+                                        addresses.state.value.map(
+                                          (a) => a.type,
+                                        ),
                                       ).length === 0
                                     }
                                     onClick={() =>
@@ -361,9 +388,9 @@ export function CustomerForm({
                           addressSheet.index === null
                             ? addresses.pushValue(address)
                             : addresses.replaceValue(
-                              addressSheet.index,
-                              address,
-                            )
+                                addressSheet.index,
+                                address,
+                              )
                         }
                       />
                     )}

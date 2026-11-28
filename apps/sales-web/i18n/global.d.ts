@@ -19,6 +19,7 @@ import type { UomConversionsMessages } from "@dafne/frontend-products/uom-conver
 import type { QuotationsMessages } from "@dafne/frontend-sales-orders/quotations";
 import type { DocumentsMessages, DocumentTemplatesMessages } from "@dafne/frontend-documents";
 import type { TasksMessages } from "@dafne/frontend-tasks";
+import type { InvoicesMessages } from "@dafne/frontend-invoices";
 
 /**
  * Typed messages: t("customers.title") only compiles if the key exists in
@@ -51,6 +52,7 @@ declare module "next-intl" {
       documentTemplates: DocumentTemplatesMessages;
       documents: DocumentsMessages;
       tasks: TasksMessages;
+      invoices: InvoicesMessages;
     };
   }
 }
