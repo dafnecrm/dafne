@@ -39,6 +39,7 @@
     "@dafne/backend-common": "workspace:*",
     "@dafne/backend-crud": "workspace:*",
     "@dafne/backend-customers": "workspace:*",
+    "@dafne/backend-dashboard": "workspace:*",
     "@dafne/backend-database": "workspace:*",
     "@dafne/backend-database-auth": "workspace:*",
     "@dafne/backend-database-changelog": "workspace:*",

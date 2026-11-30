@@ -160,6 +160,9 @@
     },
     {
       "path": "./packages/frontend/invoices"
+    },
+    {
+      "path": "./packages/backend/dashboard"
     }
   ]
 }

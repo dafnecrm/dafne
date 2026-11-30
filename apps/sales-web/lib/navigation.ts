@@ -4,15 +4,25 @@ import {
   ContactIcon,
   HouseIcon,
   UserIcon,
-  UsersIcon, ServerIcon, CpuIcon, BotIcon, UsersRoundIcon, RulerIcon, ArrowRightLeftIcon, FileTextIcon, type LucideIcon,
+  UsersIcon,
+  ServerIcon,
+  CpuIcon,
+  BotIcon,
+  UsersRoundIcon,
+  RulerIcon,
+  ArrowRightLeftIcon,
+  FileTextIcon,
+  type LucideIcon,
   ListClockIcon,
   GroceriesIcon,
   PackageIcon,
   BoxesLinkedIcon,
-  BriefcaseBusinessIcon, KeyRoundIcon,
+  BriefcaseBusinessIcon,
+  KeyRoundIcon,
   LayoutDashboardIcon,
   SparklesIcon,
-  BoxDashedIcon, SettingsIcon,
+  BoxDashedIcon,
+  SettingsIcon,
   ReceiptIcon
 } from "lucide-react";
 
@@ -20,10 +30,7 @@ import {
  * A title: a key of the `nav` messages, translated where it's shown.
  * Nested messages use dotted paths (`customers.list`).
  */
-export type NavTitle = MessageKeys<
-  Messages["nav"],
-  NestedKeyOf<Messages["nav"]>
->;
+export type NavTitle = MessageKeys<Messages["nav"], NestedKeyOf<Messages["nav"]>>;
 
 export interface NavItem {
   title: NavTitle;
@@ -57,6 +64,8 @@ export interface NavSection {
   superAdminOnly?: boolean;
   /** Only used to show breadcrumb. */
   hidden?: boolean;
+
+  defaultOpen?: boolean;
 }
 
 /** Sidebar navigation: sections with their pages. */
@@ -65,32 +74,29 @@ export const NAV_SECTIONS: NavSection[] = [
     title: "home",
     href: "/",
     icon: HouseIcon,
-    items: [{ title: "dashboard", href: "/", icon: LayoutDashboardIcon }],
+    items: [{ title: "dashboard", href: "/", icon: LayoutDashboardIcon }]
   },
   {
     title: "sales",
     href: "#",
     icon: BriefcaseBusinessIcon,
     items: [
-      {
-        title: "customers",
-        href: "/customers",
-        icon: ContactIcon,
-      },
+      { title: "customers", href: "/customers", icon: ContactIcon },
       { title: "activities", href: "/activities", icon: ListClockIcon },
-      {
-        title: "products",
-        icon: GroceriesIcon,
-        items: [
-          { title: "products", href: "/products", icon: GroceriesIcon },
-          { title: "uoms", href: "/uoms", icon: RulerIcon },
-          { title: "uomConversions", href: "/uom-conversions", icon: ArrowRightLeftIcon },
-        ],
-      },
       { title: "quotations", href: "/quotations", icon: BoxDashedIcon },
       { title: "salesOrders", href: "/sales-orders", icon: PackageIcon },
-      { title: "invoices", href: "/invoices", icon: ReceiptIcon },
-    ],
+      { title: "invoices", href: "/invoices", icon: ReceiptIcon }
+    ]
+  },
+  {
+    title: "products",
+    href: "/products",
+    icon: GroceriesIcon,
+    items: [
+      { title: "products", href: "/products", icon: GroceriesIcon },
+      { title: "uoms", href: "/uoms", icon: RulerIcon },
+      { title: "uomConversions", href: "/uom-conversions", icon: ArrowRightLeftIcon }
+    ]
   },
   {
     title: "account",
@@ -98,9 +104,9 @@ export const NAV_SECTIONS: NavSection[] = [
     // Most specific first: "/account/password" also matches "/account".
     items: [
       { title: "changePassword", href: "/account/password", icon: KeyRoundIcon },
-      { title: "account", href: "/account", icon: UserIcon },
+      { title: "account", href: "/account", icon: UserIcon }
     ],
-    hidden: true,
+    hidden: true
   },
   // Admin
   {
@@ -108,22 +114,23 @@ export const NAV_SECTIONS: NavSection[] = [
     href: ".",
     icon: SettingsIcon,
     adminOnly: true,
+    defaultOpen: false,
     items: [
       {
         title: "sales",
         icon: BriefcaseBusinessIcon,
         items: [
           { title: "salesOrderTypes", href: "/admin/sales-order-types", icon: BoxesLinkedIcon },
-          { title: "paymentTerms", href: "/payment-terms", icon: CalendarClockIcon },
-        ],
+          { title: "paymentTerms", href: "/payment-terms", icon: CalendarClockIcon }
+        ]
       },
       {
         title: "access",
         icon: KeyRoundIcon,
         items: [
           { title: "users", href: "/admin/users", icon: UsersIcon },
-          { title: "userGroups", href: "/admin/user-groups", icon: UsersRoundIcon },
-        ],
+          { title: "userGroups", href: "/admin/user-groups", icon: UsersRoundIcon }
+        ]
       },
       {
         title: "assistant",
@@ -132,13 +139,13 @@ export const NAV_SECTIONS: NavSection[] = [
         items: [
           { title: "assistantAgents", href: "/admin/assistant-agents", icon: BotIcon },
           { title: "assistantModels", href: "/admin/assistant-models", icon: CpuIcon },
-          { title: "assistantProviders", href: "/admin/assistant-providers", icon: ServerIcon },
-        ],
+          { title: "assistantProviders", href: "/admin/assistant-providers", icon: ServerIcon }
+        ]
       },
       { title: "documentTemplates", href: "/document-templates", icon: FileTextIcon },
-      { title: "tasks", href: "/admin/tasks", icon: CalendarClockIcon },
-    ],
-  },
+      { title: "tasks", href: "/admin/tasks", icon: CalendarClockIcon }
+    ]
+  }
 ];
 
 export function isNavGroup(item: NavItem | NavGroup): item is NavGroup {
@@ -146,18 +153,14 @@ export function isNavGroup(item: NavItem | NavGroup): item is NavGroup {
 }
 
 function matches(item: NavItem, pathname: string) {
-  return item.href === "/"
-    ? pathname === "/"
-    : pathname === item.href || pathname.startsWith(`${item.href}/`);
+  return item.href === "/" ? pathname === "/" : pathname === item.href || pathname.startsWith(`${item.href}/`);
 }
 
 /**
  * The section, group (if the page is in one) and page for a path
  * ("/account/x" matches "/account").
  */
-export function findNavItem(
-  pathname: string,
-): { section: NavSection; group?: NavGroup; item: NavItem } | undefined {
+export function findNavItem(pathname: string): { section: NavSection; group?: NavGroup; item: NavItem } | undefined {
   for (const section of NAV_SECTIONS) {
     for (const entry of section.items) {
       if (!isNavGroup(entry)) {

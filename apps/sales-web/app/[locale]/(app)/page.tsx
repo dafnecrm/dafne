@@ -2,7 +2,8 @@ import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { Skeleton } from "@dafne/frontend-ui/components/skeleton";
 import { requireUser } from "@/lib/session";
-import { PageContent, PageContentDescription, PageContentHeader, PageContentTitle } from "@dafne/frontend-ui/components/page-content";
+import { PageContent, PageContentBody, PageContentDescription, PageContentHeader, PageContentTitle } from "@dafne/frontend-ui/components/page-content";
+import { Dashboard } from "@/components/dashboard";
 
 export default function Home() {
   return (
@@ -26,6 +27,12 @@ async function Welcome() {
           {t("signedInAs", { email: user.email })}
         </PageContentDescription>
       </PageContentHeader>
+      <PageContentBody>
+        {/* The figures load after the header. */}
+        <Suspense fallback={<Skeleton className="h-96 w-full rounded-xl" />}>
+          <Dashboard />
+        </Suspense>
+      </PageContentBody>
     </PageContent>
   );
 }

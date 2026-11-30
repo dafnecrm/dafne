@@ -88,6 +88,9 @@
     },
     {
       "path": "../../packages/backend/invoices"
+    },
+    {
+      "path": "../../packages/backend/dashboard"
     }
   ]
 }
