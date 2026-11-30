@@ -21,14 +21,15 @@ import {
   BreadcrumbSeparator,
 } from "@dafne/frontend-ui/components/breadcrumb";
 import { Skeleton } from "@dafne/frontend-ui/components/skeleton";
-import { findNavItem } from "@/lib/navigation";
+import { findNavPath } from "@dafne/frontend-ui/lib/nav-items";
+import { NAV_SECTIONS } from "@/lib/navigation";
 
 /*
  * Breadcrumb of the current page, every level:
  *
  *   CRM › Customers › Acme › Edit
  *
- * The section and the page come from the navigation. The rest are the URL's
+ * The section, group and page come from the navigation. The rest are the URL's
  * segments: a fixed one is named after itself ("new" → "New"), and an id
  * shows what its page puts in <BreadcrumbLabel> (the record's name, as in
  * the page title).
@@ -100,7 +101,8 @@ export function PageBreadcrumb() {
 }
 
 interface Level {
-  href: string;
+  /** undefined: a group of pages, shown as text. */
+  href: string | undefined;
   /** undefined: an id whose page hasn't named it yet. */
   label: string | undefined;
 }
@@ -124,10 +126,11 @@ function ActiveBreadcrumb() {
   const pathname = usePathname();
   const params = useParams();
   const { labels } = useContext(LabelsContext);
-  const active = findNavItem(pathname);
+  const nav = findNavPath(NAV_SECTIONS, pathname);
+  const page = nav.at(-1);
   const t = useTranslations("nav");
   const segmentLabel = useSegmentLabel();
-  if (!active) {
+  if (!page?.url) {
     return null;
   }
 
@@ -136,18 +139,20 @@ function ActiveBreadcrumb() {
       .flat()
       .map((value) => encodeURIComponent(decodeURIComponent(String(value)))),
   );
-  const levels: Level[] = [];
-  if (active.section.href !== active.item.href || active.section.title !== active.item.title) {
-    levels.push({ href: active.section.href, label: t(active.section.title) });
-  }
-  levels.push({ href: active.item.href, label: t(active.item.title) });
+  // A level that only repeats the next one (same url and label) is left out.
+  const levels: Level[] = nav
+    .filter((node, i) => {
+      const next = nav[i + 1];
+      return !next || node.url !== next.url || node.label !== next.label;
+    })
+    .map((node) => ({ href: node.url, label: t(node.label) }));
 
   // Segments after the page, e.g. "/customers" + "/abc" + "/edit".
   const rest = pathname
-    .slice(active.item.href === "/" ? 1 : active.item.href.length)
+    .slice(page.url === "/" ? 1 : page.url.length)
     .split("/")
     .filter(Boolean);
-  let href = active.item.href === "/" ? "" : active.item.href;
+  let href = page.url === "/" ? "" : page.url;
   for (const segment of rest) {
     href += `/${segment}`;
     levels.push({
@@ -170,6 +175,8 @@ function ActiveBreadcrumb() {
               <BreadcrumbItem className={hidden}>
                 {last ? (
                   <BreadcrumbPage>{label}</BreadcrumbPage>
+                ) : level.href === undefined ? (
+                  <span>{label}</span>
                 ) : (
                   <BreadcrumbLink render={<Link href={level.href} />}>
                     {label}

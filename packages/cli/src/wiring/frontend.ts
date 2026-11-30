@@ -118,19 +118,19 @@ export function wireNav(changes: Changes, app: string, entry: NavEntry) {
       const linked = sections().some((section) =>
         section
           .getDescendantsOfKind(SyntaxKind.ObjectLiteralExpression)
-          .some((item) => stringProperty(item, 'href') === entry.href && item !== section),
+          .some((item) => stringProperty(item, 'url') === entry.href && item !== section),
       );
       if (linked) {
         return;
       }
 
       ensureNamedImport(file, 'lucide-react', entry.icon);
-      const item = `{ title: ${JSON.stringify(titleKey)}, href: ${JSON.stringify(entry.href)}, icon: ${entry.icon} }`;
+      const item = `{ label: ${JSON.stringify(titleKey)}, url: ${JSON.stringify(entry.href)}, icon: ${entry.icon} }`;
 
-      const section = sections().find((s) => stringProperty(s, 'title') === sectionKey);
+      const section = sections().find((s) => stringProperty(s, 'label') === sectionKey);
       if (section) {
         const items = section
-          .getPropertyOrThrow('items')
+          .getPropertyOrThrow('children')
           .asKindOrThrow(SyntaxKind.PropertyAssignment)
           .getInitializerIfKindOrThrow(SyntaxKind.ArrayLiteralExpression);
         ensureArrayElement(file, items, item);
@@ -138,13 +138,13 @@ export function wireNav(changes: Changes, app: string, entry: NavEntry) {
       }
 
       const lines = [
-        `title: ${JSON.stringify(sectionKey)}`,
-        `href: ${JSON.stringify(entry.href)}`,
+        `label: ${JSON.stringify(sectionKey)}`,
+        `url: ${JSON.stringify(entry.href)}`,
         ...(entry.adminOnly ? ['adminOnly: true'] : []),
-        `items: [${item}]`,
+        `children: [${item}]`,
       ];
       const list = sections();
-      const before = list.findIndex((s) => ['admin', 'account'].includes(stringProperty(s, 'title') ?? ''));
+      const before = list.findIndex((s) => ['admin', 'account'].includes(stringProperty(s, 'label') ?? ''));
       const index = before === -1 ? sectionsArray().getElements().length : before;
       // Prettier (the frontend's formatter) lays it out afterwards.
       insertArrayElement(file, sectionsArray(), index, `{ ${lines.join(', ')} }`);

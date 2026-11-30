@@ -473,7 +473,7 @@ describe('frontend-resource', () => {
       ]),
     );
     expect(read(`${PAGES}/invoices-table.tsx`)).toContain('ReceiptIcon');
-    expect(read('apps/sales-web/lib/navigation.ts')).toContain('{ title: "invoices", href: "/invoices", icon: ReceiptIcon }');
+    expect(read('apps/sales-web/lib/navigation.ts')).toContain('{ label: "invoices", url: "/invoices", icon: ReceiptIcon }');
     const en = JSON.parse(read('apps/sales-web/messages/en.json'));
     expect(en.invoices.title).toBe('Invoices');
     expect(en.nav.invoices).toBe('Invoices');
@@ -959,8 +959,8 @@ describe('frontend parts', () => {
     await generate(frontendNavGenerator, { name: 'invoice', section: 'Billing' });
     await generate(frontendNavGenerator, { name: 'invoice', section: 'Billing' });
     const nav = read('apps/sales-web/lib/navigation.ts');
-    expect(nav.match(/href: "\/invoices"/g)).toHaveLength(2); // the section's and the link's
-    expect(nav).toContain('title: "billing"');
+    expect(nav.match(/url: "\/invoices"/g)).toHaveLength(2); // the section's and the link's
+    expect(nav).toContain('label: "billing"');
     expect(JSON.parse(read('apps/sales-web/messages/en.json')).nav.billing).toBe('Billing');
   });
 });
@@ -992,7 +992,7 @@ describe('frontend-app', () => {
     await generate(frontendResourceGenerator, { name: 'invoice', app: 'billing-web' });
     await generate(frontendLibGenerator, { name: 'charts', app: 'billing-web' });
     expect(read('apps/billing-web/app/[locale]/(app)/invoices/page.tsx')).toContain('InvoicesPage');
-    expect(read('apps/billing-web/lib/navigation.ts')).toContain('href: "/invoices"');
+    expect(read('apps/billing-web/lib/navigation.ts')).toContain('url: "/invoices"');
     expect(JSON.parse(read('apps/billing-web/messages/it.json')).invoices.title).toBe('Invoices');
     expect(read('apps/billing-web/next.config.ts')).toContain('"@dafne/frontend-charts"');
     expect(read('apps/billing-web/package.json')).toContain('"@dafne/frontend-charts": "workspace:*"');
