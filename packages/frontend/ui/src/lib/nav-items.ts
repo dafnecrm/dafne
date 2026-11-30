@@ -3,17 +3,25 @@ import type { ComponentType } from "react";
 /** An icon component (e.g. from lucide-react). */
 export type NavIcon = ComponentType<{ className?: string }>;
 
-/** A page: always has a url. */
-export interface NavLeaf {
-  label: string;
+/*
+ * The tree's types take two optional parameters, so an app can keep its
+ * navigation as data with these same types:
+ * - `L`, the label: a message key instead of the text, translated where
+ *   it's shown;
+ * - `M`, fields of the app's own on every node (e.g. who may see it).
+ */
+
+interface LeafFields<L extends string> {
+  label: L;
   url: string;
   icon?: NavIcon;
   children?: never;
 }
 
-/** A collapsible group; its url, if any, makes the label a link. */
-export interface NavGroup<Child> {
-  label: string;
+// An interface, not an object type: the tree's types refer to themselves
+// through it.
+interface GroupFields<Child, L extends string> {
+  label: L;
   url?: string;
   icon?: NavIcon;
   /** Open on first render (default true). Always opens on the active page. */
@@ -21,15 +29,29 @@ export interface NavGroup<Child> {
   children: Child[];
 }
 
-type Level3 = NavLeaf;
-type Level2 = NavLeaf | NavGroup<Level3>;
+/** A page: always has a url. */
+export type NavLeaf<L extends string = string, M = unknown> = M & LeafFields<L>;
+
+/** A collapsible group; its url, if any, makes the label a link. */
+export type NavGroup<Child, L extends string = string, M = unknown> = M &
+  GroupFields<Child, L>;
+
+type Level3<L extends string, M> = NavLeaf<L, M>;
+type Level2<L extends string, M> = NavLeaf<L, M> | NavGroup<Level3<L, M>, L, M>;
 /** A sidebar item: at most 3 levels (group → group → leaf). */
-export type NavItem = NavLeaf | NavGroup<Level2>;
+export type NavItem<L extends string = string, M = unknown> =
+  | NavLeaf<L, M>
+  | NavGroup<Level2<L, M>, L, M>;
 
 /** Any node of the tree, whatever its level. */
-export type NavNode = NavLeaf | NavGroup<NavNode>;
+export type NavNode<L extends string = string, M = unknown> =
+  | NavLeaf<L, M>
+  | (M & GroupFields<NavNode<L, M>, L>);
 
-export function isNavGroup(item: NavNode): item is NavGroup<NavNode> {
+/** Whether a node is a group; narrows it, keeping its label and fields. */
+export function isNavGroup<N extends NavNode<string, unknown>>(
+  item: N,
+): item is Extract<N, { children: unknown[] }> {
   return Array.isArray(item.children);
 }
 
@@ -70,6 +92,33 @@ export function findActiveUrl(
     }
   }
   return best;
+}
+
+/**
+ * The nodes from the top level down to the active item for a path (see
+ * `findActiveUrl`), e.g. for a breadcrumb: [Settings, Access, Users]. When
+ * a group and a page inside it share the url, the path goes down to the
+ * page. Empty when nothing matches.
+ */
+export function findNavPath<L extends string, M>(
+  items: readonly NavNode<L, M>[],
+  pathname: string | null | undefined,
+): NavNode<L, M>[] {
+  const url = findActiveUrl(items, pathname);
+  const walk = (nodes: readonly NavNode<L, M>[]): NavNode<L, M>[] | undefined => {
+    for (const node of nodes) {
+      const children: readonly NavNode<L, M>[] | undefined = node.children;
+      const below = children && walk(children);
+      if (below) {
+        return [node, ...below];
+      }
+      if (node.url === url) {
+        return [node];
+      }
+    }
+    return undefined;
+  };
+  return (url && walk(items)) || [];
 }
 
 /** Whether a group's descendants (not the group itself) include the url. */

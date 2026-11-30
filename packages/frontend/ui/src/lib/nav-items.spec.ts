@@ -1,6 +1,7 @@
 import {
   containsUrl,
   findActiveUrl,
+  findNavPath,
   isNavGroup,
   type NavGroup,
   type NavItem,
@@ -78,5 +79,52 @@ describe("isNavGroup", () => {
   it("tells groups from leaves", () => {
     expect(isNavGroup(admin)).toBe(true);
     expect(isNavGroup({ label: "Home", url: "/" })).toBe(false);
+  });
+});
+
+describe("findNavPath", () => {
+  it("goes from the top level down to the active page", () => {
+    expect(findNavPath(items, "/admin/settings/mail/1").map((n) => n.label)).toEqual([
+      "Admin",
+      "Settings",
+      "Mail",
+    ]);
+    expect(findNavPath(items, "/customers").map((n) => n.label)).toEqual([
+      "Sales",
+      "Customers",
+    ]);
+  });
+
+  it("stops at a group when it is the most specific match", () => {
+    expect(findNavPath(items, "/admin/other").map((n) => n.label)).toEqual(["Admin"]);
+  });
+
+  it("goes down to a page sharing its group's url", () => {
+    const shared: NavItem[] = [
+      { label: "Products", url: "/products", children: [{ label: "List", url: "/products" }] },
+    ];
+    expect(findNavPath(shared, "/products/1").map((n) => n.label)).toEqual(["Products", "List"]);
+  });
+
+  it("is empty when nothing matches", () => {
+    expect(findNavPath(items, "/unknown")).toEqual([]);
+    expect(findNavPath(items, null)).toEqual([]);
+  });
+});
+
+describe("app labels and fields", () => {
+  it("keeps the label type and the app's fields on every node", () => {
+    type Key = "home" | "admin" | "users";
+    const nav: NavItem<Key, { adminOnly?: boolean }>[] = [
+      { label: "home", url: "/" },
+      { label: "admin", adminOnly: true, children: [{ label: "users", url: "/users" }] },
+    ];
+    const [section, page] = findNavPath(nav, "/users/1");
+    const label: Key | undefined = page?.label;
+    expect(label).toBe("users");
+    expect(section?.adminOnly).toBe(true);
+    // @ts-expect-error not a key
+    const wrong: NavItem<Key> = { label: "other", url: "/" };
+    expect(wrong.url).toBe("/");
   });
 });

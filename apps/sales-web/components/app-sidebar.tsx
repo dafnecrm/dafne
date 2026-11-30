@@ -10,13 +10,14 @@ import {
   NavSidebarItems,
   type NavItem,
 } from "@dafne/frontend-ui/components/nav-sidebar";
+import { isNavGroup, type NavNode } from "@dafne/frontend-ui/lib/nav-items";
 import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
   useSidebar,
 } from "@dafne/frontend-ui/components/sidebar";
-import { isNavGroup, NAV_SECTIONS } from "@/lib/navigation";
+import { NAV_SECTIONS, type NavTitle, type NavVisibility } from "@/lib/navigation";
 import { useIsMobile } from "@dafne/frontend-ui/hooks/use-mobile";
 
 /**
@@ -107,25 +108,22 @@ function Sections({
   pathname: string | null;
 }) {
   const t = useTranslations("nav");
-  const visible = (entry: { superAdminOnly?: boolean }) => !entry.superAdminOnly || superAdmin;
-  const items: NavItem[] = NAV_SECTIONS.filter(
+  const visible = (node: NavVisibility) => !node.superAdminOnly || superAdmin;
+  // A visible node, translated, without the app's fields. Section titles
+  // (the top level) don't link anywhere.
+  const translate = (node: NavNode<NavTitle, NavVisibility>, top = false): NavNode =>
+    isNavGroup(node)
+      ? {
+          label: t(node.label),
+          url: top ? undefined : node.url,
+          icon: node.icon,
+          defaultOpen: node.defaultOpen,
+          children: node.children.filter(visible).map((child) => translate(child)),
+        }
+      : { label: t(node.label), url: node.url, icon: node.icon };
+  // Same depth as NAV_SECTIONS (a NavItem[]): at most 3 levels.
+  const items = NAV_SECTIONS.filter(
     (section) => !section.hidden && !!section.adminOnly === admin && visible(section),
-  ).map((section) => ({
-    label: t(section.title),
-    icon: section.icon,
-    children: section.items.filter(visible).map((entry) =>
-      isNavGroup(entry)
-        ? {
-            label: t(entry.title),
-            icon: entry.icon,
-            children: entry.items.filter(visible).map((item) => ({
-              label: t(item.title),
-              url: item.href,
-              icon: item.icon,
-            })),
-          }
-        : { label: t(entry.title), url: entry.href, icon: entry.icon },
-    ),
-  }));
+  ).map((section) => translate(section, true)) as NavItem[];
   return <NavSidebarItems items={items} pathname={pathname} />;
 }

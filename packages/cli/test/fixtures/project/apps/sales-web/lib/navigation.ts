@@ -1,67 +1,39 @@
 import type { Messages } from "next-intl";
-import {
-  ContactIcon,
-  HouseIcon,
-  UserIcon,
-  UsersIcon,
-  type LucideIcon,
-} from "lucide-react";
+import type { NavItem } from "@dafne/frontend-ui/lib/nav-items";
+import { ContactIcon, HouseIcon, UserIcon, UsersIcon } from "lucide-react";
 
-/** A title: a key of the `nav` messages, translated where it's shown. */
+/** A label: a key of the `nav` messages, translated where it's shown. */
 export type NavTitle = keyof Messages["nav"];
 
-export interface NavItem {
-  title: NavTitle;
-  href: string;
-  /** Shown when the sidebar is minimized to a rail. */
-  icon: LucideIcon;
-}
-
-export interface NavSection {
-  title: NavTitle;
-  /** Where the section title links to (usually its first page). */
-  href: string;
-  items: NavItem[];
+/** Who sees a section. */
+export interface NavVisibility {
   /** Only shown to users with the `admin` role. */
   adminOnly?: boolean;
+  /** Not in the sidebar, only in the breadcrumb. */
+  hidden?: boolean;
 }
 
 /** Sidebar navigation: sections with their pages. */
-export const NAV_SECTIONS: NavSection[] = [
+export const NAV_SECTIONS: NavItem<NavTitle, NavVisibility>[] = [
   {
-    title: "home",
-    href: "/",
-    items: [{ title: "dashboard", href: "/", icon: HouseIcon }],
+    label: "home",
+    url: "/",
+    children: [{ label: "dashboard", url: "/", icon: HouseIcon }],
   },
   {
-    title: "crm",
-    href: "/customers",
-    items: [{ title: "customers", href: "/customers", icon: ContactIcon }],
+    label: "crm",
+    url: "/customers",
+    children: [{ label: "customers", url: "/customers", icon: ContactIcon }],
   },
   {
-    title: "admin",
-    href: "/users",
+    label: "admin",
+    url: "/users",
     adminOnly: true,
-    items: [{ title: "users", href: "/users", icon: UsersIcon }],
+    children: [{ label: "users", url: "/users", icon: UsersIcon }],
   },
   {
-    title: "account",
-    href: "/account",
-    items: [{ title: "account", href: "/account", icon: UserIcon }],
+    label: "account",
+    url: "/account",
+    children: [{ label: "account", url: "/account", icon: UserIcon }],
   },
 ];
-
-/** The section and page for a path ("/account/x" matches "/account"). */
-export function findNavItem(pathname: string) {
-  for (const section of NAV_SECTIONS) {
-    const item = section.items.find((item) =>
-      item.href === "/"
-        ? pathname === "/"
-        : pathname === item.href || pathname.startsWith(`${item.href}/`),
-    );
-    if (item) {
-      return { section, item };
-    }
-  }
-  return undefined;
-}

@@ -17,7 +17,11 @@ Next (`transpilePackages`).
   from this folder (see `docs/nx.md`, "Packages that ship sources").
 - `components/nav-sidebar`: the app sidebar from data (`NavItem`, in
   `lib/nav-items`: label, optional icon, url required on leaves; at most
-  3 levels, enforced by the type). Every group collapses; with `rail` it
+  3 levels, enforced by the type). The types take the label's type and
+  the app's own fields (`NavItem<NavTitle, NavVisibility>`), so an app's
+  `lib/navigation.ts` is a `NavItem[]` of message keys, translated where
+  it's shown; `findNavPath` gives the nodes down to the active page (the
+  breadcrumb). Every group collapses; with `rail` it
   minimizes to icons: top-level groups stay (collapsible), the groups
   inside them don't (their pages are listed directly). No `next` here: the app passes
   `linkComponent` (Next's `Link`) and the `pathname`.

@@ -1,4 +1,5 @@
 import type { MessageKeys, Messages, NestedKeyOf } from "next-intl";
+import type { NavItem } from "@dafne/frontend-ui/lib/nav-items";
 import {
   CalendarClockIcon,
   ContactIcon,
@@ -12,7 +13,6 @@ import {
   RulerIcon,
   ArrowRightLeftIcon,
   FileTextIcon,
-  type LucideIcon,
   ListClockIcon,
   GroceriesIcon,
   PackageIcon,
@@ -27,153 +27,99 @@ import {
 } from "lucide-react";
 
 /**
- * A title: a key of the `nav` messages, translated where it's shown.
+ * A label: a key of the `nav` messages, translated where it's shown.
  * Nested messages use dotted paths (`customers.list`).
  */
 export type NavTitle = MessageKeys<Messages["nav"], NestedKeyOf<Messages["nav"]>>;
 
-export interface NavItem {
-  title: NavTitle;
-  href: string;
-  /** Shown when the sidebar is minimized to a rail. */
-  icon: LucideIcon;
-  /** Only shown to super-admins (e.g. the AI assistant's settings). */
-  superAdminOnly?: boolean;
-}
-
-/** A group of pages inside a section (the sidebar's third level). */
-export interface NavGroup {
-  title: NavTitle;
-  /** Shown for the group when the sidebar is minimized to a rail. */
-  icon?: LucideIcon;
-  items: NavItem[];
-  /** Only shown to super-admins (e.g. the AI assistant's settings). */
-  superAdminOnly?: boolean;
-}
-
-export interface NavSection {
-  title: NavTitle;
-  /** Where the section title links to (usually its first page). */
-  href: string;
-  items: (NavItem | NavGroup)[];
-  /** Shown for the section when the sidebar is minimized to a rail. */
-  icon?: LucideIcon;
-  /** Only shown to users with the `admin` role. */
+/** Who sees a section, group or page. */
+export interface NavVisibility {
+  /** Only shown to users with the `admin` role (sections). */
   adminOnly?: boolean;
-  /** Only shown to super-admins. */
+  /** Only shown to super-admins (e.g. the AI assistant's settings). */
   superAdminOnly?: boolean;
-  /** Only used to show breadcrumb. */
+  /** Not in the sidebar, only in the breadcrumb (sections). */
   hidden?: boolean;
-
-  defaultOpen?: boolean;
 }
 
-/** Sidebar navigation: sections with their pages. */
-export const NAV_SECTIONS: NavSection[] = [
+/**
+ * Sidebar navigation: sections with their pages, at most 3 levels
+ * (section → group → page). A section's url is where its breadcrumb
+ * level links to; the sidebar doesn't show it.
+ */
+export const NAV_SECTIONS: NavItem<NavTitle, NavVisibility>[] = [
   {
-    title: "home",
-    href: "/",
+    label: "home",
+    url: "/",
     icon: HouseIcon,
-    items: [{ title: "dashboard", href: "/", icon: LayoutDashboardIcon }]
+    children: [{ label: "dashboard", url: "/", icon: LayoutDashboardIcon }]
   },
   {
-    title: "sales",
-    href: "#",
+    label: "sales",
     icon: BriefcaseBusinessIcon,
-    items: [
-      { title: "customers", href: "/customers", icon: ContactIcon },
-      { title: "activities", href: "/activities", icon: ListClockIcon },
-      { title: "quotations", href: "/quotations", icon: BoxDashedIcon },
-      { title: "salesOrders", href: "/sales-orders", icon: PackageIcon },
-      { title: "invoices", href: "/invoices", icon: ReceiptIcon }
+    children: [
+      { label: "customers", url: "/customers", icon: ContactIcon },
+      { label: "activities", url: "/activities", icon: ListClockIcon },
+      { label: "quotations", url: "/quotations", icon: BoxDashedIcon },
+      { label: "salesOrders", url: "/sales-orders", icon: PackageIcon },
+      { label: "invoices", url: "/invoices", icon: ReceiptIcon }
     ]
   },
   {
-    title: "products",
-    href: "/products",
+    label: "products",
+    url: "/products",
     icon: GroceriesIcon,
-    items: [
-      { title: "products", href: "/products", icon: GroceriesIcon },
-      { title: "uoms", href: "/uoms", icon: RulerIcon },
-      { title: "uomConversions", href: "/uom-conversions", icon: ArrowRightLeftIcon }
+    defaultOpen: false,
+    children: [
+      { label: "products", url: "/products", icon: GroceriesIcon },
+      { label: "uoms", url: "/uoms", icon: RulerIcon },
+      { label: "uomConversions", url: "/uom-conversions", icon: ArrowRightLeftIcon }
     ]
   },
   {
-    title: "account",
-    href: "/account",
-    // Most specific first: "/account/password" also matches "/account".
-    items: [
-      { title: "changePassword", href: "/account/password", icon: KeyRoundIcon },
-      { title: "account", href: "/account", icon: UserIcon }
+    label: "account",
+    url: "/account",
+    children: [
+      { label: "changePassword", url: "/account/password", icon: KeyRoundIcon },
+      { label: "account", url: "/account", icon: UserIcon }
     ],
     hidden: true
   },
   // Admin
   {
-    title: "settings",
-    href: ".",
+    label: "settings",
     icon: SettingsIcon,
     adminOnly: true,
     defaultOpen: false,
-    items: [
+    children: [
       {
-        title: "sales",
+        label: "sales",
         icon: BriefcaseBusinessIcon,
-        items: [
-          { title: "salesOrderTypes", href: "/admin/sales-order-types", icon: BoxesLinkedIcon },
-          { title: "paymentTerms", href: "/payment-terms", icon: CalendarClockIcon }
+        children: [
+          { label: "salesOrderTypes", url: "/admin/sales-order-types", icon: BoxesLinkedIcon },
+          { label: "paymentTerms", url: "/payment-terms", icon: CalendarClockIcon }
         ]
       },
       {
-        title: "access",
+        label: "access",
         icon: KeyRoundIcon,
-        items: [
-          { title: "users", href: "/admin/users", icon: UsersIcon },
-          { title: "userGroups", href: "/admin/user-groups", icon: UsersRoundIcon }
+        children: [
+          { label: "users", url: "/admin/users", icon: UsersIcon },
+          { label: "userGroups", url: "/admin/user-groups", icon: UsersRoundIcon }
         ]
       },
       {
-        title: "assistant",
+        label: "assistant",
         icon: SparklesIcon,
         superAdminOnly: true,
-        items: [
-          { title: "assistantAgents", href: "/admin/assistant-agents", icon: BotIcon },
-          { title: "assistantModels", href: "/admin/assistant-models", icon: CpuIcon },
-          { title: "assistantProviders", href: "/admin/assistant-providers", icon: ServerIcon }
+        children: [
+          { label: "assistantAgents", url: "/admin/assistant-agents", icon: BotIcon },
+          { label: "assistantModels", url: "/admin/assistant-models", icon: CpuIcon },
+          { label: "assistantProviders", url: "/admin/assistant-providers", icon: ServerIcon }
         ]
       },
-      { title: "documentTemplates", href: "/document-templates", icon: FileTextIcon },
-      { title: "tasks", href: "/admin/tasks", icon: CalendarClockIcon }
+      { label: "documentTemplates", url: "/document-templates", icon: FileTextIcon },
+      { label: "tasks", url: "/admin/tasks", icon: CalendarClockIcon }
     ]
   }
 ];
-
-export function isNavGroup(item: NavItem | NavGroup): item is NavGroup {
-  return "items" in item;
-}
-
-function matches(item: NavItem, pathname: string) {
-  return item.href === "/" ? pathname === "/" : pathname === item.href || pathname.startsWith(`${item.href}/`);
-}
-
-/**
- * The section, group (if the page is in one) and page for a path
- * ("/account/x" matches "/account").
- */
-export function findNavItem(pathname: string): { section: NavSection; group?: NavGroup; item: NavItem } | undefined {
-  for (const section of NAV_SECTIONS) {
-    for (const entry of section.items) {
-      if (!isNavGroup(entry)) {
-        if (matches(entry, pathname)) {
-          return { section, item: entry };
-        }
-        continue;
-      }
-      const item = entry.items.find((page) => matches(page, pathname));
-      if (item) {
-        return { section, group: entry, item };
-      }
-    }
-  }
-  return undefined;
-}
