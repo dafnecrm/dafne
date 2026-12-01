@@ -15,6 +15,7 @@
     "test": "vitest run --passWithNoTests"
   },
   "dependencies": {
+    "@dafne/contracts": "workspace:*",
     "@dafne/frontend-ui": "workspace:*",
     "@tanstack/react-form-nextjs": "catalog:",
     "cn": "catalog:",

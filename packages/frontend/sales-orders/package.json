@@ -34,6 +34,7 @@
     "@dafne/frontend-data-table": "workspace:*",
     "@dafne/frontend-documents": "workspace:*",
     "@dafne/frontend-forms": "workspace:*",
+    "@dafne/frontend-payment-terms": "workspace:*",
     "@dafne/frontend-permissions": "workspace:*",
     "@dafne/frontend-products": "workspace:*",
     "@dafne/frontend-ui": "workspace:*",

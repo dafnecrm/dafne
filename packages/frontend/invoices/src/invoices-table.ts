@@ -60,6 +60,7 @@ export function defineInvoicesTable({
       "id",
       "status",
       "dueAt",
+      "notes",
       "createdAt",
       "updatedAt",
     ] satisfies InvoiceSortField[],
@@ -82,6 +83,10 @@ export function defineInvoicesTable({
         field: "status" satisfies InvoiceFilterField,
         label: "invoices.fields.status" satisfies InvoicesMessageKey,
         options: INVOICE_STATUS_OPTIONS,
+      },
+      {
+        field: "notes" satisfies InvoiceFilterField,
+        label: "invoices.fields.notes" satisfies InvoicesMessageKey,
       },
     ],
   });

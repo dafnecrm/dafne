@@ -18,6 +18,7 @@ import { invoicesTable } from "@/lib/invoices-table";
 import { customersTable } from "@/lib/customers-table";
 import { salesOrdersTable } from "@/lib/sales-orders-table";
 import { loadInvoice } from "./load-invoice";
+import { listTemplatesFor } from "@dafne/frontend-documents/server";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations();
@@ -38,8 +39,11 @@ export default function InvoicePage({
 async function InvoiceProfile({
   params,
 }: Pick<PageProps<"/[locale]/invoices/[id]">, "params">) {
-  const invoice = await loadInvoice((await params).id);
-  const t = await getTranslations();
+  const [invoice, pdfTemplates, t] = await Promise.all([
+    loadInvoice((await params).id),
+    listTemplatesFor("invoice"),
+    getTranslations(),
+  ])
 
   return (
     <PageContent>
@@ -59,7 +63,11 @@ async function InvoiceProfile({
           {`${t("invoices.singular")} ${invoice.id}`}
         </PageContentTitle>
         <PageContentAction className="flex flex-wrap justify-end gap-2">
-          <InvoiceDetailActions invoice={invoice} path={invoicesTable.path} />
+          <InvoiceDetailActions
+            invoice={invoice}
+            path={invoicesTable.path}
+            pdfTemplates={pdfTemplates}
+          />
         </PageContentAction>
       </PageContentHeader>
       <PageContentBody>

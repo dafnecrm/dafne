@@ -6,7 +6,12 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Button } from "@dafne/frontend-ui/components/button";
 import { FieldGroup } from "@dafne/frontend-ui/components/field";
-import { setServerError, useAppForm } from "@dafne/frontend-forms/client";
+import {
+  setServerError,
+  TranslationFields,
+  useAppForm,
+  useLanguageName,
+} from "@dafne/frontend-forms/client";
 import { useResetOnLeave } from "@dafne/frontend-forms/client";
 import { saveProduct } from "../actions.ts";
 import { productFormOpts, productSchema } from "../schema.ts";
@@ -34,6 +39,7 @@ export function ProductForm({
   path: string;
 }) {
   const t = useTranslations();
+  const languageName = useLanguageName();
   const unitOptions = units.map((unit) => ({
     value: unit.id,
     label: `${unit.id} · ${unit.name}`,
@@ -139,6 +145,18 @@ export function ProductForm({
                 />
               )}
             </form.AppField>
+          </DetailSection>
+
+          <DetailSection title={t("common.translations.title")} groupClassName="flex flex-col gap-6">
+            <p className="text-muted-foreground text-sm">
+              {t("common.translations.hint", { language: languageName() })}
+            </p>
+            <TranslationFields
+              fields={[
+                { key: "name", label: t("products.fields.name") },
+                { key: "description", label: t("products.fields.description"), input: "editor" },
+              ]}
+            />
           </DetailSection>
 
           {/* Not mode="array" (see the sales order's items): the rows follow every value. */}

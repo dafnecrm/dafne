@@ -8,7 +8,10 @@ import {
   ContactIcon,
   BoxesLinkedIcon,
   TagIcon,
-  EuroIcon, BoxDashedIcon
+  EuroIcon,
+  BoxDashedIcon,
+  CalendarIcon,
+  HashIcon,
 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { Detail, DetailSection } from "@dafne/frontend-ui/components/detail";
@@ -40,8 +43,8 @@ export function SalesOrderDetails({
   quotationsPath?: string;
 }) {
   const t = useTranslations();
-  const locale = useLocale()
-  
+  const locale = useLocale();
+
   return (
     <>
       <DetailSection
@@ -63,10 +66,13 @@ export function SalesOrderDetails({
           <SalesOrderStatusBadge status={salesOrder.status} />
         </Detail>
         <Detail icon={EuroIcon} label={t("salesOrders.totalPrice")}>
-          {formatCurrency(salesOrder.items.reduce((total, item) => {
-            total += item.price;
-            return total;
-          }, 0), locale)}
+          {formatCurrency(
+            salesOrder.items.reduce((total, item) => {
+              total += item.price;
+              return total;
+            }, 0),
+            locale,
+          )}
         </Detail>
         {salesOrder.quotationId != null && (
           <Detail icon={BoxDashedIcon} label={t("quotations.singular")}>
@@ -90,6 +96,16 @@ export function SalesOrderDetails({
           ) : (
             "—"
           )}
+        </Detail>
+        <Detail icon={CalendarIcon} label={t("salesOrders.fields.completedAt")}>
+          {salesOrder.completedAt ? (
+            <LocalDate value={salesOrder.completedAt} format="longDate" />
+          ) : (
+            "—"
+          )}
+        </Detail>
+        <Detail icon={HashIcon} label={t("salesOrders.fields.itemsCount")}>
+          {salesOrder.items.length}
         </Detail>
       </DetailSection>
       <DetailSection title={t("salesOrders.sections.items")}>

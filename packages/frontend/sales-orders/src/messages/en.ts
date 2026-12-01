@@ -40,7 +40,8 @@ export const en = {
     notes: "Notes",
     status: 'Status',
     type: "Type",
-    typeId: 'Type id'
+    typeId: 'Type id',
+    completedAt: 'Completed at'
   },
   items: {
     add: "Add",

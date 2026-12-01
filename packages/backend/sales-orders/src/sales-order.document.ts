@@ -1,4 +1,5 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
+import { currentLocale, withLocale } from '@dafne/backend-common';
 import { CustomersService } from '@dafne/backend-customers';
 import {
   DocumentSourceFor,
@@ -127,12 +128,19 @@ export class SalesOrderDocumentSource implements DocumentSource<SalesOrderDocume
   ) {}
 
   /** Every user of the app can read quotations: only a missing one is refused (404). */
-  async load(id: string, _context: DocumentContext): Promise<DocumentData<SalesOrderDocumentData>> {
+  async load(id: string, context: DocumentContext): Promise<DocumentData<SalesOrderDocumentData>> {
     if (!/^\d{1,9}$/.test(id)) {
       throw new NotFoundException(msg('salesOrders.notFound'));
     }
-    const salesOrder = await this.salesOrders.get(Number(id));
-    const customer = await this.customers.get(salesOrder.customerId);
+    const found = await this.salesOrders.get(Number(id));
+    const customer = await this.customers.get(found.customerId);
+    // Its labels (products, units…) in the document's language: read again
+    // in it when it isn't the request's.
+    const language = customer.language ?? context.locale;
+    const salesOrder =
+      language === currentLocale()
+        ? found
+        : await withLocale(language, () => this.salesOrders.get(found.id));
     return {
       data: salesOrderDocumentData(salesOrder, customer),
       fileName: `sales-order-${salesOrder.id}`,

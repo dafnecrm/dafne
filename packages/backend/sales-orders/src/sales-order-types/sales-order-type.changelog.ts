@@ -10,5 +10,10 @@ export const SALES_ORDER_TYPES_RESOURCE = 'sales-order-types';
  */
 export const SALES_ORDER_TYPE_CHANGELOG: ChangelogOptions<SalesOrderTypeDetail> =
   {
-    fields: ['id', 'description', 'active'],
+    fields: ['id', 'description', 'active', 'translations'],
+  map: {
+    // By language, so the order they come in doesn't count as a change.
+    translations: (translations) =>
+      Object.fromEntries(translations.map(({ language, description }) => [language, description])),
+  },
   };

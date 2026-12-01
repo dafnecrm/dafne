@@ -17,6 +17,7 @@ describe("uomBodySchema", () => {
       name: "Name",
       kind: "weight",
       description: null,
+      translations: [],
     });
   });
 

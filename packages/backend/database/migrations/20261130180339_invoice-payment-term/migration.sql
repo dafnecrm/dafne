@@ -1,0 +1,2 @@
+ALTER TABLE "sales"."invoice" ADD COLUMN "payment_term_id" varchar(5);--> statement-breakpoint
+ALTER TABLE "sales"."invoice" ADD CONSTRAINT "invoice_payment_term_id_payment_term_id_fkey" FOREIGN KEY ("payment_term_id") REFERENCES "sales"."payment_term"("id") ON DELETE RESTRICT;

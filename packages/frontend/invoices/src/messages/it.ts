@@ -31,6 +31,8 @@ export const it: InvoicesMessages = {
     salesOrder: "Ordine di vendita",
     status: "Status",
     dueAt: "Due at",
+    notes: "Notes",
+    paymentTermId: "Payment term id",
   },
   status: {
     draft: "Draft",

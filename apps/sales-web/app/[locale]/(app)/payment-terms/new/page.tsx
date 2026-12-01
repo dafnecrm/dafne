@@ -8,7 +8,8 @@ import {
   PageContentHeader,
   PageContentTitle,
 } from "@dafne/frontend-ui/components/page-content";
-import { PaymentTermForm } from "../payment-term-form";
+import { PaymentTermForm } from "@dafne/frontend-payment-terms/components/payment-term-form";
+import { paymentTermsTable } from "@/lib/payment-terms-table";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations();
@@ -26,7 +27,7 @@ export default function NewPaymentTermPage() {
         </PageContentDescription>
       </PageContentHeader>
       <PageContentBody>
-        <PaymentTermForm />
+        <PaymentTermForm path={paymentTermsTable.path} />
       </PageContentBody>
     </PageContent>
   );

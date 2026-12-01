@@ -2,6 +2,7 @@ import { z } from "zod";
 import { pageQuery, SORT_DIRECTIONS, requiredId, type Page, requiredNumber, requiredInt, optionalText } from "./common.ts";
 import { msg } from "./messages/index.ts";
 import { documentItemsSchema, type SalesOrderDetailItem, type SalesOrderTypeSummary } from "./sales-orders.ts";
+import { CustomerPaymentTerm } from "./customers.ts";
 
 /* ---------- Requests ---------- */
 
@@ -37,7 +38,9 @@ export const invoiceBodySchema = z.strictObject({
   salesOrderId: requiredId(msg("invoices.salesOrderId.required")),
   /** Born in draft: another status moves through the state machine. */
   status: z.enum(INVOICE_STATUSES, { error: msg("invoices.status.required") }).optional(),
+  paymentTermId: optionalText(z.string().max(5)),
   dueAt: z.coerce.date({ error: msg("common.date.invalid") }),
+  notes: optionalText(z.string().max(65535)),
   items: documentItemsSchema,
 });
 
@@ -47,7 +50,7 @@ export type InvoiceBodyInput = z.input<typeof invoiceBodySchema>;
 export type InvoiceBody = z.output<typeof invoiceBodySchema>;
 
 /** Invoice fields the list can be sorted by. */
-export const INVOICE_SORT_FIELDS = ["id", "status", "dueAt", "createdAt", "updatedAt"] as const;
+export const INVOICE_SORT_FIELDS = ["id", "status", "dueAt", 'notes', "createdAt", "updatedAt"] as const;
 export type InvoiceSortField = (typeof INVOICE_SORT_FIELDS)[number];
 
 /**
@@ -55,7 +58,7 @@ export type InvoiceSortField = (typeof INVOICE_SORT_FIELDS)[number];
  * its own. Filters combine with AND and match text the field contains
  * (the id and the keys to other records match exactly).
  */
-export const INVOICE_FILTER_FIELDS = ["id", "customerId", "salesOrderId", "status"] as const;
+export const INVOICE_FILTER_FIELDS = ["id", "customerId", "salesOrderId", "status", 'notes'] as const;
 export type InvoiceFilterField = (typeof INVOICE_FILTER_FIELDS)[number];
 
 /** Query string of GET /invoices. Deleted invoices are never listed. */
@@ -74,6 +77,7 @@ export const listInvoicesQuerySchema = z.strictObject({
     .regex(/^\s*\d{0,9}\s*$/)
     .optional(),
   status: z.enum(INVOICE_STATUSES).optional(),
+  notes: z.string().max(255).optional(),
   /** Defaults to id. */
   sortBy: z.enum(INVOICE_SORT_FIELDS).optional(),
   /** Defaults to desc. */
@@ -105,6 +109,12 @@ export interface InvoiceSalesOrder {
   type: SalesOrderTypeSummary;
 }
 
+/** Invoice payment terms */
+export interface InvoicePaymentTerm {
+  id: string;
+  days: number | null;
+}
+
 /** An invoice in GET /invoices. */
 export interface ListedInvoice {
   id: number;
@@ -112,8 +122,10 @@ export interface ListedInvoice {
   customer: InvoiceCustomer;
   salesOrderId: number;
   salesOrder: InvoiceSalesOrder;
+  paymentTerm: InvoicePaymentTerm | null;
   status: InvoiceStatus;
   dueAt: Date;
+  notes: string | null;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -138,6 +150,7 @@ export interface InvoiceDetail extends ListedInvoice {
   items: InvoiceDetailItem[];
   createdBy: InvoiceUser | null;
   updatedBy: InvoiceUser | null;
+  paymentTermId: string | null;
   /** Always null: deleted invoices aren't returned. */
   deletedAt: Date | null;
   /**

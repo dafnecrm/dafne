@@ -124,7 +124,7 @@ describe('CreateInvoiceFromSalesOrder', () => {
   afterEach(() => vi.useRealTimers());
 
   it("creates the order's invoice, with its items at its prices, due after the customer's payment term", async () => {
-    findFirst.mockResolvedValue({ customerId: 3, customer: { paymentTerm: { days: 30 } }, items });
+    findFirst.mockResolvedValue({ customerId: 3, customer: { paymentTermId: '30DF', paymentTerm: { days: 30 } }, items });
 
     await hook.run(context());
 
@@ -135,6 +135,8 @@ describe('CreateInvoiceFromSalesOrder', () => {
         customerId: 3,
         salesOrderId: 7,
         dueAt: new Date('2026-12-27T00:00:00Z'),
+        paymentTermId: '30DF',
+        notes: null,
         items: [
           { position: 1, productId: 10, quantity: 2, uomId: 'box' },
           { position: 2, productId: 11, quantity: 1, uomId: 'pc' },
@@ -146,11 +148,12 @@ describe('CreateInvoiceFromSalesOrder', () => {
   });
 
   it('makes the invoice due today when the customer has no payment term', async () => {
-    findFirst.mockResolvedValue({ customerId: 3, customer: { paymentTerm: null }, items });
+    findFirst.mockResolvedValue({ customerId: 3, customer: { paymentTermId: null, paymentTerm: null }, items });
 
     await hook.run(context());
 
     expect(invoices.create.mock.calls[0][0].dueAt).toEqual(new Date('2026-11-27T00:00:00Z'));
+    expect(invoices.create.mock.calls[0][0].paymentTermId).toBeNull();
   });
 
   it('throws 404 when the sales order is gone', async () => {

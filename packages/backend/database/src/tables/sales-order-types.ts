@@ -1,5 +1,6 @@
+import { TRANSLATION_LANGUAGES } from '@dafne/contracts';
 import { defineRelationsPart } from 'drizzle-orm';
-import { boolean, index, timestamp, varchar } from 'drizzle-orm/pg-core';
+import { boolean, index, primaryKey, text, timestamp, varchar } from 'drizzle-orm/pg-core';
 import { user } from '../auth.js';
 import { salesSchema } from './sales.js';
 
@@ -35,10 +36,38 @@ export const salesOrderType = salesSchema.table(
   (table) => [index('sales_order_type_deletedAt_idx').on(table.deletedAt)],
 );
 
+/**
+ * The sales order type's description in a language other than the default
+ * one (the type's own column). Replaced with the type; a language without a
+ * row shows the default one.
+ */
+export const salesOrderTypeTranslation = salesSchema.table(
+  'sales_order_type_translation',
+  {
+    salesOrderTypeId: varchar('sales_order_type_id', { length: 5 })
+      .notNull()
+      .references(() => salesOrderType.id, { onDelete: 'cascade' }),
+    language: text('language', { enum: TRANSLATION_LANGUAGES }).notNull(),
+    description: varchar('description', { length: 255 }).notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.salesOrderTypeId, table.language] })],
+);
+
 export const salesOrderTypeRelations = defineRelationsPart(
-  { user, salesOrderType },
+  { user, salesOrderType, salesOrderTypeTranslation },
   (r) => ({
+    salesOrderTypeTranslation: {
+      salesOrderType: r.one.salesOrderType({
+        from: r.salesOrderTypeTranslation.salesOrderTypeId,
+        to: r.salesOrderType.id,
+        optional: false,
+      }),
+    },
     salesOrderType: {
+      translations: r.many.salesOrderTypeTranslation({
+        from: r.salesOrderType.id,
+        to: r.salesOrderTypeTranslation.salesOrderTypeId,
+      }),
       createdBy: r.one.user({
         from: r.salesOrderType.createdById,
         to: r.user.id,

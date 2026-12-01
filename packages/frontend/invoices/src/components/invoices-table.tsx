@@ -91,6 +91,10 @@ function useInvoiceColumns({
           header: t("invoices.fields.dueAt"),
           cell: (info) => <LocalDate value={info.getValue()} format="date" />,
         }),
+        col.accessor("notes", {
+          header: t("invoices.fields.notes"),
+          cell: (info) => info.getValue() ?? "—",
+        }),
         col.accessor("createdAt", {
           header: t("invoices.fields.createdAt"),
           meta: { className: "text-right", mobile: "aside" },

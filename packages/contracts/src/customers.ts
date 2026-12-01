@@ -190,6 +190,12 @@ export interface CustomerAddressCountry {
   name: string;
 }
 
+/** Customer payment term */
+export interface CustomerPaymentTerm {
+  days: number | null;
+  description: string | null;
+}
+
 /** A user who created or last updated a customer; null if since removed. */
 export interface CustomerUser {
   id: string;
@@ -211,4 +217,3 @@ export interface CustomerDetail extends ListedCustomer {
   /** Always null: deleted customers aren't returned. */
   deletedAt: Date | null;
 }
-

@@ -53,6 +53,7 @@ export const documentTemplates: DocumentTemplatesMessages = {
   resources: {
     quotation: "Offerta",
     salesOrder: "Ordine di vendita",
+    invoice: "Fattura"
   },
   sections: {
     details: "Dettagli",

@@ -60,7 +60,7 @@ a workspace dependency compiled by Next (`transpilePackages`).
 
 ## Languages (next-intl)
 
-English and Italian (`i18n/routing.ts`; Italian is the default). Every
+English and Italian (`i18n/routing.ts`; English is the default). Every
 route lives under `app/[locale]/`, but the locale is never in the URL: the
 proxy (`proxy.ts`) picks it from the `NEXT_LOCALE` cookie (set by the
 language menu in `nav-user.tsx`), else `Accept-Language`, and rewrites

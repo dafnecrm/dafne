@@ -7,6 +7,7 @@ import {
   requiredInt,
   requiredNumber,
   requiredText,
+  optionalDate,
   type Page,
 } from './common.ts';
 import { msg } from './messages/index.ts';
@@ -81,7 +82,7 @@ export type SalesOrderBodyInput = z.input<typeof salesOrderBodySchema>;
 export type SalesOrderBody = z.output<typeof salesOrderBodySchema>;
 
 /** Sales order fields the list can be sorted by. */
-export const SALES_ORDER_SORT_FIELDS = ['id', 'status', 'createdAt', 'updatedAt'] as const;
+export const SALES_ORDER_SORT_FIELDS = ['id', 'status', 'completedAt', 'createdAt', 'updatedAt'] as const;
 export type SalesOrderSortField = (typeof SALES_ORDER_SORT_FIELDS)[number];
 
 export const SALES_ORDER_ITEM_SORT_FIELDS = ['position', 'createdAt', 'updatedAt'] as const;
@@ -129,6 +130,7 @@ export interface ListedSalesOrder {
   status: SalesOrderStatus;
   customerId: number;
   typeId: string;
+  completedAt: Date | null;
   customer: SalesOrderCustomer,
   type: SalesOrderTypeSummary,
   createdAt: Date;

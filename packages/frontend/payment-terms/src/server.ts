@@ -1,18 +1,17 @@
-import type * as contracts from "@dafne/contracts";
-import type { Json } from "@dafne/contracts";
 import { backendFetch } from "@dafne/frontend-api/server";
 import type { ChangesPage } from "@dafne/frontend-changelog";
 import type { TableFilters, TableSort } from "@dafne/frontend-data-table";
-import { paymentTermsTable } from "./payment-terms-table";
+import { PAYMENT_TERMS_DEFAULT_SORT } from "./payment-terms-table.ts";
+import type {
+  PaymentTermDetail,
+  PaymentTermOption,
+  PaymentTermsList,
+} from "./types.ts";
 
 /*
- * API types come from the backend's contracts (dates arrive as strings,
- * hence Json<...>), so they can't drift from what the backend returns.
+ * Reads from the backend, for server components (backendFetch forwards the
+ * browser's cookies, so it only runs on the server).
  */
-export type ListedPaymentTerm = Json<contracts.ListedPaymentTerm>;
-export type PaymentTermsList = Json<contracts.PaymentTermsList>;
-export type PaymentTermUser = Json<contracts.PaymentTermUser>;
-export type PaymentTermDetail = Json<contracts.PaymentTermDetail>;
 
 /**
  * Calls the backend's GET /payment-terms/:id. Throws a BackendError with
@@ -28,7 +27,7 @@ export async function listPaymentTerms({
   limit,
   offset,
   filters = {},
-  sort = paymentTermsTable.defaultSort,
+  sort = PAYMENT_TERMS_DEFAULT_SORT,
 }: {
   limit: number;
   offset: number;
@@ -68,12 +67,15 @@ export async function listPaymentTermChanges(
 }
 
 /**
- * The payment terms a customer can be given, for the customer form's
- * select: the active ones, plus `keep` (the customer's own) even if not.
+ * The payment terms a record can be given, for the pickers (e.g. the
+ * customer form's): the active ones, plus `keep` (the record's own) even
+ * if not.
  */
 export async function listPaymentTermOptions(
   keep?: string | null,
-): Promise<{ id: string; description: string }[]> {
+): Promise<PaymentTermOption[]> {
   const { items } = await listPaymentTerms({ limit: 100, offset: 0 });
-  return items.filter((term) => term.active !== false || term.id === keep);
+  return items
+    .filter((term) => term.active !== false || term.id === keep)
+    .map(({ id, description }) => ({ id, description }));
 }

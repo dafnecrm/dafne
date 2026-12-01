@@ -1,0 +1,38 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "3725ed6d-304f-470f-ab40-11b4221c28c1",
+  "prevIds": [
+    "8d5772db-9a98-4444-aebb-a950daafbffb"
+  ],
+  "footprints": [
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "sales",
+        "document_template",
+        "language"
+      ],
+      "writes": [
+        "s|colprop|sales.document_template.language.default"
+      ],
+      "reads": [
+        "n|tbl|sales.document_template",
+        "n|sch|sales",
+        "n|col|sales.document_template.language"
+      ],
+      "sqlHash": "0a003bf4447e065d"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"sales\",\"document_template\",\"language\"]",
+      "set": {
+        "default": "'en'"
+      }
+    }
+  ]
+}

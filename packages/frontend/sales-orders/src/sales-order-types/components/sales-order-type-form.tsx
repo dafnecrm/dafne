@@ -12,7 +12,12 @@ import {
   CardTitle,
 } from "@dafne/frontend-ui/components/card";
 import { FieldDescription, FieldGroup } from "@dafne/frontend-ui/components/field";
-import { setServerError, useAppForm } from "@dafne/frontend-forms/client";
+import {
+  setServerError,
+  TranslationFields,
+  useAppForm,
+  useLanguageName,
+} from "@dafne/frontend-forms/client";
 import { useResetOnLeave } from "@dafne/frontend-forms/client";
 import { saveSalesOrderType } from "../actions.ts";
 import { salesOrderTypeFormOpts, salesOrderTypeSchema } from "../schema.ts";
@@ -33,6 +38,7 @@ export function SalesOrderTypeForm({
   path: string;
 }) {
   const t = useTranslations();
+  const languageName = useLanguageName();
   const form = useAppForm({
     ...salesOrderTypeFormOpts(salesOrderType),
     // Validate on submit, then on every change.
@@ -105,6 +111,15 @@ export function SalesOrderTypeForm({
                 />
               )}
             </form.AppField>
+          </DetailSection>
+
+          <DetailSection title={t("common.translations.title")} groupClassName="flex flex-col gap-6">
+            <p className="text-muted-foreground text-sm">
+              {t("common.translations.hint", { language: languageName() })}
+            </p>
+            <TranslationFields
+              fields={[{ key: "description", label: t("salesOrderTypes.fields.description") }]}
+            />
           </DetailSection>
 
           <div className="flex justify-end gap-2">

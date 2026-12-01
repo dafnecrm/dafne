@@ -9,7 +9,7 @@ import { defineRouting } from "next-intl/routing";
  */
 export const routing = defineRouting({
   locales: ["en", "it"],
-  defaultLocale: "it",
+  defaultLocale: "en",
   localePrefix: "never",
   // No alternate <link> headers: the URLs are the same in every language.
   alternateLinks: false,

@@ -21,9 +21,7 @@ import {
   EmptyTitle,
 } from "@dafne/frontend-ui/components/empty";
 import type { TableParams } from "@dafne/frontend-data-table";
-import {
-  type SalesOrdersTableConfig
-} from "../sales-orders-table.ts";
+import { type SalesOrdersTableConfig } from "../sales-orders-table.ts";
 import type { ListedSalesOrder } from "../types.ts";
 import { SalesOrderTableActions } from "./sales-order-table-actions.tsx";
 import Link from "next/link";
@@ -68,7 +66,7 @@ export function useSalesOrderColumns({
           ),
           meta: {
             className: "w-20",
-            mobile: "subtitle"
+            mobile: "subtitle",
           },
         }),
         col.accessor("type", {
@@ -78,28 +76,35 @@ export function useSalesOrderColumns({
         }),
         col.accessor("status", {
           header: t("salesOrders.fields.status"),
-          meta: { mobile: 'aside' },
+          meta: { mobile: "aside" },
           cell: (info) => {
-            return <SalesOrderStatusBadge status={info.getValue()} />
-          }
+            return <SalesOrderStatusBadge status={info.getValue()} />;
+          },
         }),
         ...(customersPath
           ? [
-            col.accessor("customer", {
-              header: t("salesOrders.fields.customer"),
-              enableSorting: false,
-              meta: { mobile: "title" },
-              cell: ({ row }) => (
-                <Link
-                  href={`${customersPath}/${encodeURIComponent(row.original.customer.id)}`}
-                  className="font-medium underline-offset-4 hover:underline"
-                >
-                  {row.original.customer.name}
-                </Link>
-              ),
-            }),
-          ]
+              col.accessor("customer", {
+                header: t("salesOrders.fields.customer"),
+                enableSorting: false,
+                meta: { mobile: "title" },
+                cell: ({ row }) => (
+                  <Link
+                    href={`${customersPath}/${encodeURIComponent(row.original.customer.id)}`}
+                    className="font-medium underline-offset-4 hover:underline"
+                  >
+                    {row.original.customer.name}
+                  </Link>
+                ),
+              }),
+            ]
           : []),
+        col.accessor("completedAt", {
+          header: t("salesOrders.fields.completedAt"),
+          cell: (info) => {
+            const value = info.getValue();
+            return value ? <LocalDate value={value} format="date" /> : "—";
+          },
+        }),
         col.accessor("createdAt", {
           header: t("salesOrders.fields.createdAt"),
           meta: { className: "text-right", mobile: "hidden" },
@@ -114,8 +119,8 @@ export function useSalesOrderColumns({
         col.accessor("itemsCount", {
           header: t("salesOrders.fields.itemsCount"),
           meta: { className: "text-right @2xl:hidden" },
-          cell: ({ row }) => row.original.itemsCount ?? 0
-        })
+          cell: ({ row }) => row.original.itemsCount ?? 0,
+        }),
       ]),
     [t, path, customersPath, optionLabel],
   );
@@ -196,8 +201,8 @@ export function SalesOrdersTable({
             <EmptyDescription>
               {Object.keys(params.filters).length
                 ? t("salesOrders.empty.filtered", {
-                  filter: describeFilters(params.filters, config.filters),
-                })
+                    filter: describeFilters(params.filters, config.filters),
+                  })
                 : t("salesOrders.empty.none")}
             </EmptyDescription>
           </EmptyHeader>

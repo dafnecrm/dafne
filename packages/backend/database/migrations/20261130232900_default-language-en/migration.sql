@@ -1,0 +1,1 @@
+ALTER TABLE "sales"."document_template" ALTER COLUMN "language" SET DEFAULT 'en';

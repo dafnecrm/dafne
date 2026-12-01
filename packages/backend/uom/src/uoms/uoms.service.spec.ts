@@ -1,8 +1,16 @@
-import { schema } from '@dafne/backend-database';
+import {
+  collated,
+  matchesInAnyLanguage,
+  schema,
+  translatedText,
+  translationJoin,
+  UOM_TRANSLATIONS,
+} from '@dafne/backend-database';
+import { withLocale } from '@dafne/backend-common';
 import { getDrizzleToken } from '@nestjs/drizzle';
 import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
-import { and, asc, desc, eq, isNull } from 'drizzle-orm';
+import { and, asc, desc, eq, ilike, isNull, or } from 'drizzle-orm';
 import { uomBodySchema, type UomBodyInput } from '@dafne/contracts';
 import { CrudHooksRegistry, type Actor } from '@dafne/backend-crud';
 import { UomsService } from './uoms.service.js';
@@ -13,7 +21,7 @@ const actor = (id: string) => ({ id }) as Actor;
 /** A body as the validation pipe hands it to the service. */
 const body = (input: UomBodyInput) => uomBodySchema.parse(input);
 
-const { uom } = schema;
+const { uom, uomTranslation } = schema;
 const notDeleted = isNull(uom.deletedAt);
 
 describe('UomsService', () => {
@@ -23,6 +31,7 @@ describe('UomsService', () => {
   const select = {
     from: vi.fn(),
     innerJoin: vi.fn(),
+    leftJoin: vi.fn(),
     where: vi.fn(),
     orderBy: vi.fn(),
     limit: vi.fn(),
@@ -54,6 +63,7 @@ describe('UomsService', () => {
     db.select.mockReturnValue(select);
     select.from.mockReturnValue(select);
     select.innerJoin.mockReturnValue(select);
+    select.leftJoin.mockReturnValue(select);
     select.where.mockReturnValue(select);
     select.orderBy.mockReturnValue(select);
     select.limit.mockReturnValue(select);
@@ -90,6 +100,7 @@ describe('UomsService', () => {
       });
       const where = and(notDeleted);
       expect(select.from).toHaveBeenCalledWith(uom);
+      expect(select.leftJoin).toHaveBeenCalledWith(uomTranslation, translationJoin(uom.id, UOM_TRANSLATIONS, 'en'));
       expect(select.where).toHaveBeenCalledWith(where);
       expect(db.$count).toHaveBeenCalledWith(uom, where);
       expect(select.orderBy).toHaveBeenCalledWith(asc(uom.id), asc(uom.id));
@@ -110,6 +121,25 @@ describe('UomsService', () => {
       expect(select.limit).toHaveBeenCalledWith(5);
       expect(select.offset).toHaveBeenCalledWith(10);
     });
+
+    it("lists and sorts the names in the request's language", async () => {
+      await withLocale('it', () => service.list({ sortBy: 'name', sortDirection: 'desc' }));
+
+      const name = translatedText(uomTranslation.name, uom.name);
+      expect(db.select.mock.calls[0][0].name).toEqual(name);
+      expect(select.leftJoin).toHaveBeenCalledWith(uomTranslation, translationJoin(uom.id, UOM_TRANSLATIONS, 'it'));
+      expect(select.orderBy).toHaveBeenCalledWith(desc(collated(name, 'it')), asc(uom.id));
+    });
+
+    it('filters the name and searches in any language', async () => {
+      await service.list({ name: 'kilo', search: 'gram' });
+
+      const matches = (pattern: string) =>
+        matchesInAnyLanguage(uom.id, uom.name, UOM_TRANSLATIONS, uomTranslation.name, pattern);
+      expect(select.where.mock.calls[0][0]).toEqual(
+        and(notDeleted, matches('%kilo%'), or(ilike(uom.id, '%gram%'), matches('%gram%'))),
+      );
+    });
   });
 
   describe('get', () => {
@@ -128,13 +158,13 @@ describe('UomsService', () => {
     it('returns its conversions to and from units that are not deleted', async () => {
       findFirst.mockResolvedValue({
         id: 'g',
-        conversions: [{ id: 1, toUomId: 'kg', factor: 1000, toUom: { id: 'kg', name: 'kilogram' } }],
+        conversions: [{ id: 1, toUomId: 'kg', factor: 1000, toUom: { id: 'kg', name: 'chilogrammo' } }],
         conversionsTo: [{ id: 2, fromUomId: 'mg', factor: 1000, fromUom: { id: 'mg', name: 'milligram' } }],
       });
 
       await expect(service.get('g')).resolves.toEqual({
         id: 'g',
-        conversions: [{ id: 1, toUomId: 'kg', factor: 1000, to: { id: 'kg', name: 'kilogram' } }],
+        conversions: [{ id: 1, toUomId: 'kg', factor: 1000, to: { id: 'kg', name: 'chilogrammo' } }],
         conversionsFrom: [{ id: 2, fromUomId: 'mg', factor: 1000, from: { id: 'mg', name: 'milligram' } }],
       });
       const { with: relations } = findFirst.mock.calls[0][0];
@@ -184,6 +214,21 @@ describe('UomsService', () => {
       expect(update.where).toHaveBeenCalledWith(
         and(eq(uom.id, 'id-1'), notDeleted),
       );
+    });
+
+    it('replaces the translations of the uom', async () => {
+      select.limit.mockResolvedValueOnce([]);
+      remove.where.mockResolvedValue({ rowCount: 1 });
+      await service.update(
+        'kg',
+        body({ id: 'kg', name: 'kilogram', kind: 'weight', translations: [{ language: 'it', name: 'chilogrammo' }] }),
+        actor('u2'),
+      );
+
+      expect(remove.where).toHaveBeenCalledWith(eq(uomTranslation.uomId, 'kg'));
+      expect(insert.values).toHaveBeenCalledWith([
+        { uomId: 'kg', language: 'it', name: 'chilogrammo', description: null },
+      ]);
     });
 
     it('refuses a kind other than the units it converts with', async () => {

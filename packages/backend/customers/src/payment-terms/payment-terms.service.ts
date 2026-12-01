@@ -1,6 +1,14 @@
-import { schema, type Database } from '@dafne/backend-database';
+import {
+  collated,
+  matchesInAnyLanguage,
+  PAYMENT_TERM_TRANSLATIONS,
+  schema,
+  translatedText,
+  translationJoin,
+  type Database,
+} from '@dafne/backend-database';
 import { InjectDrizzle } from '@nestjs/drizzle';
-import { PostgresErrorCode, rethrowPostgresError } from '@dafne/backend-common';
+import { currentLocale, PostgresErrorCode, rethrowPostgresError } from '@dafne/backend-common';
 import {
   ConflictException,
   Injectable,
@@ -14,7 +22,7 @@ import {
   eq,
   isNull,
   ilike,
-  type Column,
+  or,
   type SQL,
 } from 'drizzle-orm';
 import {
@@ -22,6 +30,7 @@ import {
   type PaymentTermFilterField,
   type PaymentTermBody,
   type PaymentTermDetail,
+  type PaymentTermTranslationBody,
   type PaymentTermsList,
   type ListPaymentTermsQuery,
   msg,
@@ -32,24 +41,44 @@ import {
   type CrudHooks,
   type CrudService,
   type Executor,
+  type Transaction,
 } from '@dafne/backend-crud';
 import { PAYMENT_TERMS_RESOURCE } from './payment-term.changelog.js';
 
 export const PAYMENT_TERMS_DEFAULT_PAGE_SIZE = 20;
 
-const { paymentTerm } = schema;
+const { paymentTerm, paymentTermTranslation } = schema;
+
+/** The description in the request's language, its own without a translation. */
+const localizedDescription = translatedText(paymentTermTranslation.description, paymentTerm.description);
+
+/** Records whose description, in any language, matches the ILIKE `pattern`. */
+const descriptionMatches = (pattern: string) =>
+  matchesInAnyLanguage(
+    paymentTerm.id,
+    paymentTerm.description,
+    PAYMENT_TERM_TRANSLATIONS,
+    paymentTermTranslation.description,
+    pattern,
+  );
 
 /** Escapes LIKE wildcards so the value is matched literally. */
 const escapeLike = (value: string) => value.replace(/[\\%_]/g, '\\$&');
 
 /**
- * Filters matched exactly (the id and the keys to other records), with how
- * their query param becomes the column's value; the others contain the text.
+ * Filters matched exactly (the id, the active flag), with the condition
+ * their query param becomes; the others contain the text.
  */
 const EXACT_FILTERS: Partial<
-  Record<PaymentTermFilterField, (value: string) => number | string>
+  Record<PaymentTermFilterField, (value: string) => SQL | undefined>
 > = {
-  id: String,
+  id: (value) => eq(paymentTerm.id, value),
+  // "true" | "false" (the contract checks it): ILIKE doesn't work on a
+  // boolean. A NULL active counts as active (the column defaults to true).
+  active: (value) =>
+    value === 'true'
+      ? or(eq(paymentTerm.active, true), isNull(paymentTerm.active))
+      : eq(paymentTerm.active, false),
 };
 
 /** Payment terms that haven't been deleted. */
@@ -100,18 +129,20 @@ export class PaymentTermsService implements CrudService<
       sortDirection = 'desc',
     } = query;
     const { db } = this;
+    const locale = currentLocale();
     const filters = PAYMENT_TERM_FILTER_FIELDS.flatMap((field) => {
       const value = query[field]?.trim();
       if (!value) {
         return [];
       }
+      if (field === 'description') {
+        return [descriptionMatches(`%${escapeLike(value)}%`)];
+      }
       const exact = EXACT_FILTERS[field];
-      // As a plain Column: eq can't type a union of columns against number | string.
-      return [
-        exact
-          ? eq(paymentTerm[field] as Column, exact(value))
-          : ilike(paymentTerm[field], `%${escapeLike(value)}%`),
-      ];
+      const condition = exact
+        ? exact(value)
+        : ilike(paymentTerm[field], `%${escapeLike(value)}%`);
+      return condition ? [condition] : [];
     });
     const where = and(notDeleted, ...filters) as SQL;
     const direction = sortDirection === 'asc' ? asc : desc;
@@ -120,15 +151,21 @@ export class PaymentTermsService implements CrudService<
       db
         .select({
           id: paymentTerm.id,
-          description: paymentTerm.description,
+          description: localizedDescription,
           days: paymentTerm.days,
           active: paymentTerm.active,
           createdAt: paymentTerm.createdAt,
           updatedAt: paymentTerm.updatedAt,
         })
         .from(paymentTerm)
+        .leftJoin(paymentTermTranslation, translationJoin(paymentTerm.id, PAYMENT_TERM_TRANSLATIONS, locale))
         .where(where)
-        .orderBy(direction(paymentTerm[sortBy]), asc(paymentTerm.id))
+        .orderBy(
+          direction(
+            sortBy === 'description' ? collated(localizedDescription, locale) : paymentTerm[sortBy],
+          ),
+          asc(paymentTerm.id),
+        )
         .limit(limit)
         .offset(offset),
       db.$count(paymentTerm, where),
@@ -145,7 +182,14 @@ export class PaymentTermsService implements CrudService<
     const found = await db.query.paymentTerm.findFirst({
       where: { id, deletedAt: { isNull: true } },
       columns: { createdById: false, updatedById: false },
-      with: { createdBy: userSummary, updatedBy: userSummary },
+      with: {
+        createdBy: userSummary,
+        updatedBy: userSummary,
+        translations: {
+          columns: { language: true, description: true },
+          orderBy: { language: 'asc' },
+        },
+      },
     });
     if (!found) {
       throw new NotFoundException(msg('paymentTerms.notFound'));
@@ -179,6 +223,7 @@ export class PaymentTermsService implements CrudService<
         })
         .returning({ id: paymentTerm.id })
         .catch(rethrowTakenId);
+      await this.replaceTranslations(tx, id, body.translations);
       return id;
     });
   }
@@ -207,7 +252,22 @@ export class PaymentTermsService implements CrudService<
       if (result.rowCount === 0) {
         throw new NotFoundException(msg('paymentTerms.notFound'));
       }
+      await this.replaceTranslations(tx, id, body.translations);
     });
+  }
+
+  /** Replaces the translations of a record's description. */
+  private async replaceTranslations(
+    tx: Transaction,
+    id: string,
+    translations: PaymentTermTranslationBody[],
+  ): Promise<void> {
+    await tx.delete(paymentTermTranslation).where(eq(paymentTermTranslation.paymentTermId, id));
+    if (translations.length) {
+      await tx
+        .insert(paymentTermTranslation)
+        .values(translations.map((translation) => ({ paymentTermId: id, ...translation })));
+    }
   }
 
   /**

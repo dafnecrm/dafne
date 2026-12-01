@@ -6,7 +6,12 @@ import { useTranslations } from "next-intl";
 import { Button } from "@dafne/frontend-ui/components/button";
 import { DetailSection } from "@dafne/frontend-ui/components/detail";
 import { FieldGroup } from "@dafne/frontend-ui/components/field";
-import { setServerError, useAppForm } from "@dafne/frontend-forms/client";
+import {
+  setServerError,
+  TranslationFields,
+  useAppForm,
+  useLanguageName,
+} from "@dafne/frontend-forms/client";
 import { useResetOnLeave } from "@dafne/frontend-forms/client";
 import { saveUom } from "../actions.ts";
 import { uomFormOpts, uomSchema, KIND_OPTIONS } from "../schema.ts";
@@ -22,6 +27,7 @@ import { useOptionLabels } from "@dafne/frontend-ui/hooks/use-option-labels";
  */
 export function UomForm({ uom, path }: { uom?: UomDetail; path: string }) {
   const t = useTranslations();
+  const languageName = useLanguageName();
   const kindOptions = useOptionLabels(KIND_OPTIONS);
   const form = useAppForm({
     ...uomFormOpts(uom),
@@ -102,6 +108,18 @@ export function UomForm({ uom, path }: { uom?: UomDetail; path: string }) {
                 </field.SelectField>
               )}
             </form.AppField>
+          </DetailSection>
+
+          <DetailSection title={t("common.translations.title")} groupClassName="flex flex-col gap-6">
+            <p className="text-muted-foreground text-sm">
+              {t("common.translations.hint", { language: languageName() })}
+            </p>
+            <TranslationFields
+              fields={[
+                { key: "name", label: t("uoms.fields.name") },
+                { key: "description", label: t("uoms.fields.description"), input: "textarea" },
+              ]}
+            />
           </DetailSection>
 
           <div className="flex justify-end gap-2">

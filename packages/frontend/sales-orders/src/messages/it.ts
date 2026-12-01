@@ -37,7 +37,8 @@ export const it: SalesOrdersMessages = {
     notes: "Note",
     status: "Status",
     type: "Tipo",
-    typeId: "Type id"
+    typeId: "Type id",
+    completedAt: "Completed at"
   },
   items: {
     add: "Aggiungi",

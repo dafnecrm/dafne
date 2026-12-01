@@ -7,6 +7,7 @@ import {
   LinkIcon,
   TagIcon,
   CalendarIcon,
+  TextIcon,
 } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
@@ -22,6 +23,8 @@ import { InvoiceItemTable } from "./invoice-items-table.tsx";
  * The details of an invoice: its fields, then who created and updated it.
  * The customer links to `<customersPath>/<id>`, the sales order to
  * `<salesOrdersPath>/<id>` (the app's pages).
+ *
+ * @dafne-ignore: customerId, salesOrderId
  */
 export function InvoiceDetails({
   invoice,
@@ -34,6 +37,7 @@ export function InvoiceDetails({
 }) {
   const t = useTranslations();
   const optionLabel = useOptionLabel();
+
   return (
     <>
       <DetailSection title={t("invoices.sections.details")} groupVariant="grid">
@@ -58,6 +62,16 @@ export function InvoiceDetails({
         </Detail>
         <Detail icon={CalendarIcon} label={t("invoices.fields.dueAt")}>
           <LocalDate value={invoice.dueAt} format="longDate" />
+        </Detail>
+        <Detail icon={TextIcon} label={t("invoices.fields.notes")}>
+          {invoice.notes ?? "—"}
+        </Detail>
+        <Detail icon={LinkIcon} label={t("invoices.fields.paymentTermId")}>
+          {invoice.paymentTermId ? (
+            <code className="font-sans text-xs">{invoice.paymentTermId}</code>
+          ) : (
+            "—"
+          )}
         </Detail>
       </DetailSection>
 

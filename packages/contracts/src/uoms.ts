@@ -4,7 +4,9 @@ import {
   SORT_DIRECTIONS,
   requiredText,
   optionalText,
+  translationsSchema,
   type Page,
+  type TranslationLanguage,
 } from "./common.ts";
 import { msg } from "./messages/index.ts";
 
@@ -33,6 +35,13 @@ export const uomFactor = z.coerce
   .number({ error: msg("uoms.factor.required") })
   .positive({ error: msg("uoms.factor.positive") });
 
+/** The unit's name and description in another language. */
+export const uomTranslationsSchema = translationsSchema({
+  name: { max: 100, required: msg("common.translations.name.required") },
+  description: { max: 65535 },
+});
+export type UomTranslationBody = z.output<typeof uomTranslationsSchema>[number];
+
 /**
  * Body of POST /uoms and PUT /uoms/:id. PUT replaces the
  * whole uom: omitted optional fields are cleared. The id is the symbol the
@@ -44,6 +53,8 @@ export const uomBodySchema = z.strictObject({
   name: requiredText(100, msg("uoms.name.required")),
   description: optionalText(z.string().max(65535)),
   kind: z.enum(UOM_KINDS, { error: msg("uoms.kind.required") }),
+  /** name and description in the other languages; `name` is the default one's. */
+  translations: uomTranslationsSchema,
 });
 
 /** What a client sends: blank optional fields may be "", null or missing. */
@@ -88,7 +99,10 @@ export type ListUomsQuery = z.output<typeof listUomsQuerySchema>;
 
 /* ---------- Responses (dates as Date; clients get Json<T>) ---------- */
 
-/** An uom in GET /uoms. */
+/**
+ * An uom in GET /uoms. `name` and `description` are in the request's language
+ * (Accept-Language), the default one's when it has no translation.
+ */
 export interface ListedUom {
   id: string;
   name: string;
@@ -107,7 +121,7 @@ export interface UomUser {
   name: string;
 }
 
-/** A unit as other records show it. */
+/** A unit as other records show it; `name` in the request's language. */
 export interface UomSummary {
   id: string;
   name: string;
@@ -132,8 +146,20 @@ export interface UomConversionFrom {
   factor: number;
 }
 
-/** Response of GET /uoms/:id, POST /uoms and PUT /uoms/:id. */
+/** The unit's name and description in another language. */
+export interface UomTranslation {
+  language: TranslationLanguage;
+  name: string;
+  description: string | null;
+}
+
+/**
+ * Response of GET /uoms/:id, POST /uoms and PUT /uoms/:id. `name` and
+ * `description` are the default language's (what the form edits);
+ * `translations` has the others.
+ */
 export interface UomDetail extends ListedUom {
+  translations: UomTranslation[];
   createdBy: UomUser | null;
   updatedBy: UomUser | null;
   /** The conversions this unit is the `from` of (/uom-conversions edits them). */

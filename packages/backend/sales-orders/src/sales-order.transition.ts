@@ -23,9 +23,15 @@ export class SalesOrderTransition extends StateTransition<SalesOrderStatus, numb
   }
 
   async execute({ id, to, tx, user }: TransitionContext<SalesOrderStatus, number>): Promise<void> {
+
     await tx
       .update(salesOrder)
-      .set({ status: to, updatedAt: new Date(), ...(user && { updatedById: user.id }) })
+      .set({ 
+        status: to,
+        completedAt: to === 'completed' ? new Date() : undefined,
+        updatedAt: new Date(), 
+        ...(user && { updatedById: user.id }) 
+      })
       .where(eq(salesOrder.id, id));
   }
 }

@@ -1,4 +1,5 @@
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
+import { translated } from "@dafne/contracts";
 import {
   CalendarPlusIcon,
   FingerprintIcon,
@@ -9,19 +10,26 @@ import {
 } from "lucide-react";
 import CopyButton from "@dafne/frontend-ui/components/copy-button";
 import { Detail, DetailSection } from "@dafne/frontend-ui/components/detail";
+import { DetailTranslations } from "@dafne/frontend-ui/components/detail-translations";
 import { LocalDate } from "@dafne/frontend-ui/components/local-date";
 import { Currency } from "@dafne/frontend-ui/components/currency";
 import type { ProductDetail } from "../types.ts";
 import { TextEditorContent } from "@dafne/frontend-ui/components/text-editor";
 
-/** The details of a product: its fields, then who created and updated it. */
+/**
+ * The details of a product: its fields (in the user's language, the
+ * default one's without a translation), its translations, then who created
+ * and updated it.
+ */
 export function ProductDetails({ product }: { product: ProductDetail }) {
   const t = useTranslations();
+  const locale = useLocale();
+  const description = translated(product, "description", locale);
   return (
     <>
       <DetailSection title={t("products.sections.details")} groupVariant="grid">
         <Detail icon={TextIcon} label={t("products.fields.name")}>
-          {product.name}
+          {translated(product, "name", locale)}
         </Detail>
         <Detail icon={BanknoteIcon} label={t("products.fields.price")}>
           <Currency value={product.price} />
@@ -30,9 +38,9 @@ export function ProductDetails({ product }: { product: ProductDetail }) {
           {product.uom.id} · {product.uom.name}
         </Detail>
         <Detail icon={TextIcon} label={t("products.fields.description")} wide>
-          {product.description ? (
+          {description ? (
             <TextEditorContent
-              html={product.description}
+              html={description}
               className="font-normal"
             />
           ) : (
@@ -56,6 +64,12 @@ export function ProductDetails({ product }: { product: ProductDetail }) {
           </Detail>
         ))}
       </DetailSection>
+      <DetailTranslations
+        title={t("common.translations.title")}
+        empty={t("common.translations.none")}
+        locale={locale}
+        translations={product.translations.map(({ language, name }) => ({ language, text: name }))}
+      />
       <DetailSection title={t("common.record.title")} defaultOpen={false}>
         <Detail icon={FingerprintIcon} label={t("products.fields.id")}>
           <div className="flex items-center gap-2">

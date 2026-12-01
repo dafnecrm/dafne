@@ -18,16 +18,16 @@
   },
   "dependencies": {
     "@dafne/backend-database-auth": "workspace:*",
+    "@dafne/contracts": "workspace:*",
     "@nestjs/common": "catalog:",
     "@nestjs/config": "catalog:",
     "@nestjs/drizzle": "catalog:",
-    "drizzle-orm": "catalog:",
     "drizzle-kit": "catalog:",
+    "drizzle-orm": "catalog:",
     "pg": "catalog:"
   },
   "devDependencies": {
     "@dafne/backend-migrator": "workspace:*",
-    "@dafne/contracts": "workspace:*",
     "@swc/core": "catalog:",
     "@types/node": "catalog:",
     "@types/pg": "catalog:",

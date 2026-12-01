@@ -4,7 +4,9 @@ import {
   requiredText,
   SORT_DIRECTIONS,
   optionalText,
+  translationsSchema,
   type Page,
+  type TranslationLanguage,
 } from './common.ts';
 import { msg } from './messages/index.ts';
 import { uomId, type UomSummary } from './uoms.ts';
@@ -20,6 +22,13 @@ export const productUnitBodySchema = z.strictObject({
 });
 export type ProductUnitBodyInput = z.input<typeof productUnitBodySchema>;
 export type ProductUnitBody = z.output<typeof productUnitBodySchema>;
+
+/** The product's name and description in another language. */
+export const productTranslationsSchema = translationsSchema({
+  name: { max: 255, required: msg('common.translations.name.required') },
+  description: { max: 65535 },
+});
+export type ProductTranslationBody = z.output<typeof productTranslationsSchema>[number];
 
 /**
  * Body of POST /products and PUT /products/:id. PUT replaces the
@@ -41,6 +50,8 @@ export const productBodySchema = z
     /** The base unit: sales order quantities are converted to it. */
     uomId: uomId(msg('products.uomId.required')),
     units: z.array(productUnitBodySchema).max(100).default([]),
+    /** name and description in the other languages; `name` is the default one's. */
+    translations: productTranslationsSchema,
   })
   .superRefine((body, ctx) => {
     const seen = new Set<string>();
@@ -97,7 +108,10 @@ export type ListProductsQuery = z.output<typeof listProductsQuerySchema>;
 
 /* ---------- Responses (dates as Date; clients get Json<T>) ---------- */
 
-/** A product in GET /products. */
+/**
+ * A product in GET /products. `name` is in the request's language
+ * (Accept-Language), the default one's when it has no translation.
+ */
 export interface ListedProduct {
   id: number;
   name: string;
@@ -117,8 +131,20 @@ export interface ProductUser {
   name: string;
 }
 
-/** Response of GET /products/:id, POST /products and PUT /products/:id. */
+/** The product's name and description in another language. */
+export interface ProductTranslation {
+  language: TranslationLanguage;
+  name: string;
+  description: string | null;
+}
+
+/**
+ * Response of GET /products/:id, POST /products and PUT /products/:id.
+ * `name` and `description` are the default language's (what the form edits);
+ * `translations` has the others.
+ */
 export interface ProductDetail extends ListedProduct {
+  translations: ProductTranslation[];
   createdBy: ProductUser | null;
   updatedBy: ProductUser | null;
   description: string | null;

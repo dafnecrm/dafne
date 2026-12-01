@@ -5,15 +5,14 @@ import { InvoicesService } from './invoices.service.js';
 import { InvoicesController } from './invoices.controller.js';
 import { ChangelogModule } from '@dafne/backend-changelog';
 import type { InvoiceDetail, InvoiceStatus } from '@dafne/contracts';
-import {
-  INVOICES_RESOURCE,
-  INVOICE_CHANGELOG,
-  InvoiceStatusChangelog,
-} from './invoice.changelog.js';
+import { INVOICES_RESOURCE, INVOICE_CHANGELOG, InvoiceStatusChangelog } from './invoice.changelog.js';
 import { FsmModule } from '@dafne/backend-fsm';
 import { INVOICE_STATE_MACHINE, INVOICE_STATES } from './invoice.states.js';
 import { InvoiceTransition } from './invoice.transition.js';
 import { ProductsModule } from '@dafne/backend-products';
+import { DocumentsModule } from '@dafne/backend-documents';
+import { InvoiceDocumentSource } from './invoice.document.ts';
+import { CustomersModule } from '@dafne/backend-customers';
 
 @Module({
   imports: [
@@ -22,10 +21,7 @@ import { ProductsModule } from '@dafne/backend-products';
     ProductsModule,
     CrudHooksModule,
     ChangelogModule,
-    ChangelogModule.forFeature<InvoiceDetail>(
-      INVOICES_RESOURCE,
-      INVOICE_CHANGELOG,
-    ),
+    ChangelogModule.forFeature<InvoiceDetail>(INVOICES_RESOURCE, INVOICE_CHANGELOG),
     FsmModule.forFeature<InvoiceStatus, number>({
       name: INVOICE_STATE_MACHINE,
       transition: InvoiceTransition,
@@ -33,9 +29,11 @@ import { ProductsModule } from '@dafne/backend-products';
       imports: [ChangelogModule],
       post: [InvoiceStatusChangelog],
     }),
+    DocumentsModule,
+    CustomersModule,
   ],
   controllers: [InvoicesController],
-  providers: [InvoicesService],
+  providers: [InvoicesService, InvoiceDocumentSource],
   exports: [InvoicesService],
 })
 export class InvoicesModule {}

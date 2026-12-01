@@ -12,7 +12,7 @@ import { BreadcrumbLabel } from "@/components/page-breadcrumb";
 import { Skeleton } from "@dafne/frontend-ui/components/skeleton";
 import { CustomerForm } from "@dafne/frontend-customers/components/customer-form";
 import { customersTable } from "@/lib/customers-table";
-import { listPaymentTermOptions } from "@/lib/payment-terms";
+import { listPaymentTermOptions } from "@dafne/frontend-payment-terms/server";
 import { loadCustomer } from "../load-customer";
 
 export async function generateMetadata(): Promise<Metadata> {

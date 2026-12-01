@@ -1,4 +1,5 @@
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
+import { translated } from "@dafne/contracts";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -38,12 +39,13 @@ async function ProductProfile({
 }: Pick<PageProps<"/[locale]/products/[id]">, "params">) {
   const product = await loadProduct((await params).id);
   const t = await getTranslations("products");
+  const name = translated(product, "name", await getLocale());
 
   return (
     <PageContent>
       <BreadcrumbLabel
         href={`${productsTable.path}/${encodeURIComponent(product.id)}`}
-        label={product.name}
+        label={name}
       />
       <PageContentHeader>
         <PageContentTitle
@@ -54,7 +56,7 @@ async function ProductProfile({
             />
           }
         >
-          {product.name}
+          {name}
         </PageContentTitle>
         <PageContentAction className="flex flex-wrap justify-end gap-2">
           <ProductDetailActions product={product} path={productsTable.path} />

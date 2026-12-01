@@ -2,7 +2,7 @@
 
 import {
   EllipsisVerticalIcon,
-  HistoryIcon,
+  EyeIcon,
   PencilIcon,
   Trash2Icon,
 } from "lucide-react";
@@ -20,19 +20,22 @@ import {
 import {
   DeletePaymentTermDialog,
   type PaymentTermRef,
-} from "./payment-term-dialogs";
-import { PaymentTermChangelogSheet } from "./payment-term-changelog";
+} from "./payment-term-dialogs.tsx";
 
-/** Actions on the payment term's page, in a menu (its history in a sheet). */
-export function PaymentTermDetailActions({
+/**
+ * Actions of a row of the payment terms table, in a menu: view
+ * (`<path>/<id>`), edit (`<path>/<id>/edit`), delete.
+ */
+export function PaymentTermTableActions({
   paymentTerm,
+  path,
 }: {
   paymentTerm: PaymentTermRef;
+  path: string;
 }) {
   const [deleting, setDeleting] = useState(false);
-  const [history, setHistory] = useState(false);
   const t = useTranslations();
-  const href = `/payment-terms/${encodeURIComponent(paymentTerm.id)}`;
+  const href = `${path}/${encodeURIComponent(paymentTerm.id)}`;
 
   return (
     <>
@@ -40,7 +43,7 @@ export function PaymentTermDetailActions({
         <DropdownMenuTrigger
           render={
             <Button
-              variant="outline"
+              variant="ghost"
               size="icon-sm"
               aria-label={t("common.actionsFor", {
                 name: `${t("paymentTerms.singular")} ${paymentTerm.id}`,
@@ -51,13 +54,13 @@ export function PaymentTermDetailActions({
           <EllipsisVerticalIcon />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
+          <DropdownMenuItem render={<Link href={href} />}>
+            <EyeIcon />
+            {t("common.viewDetails")}
+          </DropdownMenuItem>
           <DropdownMenuItem render={<Link href={`${href}/edit`} />}>
             <PencilIcon />
             {t("common.edit")}
-          </DropdownMenuItem>
-          <DropdownMenuItem onClick={() => setHistory(true)}>
-            <HistoryIcon />
-            {t("changelog.open")}
           </DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuItem
@@ -70,15 +73,10 @@ export function PaymentTermDetailActions({
         </DropdownMenuContent>
       </DropdownMenu>
       {/* Outside the menu, which closes when an item is clicked. */}
-      <PaymentTermChangelogSheet
-        paymentTermId={paymentTerm.id}
-        open={history}
-        onOpenChange={setHistory}
-      />
       {deleting && (
         <DeletePaymentTermDialog
           paymentTerm={paymentTerm}
-          then="list"
+          path={path}
           onClose={() => setDeleting(false)}
         />
       )}

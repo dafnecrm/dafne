@@ -1,7 +1,16 @@
-import { schema, type Database } from '@dafne/backend-database';
+import {
+  collated,
+  matchesInAnyLanguage,
+  PRODUCT_TRANSLATIONS,
+  schema,
+  translatedText,
+  translationJoin,
+  uomSummary,
+  type Database,
+} from '@dafne/backend-database';
 import { InjectDrizzle } from '@nestjs/drizzle';
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
-import { PostgresErrorCode, rethrowPostgresError } from '@dafne/backend-common';
+import { currentLocale, PostgresErrorCode, rethrowPostgresError } from '@dafne/backend-common';
 import { UomConversionsService } from '@dafne/backend-uom';
 import {
   and,
@@ -19,6 +28,7 @@ import {
   type ProductBody,
   type ProductDetail,
   type ProductSaleUnit,
+  type ProductTranslationBody,
   type ProductUnitBody,
   type ProductsList,
   type ListProductsQuery,
@@ -37,7 +47,7 @@ import { PRODUCTS_RESOURCE } from './product.changelog.js';
 
 export const PRODUCTS_DEFAULT_PAGE_SIZE = 20;
 
-const { product, productUom } = schema;
+const { product, productTranslation, productUom } = schema;
 
 /** Escapes LIKE wildcards so the value is matched literally. */
 const escapeLike = (value: string) => value.replace(/[\\%_]/g, '\\$&');
@@ -58,9 +68,12 @@ const notDeleted = isNull(product.deletedAt);
 /** Only the user's ID and name, for "created by" / "updated by". */
 const userSummary = { columns: { id: true, name: true } } as const;
 
-/** A unit as the product shows it. */
-const uomSummary = { columns: { id: true, name: true } } as const;
+/** The product's name in the request's language, its own without a translation. */
+const localizedName = translatedText(productTranslation.name, product.name);
 
+/** Products whose name, in any language, matches the ILIKE `pattern`. */
+const nameMatches = (pattern: string) =>
+  matchesInAnyLanguage(product.id, product.name, PRODUCT_TRANSLATIONS, productTranslation.name, pattern);
 
 /** A base unit that doesn't exist becomes a 400 on uomId. */
 const rethrowUnknownUom = rethrowPostgresError([
@@ -95,7 +108,9 @@ export class ProductsService
 
   /**
    * Lists products that aren't deleted, paged and sorted, filtered by
-   * every field given (AND, each matching text the field contains).
+   * every field given (AND, each matching text the field contains). Names
+   * are in the request's language (sorted in its order); the name filter
+   * matches them in any language.
    */
   async list(query: ListProductsQuery = {}): Promise<ProductsList> {
     const {
@@ -105,6 +120,7 @@ export class ProductsService
       sortDirection = 'desc',
     } = query;
     const { db } = this;
+    const locale = currentLocale();
     const filters = PRODUCT_FILTER_FIELDS.flatMap((field) => {
       const value = query[field]?.trim();
       if (!value) {
@@ -112,11 +128,11 @@ export class ProductsService
       }
       const exact = EXACT_FILTERS[field];
       // As a plain Column: eq can't type a union of columns against number | string.
-      return [
-        exact
-          ? eq(product[field] as Column, exact(value))
-          : ilike(product[field], `%${escapeLike(value)}%`),
-      ];
+      const pattern = `%${escapeLike(value)}%`;
+      if (field === 'name') {
+        return [nameMatches(pattern)];
+      }
+      return [exact ? eq(product[field] as Column, exact(value)) : ilike(product[field], pattern)];
     });
     const where = and(notDeleted, ...filters) as SQL;
     const direction = sortDirection === 'asc' ? asc : desc;
@@ -125,15 +141,19 @@ export class ProductsService
       db
         .select({
           id: product.id,
-          name: product.name,
+          name: localizedName,
           price: product.price,
           uomId: product.uomId,
           createdAt: product.createdAt,
           updatedAt: product.updatedAt,
         })
         .from(product)
+        .leftJoin(productTranslation, translationJoin(product.id, PRODUCT_TRANSLATIONS, locale))
         .where(where)
-        .orderBy(direction(product[sortBy]), asc(product.id))
+        .orderBy(
+          direction(sortBy === 'name' ? collated(localizedName, locale) : product[sortBy]),
+          asc(product.id),
+        )
         .limit(limit)
         .offset(offset),
       db.$count(product, where),
@@ -144,20 +164,27 @@ export class ProductsService
 
   /**
    * One product that isn't deleted, with who created and last
-   * updated it. Throws 404 otherwise.
+   * updated it. Throws 404 otherwise. Its name and description are the
+   * default language's, with the translations; its units' names are in
+   * the request's language.
    */
   async get(id: number, db: Executor = this.db): Promise<ProductDetail> {
+    const unit = uomSummary(currentLocale());
     const found = await db.query.product.findFirst({
       where: { id, deletedAt: { isNull: true } },
       columns: { createdById: false, updatedById: false },
       with: {
         createdBy: userSummary,
         updatedBy: userSummary,
-        uom: uomSummary,
+        uom: unit,
         units: {
           columns: { uomId: true },
-          with: { uom: uomSummary },
+          with: { uom: unit },
           orderBy: { uomId: 'asc' },
+        },
+        translations: {
+          columns: { language: true, name: true, description: true },
+          orderBy: { language: 'asc' },
         },
       },
     });
@@ -194,12 +221,13 @@ export class ProductsService
    * 404 if the product doesn't exist or is deleted.
    */
   async units(id: number, db: Executor = this.db): Promise<ProductSaleUnit[]> {
+    const unit = uomSummary(currentLocale());
     const found = await db.query.product.findFirst({
       where: { id, deletedAt: { isNull: true } },
       columns: { uomId: true, price: true },
       with: {
-        uom: uomSummary,
-        units: { columns: { uomId: true }, with: { uom: uomSummary }, orderBy: { uomId: 'asc' } },
+        uom: unit,
+        units: { columns: { uomId: true }, with: { uom: unit }, orderBy: { uomId: 'asc' } },
       },
     });
     if (!found) {
@@ -237,6 +265,7 @@ export class ProductsService
         .returning({ id: product.id })
         .catch(rethrowUnknownUom);
       await this.replaceUnits(tx, id, body.uomId, body.units);
+      await this.replaceTranslations(tx, id, body.translations);
       return id;
     });
   }
@@ -268,6 +297,7 @@ export class ProductsService
         throw new NotFoundException(msg('products.notFound'));
       }
       await this.replaceUnits(tx, id, body.uomId, body.units);
+      await this.replaceTranslations(tx, id, body.translations);
     });
   }
 
@@ -291,6 +321,20 @@ export class ProductsService
     await tx.delete(productUom).where(eq(productUom.productId, id));
     if (units.length) {
       await tx.insert(productUom).values(units.map((unit) => ({ productId: id, uomId: unit.uomId })));
+    }
+  }
+
+  /** Replaces a product's translations. */
+  private async replaceTranslations(
+    tx: Transaction,
+    id: number,
+    translations: ProductTranslationBody[],
+  ): Promise<void> {
+    await tx.delete(productTranslation).where(eq(productTranslation.productId, id));
+    if (translations.length) {
+      await tx
+        .insert(productTranslation)
+        .values(translations.map((translation) => ({ productId: id, ...translation })));
     }
   }
 

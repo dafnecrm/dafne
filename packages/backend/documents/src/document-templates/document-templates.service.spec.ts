@@ -336,12 +336,12 @@ describe('DocumentTemplatesService', () => {
     it("finds the resource's default, preferring the language asked for, then the app's", async () => {
       const content = Buffer.from('docx');
       select.limit.mockResolvedValue([
-        { id: 3, resource: 'quotation', language: 'en', fileName: 'q.docx', content },
+        { id: 3, resource: 'quotation', language: 'it', fileName: 'q.docx', content },
       ]);
 
-      await expect(service.fileFor('quotation', 'en')).resolves.toMatchObject({
+      await expect(service.fileFor('quotation', 'it')).resolves.toMatchObject({
         id: 3,
-        language: 'en',
+        language: 'it',
         content,
       });
       expect(select.where).toHaveBeenCalledWith(
@@ -352,7 +352,7 @@ describe('DocumentTemplatesService', () => {
           notDeleted,
         ),
       );
-      // Every default of the resource, the language's first, then Italian, then the others.
+      // Every default of the resource, the language's first, then English (the default), then the others.
       const [preference] = select.orderBy.mock.calls[0] as [{ queryChunks: unknown[] }];
       expect(preference.queryChunks).toContain('en');
       expect(preference.queryChunks).toContain('it');

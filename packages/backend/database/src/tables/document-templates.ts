@@ -32,7 +32,7 @@ export const documentTemplate = salesSchema.table(
      * numbers and dates. A record's documents use the default of its
      * customer's language.
      */
-    language: text('language', { enum: ['it', 'en'] }).default('it').notNull(),
+    language: text('language', { enum: ['it', 'en'] }).default('en').notNull(),
     isDefault: boolean('is_default').default(false).notNull(),
     /** @api readonly */
     fileName: varchar('file_name', { length: 255 }),

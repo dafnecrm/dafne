@@ -1012,6 +1012,9 @@ importers:
       '@dafne/frontend-logger':
         specifier: workspace:*
         version: link:../../packages/frontend/logger
+      '@dafne/frontend-payment-terms':
+        specifier: workspace:*
+        version: link:../../packages/frontend/payment-terms
       '@dafne/frontend-permissions':
         specifier: workspace:*
         version: link:../../packages/frontend/permissions
@@ -1534,6 +1537,9 @@ importers:
 
   packages/backend/dashboard:
     dependencies:
+      '@dafne/backend-common':
+        specifier: workspace:*
+        version: link:../common
       '@dafne/backend-database':
         specifier: workspace:*
         version: link:../database
@@ -1580,6 +1586,9 @@ importers:
       '@dafne/backend-database-auth':
         specifier: workspace:*
         version: link:../database-auth
+      '@dafne/contracts':
+        specifier: workspace:*
+        version: link:../../contracts
       '@nestjs/common':
         specifier: 'catalog:'
         version: 12.3.2(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0)
@@ -1602,9 +1611,6 @@ importers:
       '@dafne/backend-migrator':
         specifier: workspace:*
         version: link:../migrator
-      '@dafne/contracts':
-        specifier: workspace:*
-        version: link:../../contracts
       '@swc/core':
         specifier: 'catalog:'
         version: 1.16.21(@swc/helpers@0.5.23)
@@ -1938,9 +1944,15 @@ importers:
       '@dafne/backend-crud':
         specifier: workspace:*
         version: link:../crud
+      '@dafne/backend-customers':
+        specifier: workspace:*
+        version: link:../customers
       '@dafne/backend-database':
         specifier: workspace:*
         version: link:../database
+      '@dafne/backend-documents':
+        specifier: workspace:*
+        version: link:../documents
       '@dafne/backend-fsm':
         specifier: workspace:*
         version: link:../fsm
@@ -3055,6 +3067,9 @@ importers:
 
   packages/frontend/forms:
     dependencies:
+      '@dafne/contracts':
+        specifier: workspace:*
+        version: link:../../contracts
       '@dafne/frontend-ui':
         specifier: workspace:*
         version: link:../ui
@@ -3162,12 +3177,18 @@ importers:
       '@dafne/frontend-data-table':
         specifier: workspace:*
         version: link:../data-table
+      '@dafne/frontend-documents':
+        specifier: workspace:*
+        version: link:../documents
       '@dafne/frontend-forms':
         specifier: workspace:*
         version: link:../forms
       '@dafne/frontend-logger':
         specifier: workspace:*
         version: link:../logger
+      '@dafne/frontend-payment-terms':
+        specifier: workspace:*
+        version: link:../payment-terms
       '@dafne/frontend-permissions':
         specifier: workspace:*
         version: link:../permissions
@@ -3254,6 +3275,58 @@ importers:
       vitest:
         specifier: 'catalog:'
         version: 4.1.12(@opentelemetry/api@1.10.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.12)(vite@8.3.5(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.0))
+
+  packages/frontend/payment-terms:
+    dependencies:
+      '@dafne/contracts':
+        specifier: workspace:*
+        version: link:../../contracts
+      '@dafne/frontend-api':
+        specifier: workspace:*
+        version: link:../api
+      '@dafne/frontend-changelog':
+        specifier: workspace:*
+        version: link:../changelog
+      '@dafne/frontend-data-table':
+        specifier: workspace:*
+        version: link:../data-table
+      '@dafne/frontend-forms':
+        specifier: workspace:*
+        version: link:../forms
+      '@dafne/frontend-ui':
+        specifier: workspace:*
+        version: link:../ui
+      '@tanstack/react-form-nextjs':
+        specifier: 'catalog:'
+        version: 1.33.5(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
+      lucide-react:
+        specifier: 'catalog:'
+        version: 1.82.0(@types/react@19.3.0)(react@19.3.0)
+    devDependencies:
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.0
+      eslint:
+        specifier: 'catalog:'
+        version: 9.39.5(jiti@2.7.0)(supports-color@7.2.0)
+      next:
+        specifier: 'catalog:'
+        version: 16.4.6(@babel/core@7.29.7(supports-color@7.2.0))(@opentelemetry/api@1.10.0)(@types/node@26.6.6)(babel-plugin-macros@3.1.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
+      next-intl:
+        specifier: 'catalog:'
+        version: 4.14.9(@swc/helpers@0.5.23)(@types/react@19.3.0)(next@16.4.6(@babel/core@7.29.7(supports-color@7.2.0))(@opentelemetry/api@1.10.0)(@types/node@26.6.6)(babel-plugin-macros@3.1.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react@19.3.0)
+      react:
+        specifier: 'catalog:'
+        version: 19.3.0
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.0(react@19.3.0)
+      typescript:
+        specifier: 'catalog:'
+        version: 6.0.3
+      vitest:
+        specifier: 'catalog:'
+        version: 4.1.12(@opentelemetry/api@1.10.0)(@types/node@26.6.6)(@vitest/coverage-v8@4.1.12)(vite@8.3.5(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.0))
 
   packages/frontend/permissions:
     dependencies:
@@ -3370,6 +3443,9 @@ importers:
       '@dafne/frontend-logger':
         specifier: workspace:*
         version: link:../logger
+      '@dafne/frontend-payment-terms':
+        specifier: workspace:*
+        version: link:../payment-terms
       '@dafne/frontend-permissions':
         specifier: workspace:*
         version: link:../permissions

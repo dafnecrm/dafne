@@ -57,6 +57,12 @@ export const it: ContractMessages = {
     date: { invalid: 'Inserisci una data valida' },
     email: { invalid: 'Inserisci un indirizzo email valido' },
     number: { invalid: 'Inserisci un numero' },
+    translations: {
+      description: { required: 'Inserisci la descrizione' },
+      language: { invalid: 'Scegli una lingua diversa da quella predefinita' },
+      languageTaken: 'Un\'altra traduzione ha già questa lingua',
+      name: { required: 'Inserisci il nome' },
+    },
   },
   customerAddresses: {
     city: { required: 'Inserisci la città' },

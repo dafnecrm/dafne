@@ -11,7 +11,7 @@ import {
 } from "@dafne/frontend-ui/components/page-content";
 import { CustomerForm } from "@dafne/frontend-customers/components/customer-form";
 import { customersTable } from "@/lib/customers-table";
-import { listPaymentTermOptions } from "@/lib/payment-terms";
+import { listPaymentTermOptions } from "@dafne/frontend-payment-terms/server";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("customers");

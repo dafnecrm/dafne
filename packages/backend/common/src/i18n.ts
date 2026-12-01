@@ -1,12 +1,13 @@
 import {
   CONTRACT_MESSAGES,
+  DEFAULT_LANGUAGE,
   translateMessage,
   type ContractLocale,
 } from '@dafne/contracts';
 import { z } from 'zod';
 
 export const LOCALES = Object.keys(CONTRACT_MESSAGES) as ContractLocale[];
-export const DEFAULT_LOCALE: ContractLocale = 'it';
+export const DEFAULT_LOCALE: ContractLocale = DEFAULT_LANGUAGE;
 
 /**
  * The first supported language of an Accept-Language header ("it-IT,en;q=0.8"),

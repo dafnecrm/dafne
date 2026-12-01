@@ -8,9 +8,11 @@ import {
   ToggleLeftIcon,
   CircleAlertIcon,
 } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
+import { translated } from "@dafne/contracts";
 import CopyButton from "@dafne/frontend-ui/components/copy-button";
 import { Detail, DetailSection } from "@dafne/frontend-ui/components/detail";
+import { DetailTranslations } from "@dafne/frontend-ui/components/detail-translations";
 import { LocalDate } from "@dafne/frontend-ui/components/local-date";
 import type { SalesOrderTypeDetail } from "../types.ts";
 import { Alert, AlertDescription, AlertTitle } from "@dafne/frontend-ui/components/alert";
@@ -22,6 +24,7 @@ export function SalesOrderTypeDetails({
   salesOrderType: SalesOrderTypeDetail;
 }) {
   const t = useTranslations();
+  const locale = useLocale();
   return (
     <>
       {!salesOrderType.active && <Alert>
@@ -31,7 +34,7 @@ export function SalesOrderTypeDetails({
       </Alert>}
       <DetailSection title={t("salesOrderTypes.sections.details")} groupVariant="grid">
         <Detail icon={TextIcon} label={t("salesOrderTypes.fields.description")}>
-          {salesOrderType.description}
+          {translated(salesOrderType, "description", locale)}
         </Detail>
         <Detail
           icon={ToggleLeftIcon}
@@ -42,6 +45,12 @@ export function SalesOrderTypeDetails({
             : t(salesOrderType.active ? "common.yes" : "common.no")}
         </Detail>
       </DetailSection>
+      <DetailTranslations
+        title={t("common.translations.title")}
+        empty={t("common.translations.none")}
+        locale={locale}
+        translations={salesOrderType.translations.map(({ language, description }) => ({ language, text: description }))}
+      />
       <DetailSection title={t("common.record.title")} groupVariant="grid" defaultOpen={false}>
         <Detail icon={FingerprintIcon} label={t("salesOrderTypes.fields.id")}>
           <div className="flex items-center gap-2">

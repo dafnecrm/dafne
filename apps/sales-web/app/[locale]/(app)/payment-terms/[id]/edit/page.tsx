@@ -10,7 +10,8 @@ import {
   PageContentTitle,
 } from "@dafne/frontend-ui/components/page-content";
 import { Skeleton } from "@dafne/frontend-ui/components/skeleton";
-import { PaymentTermForm } from "../../payment-term-form";
+import { PaymentTermForm } from "@dafne/frontend-payment-terms/components/payment-term-form";
+import { paymentTermsTable } from "@/lib/payment-terms-table";
 import { loadPaymentTerm } from "../load-payment-term";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -37,7 +38,7 @@ async function EditPaymentTerm({
   return (
     <PageContent>
       <BreadcrumbLabel
-        href={`/payment-terms/${encodeURIComponent(paymentTerm.id)}`}
+        href={`${paymentTermsTable.path}/${encodeURIComponent(paymentTerm.id)}`}
         label={`${t("paymentTerms.singular")} ${paymentTerm.id}`}
       />
       <PageContentHeader>
@@ -51,7 +52,10 @@ async function EditPaymentTerm({
         </PageContentDescription>
       </PageContentHeader>
       <PageContentBody>
-        <PaymentTermForm paymentTerm={paymentTerm} />
+        <PaymentTermForm
+          paymentTerm={paymentTerm}
+          path={paymentTermsTable.path}
+        />
       </PageContentBody>
     </PageContent>
   );

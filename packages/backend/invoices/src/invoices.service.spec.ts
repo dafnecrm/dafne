@@ -16,7 +16,7 @@ const actor = (id: string) => ({ id }) as Actor;
 /** A body as the validation pipe hands it to the service. */
 const body = (input: InvoiceBodyInput) => invoiceBodySchema.parse(input);
 
-const { invoice, invoiceItems, customer, salesOrder, salesOrderType } = schema;
+const { invoice, invoiceItem, customer, salesOrder, salesOrderType } = schema;
 const notDeleted = isNull(invoice.deletedAt);
 
 describe('InvoicesService', () => {
@@ -157,12 +157,12 @@ describe('InvoicesService', () => {
 
       await expect(service.invoicedPositions(12)).resolves.toEqual([1, 3]);
 
-      expect(select.from).toHaveBeenCalledWith(invoiceItems);
-      expect(select.innerJoin).toHaveBeenCalledWith(invoice, eq(invoice.id, invoiceItems.invoiceId));
+      expect(select.from).toHaveBeenCalledWith(invoiceItem);
+      expect(select.innerJoin).toHaveBeenCalledWith(invoice, eq(invoice.id, invoiceItem.invoiceId));
       expect(select.where).toHaveBeenCalledWith(
         and(eq(invoice.salesOrderId, 12), notDeleted, ne(invoice.status, 'cancelled')),
       );
-      expect(select.orderBy).toHaveBeenCalledWith(asc(invoiceItems.position));
+      expect(select.orderBy).toHaveBeenCalledWith(asc(invoiceItem.position));
     });
   });
 
@@ -179,7 +179,9 @@ describe('InvoicesService', () => {
       expect(options.with.updatedBy.columns).toEqual({ id: true, name: true });
       expect(options.with.customer.columns).toEqual({ id: true, name: true });
       expect(options.with.salesOrder.columns).toEqual({ id: true });
-      expect(options.with.salesOrder.with.type.columns).toEqual({ id: true, description: true });
+      // The type's description in the request's language (an extra).
+      expect(options.with.salesOrder.with.type.columns).toEqual({ id: true });
+      expect(options.with.salesOrder.with.type.extras.description).toBeTypeOf('function');
     });
 
     it('throws 404 when the invoice does not exist or is deleted', async () => {
@@ -225,7 +227,7 @@ describe('InvoicesService', () => {
         { prices: [{ position: 1, productId: 10, quantity: 2, uomId: 'box', price: 55 }] },
       );
 
-      expect(db.insert).toHaveBeenLastCalledWith(invoiceItems);
+      expect(db.insert).toHaveBeenLastCalledWith(invoiceItem);
       expect(insert.values.mock.calls[1][0]).toEqual([
         { invoiceId: 1, position: 1, productId: 10, quantity: 2, uomId: 'box', price: 55 },
         // The base unit when left out; priced from the product: 2.5 × 3.
@@ -277,8 +279,8 @@ describe('InvoicesService', () => {
         actor('u2'),
       );
 
-      expect(db.delete).toHaveBeenCalledWith(invoiceItems);
-      expect(remove.where).toHaveBeenCalledWith(eq(invoiceItems.invoiceId, 1));
+      expect(db.delete).toHaveBeenCalledWith(invoiceItem);
+      expect(remove.where).toHaveBeenCalledWith(eq(invoiceItem.invoiceId, 1));
       expect(insert.values.mock.calls[0][0]).toEqual([
         { invoiceId: 1, position: 1, productId: 10, quantity: 2, uomId: 'box', price: 55 },
       ]);

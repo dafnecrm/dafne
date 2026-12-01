@@ -1,6 +1,15 @@
-import { schema, type Database } from '@dafne/backend-database';
+import {
+  collated,
+  matchesInAnyLanguage,
+  schema,
+  translatedText,
+  translationJoin,
+  UOM_TRANSLATIONS,
+  uomSummary,
+  type Database,
+} from '@dafne/backend-database';
 import { InjectDrizzle } from '@nestjs/drizzle';
-import { PostgresErrorCode, rethrowPostgresError } from '@dafne/backend-common';
+import { currentLocale, PostgresErrorCode, rethrowPostgresError } from '@dafne/backend-common';
 import {
   BadRequestException,
   ConflictException,
@@ -26,6 +35,7 @@ import {
   type UomBody,
   type UomDetail,
   type UomKind,
+  type UomTranslationBody,
   type UomsList,
   type ListUomsQuery,
   msg,
@@ -41,7 +51,7 @@ import {
 
 export const UOMS_DEFAULT_PAGE_SIZE = 20;
 
-const { uom, uomConversion } = schema;
+const { uom, uomConversion, uomTranslation } = schema;
 
 /** Escapes LIKE wildcards so the value is matched literally. */
 const escapeLike = (value: string) => value.replace(/[\\%_]/g, '\\$&');
@@ -71,8 +81,18 @@ const rethrowTakenId = rethrowPostgresError([
 /** Only the user's ID and name, for "created by" / "updated by". */
 const userSummary = { columns: { id: true, name: true } } as const;
 
-/** A unit as conversions show it. */
-const uomSummary = { columns: { id: true, name: true } } as const;
+/** The translatable fields: the unit's own text, its translation's, and both in the request's language. */
+const TRANSLATED = {
+  name: { translated: uomTranslation.name, localized: translatedText(uomTranslation.name, uom.name) },
+  description: {
+    translated: uomTranslation.description,
+    localized: translatedText<string | null>(uomTranslation.description, uom.description),
+  },
+} as const;
+
+/** Units whose `field`, in any language, matches the ILIKE `pattern`. */
+const matches = (field: keyof typeof TRANSLATED, pattern: string) =>
+  matchesInAnyLanguage(uom.id, uom[field], UOM_TRANSLATIONS, TRANSLATED[field].translated, pattern);
 
 @Injectable()
 export class UomsService implements CrudService<
@@ -97,7 +117,9 @@ export class UomsService implements CrudService<
 
   /**
    * Lists uoms that aren't deleted, paged and sorted, filtered by
-   * every field given (AND, each matching text the field contains).
+   * every field given (AND, each matching text the field contains). Names
+   * and descriptions are in the request's language (sorted in its order);
+   * their filters match them in any language.
    */
   async list(query: ListUomsQuery = {}): Promise<UomsList> {
     const {
@@ -107,23 +129,24 @@ export class UomsService implements CrudService<
       sortDirection = 'asc',
     } = query;
     const { db } = this;
+    const locale = currentLocale();
     const filters = UOM_FILTER_FIELDS.flatMap((field) => {
       const value = query[field]?.trim();
       if (!value) {
         return [];
       }
+      const pattern = `%${escapeLike(value)}%`;
+      if (field === 'name' || field === 'description') {
+        return [matches(field, pattern)];
+      }
       const exact = EXACT_FILTERS[field];
       // As a plain Column: eq can't type a union of columns against number | string.
-      return [
-        exact
-          ? eq(uom[field] as Column, exact(value))
-          : ilike(uom[field], `%${escapeLike(value)}%`),
-      ];
+      return [exact ? eq(uom[field] as Column, exact(value)) : ilike(uom[field], pattern)];
     });
     const search = query.search?.trim();
     if (search) {
       const pattern = `%${escapeLike(search)}%`;
-      filters.push(or(ilike(uom.id, pattern), ilike(uom.name, pattern)) as SQL);
+      filters.push(or(ilike(uom.id, pattern), matches('name', pattern)) as SQL);
     }
     const where = and(notDeleted, ...filters) as SQL;
     const direction = sortDirection === 'asc' ? asc : desc;
@@ -132,15 +155,23 @@ export class UomsService implements CrudService<
       db
         .select({
           id: uom.id,
-          name: uom.name,
-          description: uom.description,
+          name: TRANSLATED.name.localized,
+          description: TRANSLATED.description.localized,
           kind: uom.kind,
           createdAt: uom.createdAt,
           updatedAt: uom.updatedAt,
         })
         .from(uom)
+        .leftJoin(uomTranslation, translationJoin(uom.id, UOM_TRANSLATIONS, locale))
         .where(where)
-        .orderBy(direction(uom[sortBy]), asc(uom.id))
+        .orderBy(
+          direction(
+            sortBy === 'name' || sortBy === 'description'
+              ? collated(TRANSLATED[sortBy].localized, locale)
+              : uom[sortBy],
+          ),
+          asc(uom.id),
+        )
         .limit(limit)
         .offset(offset),
       db.$count(uom, where),
@@ -152,9 +183,12 @@ export class UomsService implements CrudService<
   /**
    * One uom that isn't deleted, with who created and last updated it and
    * its conversions (with units that aren't deleted). Throws 404 otherwise.
+   * Its name and description are the default language's, with the
+   * translations; the other units' names are in the request's language.
    */
   async get(id: string, db: Executor = this.db): Promise<UomDetail> {
     const live = { deletedAt: { isNull: true } } as const;
+    const other = uomSummary(currentLocale());
     const found = await db.query.uom.findFirst({
       where: { id, deletedAt: { isNull: true } },
       columns: { createdById: false, updatedById: false },
@@ -164,14 +198,18 @@ export class UomsService implements CrudService<
         conversions: {
           where: { ...live, toUom: live },
           columns: { id: true, toUomId: true, factor: true },
-          with: { toUom: uomSummary },
+          with: { toUom: other },
           orderBy: { toUomId: 'asc' },
         },
         conversionsTo: {
           where: { ...live, fromUom: live },
           columns: { id: true, fromUomId: true, factor: true },
-          with: { fromUom: uomSummary },
+          with: { fromUom: other },
           orderBy: { fromUomId: 'asc' },
+        },
+        translations: {
+          columns: { language: true, name: true, description: true },
+          orderBy: { language: 'asc' },
         },
       },
     });
@@ -209,6 +247,7 @@ export class UomsService implements CrudService<
         })
         .returning({ id: uom.id })
         .catch(rethrowTakenId);
+      await this.replaceTranslations(tx, id, body.translations);
       return id;
     });
   }
@@ -234,7 +273,22 @@ export class UomsService implements CrudService<
         throw new NotFoundException(msg('uoms.notFound'));
       }
       await this.checkKind(tx, id, body.kind);
+      await this.replaceTranslations(tx, id, body.translations);
     });
+  }
+
+  /** Replaces a unit's translations. */
+  private async replaceTranslations(
+    tx: Transaction,
+    id: string,
+    translations: UomTranslationBody[],
+  ): Promise<void> {
+    await tx.delete(uomTranslation).where(eq(uomTranslation.uomId, id));
+    if (translations.length) {
+      await tx
+        .insert(uomTranslation)
+        .values(translations.map((translation) => ({ uomId: id, ...translation })));
+    }
   }
 
   /**

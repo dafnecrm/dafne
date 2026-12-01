@@ -18,7 +18,7 @@ app's `README.md`.
 | [Build system (Nx)](nx.md)               | Projects, targets, caching, project references, packages that ship sources        |
 | [Project boundaries](boundaries.md)      | Scope tags, who may depend on whom, how it is enforced                            |
 | [Architecture](architecture.md)          | Apps, shared sign-in (`apps/auth`), sessions, app access, contracts               |
-| [Databases and migrations](databases.md) | One schema per app, `auth`, `core`, the migrator, deploy                           |
+| [Databases and migrations](databases.md) | One schema per app, `auth`, `core`, the migrator, translated labels, deploy        |
 | [Documents](documents.md)                | PDFs from Word templates admins upload: tags, API, Gotenberg, giving a resource documents |
 | [Logs and observability](observability.md) | Logging (pino, `createLogger`), OpenTelemetry and Grafana (Loki, Tempo, Faro), local Grafana, Grafana Cloud |
 | [Scheduled tasks](tasks.md)             | `apps/sales-tasks`: `@Task` handlers, schedules (BullMQ), one run at a time, starting tasks from another backend, the admin pages |

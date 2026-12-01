@@ -18,7 +18,7 @@ const FORMATS = {
 export type DateFormat = keyof typeof FORMATS;
 
 /** Used on the server and when the browser's languages aren't supported. */
-export const DEFAULT_LOCALE = it;
+export const DEFAULT_LOCALE = enUS;
 
 /** Supported locales, by language tag. Add one here to support it. */
 const LOCALES: Record<string, Locale> = {

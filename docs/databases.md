@@ -157,6 +157,40 @@ or its owner is missing (a new server, e.g. the one of `compose.yaml`), it
 first creates them as `db create` does, with `ADMIN_DATABASE_URL`
 (`--create`; `db migrate` never does).
 
+## Translated labels
+
+A label users type that readers see in their own language (a product's
+name and description, a unit's, a payment term's or a sales order type's
+description) stays in the record's own columns in the **default language**
+(`DEFAULT_LANGUAGE`, `en`, required), and the other languages
+(`TRANSLATION_LANGUAGES`) go in a child table, `<record>_translation`
+(`product_translation`, `uom_translation`, `payment_term_translation`,
+`sales_order_type_translation`): a row per record and language, primary
+key `(<record>_id, language)`. `language` is a `text` column typed with
+`TRANSLATION_LANGUAGES`, so adding a language needs no migration. A
+language without a row shows the default text.
+
+- **Writing**: the body has `translations`
+  (`translationsSchema({ name: { max, required }, description: { max } })`
+  of `@dafne/contracts`), replaced with the record in its CrudHooks
+  transaction. Blank rows are dropped, so a form sends a row per language
+  (`translationRows` and `<TranslationFields>` of `@dafne/frontend-forms`).
+- **Reading**: the language is the request's (`Accept-Language`, which
+  `backendFetch` sends): `LocaleInterceptor` makes it `currentLocale()`
+  (`@dafne/backend-common`), and `withLocale(locale, fn)` sets another
+  (a document in its customer's language). The helpers are in
+  `@dafne/backend-database` (`localized.ts`):
+  - a record inside another (a relational query): `extras: { name:
+    productName(locale) }`, or the summaries `uomSummary(locale)`,
+    `itemProduct(locale)`, `salesOrderTypeSummary(locale)`;
+  - a list: `.leftJoin(t, translationJoin(id, TRANSLATIONS, locale))` and
+    `translatedText(t.name, record.name)` to select and sort, sorted with
+    `collated(text, locale)` (the language's ICU collation); text filters
+    match every language (`matchesInAnyLanguage`).
+- **Details** (`GET /<resource>/:id`) return the default language's text
+  (what the form edits) plus `translations`; pages show
+  `translated(record, field, locale)`.
+
 ## The change log
 
 `changelog.change` records the changes of the CRUD resources that turn it

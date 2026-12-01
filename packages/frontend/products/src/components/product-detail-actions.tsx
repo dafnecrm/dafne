@@ -14,7 +14,9 @@ import { Button } from "@dafne/frontend-ui/components/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
+  DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@dafne/frontend-ui/components/dropdown-menu";
@@ -40,6 +42,17 @@ export function ProductDetailActions({
 
   return (
     <>
+      <Can I="update" a="Product">
+        <Button 
+          variant="outline"
+          size="sm"
+          nativeButton={false} 
+          className="hidden sm:inline-flex"
+          render={<Link href={`${href}/edit`} />}>
+          <PencilIcon />
+          {t("edit")}
+        </Button>
+      </Can>
       <DropdownMenu>
         <DropdownMenuTrigger
           render={
@@ -53,12 +66,16 @@ export function ProductDetailActions({
           <EllipsisVerticalIcon />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
-          <Can I="update" a="Product">
-            <DropdownMenuItem render={<Link href={`${href}/edit`} />}>
-              <PencilIcon />
-              {t("edit")}
-            </DropdownMenuItem>
-          </Can>
+          <DropdownMenuGroup className="sm:hidden">
+            <DropdownMenuLabel>{t("actions")}</DropdownMenuLabel>
+            <Can I="update" a="Product">
+              <DropdownMenuItem render={<Link href={`${href}/edit`} />}>
+                <PencilIcon />
+                {t("edit")}
+              </DropdownMenuItem>
+            </Can>
+            <DropdownMenuSeparator />
+          </DropdownMenuGroup>
           <DropdownMenuItem onClick={() => setHistory(true)}>
             <HistoryIcon />
             {tChangelog("open")}

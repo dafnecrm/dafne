@@ -9,7 +9,9 @@ import { Button } from "@dafne/frontend-ui/components/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
+  DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@dafne/frontend-ui/components/dropdown-menu";
@@ -25,6 +27,17 @@ export function UomDetailActions({ uom, path }: { uom: UomRef; path: string }) {
 
   return (
     <>
+      <Can I="update" a="Uom">
+        <Button
+          variant="outline"
+          size="sm"
+          nativeButton={false}
+          className="hidden sm:inline-flex"
+          render={<Link href={`${href}/edit`} />}>
+          <PencilIcon />
+          {t("common.edit")}
+        </Button>
+      </Can>
       <DropdownMenu>
         <DropdownMenuTrigger
           render={
@@ -40,14 +53,17 @@ export function UomDetailActions({ uom, path }: { uom: UomRef; path: string }) {
           <EllipsisVerticalIcon />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
-          <Can I="update" a="Uom">
-            <DropdownMenuItem render={<Link href={`${href}/edit`} />}>
-              <PencilIcon />
-              {t("common.edit")}
-            </DropdownMenuItem>
-          </Can>
+          <DropdownMenuGroup className="sm:hidden">
+            <DropdownMenuLabel>{t("common.actions")}</DropdownMenuLabel>
+            <Can I="update" a="Uom">
+              <DropdownMenuItem render={<Link href={`${href}/edit`} />}>
+                <PencilIcon />
+                {t("common.edit")}
+              </DropdownMenuItem>
+            </Can>
+          </DropdownMenuGroup>
           <Can I="delete" a="Uom">
-            <DropdownMenuSeparator />
+            <DropdownMenuSeparator className="sm:hidden" />
             <DropdownMenuItem
               variant="destructive"
               onClick={() => setDeleting(true)}

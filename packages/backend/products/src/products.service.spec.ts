@@ -1,8 +1,16 @@
-import { schema } from '@dafne/backend-database';
+import {
+  collated,
+  matchesInAnyLanguage,
+  PRODUCT_TRANSLATIONS,
+  schema,
+  translatedText,
+  translationJoin,
+} from '@dafne/backend-database';
+import { withLocale } from '@dafne/backend-common';
 import { getDrizzleToken } from '@nestjs/drizzle';
 import { ForbiddenException, NotFoundException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
-import { and, asc, desc, eq, isNull, ilike } from 'drizzle-orm';
+import { and, asc, desc, eq, isNull } from 'drizzle-orm';
 import { productBodySchema, type ProductBodyInput } from '@dafne/contracts';
 import { UomConversionsService } from '@dafne/backend-uom';
 import { ProductsService } from './products.service.js';
@@ -16,7 +24,7 @@ const actor = (id: string) => ({ id }) as Actor;
 /** A body as the validation pipe hands it to the service. */
 const body = (input: ProductBodyInput) => productBodySchema.parse(input);
 
-const { product, productUom } = schema;
+const { product, productTranslation, productUom } = schema;
 const notDeleted = isNull(product.deletedAt);
 
 describe('ProductsService', () => {
@@ -27,6 +35,7 @@ describe('ProductsService', () => {
   // Chainable stand-in for db.select().from().where().orderBy().limit().offset()
   const select = {
     from: vi.fn(),
+    leftJoin: vi.fn(),
     where: vi.fn(),
     orderBy: vi.fn(),
     limit: vi.fn(),
@@ -61,6 +70,7 @@ describe('ProductsService', () => {
     db.transaction.mockImplementation((run: (tx: typeof db) => unknown) => run(db));
     db.select.mockReturnValue(select);
     select.from.mockReturnValue(select);
+    select.leftJoin.mockReturnValue(select);
     select.where.mockReturnValue(select);
     select.orderBy.mockReturnValue(select);
     select.limit.mockReturnValue(select);
@@ -100,6 +110,10 @@ describe('ProductsService', () => {
       });
       const where = and(notDeleted);
       expect(select.from).toHaveBeenCalledWith(product);
+      expect(select.leftJoin).toHaveBeenCalledWith(
+        productTranslation,
+        translationJoin(product.id, PRODUCT_TRANSLATIONS, 'en'),
+      );
       expect(select.where).toHaveBeenCalledWith(where);
       expect(db.$count).toHaveBeenCalledWith(product, where);
       expect(select.orderBy).toHaveBeenCalledWith(
@@ -108,12 +122,33 @@ describe('ProductsService', () => {
       );
     });
 
-    it('filters with contains, escaping LIKE wildcards', async () => {
+    it('filters the name with contains, in any language, escaping LIKE wildcards', async () => {
       await service.list({ name: '50%_a' });
 
       expect(select.where).toHaveBeenCalledWith(
-        and(notDeleted, ilike(product.name, '%50\\%\\_a%')),
+        and(
+          notDeleted,
+          matchesInAnyLanguage(
+            product.id,
+            product.name,
+            PRODUCT_TRANSLATIONS,
+            productTranslation.name,
+            '%50\\%\\_a%',
+          ),
+        ),
       );
+    });
+
+    it("lists and sorts the names in the request's language", async () => {
+      await withLocale('it', () => service.list({ sortBy: 'name', sortDirection: 'asc' }));
+
+      const name = translatedText(productTranslation.name, product.name);
+      expect(db.select.mock.calls[0][0].name).toEqual(name);
+      expect(select.leftJoin).toHaveBeenCalledWith(
+        productTranslation,
+        translationJoin(product.id, PRODUCT_TRANSLATIONS, 'it'),
+      );
+      expect(select.orderBy).toHaveBeenCalledWith(asc(collated(name, 'it')), asc(product.id));
     });
 
     it('pages and sorts', async () => {
@@ -141,6 +176,7 @@ describe('ProductsService', () => {
       expect(options.where).toEqual({ id: 1, deletedAt: { isNull: true } });
       expect(options.with.createdBy.columns).toEqual({ id: true, name: true });
       expect(options.with.updatedBy.columns).toEqual({ id: true, name: true });
+      expect(options.with.translations.columns).toEqual({ language: true, name: true, description: true });
     });
 
     it('throws 404 when the product does not exist or is deleted', async () => {
@@ -179,6 +215,23 @@ describe('ProductsService', () => {
       expect(conversions.factorsFrom).toHaveBeenCalledWith('pc', db);
       expect(remove.where).toHaveBeenCalledWith(eq(productUom.productId, 1));
       expect(insert.values.mock.calls[1][0]).toEqual([{ productId: 1, uomId: 'box' }]);
+    });
+
+    it('replaces the translations of the product', async () => {
+      await service.create(
+        body({
+          name: 'Screw',
+          price: '1.00',
+          uomId: 'pc',
+          translations: [{ language: 'it', name: 'Vite' }],
+        }),
+        actor('u1'),
+      );
+
+      expect(remove.where).toHaveBeenCalledWith(eq(productTranslation.productId, 1));
+      expect(insert.values.mock.calls[1][0]).toEqual([
+        { productId: 1, language: 'it', name: 'Vite', description: null },
+      ]);
     });
 
     it('refuses a unit without a conversion with the base unit', async () => {

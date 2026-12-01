@@ -21,7 +21,13 @@
       "path": "../fsm"
     },
     {
+      "path": "../documents"
+    },
+    {
       "path": "../database"
+    },
+    {
+      "path": "../customers"
     },
     {
       "path": "../crud"

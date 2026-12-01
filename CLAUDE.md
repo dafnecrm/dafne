@@ -145,6 +145,11 @@ keep it in line when these rules change. Each project has its own
   machine (`@dafne/backend-fsm`: status column, states, transition,
   `POST :id/status`) comes from `dafne g backend-fsm <resource>
   --statuses a,b,c`.
+- **Translated labels** (`docs/databases.md`): a record's own columns hold
+  the default language (`en`), a `<record>_translation` child table the
+  others; services read them in `currentLocale()` (`Accept-Language`,
+  `LocaleInterceptor`) with the helpers of `@dafne/backend-database`
+  (`localized.ts`), never `name` directly in lists or embeds.
 - **Logs and telemetry** (`docs/observability.md`): the APIs log with
   Nest's `Logger` or pino (`@dafne/backend-logger`, `LoggerModule.forRoot({
   app })` and `useAppLogger`), and start OpenTelemetry before the app

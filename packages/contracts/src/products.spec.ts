@@ -18,7 +18,49 @@ describe('productBodySchema', () => {
       description: null,
       uomId: 'pc',
       units: [],
+      translations: [],
     });
+  });
+
+  it('reads the translations, trimmed, blank descriptions as null', () => {
+    expect(
+      productBodySchema.parse({
+        name: 'Screw',
+        price: '1.00',
+        uomId: 'pc',
+        translations: [{ language: 'it', name: ' Vite ', description: '' }],
+      }).translations,
+    ).toEqual([{ language: 'it', name: 'Vite', description: null }]);
+  });
+
+  it('rejects a translation in the default language, twice the same one or without a name', () => {
+    const body = { name: 'Screw', price: '1.00', uomId: 'pc' };
+    expect(failedFields({ ...body, translations: [{ language: 'en', name: 'Screw' }] })).toEqual([
+      'translations.0.language',
+    ]);
+    expect(
+      failedFields({
+        ...body,
+        translations: [
+          { language: 'it', name: 'Vite' },
+          { language: 'it', name: 'Bullone' },
+        ],
+      }),
+    ).toEqual(['translations.1.language']);
+    expect(
+      failedFields({ ...body, translations: [{ language: 'it', name: ' ', description: 'Acciaio' }] }),
+    ).toEqual(['translations.0.name']);
+  });
+
+  it('drops a translation left blank, as a form sends it', () => {
+    expect(
+      productBodySchema.parse({
+        name: 'Screw',
+        price: '1.00',
+        uomId: 'pc',
+        translations: [{ language: 'it', name: '', description: ' ' }],
+      }).translations,
+    ).toEqual([]);
   });
 
   it('reads the price as a number, from a number or a decimal as text', () => {
