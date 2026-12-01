@@ -66,7 +66,7 @@ export class ActivityReminderTask implements TaskHandler<unknown, { found: numbe
       }
       const appUrl = this.config.get<string>('APP_URL');
       const queued = await this.emails.enqueue({
-        key: `activities.reminder/${activity.id}/${activity.dueDate.toISOString()}__`,
+        key: `activities.reminder/${activity.id}/${activity.dueDate.toISOString()}`,
         to: activity.assignedTo.email,
         templateId,
         variables: {
