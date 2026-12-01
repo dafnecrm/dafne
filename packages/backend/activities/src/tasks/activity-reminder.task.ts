@@ -2,7 +2,8 @@ import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { InjectDrizzle } from '@nestjs/drizzle';
 import { type Database } from '@dafne/backend-database';
-import { EmailsClient } from '@dafne/backend-notifications';
+import { EmailsClient, EmailTemplateResolver } from '@dafne/backend-notifications';
+import { DEFAULT_LANGUAGE } from '@dafne/contracts';
 import { Task, type TaskContext, type TaskHandler } from '@dafne/backend-tasks';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -23,11 +24,19 @@ export class ActivityReminderTask implements TaskHandler<unknown, { found: numbe
   constructor(
     @InjectDrizzle() private readonly db: Database,
     private readonly emails: EmailsClient,
+    private readonly templates: EmailTemplateResolver,
     private readonly config: ConfigService,
   ) {}
 
   async run(ctx: TaskContext) {
-    const templateId = this.config.getOrThrow<string>('EMAIL_TEMPLATE_ACTIVITY_REMINDER');
+    // Users have no language of their own: the default one's template,
+    // else EMAIL_TEMPLATE_ACTIVITY_REMINDER.
+    const templateId =
+      (await this.templates.templateIdFor('activity.reminder', DEFAULT_LANGUAGE)) ||
+      this.config.get<string>('EMAIL_TEMPLATE_ACTIVITY_REMINDER');
+    if (!templateId) {
+      throw new Error('No email template for activity.reminder, nor EMAIL_TEMPLATE_ACTIVITY_REMINDER.');
+    }
     const now = Date.now();
     const from = new Date(now + REMINDER_DAYS_AHEAD * DAY_MS);
     const to = new Date(now + (REMINDER_DAYS_AHEAD + 1) * DAY_MS);
@@ -43,6 +52,7 @@ export class ActivityReminderTask implements TaskHandler<unknown, { found: numbe
         assignedTo: { columns: { email: true, name: true } },
       },
     });
+
     await ctx.log.info(`${activities.length} activities due between ${from.toISOString()} and ${to.toISOString()}`);
 
     let enqueued = 0;
@@ -54,8 +64,9 @@ export class ActivityReminderTask implements TaskHandler<unknown, { found: numbe
         await ctx.log.debug(`Activity ${activity.id}: no assignee, skipped`);
         continue;
       }
+      const appUrl = this.config.get<string>('APP_URL');
       const queued = await this.emails.enqueue({
-        key: `activities.reminder/${activity.id}/${activity.dueDate.toISOString()}`,
+        key: `activities.reminder/${activity.id}/${activity.dueDate.toISOString()}__`,
         to: activity.assignedTo.email,
         templateId,
         variables: {
@@ -63,6 +74,7 @@ export class ActivityReminderTask implements TaskHandler<unknown, { found: numbe
           activity: activity.name,
           type: activity.type,
           dueDate: activity.dueDate.toISOString(),
+          loginUrl: `${appUrl}/sign-in?redirect=/activities/${activity.id}`,
         },
       });
       if (queued) {

@@ -51,6 +51,7 @@ export const en = {
       Activity: "Activities",
       Customer: "Customers",
       DocumentTemplate: "Document templates",
+      EmailTemplate: "Email templates",
       Invoice: "Invoices",
       Product: "Products",
       Quotation: "Quotations",

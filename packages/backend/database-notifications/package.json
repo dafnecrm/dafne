@@ -1,7 +1,7 @@
 {
   "name": "@dafne/backend-database-notifications",
   "version": "0.0.1",
-  "description": "notifications: the emails sent through the emails' queue (one row per key), with its migrations",
+  "description": "notifications: the emails sent through the emails queue (one row per key) and the Resend templates of each event, with its migrations",
   "private": true,
   "license": "AGPL-3.0-only",
   "type": "module",
@@ -17,6 +17,8 @@
     "migration:generate": "node ../migrator/src/generate.ts"
   },
   "dependencies": {
+    "@dafne/backend-database-auth": "workspace:*",
+    "@dafne/contracts": "workspace:*",
     "drizzle-orm": "catalog:"
   },
   "devDependencies": {

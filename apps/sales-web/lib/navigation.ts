@@ -23,7 +23,8 @@ import {
   SparklesIcon,
   BoxDashedIcon,
   SettingsIcon,
-  ReceiptIcon
+  ReceiptIcon,
+  MailIcon
 } from "lucide-react";
 
 /**
@@ -119,6 +120,7 @@ export const NAV_SECTIONS: NavItem<NavTitle, NavVisibility>[] = [
         ]
       },
       { label: "documentTemplates", url: "/document-templates", icon: FileTextIcon },
+      { label: "emailTemplates", url: "/email-templates", icon: MailIcon },
       { label: "tasks", url: "/admin/tasks", icon: CalendarClockIcon }
     ]
   }

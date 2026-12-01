@@ -25,7 +25,8 @@
         "@dafne/frontend-logger",
         "@dafne/frontend-tasks",
         "@dafne/frontend-invoices",
-        "@dafne/frontend-payment-terms"
+        "@dafne/frontend-payment-terms",
+        "@dafne/frontend-notifications"
       ]
     }
   },

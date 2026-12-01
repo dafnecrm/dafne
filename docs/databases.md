@@ -17,7 +17,7 @@ drizzle-kit.
 | `core`   | its own package (not created yet)             | Tables shared by several apps                         |
 | `changelog` | `@dafne/backend-database-changelog`        | The change log of the CRUD resources ([below](#the-change-log)) |
 | `tasks`  | `@dafne/backend-database-tasks` (`apps/sales-tasks`) | The scheduled tasks' settings, runs and logs ([Scheduled tasks](tasks.md)) |
-| `notifications` | `@dafne/backend-database-notifications` | The emails enqueued with `EmailsClient`, one row per key, and their outcome ([Scheduled tasks](tasks.md#sending-emails-from-a-task)) |
+| `notifications` | `@dafne/backend-database-notifications` | The emails enqueued with `EmailsClient`, one row per key, and their outcome; the email templates (each event's Resend template, by language) ([Scheduled tasks](tasks.md#sending-emails-from-a-task)) |
 
 Rules:
 

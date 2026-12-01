@@ -43,6 +43,7 @@
     "@dafne/backend-database": "workspace:*",
     "@dafne/backend-database-auth": "workspace:*",
     "@dafne/backend-database-changelog": "workspace:*",
+    "@dafne/backend-database-notifications": "workspace:*",
     "@dafne/backend-database-tasks": "workspace:*",
     "@dafne/backend-documents": "workspace:*",
     "@dafne/backend-fsm": "workspace:*",
@@ -50,6 +51,7 @@
     "@dafne/backend-invoices": "workspace:*",
     "@dafne/backend-logger": "workspace:*",
     "@dafne/backend-migrator": "workspace:*",
+    "@dafne/backend-notifications": "workspace:*",
     "@dafne/backend-permissions": "workspace:*",
     "@dafne/backend-products": "workspace:*",
     "@dafne/backend-sales-orders": "workspace:*",
@@ -90,6 +92,7 @@
     "pino-roll": "catalog:",
     "pizzip": "catalog:",
     "reflect-metadata": "^0.2.2",
+    "resend": "catalog:",
     "rxjs": "^7.8.1",
     "zod": "catalog:"
   },

@@ -25,6 +25,7 @@ import { LoggerModule } from '@dafne/backend-logger';
 import { TasksClientModule } from '@dafne/backend-tasks';
 import { InvoicesModule } from '@dafne/backend-invoices';
 import { DashboardModule } from '@dafne/backend-dashboard';
+import { EmailTemplatesModule } from '@dafne/backend-notifications';
 
 @Module({
   imports: [
@@ -72,6 +73,7 @@ import { DashboardModule } from '@dafne/backend-dashboard';
     InvoicesModule,
     PaymentTermsModule,
     DashboardModule,
+    EmailTemplatesModule,
   ],
   controllers: [ApiController],
   providers: [

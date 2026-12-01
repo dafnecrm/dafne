@@ -12,13 +12,39 @@ describe('ActivityReminderTask', () => {
   const findMany = vi.fn();
   const enqueue = vi.fn();
   const db = { query: { activity: { findMany } } };
-  const config = { getOrThrow: vi.fn(() => 'tpl_1') };
-  const task = new ActivityReminderTask(db as never, { enqueue } as never, config as never);
+  const templateIdFor = vi.fn();
+  const settings: Record<string, string | undefined> = {
+    EMAIL_TEMPLATE_ACTIVITY_REMINDER: 'tpl_1',
+    APP_URL: 'https://sales.example',
+  };
+  const config = { get: vi.fn((key: string) => settings[key]) };
+  const task = new ActivityReminderTask(db as never, { enqueue } as never, { templateIdFor } as never, config as never);
   const due = new Date('2026-12-03T10:00:00.000Z');
 
   beforeEach(() => {
     findMany.mockReset();
     enqueue.mockReset().mockResolvedValue(true);
+    templateIdFor.mockReset().mockResolvedValue(null);
+    config.get.mockReset().mockImplementation((key: string) => settings[key]);
+  });
+
+  it('uses the email template of the default language, before EMAIL_TEMPLATE_ACTIVITY_REMINDER', async () => {
+    templateIdFor.mockResolvedValue('reminder-en');
+    findMany.mockResolvedValue([
+      { id: 42, name: 'Call', type: 'call', dueDate: due, assignedTo: { email: 'a@b.c', name: 'Ann' } },
+    ]);
+
+    await task.run(ctx());
+
+    expect(templateIdFor).toHaveBeenCalledWith('activity.reminder', 'en');
+    expect(enqueue).toHaveBeenCalledWith(expect.objectContaining({ templateId: 'reminder-en' }));
+  });
+
+  it('fails when there is no template at all', async () => {
+    config.get.mockReturnValue(undefined as never);
+
+    await expect(task.run(ctx())).rejects.toThrow('activity.reminder');
+    expect(findMany).not.toHaveBeenCalled();
   });
 
   it('looks one day long, two days ahead: consecutive daily runs never overlap', async () => {
@@ -43,7 +69,13 @@ describe('ActivityReminderTask', () => {
       key: 'activities.reminder/42/2026-12-03T10:00:00.000Z',
       to: 'a@b.c',
       templateId: 'tpl_1',
-      variables: { name: 'Ann', activity: 'Call', type: 'call', dueDate: '2026-12-03T10:00:00.000Z' },
+      variables: {
+        name: 'Ann',
+        activity: 'Call',
+        type: 'call',
+        dueDate: '2026-12-03T10:00:00.000Z',
+        loginUrl: 'https://sales.example/auth/sign-in?redirect=/activities/42',
+      },
     });
   });
 

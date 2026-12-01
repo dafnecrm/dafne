@@ -1,7 +1,7 @@
 import { ConflictException, NotFoundException } from '@nestjs/common';
 import type { ConfigService } from '@nestjs/config';
 import type { DocumentsService } from '@dafne/backend-documents';
-import type { EmailsClient } from '@dafne/backend-notifications';
+import type { EmailTemplateResolver, EmailsClient } from '@dafne/backend-notifications';
 import type { CrudHookContext } from '@dafne/backend-crud';
 import type { Transaction, TransitionContext } from '@dafne/backend-fsm';
 import type { QuotationBody, QuotationDetail, QuotationStatus } from '@dafne/contracts';
@@ -66,10 +66,12 @@ describe('SendQuotationPdfToCustomer', () => {
   const findFirst = vi.fn();
   const tx = { query: { quotation: { findFirst } } } as unknown as Transaction;
   const emails = { enqueue: vi.fn() };
+  const templates = { templateIdFor: vi.fn() };
   const documents = { render: vi.fn() };
   const config = { get: vi.fn() };
   const hook = new SendQuotationPdfToCustomer(
     emails as unknown as EmailsClient,
+    templates as unknown as EmailTemplateResolver,
     documents as unknown as DocumentsService,
     config as unknown as ConfigService,
   );
@@ -81,6 +83,7 @@ describe('SendQuotationPdfToCustomer', () => {
     findFirst.mockResolvedValue({ id: 7, customer: { email: 'c@d.e', name: 'ACME' } });
     documents.render.mockResolvedValue({ pdf: Buffer.from('pdf'), fileName: 'Q-7.pdf' });
     emails.enqueue.mockResolvedValue(true);
+    templates.templateIdFor.mockResolvedValue(null);
   });
 
   it("enqueues the PDF to the customer in the transition's transaction", async () => {
@@ -105,6 +108,18 @@ describe('SendQuotationPdfToCustomer', () => {
     await hook.run(context());
 
     expect(emails.enqueue).toHaveBeenCalledWith(expect.objectContaining({ templateId: 'tpl_q' }), { tx });
+  });
+
+  it("uses the email template of the customer's language, before the env var", async () => {
+    findFirst.mockResolvedValue({ id: 7, customer: { email: 'c@d.e', name: 'ACME', language: 'it' } });
+    templates.templateIdFor.mockResolvedValue('quotation-it');
+    config.get.mockReturnValue('tpl_q');
+
+    await hook.run(context());
+
+    expect(templates.templateIdFor).toHaveBeenCalledWith('quotation.sent', 'it');
+    expect(documents.render).toHaveBeenCalledWith('quotation', '7', { actor: user, locale: 'it' });
+    expect(emails.enqueue).toHaveBeenCalledWith(expect.objectContaining({ templateId: 'quotation-it' }), { tx });
   });
 
   it("lets the render's error through (e.g. no template)", async () => {
