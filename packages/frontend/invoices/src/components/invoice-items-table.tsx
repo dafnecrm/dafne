@@ -11,12 +11,10 @@ import {
   EmptyMedia,
   EmptyTitle
 } from "@dafne/frontend-ui/components/empty";
-import { CircleAlertIcon, MapPinIcon } from "lucide-react";
+import { MapPinIcon } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { multiplyDecimal } from "@dafne/contracts";
 import { formatCurrency } from "@dafne/frontend-ui/lib/currencies";
 import { type ReactNode, useMemo } from "react";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@dafne/frontend-ui/components/tooltip";
 import Link from "next/link";
 
 /**

@@ -20,11 +20,11 @@ import { useOptionLabel } from "@dafne/frontend-ui/hooks/use-option-labels";
 import type { TableParams } from "@dafne/frontend-data-table";
 import {
   type InvoicesTableConfig,
-  INVOICE_STATUS_OPTIONS,
 } from "../invoices-table.ts";
 import type { ListedInvoice } from "../types.ts";
 import { InvoiceTableActions } from "./invoice-table-actions.tsx";
 import Link from "next/link";
+import { InvoiceStatusBadge } from "./invoice-status-badge.tsx";
 
 /*
  * Columns of the invoices table. Column ids double as the backend's
@@ -85,7 +85,7 @@ function useInvoiceColumns({
         }),
         col.accessor("status", {
           header: t("invoices.fields.status"),
-          cell: (info) => optionLabel(INVOICE_STATUS_OPTIONS, info.getValue()),
+          cell: (info) => <InvoiceStatusBadge status={info.getValue()} />,
         }),
         col.accessor("dueAt", {
           header: t("invoices.fields.dueAt"),

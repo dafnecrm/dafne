@@ -9,7 +9,7 @@ import type { InvoiceDetail } from "./types.ts";
 import { listInvoiceChanges } from "./server.ts";
 import type { ChangesPage } from "@dafne/frontend-changelog";
 import { getCustomer } from "@dafne/frontend-customers/server";
-import type { PaymentTermDetail } from "@dafne/contracts";
+import { INVOICE_STATUSES, type InvoiceStatus, type PaymentTermDetail } from "@dafne/contracts";
 
 /*
  * Invoice mutations shared by the apps. The backend checks the session
@@ -165,5 +165,28 @@ export async function getPaymentTerm(
       return null;
     }
     throw error;
+  }
+}
+
+/**
+ * Moves an invoice to `status` (POST /invoices/:id/status). The caller
+ * refreshes or leaves the page. Returns an error message when it fails.
+ */
+export async function changeInvoiceStatus(
+  id: InvoiceDetail["id"],
+  status: InvoiceStatus,
+): Promise<InvoiceDetail | ActionError> {
+  // Any POST can call this: only a known status (the backend checks it too).
+  if (!(INVOICE_STATUSES as readonly string[]).includes(status)) {
+    return { error: (await getTranslations())("common.errors.invalid"), status: 400 };
+  }
+  try {
+    const res = await backendFetch(`/invoices/${encodeURIComponent(id)}/status`, {
+      method: "POST",
+      body: JSON.stringify({ status }),
+    });
+    return (await res.json()) as InvoiceDetail;
+  } catch (error) {
+    return await actionError(error);
   }
 }

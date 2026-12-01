@@ -1,14 +1,16 @@
 "use client";
 
 import {
+  CircleXIcon,
   EllipsisVerticalIcon,
   HistoryIcon,
   PencilIcon,
+  SendIcon,
   Trash2Icon,
 } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { useState, useTransition } from "react";
 import { Button } from "@dafne/frontend-ui/components/button";
 import {
   DropdownMenu,
@@ -19,11 +21,13 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@dafne/frontend-ui/components/dropdown-menu";
-import { DeleteInvoiceDialog, type InvoiceRef } from "./invoice-dialogs.tsx";
+import { DeleteInvoiceDialog, MarkInvoiceAsCancelledDialog, MarkInvoiceAsPaidDialog, MarkInvoiceAsSentDialog, type InvoiceRef } from "./invoice-dialogs.tsx";
 import { InvoiceChangelogSheet } from "./invoice-changelog.tsx";
 import { Can } from "@dafne/frontend-permissions";
 import { DownloadPdfMenuItems } from "@dafne/frontend-documents/components/document-pdf-menu-items";
 import { PdfTemplate } from "@dafne/frontend-documents/components/document-pdf-menu";
+import { Spinner } from "@dafne/frontend-ui/components/spinner";
+import { INVOICE_EDITABLE_STATUSES } from "../invoice-status.ts";
 
 /**
  * Actions on the invoice's page, in a menu: edit (`<path>/<id>/edit`),
@@ -38,14 +42,60 @@ export function InvoiceDetailActions({
   path: string;
   pdfTemplates: PdfTemplate[];
 }) {
+  const [sending, setSending] = useState(false);
+  const [paying, setPaying] = useState(false);
+  const [cancelling, setCancelling] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [history, setHistory] = useState(false);
   const t = useTranslations();
+  const [pending, startTransition] = useTransition();
   const href = `${path}/${encodeURIComponent(invoice.id)}`;
+
+  const steps: {
+    key: string;
+    label: string;
+    icon: React.ComponentType;
+    primary?: boolean;
+    /** Moves the status itself (a spinner while it runs), no dialog. */
+    moves?: boolean;
+    onSelect: () => void;
+  }[] = [];
+
+  if (invoice.nextStatuses.includes("sent")) {
+    steps.push({
+      key: "sent",
+      label: t("invoices.sent.action"),
+      icon: SendIcon,
+      moves: true,
+      primary: true,
+      onSelect: () => setSending(true),
+    });
+  }
+
+  if (invoice.nextStatuses.includes("cancelled")) {
+    steps.push({
+      key: "cancelled",
+      label: t("invoices.cancelled.action"),
+      icon: CircleXIcon,
+      moves: true,
+      onSelect: () => setCancelling(true),
+    });
+  }
+
+  if (invoice.nextStatuses.includes("paid")) {
+    steps.push({
+      key: "paid",
+      label: t("invoices.paid.action"),
+      icon: SendIcon,
+      moves: true,
+      primary: true,
+      onSelect: () => setPaying(true),
+    });
+  }
 
   return (
     <>
-      <Can I="update" a="Invoice">
+      {INVOICE_EDITABLE_STATUSES.has(invoice.status) && <Can I="update" a="Invoice">
         <Button
           variant="outline"
           size="sm"
@@ -56,7 +106,24 @@ export function InvoiceDetailActions({
           <PencilIcon />
           {t("common.edit")}
         </Button>
-      </Can>
+      </Can>}
+      {steps.map(({ key, label, icon: Icon, primary, moves, onSelect }) => (
+        <Button
+          key={key}
+          className="hidden sm:inline-flex"
+          variant={primary ? "default" : "outline"}
+          size="sm"
+          disabled={pending}
+          onClick={onSelect}
+        >
+          {pending && moves ? (
+            <Spinner data-icon="inline-start" />
+          ) : (
+            <Icon data-icon="inline-start" />
+          )}
+          {label}
+        </Button>
+      ))}
       <DropdownMenu>
         <DropdownMenuTrigger
           render={
@@ -72,13 +139,30 @@ export function InvoiceDetailActions({
           <EllipsisVerticalIcon />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
-          <DropdownMenuGroup className="sm:hidden">
+          {INVOICE_EDITABLE_STATUSES.has(invoice.status) || steps.length > 0 && <DropdownMenuGroup className="sm:hidden">
             <DropdownMenuLabel>{t("common.actions")}</DropdownMenuLabel>
-            <DropdownMenuItem render={<Link href={`${href}/edit`} />}>
-              <PencilIcon />
-              {t("common.edit")}
-            </DropdownMenuItem>
-          </DropdownMenuGroup>
+            {INVOICE_EDITABLE_STATUSES.has(invoice.status) && <Can I="update" a="Invoice">
+              <DropdownMenuItem render={<Link href={`${href}/edit`} />}>
+                <PencilIcon />
+                {t("common.edit")}
+              </DropdownMenuItem>
+            </Can>}
+            {steps.length > 0 && (
+              <Can I="changeStatus" a="Invoice">
+                {steps.map(({ key, label, icon: Icon, onSelect }) => (
+                  <DropdownMenuItem
+                    key={key}
+                    className="sm:hidden"
+                    disabled={pending}
+                    onClick={onSelect}
+                  >
+                    <Icon />
+                    {label}
+                  </DropdownMenuItem>
+                ))}
+              </Can>
+            )}
+          </DropdownMenuGroup>}
           <DownloadPdfMenuItems
             resource="invoice"
             id={invoice.id}
@@ -105,6 +189,24 @@ export function InvoiceDetailActions({
         open={history}
         onOpenChange={setHistory}
       />
+      {sending && (
+        <MarkInvoiceAsSentDialog
+          invoice={invoice}
+          onClose={() => setSending(false)}
+        />
+      )}
+      {paying && (
+        <MarkInvoiceAsPaidDialog
+          invoice={invoice}
+          onClose={() => setPaying(false)}
+        />
+      )}
+      {cancelling && (
+        <MarkInvoiceAsCancelledDialog
+          invoice={invoice}
+          onClose={() => setCancelling(false)}
+        />
+      )}
       {deleting && (
         <DeleteInvoiceDialog
           invoice={invoice}

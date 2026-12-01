@@ -40,7 +40,7 @@ export function UomConversionDetails({
           })}
         </Detail>
       </DetailSection>
-      <DetailSection title={t("common.record.title")} defaultOpen={false}>
+      <DetailSection title={t("common.record.title")} defaultOpen={false} groupVariant="grid">
         <Detail icon={FingerprintIcon} label={t("uomConversions.fields.id")}>
           <div className="flex items-center gap-2">
             <code className="truncate font-sans text-xs">

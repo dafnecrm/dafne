@@ -14,7 +14,7 @@ import {
   AlertDialogTitle,
 } from "@dafne/frontend-ui/components/alert-dialog";
 import { Spinner } from "@dafne/frontend-ui/components/spinner";
-import { deleteInvoice } from "../actions.ts";
+import { changeInvoiceStatus, deleteInvoice } from "../actions.ts";
 import type { InvoiceDetail } from "../types.ts";
 
 /*
@@ -23,7 +23,7 @@ import type { InvoiceDetail } from "../types.ts";
  * (invoice-detail-actions.tsx).
  */
 
-export type InvoiceRef = Pick<InvoiceDetail, "id">;
+export type InvoiceRef = Pick<InvoiceDetail, "id" | "nextStatuses" | "status">;
 
 /**
  * Confirms the deletion and runs it, then goes back to the list at `path`
@@ -35,7 +35,7 @@ export function DeleteInvoiceDialog({
   then = "refresh",
   onClose,
 }: {
-  invoice: InvoiceRef;
+  invoice: Omit<InvoiceRef, "nextStatuses">;
   path: string;
   then?: "list" | "refresh";
   onClose: () => void;
@@ -89,6 +89,168 @@ export function DeleteInvoiceDialog({
           >
             {pending && <Spinner data-icon="inline-start" />}
             {t("common.delete")}
+          </AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
+  );
+}
+
+/**
+ * Mark invoice as sent and notify the customer.
+ */
+export function MarkInvoiceAsSentDialog({
+  invoice,
+  onClose,
+}: {
+  invoice: InvoiceRef;
+  onClose: () => void;
+}) {
+  const router = useRouter();
+  const [error, setError] = useState<string>();
+  const t = useTranslations();
+  const [pending, startTransition] = useTransition();
+
+  const confirm = () =>
+    startTransition(async () => {
+      const result = await changeInvoiceStatus(invoice.id, "sent");
+      if ("error" in result) {
+        setError(result.error);
+        return;
+      }
+      onClose();
+      router.refresh();
+    });
+
+  return (
+    <AlertDialog open onOpenChange={(open) => !open && onClose()}>
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>{t("invoices.sent.title")}</AlertDialogTitle>
+          <AlertDialogDescription>
+            {t("invoices.sent.description")}
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        {error && (
+          <p role="alert" className="text-sm text-destructive">
+            {error}
+          </p>
+        )}
+        <AlertDialogFooter>
+          <AlertDialogCancel disabled={pending}>
+            {t("common.cancel")}
+          </AlertDialogCancel>
+          <AlertDialogAction disabled={pending} onClick={confirm}>
+            {pending && <Spinner data-icon="inline-start" />}
+            {t("invoices.sent.confirm")}
+          </AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
+  );
+}
+
+/**
+ * Mark invoice as paid.
+ */
+export function MarkInvoiceAsPaidDialog({
+  invoice,
+  onClose,
+}: {
+  invoice: InvoiceRef;
+  onClose: () => void;
+}) {
+  const router = useRouter();
+  const [error, setError] = useState<string>();
+  const t = useTranslations();
+  const [pending, startTransition] = useTransition();
+
+  const confirm = () =>
+    startTransition(async () => {
+      const result = await changeInvoiceStatus(invoice.id, "paid");
+      if ("error" in result) {
+        setError(result.error);
+        return;
+      }
+      onClose();
+      router.refresh();
+    });
+
+  return (
+    <AlertDialog open onOpenChange={(open) => !open && onClose()}>
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>{t("invoices.paid.title")}</AlertDialogTitle>
+          <AlertDialogDescription>
+            {t("invoices.paid.description")}
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        {error && (
+          <p role="alert" className="text-sm text-destructive">
+            {error}
+          </p>
+        )}
+        <AlertDialogFooter>
+          <AlertDialogCancel disabled={pending}>
+            {t("common.cancel")}
+          </AlertDialogCancel>
+          <AlertDialogAction disabled={pending} onClick={confirm}>
+            {pending && <Spinner data-icon="inline-start" />}
+            {t("invoices.paid.confirm")}
+          </AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
+  );
+}
+
+/**
+ * Mark invoice as cancelled.
+ */
+export function MarkInvoiceAsCancelledDialog({
+  invoice,
+  onClose,
+}: {
+  invoice: InvoiceRef;
+  onClose: () => void;
+}) {
+  const router = useRouter();
+  const [error, setError] = useState<string>();
+  const t = useTranslations();
+  const [pending, startTransition] = useTransition();
+
+  const confirm = () =>
+    startTransition(async () => {
+      const result = await changeInvoiceStatus(invoice.id, "cancelled");
+      if ("error" in result) {
+        setError(result.error);
+        return;
+      }
+      onClose();
+      router.refresh();
+    });
+
+  return (
+    <AlertDialog open onOpenChange={(open) => !open && onClose()}>
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>{t("invoices.cancelled.title")}</AlertDialogTitle>
+          <AlertDialogDescription>
+            {t("invoices.cancelled.description")}
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        {error && (
+          <p role="alert" className="text-sm text-destructive">
+            {error}
+          </p>
+        )}
+        <AlertDialogFooter>
+          <AlertDialogCancel disabled={pending}>
+            {t("common.cancel")}
+          </AlertDialogCancel>
+          <AlertDialogAction disabled={pending} onClick={confirm}>
+            {pending && <Spinner data-icon="inline-start" />}
+            {t("invoices.cancelled.confirm")}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

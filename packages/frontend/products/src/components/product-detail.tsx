@@ -70,7 +70,7 @@ export function ProductDetails({ product }: { product: ProductDetail }) {
         locale={locale}
         translations={product.translations.map(({ language, name }) => ({ language, text: name }))}
       />
-      <DetailSection title={t("common.record.title")} defaultOpen={false}>
+      <DetailSection title={t("common.record.title")} defaultOpen={false} groupVariant="grid">
         <Detail icon={FingerprintIcon} label={t("products.fields.id")}>
           <div className="flex items-center gap-2">
             <code className="truncate font-sans text-xs">{product.id}</code>

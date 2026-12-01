@@ -52,7 +52,7 @@ export function AssistantProviderDetails({
           {t(assistantProvider.enabled ? "common.yes" : "common.no")}
         </Detail>
       </DetailSection>
-      <DetailSection title={t("common.record.title")} defaultOpen={false}>
+      <DetailSection title={t("common.record.title")} defaultOpen={false} groupVariant="grid">
         <Detail
           icon={FingerprintIcon}
           label={t("assistantProviders.fields.id")}

@@ -1,21 +1,12 @@
 import type {
-  InvoiceSortField,
-  InvoiceStatus,
-  InvoiceFilterField,
+  InvoiceSortField, InvoiceFilterField
 } from "@dafne/contracts";
 import {
   defineDataTable,
   type DataTableConfig,
 } from "@dafne/frontend-data-table";
 import { type InvoicesMessageKey } from "./messages/index.ts";
-
-/** Labels (message keys) of the status values. */
-export const INVOICE_STATUS_OPTIONS = [
-  { value: "draft", label: "invoices.status.draft" },
-  { value: "sent", label: "invoices.status.sent" },
-  { value: "paid", label: "invoices.status.paid" },
-  { value: "cancelled", label: "invoices.status.cancelled" },
-] satisfies { value: InvoiceStatus; label: InvoicesMessageKey }[];
+import { INVOICE_STATUS_OPTIONS } from "./invoice-status.ts";
 
 /** Sort of the list without `?sort=`. */
 export const INVOICES_DEFAULT_SORT = { id: "id", desc: true };

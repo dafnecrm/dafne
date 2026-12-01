@@ -13,11 +13,15 @@ import { Button } from "@dafne/frontend-ui/components/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
+  DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@dafne/frontend-ui/components/dropdown-menu";
 import { DeleteInvoiceDialog, type InvoiceRef } from "./invoice-dialogs.tsx";
+import { Can } from "@dafne/frontend-permissions";
+import { INVOICE_EDITABLE_STATUSES } from "../invoice-status.ts";
 
 /**
  * Actions of a row of the invoices table, in a menu: view (`<path>/<id>`),
@@ -27,7 +31,7 @@ export function InvoiceTableActions({
   invoice,
   path,
 }: {
-  invoice: InvoiceRef;
+  invoice: Omit<InvoiceRef, "nextStatuses">;
   path: string;
 }) {
   const [deleting, setDeleting] = useState(false);
@@ -51,22 +55,29 @@ export function InvoiceTableActions({
           <EllipsisVerticalIcon />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
-          <DropdownMenuItem render={<Link href={href} />}>
-            <EyeIcon />
-            {t("common.viewDetails")}
-          </DropdownMenuItem>
-          <DropdownMenuItem render={<Link href={`${href}/edit`} />}>
-            <PencilIcon />
-            {t("common.edit")}
-          </DropdownMenuItem>
-          <DropdownMenuSeparator />
-          <DropdownMenuItem
-            variant="destructive"
-            onClick={() => setDeleting(true)}
-          >
-            <Trash2Icon />
-            {t("common.delete")}
-          </DropdownMenuItem>
+          <DropdownMenuGroup>
+            <DropdownMenuLabel>{t("common.actions")}</DropdownMenuLabel>
+            <DropdownMenuItem render={<Link href={href} />}>
+              <EyeIcon />
+              {t("common.viewDetails")}
+            </DropdownMenuItem>
+            {INVOICE_EDITABLE_STATUSES.has(invoice.status) && <Can I="update" a="Invoice">
+              <DropdownMenuItem render={<Link href={`${href}/edit`} />}>
+                <PencilIcon />
+                {t("common.edit")}
+              </DropdownMenuItem>
+            </Can>}
+          </DropdownMenuGroup>
+          <Can I="delete" a="Invoice">
+            <DropdownMenuSeparator />
+            <DropdownMenuItem
+              variant="destructive"
+              onClick={() => setDeleting(true)}
+            >
+              <Trash2Icon />
+              {t("common.delete")}
+            </DropdownMenuItem>
+          </Can>
         </DropdownMenuContent>
       </DropdownMenu>
       {/* Outside the menu, which closes when an item is clicked. */}
