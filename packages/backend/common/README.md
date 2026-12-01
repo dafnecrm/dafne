@@ -13,7 +13,7 @@ Shared pieces of the backend libs: validation and translated errors.
   `messageKey`: the frontend's forms show it under the field it names
   (`<resource>.<field>.<rule>`).
 - `i18n.ts`: `localeFrom(acceptLanguage)`, `translate`, `zodErrorMap`,
-  `LOCALES`, `DEFAULT_LOCALE` (`it`). The texts are the contracts'
+  `LOCALES`, `DEFAULT_LOCALE` (`en`). The texts are the contracts'
   (`CONTRACT_MESSAGES`).
 - `postgres-error.ts`: `PostgresErrorCode`, `postgresError(error)` (the
   code, constraint and detail behind a drizzle error) and

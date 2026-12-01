@@ -1,4 +1,12 @@
-import { schema } from '@dafne/backend-database';
+import {
+  collated,
+  matchesInAnyLanguage,
+  SALES_ORDER_TYPE_TRANSLATIONS,
+  schema,
+  translatedText,
+  translationJoin,
+} from '@dafne/backend-database';
+import { withLocale } from '@dafne/backend-common';
 import { getDrizzleToken } from '@nestjs/drizzle';
 import { ConflictException, NotFoundException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
@@ -17,7 +25,7 @@ const actor = (id: string) => ({ id }) as Actor;
 const body = (input: SalesOrderTypeBodyInput) =>
   salesOrderTypeBodySchema.parse(input);
 
-const { salesOrderType } = schema;
+const { salesOrderType, salesOrderTypeTranslation } = schema;
 const notDeleted = isNull(salesOrderType.deletedAt);
 
 describe('SalesOrderTypesService', () => {
@@ -26,6 +34,7 @@ describe('SalesOrderTypesService', () => {
   // Chainable stand-in for db.select().from().where().orderBy().limit().offset()
   const select = {
     from: vi.fn(),
+    leftJoin: vi.fn(),
     where: vi.fn(),
     orderBy: vi.fn(),
     limit: vi.fn(),
@@ -34,6 +43,7 @@ describe('SalesOrderTypesService', () => {
   // Stand-ins for insert().values().returning() and update().set().where()
   const insert = { values: vi.fn(), returning: vi.fn() };
   const update = { set: vi.fn(), where: vi.fn() };
+  const remove = { where: vi.fn() };
   const findFirst = vi.fn();
   const db = {
     transaction: vi.fn(),
@@ -52,6 +62,9 @@ describe('SalesOrderTypesService', () => {
     db.transaction.mockImplementation((run: (tx: typeof db) => unknown) => run(db));
     db.select.mockReturnValue(select);
     select.from.mockReturnValue(select);
+    select.leftJoin.mockReturnValue(select);
+    db.delete.mockReturnValue(remove);
+    remove.where.mockResolvedValue({ rowCount: 0 });
     select.where.mockReturnValue(select);
     select.orderBy.mockReturnValue(select);
     select.limit.mockReturnValue(select);
@@ -86,6 +99,10 @@ describe('SalesOrderTypesService', () => {
       });
       const where = and(notDeleted);
       expect(select.from).toHaveBeenCalledWith(salesOrderType);
+      expect(select.leftJoin).toHaveBeenCalledWith(
+        salesOrderTypeTranslation,
+        translationJoin(salesOrderType.id, SALES_ORDER_TYPE_TRANSLATIONS, 'en'),
+      );
       expect(select.where).toHaveBeenCalledWith(where);
       expect(db.$count).toHaveBeenCalledWith(salesOrderType, where);
       expect(select.orderBy).toHaveBeenCalledWith(
@@ -121,10 +138,73 @@ describe('SalesOrderTypesService', () => {
           eq(salesOrderType.active, true),
           or(
             ilike(salesOrderType.id, pattern),
-            ilike(salesOrderType.description, pattern),
+            matchesInAnyLanguage(
+              salesOrderType.id,
+              salesOrderType.description,
+              SALES_ORDER_TYPE_TRANSLATIONS,
+              salesOrderTypeTranslation.description,
+              pattern,
+            ),
           ),
         ),
       );
+    });
+  });
+
+  describe('translations', () => {
+    it("lists and sorts the descriptions in the request's language", async () => {
+      await withLocale('it', () =>
+        service.list({ sortBy: 'description', sortDirection: 'asc' }),
+      );
+
+      const description = translatedText(
+        salesOrderTypeTranslation.description,
+        salesOrderType.description,
+      );
+      expect(db.select.mock.calls[0][0].description).toEqual(description);
+      expect(select.leftJoin).toHaveBeenCalledWith(
+        salesOrderTypeTranslation,
+        translationJoin(salesOrderType.id, SALES_ORDER_TYPE_TRANSLATIONS, 'it'),
+      );
+      expect(select.orderBy).toHaveBeenCalledWith(
+        asc(collated(description, 'it')),
+        asc(salesOrderType.id),
+      );
+    });
+
+    it('filters the description in any language', async () => {
+      await service.list({ description: 'days' });
+
+      expect(select.where).toHaveBeenCalledWith(
+        and(
+          notDeleted,
+          matchesInAnyLanguage(
+            salesOrderType.id,
+            salesOrderType.description,
+            SALES_ORDER_TYPE_TRANSLATIONS,
+            salesOrderTypeTranslation.description,
+            '%days%',
+          ),
+        ),
+      );
+    });
+
+    it('replaces the translations on update', async () => {
+      await service.update(
+        'net30',
+        body({
+          id: 'net30', description: '30 days',
+          translations: [{ language: 'it', description: '30 giorni' }],
+        }),
+        actor('u2'),
+      );
+
+      expect(remove.where).toHaveBeenCalledWith(
+        eq(salesOrderTypeTranslation.salesOrderTypeId, 'net30'),
+      );
+      expect(insert.values).toHaveBeenCalledWith([
+        { salesOrderTypeId: 'net30', language: 'it', description: '30 giorni' },
+      ]);
     });
   });
 

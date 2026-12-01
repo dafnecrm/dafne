@@ -1,3 +1,4 @@
+import { currentLocale, withLocale } from '@dafne/backend-common';
 import { NotFoundException } from '@nestjs/common';
 import type { CustomersService } from '@dafne/backend-customers';
 import type { SessionUser } from '@dafne/backend-session';
@@ -100,23 +101,39 @@ describe('QuotationDocumentSource', () => {
     quotations as unknown as QuotationsService,
     customers as unknown as CustomersService,
   );
-  const context = { actor: { id: 'u1' } as SessionUser, locale: 'it' };
+  const context = { actor: { id: 'u1' } as SessionUser, locale: 'it' as const };
 
   beforeEach(() => {
     vi.resetAllMocks();
   });
 
   it('loads the quotation and its customer, in the customer language', async () => {
-    quotations.get.mockResolvedValue(quotation);
+    const locales: string[] = [];
+    quotations.get.mockImplementation(async () => {
+      locales.push(currentLocale());
+      return quotation;
+    });
     customers.get.mockResolvedValue(customer);
 
-    const { data, fileName, language } = await source.load('42', context);
+    // As a request in Italian (LocaleInterceptor).
+    const { data, fileName, language } = await withLocale('it', () => source.load('42', context));
 
     expect(quotations.get).toHaveBeenCalledWith(42);
     expect(customers.get).toHaveBeenCalledWith(7);
+    // Read again in the customer's language (en), for its labels.
+    expect(locales).toEqual(['it', 'en']);
     expect(data.total).toBe(40.83);
     expect(fileName).toBe('quotation-42');
     expect(language).toBe('en');
+  });
+
+  it("reads the quotation once when the customer's language is the request's", async () => {
+    quotations.get.mockResolvedValue(quotation);
+    customers.get.mockResolvedValue({ ...customer, language: null });
+
+    await withLocale('it', () => source.load('42', context));
+
+    expect(quotations.get).toHaveBeenCalledTimes(1);
   });
 
   it('answers 404 for an id that is not a number', async () => {

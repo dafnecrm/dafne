@@ -14,8 +14,8 @@ import {
   AlertDialogTitle,
 } from "@dafne/frontend-ui/components/alert-dialog";
 import { Spinner } from "@dafne/frontend-ui/components/spinner";
-import type { PaymentTermDetail } from "@/lib/payment-terms";
-import { deletePaymentTerm } from "./actions";
+import { deletePaymentTerm } from "../actions.ts";
+import type { PaymentTermDetail } from "../types.ts";
 
 /*
  * The confirmation dialogs of a payment term, shared by the table's row menu
@@ -26,15 +26,17 @@ import { deletePaymentTerm } from "./actions";
 export type PaymentTermRef = Pick<PaymentTermDetail, "id">;
 
 /**
- * Confirms the deletion and runs it, then goes back to the list
+ * Confirms the deletion and runs it, then goes back to the list at `path`
  * (`then="list"`) or refreshes the current page (default).
  */
 export function DeletePaymentTermDialog({
   paymentTerm,
+  path,
   then = "refresh",
   onClose,
 }: {
   paymentTerm: PaymentTermRef;
+  path: string;
   then?: "list" | "refresh";
   onClose: () => void;
 }) {
@@ -52,7 +54,7 @@ export function DeletePaymentTermDialog({
       }
       onClose();
       if (then === "list") {
-        router.replace("/payment-terms");
+        router.replace(path);
       } else {
         router.refresh();
       }

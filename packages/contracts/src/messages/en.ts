@@ -60,6 +60,12 @@ export const en = {
     date: { invalid: 'Enter a valid date' },
     email: { invalid: 'Enter a valid email address' },
     number: { invalid: 'Enter a number' },
+    translations: {
+      description: { required: 'Enter the description' },
+      language: { invalid: 'Choose a language other than the default one' },
+      languageTaken: 'Another translation already has this language',
+      name: { required: 'Enter the name' },
+    },
   },
   customerAddresses: {
     city: { required: 'Enter the city' },

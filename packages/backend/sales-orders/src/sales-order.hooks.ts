@@ -65,7 +65,7 @@ export class CreateInvoiceFromSalesOrder implements TransitionHook<SalesOrderSta
       where: { id, deletedAt: { isNull: true } },
       columns: { customerId: true },
       with: {
-        customer: { columns: {}, with: { paymentTerm: { columns: { days: true } } } },
+        customer: { columns: { paymentTermId: true }, with: { paymentTerm: { columns: { days: true } } } },
         items: { columns: { position: true, productId: true, quantity: true, uomId: true, price: true } },
       },
     });
@@ -83,6 +83,8 @@ export class CreateInvoiceFromSalesOrder implements TransitionHook<SalesOrderSta
         customerId: salesOrder.customerId,
         salesOrderId: id,
         dueAt: dueDate(new Date(), salesOrder.customer.paymentTerm?.days),
+        paymentTermId: salesOrder.customer.paymentTermId,
+        notes: null,
         items,
       },
       user,

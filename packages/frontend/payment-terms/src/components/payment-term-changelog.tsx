@@ -5,8 +5,8 @@ import {
   ChangelogSheet,
   type ChangeFieldConfig,
 } from "@dafne/frontend-changelog/components/changelog-drawer";
-import type { PaymentTermDetail } from "@/lib/payment-terms";
-import { getPaymentTermChanges } from "./actions";
+import { getPaymentTermChanges } from "../actions.ts";
+import type { PaymentTermDetail } from "../types.ts";
 
 /**
  * The payment term's change log, in a sheet (opened from its actions menu).

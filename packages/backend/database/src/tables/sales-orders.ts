@@ -9,6 +9,7 @@ import {
   primaryKey,
   serial,
   uniqueIndex,
+  date,
 } from 'drizzle-orm/pg-core';
 import { salesSchema } from './sales.js';
 import { user } from '../auth.js';
@@ -50,6 +51,8 @@ export const salesOrder = salesSchema.table(
     quotationId: integer('quotation_id').references(() => quotation.id, {
       onDelete: 'restrict',
     }),
+    /** @api readonly */
+    completedAt: date('completed_at', { mode: 'date' }),
     createdAt: timestamp('created_at', { precision: 3, withTimezone: true })
       .defaultNow()
       .notNull(),

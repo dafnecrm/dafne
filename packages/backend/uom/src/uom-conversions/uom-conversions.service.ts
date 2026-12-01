@@ -1,5 +1,5 @@
-import { schema, type Database } from '@dafne/backend-database';
-import { PostgresErrorCode, rethrowPostgresError } from '@dafne/backend-common';
+import { schema, uomName, uomSummary, type Database } from '@dafne/backend-database';
+import { currentLocale, PostgresErrorCode, rethrowPostgresError } from '@dafne/backend-common';
 import { InjectDrizzle } from '@nestjs/drizzle';
 import {
   BadRequestException,
@@ -41,9 +41,6 @@ const notDeleted = isNull(uomConversion.deletedAt);
 
 /** Only the user's ID and name, for "created by" / "updated by". */
 const userSummary = { columns: { id: true, name: true } } as const;
-
-/** Only the unit's ID and name. */
-const uomSummary = { columns: { id: true, name: true } } as const;
 
 /** A pair that already has a live conversion (either way) becomes a 409. */
 const rethrowTakenPair = rethrowPostgresError([
@@ -95,6 +92,7 @@ export class UomConversionsService implements CrudService<
       sortDirection = 'asc',
     } = query;
     const { db } = this;
+    const name = uomName(currentLocale());
     const filters: SQL[] = [];
     const id = query.id?.trim();
     if (id) {
@@ -126,8 +124,8 @@ export class UomConversionsService implements CrudService<
           factor: uomConversion.factor,
           createdAt: uomConversion.createdAt,
           updatedAt: uomConversion.updatedAt,
-          from: { id: fromUom.id, name: fromUom.name },
-          to: { id: toUom.id, name: toUom.name },
+          from: { id: fromUom.id, name: name(fromUom) },
+          to: { id: toUom.id, name: name(toUom) },
         })
         .from(uomConversion)
         .innerJoin(fromUom, eq(fromUom.id, uomConversion.fromUomId))
@@ -151,14 +149,15 @@ export class UomConversionsService implements CrudService<
    * last updated it. Throws 404 otherwise.
    */
   async get(id: number, db: Executor = this.db): Promise<UomConversionDetail> {
+    const unit = uomSummary(currentLocale());
     const found = await db.query.uomConversion.findFirst({
       where: { id, deletedAt: { isNull: true } },
       columns: { createdById: false, updatedById: false },
       with: {
         createdBy: userSummary,
         updatedBy: userSummary,
-        fromUom: uomSummary,
-        toUom: uomSummary,
+        fromUom: unit,
+        toUom: unit,
       },
     });
     if (!found) {

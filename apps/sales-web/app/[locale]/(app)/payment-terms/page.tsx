@@ -15,10 +15,10 @@ import {
 import { Button } from "@dafne/frontend-ui/components/button";
 import { Skeleton } from "@dafne/frontend-ui/components/skeleton";
 import { getTableParams } from "@dafne/frontend-data-table";
-import { listPaymentTerms } from "@/lib/payment-terms";
+import { PaymentTermsTable } from "@dafne/frontend-payment-terms/components/payment-terms-table";
+import { listPaymentTerms } from "@dafne/frontend-payment-terms/server";
 import { paymentTermsTable } from "@/lib/payment-terms-table";
 import { requireUser } from "@/lib/session";
-import { PaymentTermsTable } from "./payment-terms-table";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations();
@@ -39,7 +39,7 @@ export default function PaymentTermsPage({
             variant="outline"
             size="sm"
             nativeButton={false}
-            render={<Link href="/payment-terms/new" />}
+            render={<Link href={`${paymentTermsTable.path}/new`} />}
           >
             <PlusIcon data-icon="inline-start" />
             {t("paymentTerms.new")}
@@ -71,6 +71,7 @@ async function PaymentTermsList({
 
   return (
     <PaymentTermsTable
+      config={paymentTermsTable}
       paymentTerms={data.items}
       total={data.total}
       params={params}

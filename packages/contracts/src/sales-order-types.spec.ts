@@ -13,7 +13,12 @@ function failedFields(body: unknown) {
 
 describe('salesOrderTypeBodySchema', () => {
   it('parses a body', () => {
-    expect(salesOrderTypeBodySchema.parse({description: 'Description', id: 'Id'})).toEqual({description: 'Description', id: 'Id', active: null});
+    expect(salesOrderTypeBodySchema.parse({description: 'Description', id: 'Id'})).toEqual({
+      description: 'Description',
+      id: 'Id',
+      active: null,
+      translations: [],
+    });
   });
 
   it('rejects unknown properties such as deletedAt', () => {

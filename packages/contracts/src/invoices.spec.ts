@@ -16,7 +16,7 @@ describe("invoiceBodySchema", () => {
         salesOrderId: 1,
         dueAt: "2026-01-01",
       }),
-    ).toEqual({ customerId: 1, salesOrderId: 1, dueAt: new Date("2026-01-01"), items: [] });
+    ).toEqual({ customerId: 1, salesOrderId: 1, dueAt: new Date("2026-01-01"), items: [], notes: null, paymentTermId: null });
   });
 
   it("rejects unknown properties such as deletedAt", () => {

@@ -140,7 +140,7 @@ Both sides share **`@dafne/contracts`**, so they can't drift:
 - schemas hold **message keys** (`customers.name.required`), not texts.
   The texts are in `contracts/src/messages` (`en`, `it`);
 - the backend validates with `ZodValidationPipe` and translates errors with
-  `I18nExceptionFilter` (`@dafne/backend-common`, default locale `it`);
+  `I18nExceptionFilter` (`@dafne/backend-common`, default locale `en`);
   the frontend translates the same keys.
 
 ## CRUD resources: one interface

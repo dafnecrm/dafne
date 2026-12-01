@@ -1,4 +1,5 @@
-import { schema, type Database } from '@dafne/backend-database';
+import { currentLocale } from '@dafne/backend-common';
+import { salesOrderTypeDescription, schema, type Database } from '@dafne/backend-database';
 import { InjectDrizzle } from '@nestjs/drizzle';
 import { Injectable } from '@nestjs/common';
 import { and, asc, countDistinct, eq, gte, inArray, isNull, lt, ne, sql, type AnyColumn, type SQL } from 'drizzle-orm';
@@ -18,7 +19,7 @@ const {
   activity,
   customer,
   invoice,
-  invoiceItems,
+  invoiceItem,
   quotation,
   quotationItem,
   salesOrder,
@@ -95,9 +96,9 @@ export class DashboardService {
   /** How many invoices match `where`, and the sum of their items. */
   private async invoiceTotal(where: SQL | undefined): Promise<DashboardTotal> {
     const [row] = await this.db
-      .select({ count: countDistinct(invoice.id), amount: sumOf(invoiceItems.price) })
+      .select({ count: countDistinct(invoice.id), amount: sumOf(invoiceItem.price) })
       .from(invoice)
-      .leftJoin(invoiceItems, eq(invoiceItems.invoiceId, invoice.id))
+      .leftJoin(invoiceItem, eq(invoiceItem.invoiceId, invoice.id))
       .where(and(isNull(invoice.deletedAt), where));
     return row ?? { count: 0, amount: 0 };
   }
@@ -156,11 +157,11 @@ export class DashboardService {
         id: invoice.id,
         customer: { id: customer.id, name: customer.name },
         dueAt: invoice.dueAt,
-        amount: sumOf(invoiceItems.price),
+        amount: sumOf(invoiceItem.price),
       })
       .from(invoice)
       .innerJoin(customer, eq(customer.id, invoice.customerId))
-      .leftJoin(invoiceItems, eq(invoiceItems.invoiceId, invoice.id))
+      .leftJoin(invoiceItem, eq(invoiceItem.invoiceId, invoice.id))
       .where(and(isNull(invoice.deletedAt), eq(invoice.status, 'sent'), lt(invoice.dueAt, today)))
       .groupBy(invoice.id, customer.id)
       .orderBy(asc(invoice.dueAt), asc(invoice.id))
@@ -208,12 +209,12 @@ export class DashboardService {
   private salesOrdersToInvoice(): Promise<DashboardSalesOrder[]> {
     const invoiced = this.db
       .select({ one: sql`1` })
-      .from(invoiceItems)
-      .innerJoin(invoice, eq(invoice.id, invoiceItems.invoiceId))
+      .from(invoiceItem)
+      .innerJoin(invoice, eq(invoice.id, invoiceItem.invoiceId))
       .where(
         and(
           eq(invoice.salesOrderId, salesOrder.id),
-          eq(invoiceItems.position, salesOrderItem.position),
+          eq(invoiceItem.position, salesOrderItem.position),
           isNull(invoice.deletedAt),
           ne(invoice.status, 'cancelled'),
         ),
@@ -223,7 +224,10 @@ export class DashboardService {
         id: salesOrder.id,
         status: salesOrder.status,
         customer: { id: customer.id, name: customer.name },
-        type: { id: salesOrderType.id, description: salesOrderType.description },
+        type: {
+          id: salesOrderType.id,
+          description: salesOrderTypeDescription(currentLocale())(salesOrderType),
+        },
         amountToInvoice: sumOf(salesOrderItem.price),
       })
       .from(salesOrder)

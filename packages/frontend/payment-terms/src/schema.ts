@@ -1,15 +1,19 @@
 import { formOptions } from "@tanstack/react-form-nextjs";
 import { paymentTermBodySchema, type PaymentTermBody } from "@dafne/contracts";
-import { formSchema } from "@dafne/frontend-forms";
-import type { PaymentTermDetail } from "@/lib/payment-terms";
+import { formSchema, translationRows, type TranslationRow } from "@dafne/frontend-forms";
+import type { PaymentTermDetail } from "./types.ts";
 
-/** Form values: every field is text, "" when blank. Keys follow the contract. */
+/** The fields a payment term translates. */
+export const PAYMENT_TERM_TRANSLATED = ["description"] as const;
+
+/** Form values: every field is text, "" when blank (translations: a row per other language). Keys follow the contract. */
 export type PaymentTermFormValues = Record<
-  Exclude<keyof PaymentTermBody, "days" | "active">,
+  Exclude<keyof PaymentTermBody, "days" | "active" | "translations">,
   string
 > & {
   days: number;
   active: boolean;
+  translations: TranslationRow<(typeof PAYMENT_TERM_TRANSLATED)[number]>[];
 };
 
 /**
@@ -28,6 +32,7 @@ export function paymentTermFormOpts(paymentTerm?: PaymentTermDetail) {
       description: paymentTerm?.description ?? "",
       days: paymentTerm?.days ?? 0,
       active: paymentTerm?.active ?? true,
+      translations: translationRows(PAYMENT_TERM_TRANSLATED, paymentTerm?.translations),
     } satisfies PaymentTermFormValues as PaymentTermFormValues,
   });
 }

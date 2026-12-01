@@ -3,13 +3,17 @@
 import { getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
 import { BackendError, backendFetch } from "@dafne/frontend-api/server";
-import type { PaymentTermDetail } from "@/lib/payment-terms";
-import { listPaymentTermChanges } from "@/lib/payment-terms";
 import type { ChangesPage } from "@dafne/frontend-changelog";
-import { paymentTermSchema, type PaymentTermFormValues } from "./schema";
+import { paymentTermSchema, type PaymentTermFormValues } from "./schema.ts";
+import {
+  getPaymentTerm,
+  listPaymentTermChanges,
+  listPaymentTerms,
+} from "./server.ts";
+import type { PaymentTermDetail, PaymentTermOption } from "./types.ts";
 
 /*
- * Payment term mutations. The backend checks the session (forwarded by
+ * Payment term mutations shared by the apps. The backend checks the session (forwarded by
  * backendFetch) on every call, since these can be invoked by any POST.
  */
 
@@ -41,13 +45,19 @@ async function actionError(error: unknown): Promise<ActionError> {
 }
 
 /**
- * Creates a payment term (no `id`) or replaces one, then opens its page.
- * Returns an error message when it fails.
+ * Creates a payment term (no `id`) or replaces one, then opens its page
+ * (`<path>/<id>`, `path` being the app's payment terms list). Returns an
+ * error message when it fails.
  */
 export async function savePaymentTerm(
   id: PaymentTermDetail["id"] | null,
   values: PaymentTermFormValues,
+  path: string,
 ): Promise<ActionError> {
+  // Any POST can call this: only redirect within the app.
+  if (!/^\/[\w/-]*$/.test(path)) {
+    throw new Error(`Invalid path: ${path}`);
+  }
   const parsed = paymentTermSchema.safeParse(values);
   if (!parsed.success) {
     return {
@@ -70,7 +80,7 @@ export async function savePaymentTerm(
     return await actionError(error);
   }
   // Outside the try: redirect works by throwing.
-  redirect(`/payment-terms/${encodeURIComponent(savedId)}`);
+  redirect(`${path}/${encodeURIComponent(savedId)}`);
 }
 
 /**
@@ -102,5 +112,48 @@ export async function getPaymentTermChanges(
     return await listPaymentTermChanges(id, query);
   } catch (error) {
     return await actionError(error);
+  }
+}
+
+/**
+ * The active payment terms whose description contains `search` (all when
+ * blank), sorted by description: the first `limit`, for a picker that
+ * searches as the user types (PaymentTermSelect). Server actions, since
+ * backendFetch only runs on the server.
+ */
+export async function searchPaymentTerms({
+  search = "",
+  limit = 20,
+}: {
+  search: string;
+  limit?: number;
+}): Promise<PaymentTermOption[]> {
+  const query = search.trim();
+  const list = await listPaymentTerms({
+    // The backend allows up to 100.
+    limit: Math.min(Math.max(limit, 1), 100),
+    offset: 0,
+    filters: { active: "true", ...(query ? { description: query } : {}) },
+    sort: { id: "description", desc: false },
+  });
+  return list.items.map(({ id, description }) => ({ id, description }));
+}
+
+/**
+ * The payment term with this `id`, for a picker that already has a value
+ * (e.g. editing an invoice), even if no longer active; null when it
+ * doesn't exist or was deleted.
+ */
+export async function getPaymentTermOption(
+  id: string,
+): Promise<PaymentTermOption | null> {
+  try {
+    const { description } = await getPaymentTerm(id);
+    return { id, description };
+  } catch (error) {
+    if (error instanceof BackendError && error.status === 404) {
+      return null;
+    }
+    throw error;
   }
 }

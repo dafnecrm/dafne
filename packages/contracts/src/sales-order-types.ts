@@ -1,8 +1,23 @@
 import { z } from 'zod';
-import { pageQuery, requiredText, SORT_DIRECTIONS, type Page } from './common.ts';
+import {
+  pageQuery,
+  requiredText,
+  SORT_DIRECTIONS,
+  translationsSchema,
+  type Page,
+  type TranslationLanguage,
+} from './common.ts';
 import { msg } from './messages/index.ts';
 
 /* ---------- Requests ---------- */
+
+/** The sales order type's description in another language. */
+export const salesOrderTypeTranslationsSchema = translationsSchema({
+  description: { max: 255, required: msg('common.translations.description.required') },
+});
+export type SalesOrderTypeTranslationBody = z.output<
+  typeof salesOrderTypeTranslationsSchema
+>[number];
 
 /**
  * Body of POST /sales-order-types and PUT /sales-order-types/:id. PUT replaces the
@@ -13,6 +28,8 @@ export const salesOrderTypeBodySchema = z.strictObject({
   id: requiredText(5, msg('salesOrderTypes.id.required')),
   description: requiredText(255, msg('salesOrderTypes.description.required')),
   active: z.boolean().nullish().transform((value) => value ?? null),
+  /** description in the other languages; `description` is the default one's. */
+  translations: salesOrderTypeTranslationsSchema,
 });
 
 /** What a client sends: blank optional fields may be "", null or missing. */
@@ -53,7 +70,11 @@ export type ListSalesOrderTypesQuery = z.output<
 
 /* ---------- Responses (dates as Date; clients get Json<T>) ---------- */
 
-/** A sales order type in GET /sales-order-types. */
+/**
+ * A sales order type in GET /sales-order-types. `description` is in the
+ * request's language (Accept-Language), the default one's when it has no
+ * translation.
+ */
 export interface ListedSalesOrderType {
   id: string;
   description: string;
@@ -71,8 +92,19 @@ export interface SalesOrderTypeUser {
   name: string;
 }
 
-/** Response of GET /sales-order-types/:id, POST /sales-order-types and PUT /sales-order-types/:id. */
+/** The sales order type's description in another language. */
+export interface SalesOrderTypeTranslation {
+  language: TranslationLanguage;
+  description: string;
+}
+
+/**
+ * Response of GET /sales-order-types/:id, POST /sales-order-types and PUT
+ * /sales-order-types/:id. `description` is the default language's (what the
+ * form edits); `translations` has the others.
+ */
 export interface SalesOrderTypeDetail extends ListedSalesOrderType {
+  translations: SalesOrderTypeTranslation[];
   createdBy: SalesOrderTypeUser | null;
   updatedBy: SalesOrderTypeUser | null;
   /** Always null: deleted sales order types aren't returned. */

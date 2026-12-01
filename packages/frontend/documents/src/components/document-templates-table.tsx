@@ -51,7 +51,17 @@ function useDocumentTemplateColumns(path: string) {
             </Link>
           ),
         }),
-        col.accessor("name", { header: t("documentTemplates.fields.name") }),
+        col.accessor("name", {
+          header: t("documentTemplates.fields.name"),
+          cell: ({ row }) => (
+            <Link
+              href={`${path}/${encodeURIComponent(row.original.id)}`}
+              className="font-medium underline-offset-4 hover:underline"
+            >
+              {row.original.name}
+            </Link>
+          ),
+        }),
         col.accessor("resource", {
           header: t("documentTemplates.fields.resource"),
           cell: (info) => resourceLabel(info.getValue()),
@@ -112,7 +122,10 @@ export function DocumentTemplatesTable({
   // Stable per path, so the table sees the same function on every render.
   const documentTemplateActions = useCallback(
     (documentTemplate: ListedDocumentTemplate) => (
-      <DocumentTemplateTableActions documentTemplate={documentTemplate} path={config.path} />
+      <DocumentTemplateTableActions
+        documentTemplate={documentTemplate}
+        path={config.path}
+      />
     ),
     [config.path],
   );

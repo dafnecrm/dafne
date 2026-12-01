@@ -19,7 +19,13 @@ describe("paymentTermBodySchema", () => {
         description: "Description",
         days: 1,
       }),
-    ).toEqual({ id: "Id", description: "Description", days: 1, active: null });
+    ).toEqual({
+      id: "Id",
+      description: "Description",
+      days: 1,
+      active: null,
+      translations: [],
+    });
   });
 
   it("rejects unknown properties such as deletedAt", () => {

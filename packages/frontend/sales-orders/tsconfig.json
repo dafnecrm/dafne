@@ -30,6 +30,9 @@
       "path": "../permissions"
     },
     {
+      "path": "../payment-terms"
+    },
+    {
       "path": "../forms"
     },
     {

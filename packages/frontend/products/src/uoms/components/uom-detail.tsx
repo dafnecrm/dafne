@@ -12,9 +12,11 @@ import {
 import Link from "next/link";
 import { Can } from "@dafne/frontend-permissions";
 import { Button } from "@dafne/frontend-ui/components/button";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
+import { translated } from "@dafne/contracts";
 import CopyButton from "@dafne/frontend-ui/components/copy-button";
 import { Detail, DetailSection } from "@dafne/frontend-ui/components/detail";
+import { DetailTranslations } from "@dafne/frontend-ui/components/detail-translations";
 import { LocalDate } from "@dafne/frontend-ui/components/local-date";
 import type { UomDetail } from "../types.ts";
 import { UOM_KIND_OPTIONS } from "../uoms-table.ts";
@@ -32,20 +34,27 @@ export function UomDetails({
   conversionsPath?: string;
 }) {
   const t = useTranslations();
+  const locale = useLocale();
   const optionLabel = useOptionLabel();
   return (
     <>
       <DetailSection title={t("uoms.sections.details")} groupVariant="grid">
         <Detail icon={TextIcon} label={t("uoms.fields.name")}>
-          {uom.name}
+          {translated(uom, "name", locale)}
         </Detail>
         <Detail icon={TextIcon} label={t("uoms.fields.description")}>
-          {uom.description ?? "—"}
+          {translated(uom, "description", locale) ?? "—"}
         </Detail>
         <Detail icon={TagIcon} label={t("uoms.fields.kind")}>
           {optionLabel(UOM_KIND_OPTIONS, uom.kind)}
         </Detail>
       </DetailSection>
+      <DetailTranslations
+        title={t("common.translations.title")}
+        empty={t("common.translations.none")}
+        locale={locale}
+        translations={uom.translations.map(({ language, name }) => ({ language, text: name }))}
+      />
       <DetailSection
         title={t("uoms.sections.conversions")}
         actions={

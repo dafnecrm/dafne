@@ -8,14 +8,23 @@ import { DetailSection } from "@dafne/frontend-ui/components/detail";
 import { FieldGroup } from "@dafne/frontend-ui/components/field";
 import { setServerError } from "@dafne/frontend-forms/client";
 import { useResetOnLeave } from "@dafne/frontend-forms/client";
-import { getCustomerPaymentDays, getInvoicedPositions, saveInvoice } from "../actions.ts";
+import {
+  getCustomerPaymentTermId,
+  getInvoicedPositions,
+  getPaymentTerm,
+  saveInvoice,
+} from "../actions.ts";
 import { invoiceFormOpts, invoiceSchema, STATUS_OPTIONS } from "../schema.ts";
 import type { InvoiceDetail } from "../types.ts";
 import { TagIcon, Trash2Icon } from "lucide-react";
 import { InputGroupAddon } from "@dafne/frontend-ui/components/input-group";
 import { useOptionLabels } from "@dafne/frontend-ui/hooks/use-option-labels";
 import { InvoiceItemTable } from "./invoice-items-table.tsx";
-import type { InvoiceStatus, Json, SalesOrderDetailItem } from "@dafne/contracts";
+import type {
+  InvoiceStatus,
+  Json,
+  SalesOrderDetailItem,
+} from "@dafne/contracts";
 import { useMemo, useRef, useState } from "react";
 import { useAppForm } from "./form-hook.ts";
 import { fetchSalesOrder } from "@dafne/frontend-sales-orders/actions";
@@ -23,9 +32,9 @@ import { toast } from "@dafne/frontend-ui/components/toast";
 
 type OrderItem = Json<SalesOrderDetailItem>;
 
-/** Today plus `days`, as a date field's value ("YYYY-MM-DD", local). */
-function dueDateIn(days: number) {
-  const date = new Date();
+/** `from` plus `days`, as a date field's value ("YYYY-MM-DD", local). */
+function dueDateIn(days: number, from: Date) {
+  const date = new Date(from);
   date.setDate(date.getDate() + days);
   const pad = (n: number) => String(n).padStart(2, "0");
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
@@ -108,15 +117,42 @@ export function InvoiceForm({
         })),
       );
       setOrderItems(free);
-      // The sales order's customer becomes the invoice's (with its due date).
+      // The sales order's customer becomes the invoice's (its listener sets
+      // the payment term).
       orderItemsCustomer.current = order.customerId;
       const customerId = String(order.customerId);
       if (form.getFieldValue("customerId") !== customerId) {
         form.setFieldValue("customerId", customerId);
-        void setDueDate(customerId);
       }
     } catch {
       if (latestOrder.current === salesOrderId) {
+        toast.add({ type: "error", title: t("common.errors.generic") });
+      }
+    }
+  };
+
+  // The payment term gives the due date: its days after the invoice's date
+  // (when it was created; today for a new one), that date when none. Only
+  // the latest payment term's answer lands.
+  const latestPaymentTerm = useRef("");
+  const changePaymentTerm = async (paymentTermId: string) => {
+    latestPaymentTerm.current = paymentTermId;
+    try {
+      const paymentTerm = paymentTermId
+        ? await getPaymentTerm(paymentTermId)
+        : null;
+      if (latestPaymentTerm.current !== paymentTermId) {
+        return;
+      }
+      // Gone since: no payment term (its listener sets the due date).
+      if (paymentTermId && !paymentTerm) {
+        form.setFieldValue("paymentTermId", "");
+        return;
+      }
+      const from = invoice ? new Date(invoice.createdAt) : new Date();
+      form.setFieldValue("dueAt", dueDateIn(paymentTerm?.days ?? 0, from));
+    } catch {
+      if (latestPaymentTerm.current === paymentTermId) {
         toast.add({ type: "error", title: t("common.errors.generic") });
       }
     }
@@ -130,18 +166,18 @@ export function InvoiceForm({
     void loadOrderItems(salesOrderId);
   };
 
-  // The customer's payment term gives the due date: today plus its days.
-  // Only the latest customer's answer lands.
+  // The customer's payment term becomes the invoice's (its listener sets the
+  // due date). Only the latest customer's answer lands.
   const latestCustomer = useRef("");
-  const setDueDate = async (customerId: string) => {
+  const setCustomerPaymentTerm = async (customerId: string) => {
     latestCustomer.current = customerId;
     if (!customerId) {
       return;
     }
     try {
-      const days = await getCustomerPaymentDays(customerId);
-      if (latestCustomer.current === customerId && days != null) {
-        form.setFieldValue("dueAt", dueDateIn(days));
+      const paymentTermId = await getCustomerPaymentTermId(customerId);
+      if (latestCustomer.current === customerId) {
+        form.setFieldValue("paymentTermId", paymentTermId ?? "");
       }
     } catch {
       if (latestCustomer.current === customerId) {
@@ -176,13 +212,14 @@ export function InvoiceForm({
             <form.AppField
               name="customerId"
               listeners={{
-                // Another customer: its payment term sets the due date, and the sales
-                // order (and its items) no longer belong.
+                // Another customer: its payment term becomes the invoice's, and
+                // the sales order (and its items) no longer belong.
                 onChange: ({ value }) => {
                   if (invoice) {
                     return;
                   }
-                  void setDueDate(value);
+
+                  void setCustomerPaymentTerm(value);
                   // Unless the sales order set this customer: it's theirs.
                   if (
                     form.getFieldValue("salesOrderId") &&
@@ -238,9 +275,31 @@ export function InvoiceForm({
                 </field.SelectField>
               )}
             </form.AppField>
+            <form.AppField
+              name="paymentTermId"
+              listeners={{
+                onChange: ({ value }) => {
+                  void changePaymentTerm(value);
+                },
+              }}
+            >
+              {(field) => (
+                <field.PaymentTermSelectField
+                  label={t("invoices.fields.paymentTermId")}
+                />
+              )}
+            </form.AppField>
             <form.AppField name="dueAt">
               {(field) => (
                 <field.DatePickerField label={t("invoices.fields.dueAt")} />
+              )}
+            </form.AppField>
+            <form.AppField name="notes">
+              {(field) => (
+                <field.TextareaField
+                  label={t("invoices.fields.notes")}
+                  className="col-span-full"
+                />
               )}
             </form.AppField>
           </DetailSection>
@@ -261,13 +320,11 @@ export function InvoiceForm({
                     items={items.state.value.map((item) => ({
                       position: item.position,
                       productId: item.productId,
-                      product: known.find(
-                        (it) => it.position === item.position,
-                      )?.product,
+                      product: known.find((it) => it.position === item.position)
+                        ?.product,
                       quantity: item.quantity,
-                      price: known.find(
-                        (it) => it.position === item.position,
-                      )?.price,
+                      price: known.find((it) => it.position === item.position)
+                        ?.price,
                       uomId: item.uomId,
                     }))}
                     rowActions={(item, i) => (

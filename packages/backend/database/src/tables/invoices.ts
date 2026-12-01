@@ -6,6 +6,7 @@ import { customer } from './customers.js';
 import { salesOrder } from './sales-orders.js';
 import { product } from './products.js';
 import { uom } from './uoms.js';
+import { paymentTerm } from './payment-terms.ts';
 
 /**
  * An invoice managed by the users. Deletion is logical: `deletedAt` is
@@ -30,7 +31,17 @@ export const invoice = salesSchema.table(
     })
       .default('draft')
       .notNull(),
+    /**
+     * The invoice's payment term: its days give the due date of the. 
+     * Null: due on the invoice's date.
+     * @api detail
+     */
+    paymentTermId: varchar('payment_term_id', { length: 5 }).references(
+      () => paymentTerm.id,
+      { onDelete: 'restrict' },
+    ),
     dueAt: date('due_at', { mode: 'date' }).notNull(),
+    notes: text('notes'),
     createdAt: timestamp('created_at', { precision: 3, withTimezone: true })
       .defaultNow()
       .notNull(),
@@ -60,7 +71,7 @@ export const invoice = salesSchema.table(
  * The items of an invoice: the same columns as a sales order's, priced the
  * same way (from its sales order's prices when made from one).
  */
-export const invoiceItems = salesSchema.table(
+export const invoiceItem = salesSchema.table(
   'invoice_item',
   {
     invoiceId: integer('invoice_id')
@@ -97,7 +108,7 @@ export const invoiceItems = salesSchema.table(
   ],
 );
 
-export const invoiceRelations = defineRelationsPart({ user, invoice, customer, salesOrder, invoiceItems, product, uom }, (r) => ({
+export const invoiceRelations = defineRelationsPart({ user, invoice, customer, salesOrder, invoiceItem, product, uom, paymentTerm }, (r) => ({
   invoice: {
     createdBy: r.one.user({
       from: r.invoice.createdById,
@@ -121,24 +132,29 @@ export const invoiceRelations = defineRelationsPart({ user, invoice, customer, s
       alias: 'invoiceSalesOrder',
       optional: false,
     }),
-    items: r.many.invoiceItems({
+    items: r.many.invoiceItem({
       from: r.invoice.id,
-      to: r.invoiceItems.invoiceId,
+      to: r.invoiceItem.invoiceId,
     }),
+    paymentTerm: r.one.paymentTerm({
+      from: r.invoice.paymentTermId,
+      to: r.paymentTerm.id,
+      alias: 'invoicePaymentTerm'
+    })
   },
-  invoiceItems: {
+  invoiceItem: {
     invoice: r.one.invoice({
-      from: r.invoiceItems.invoiceId,
+      from: r.invoiceItem.invoiceId,
       to: r.invoice.id,
       optional: false,
     }),
     product: r.one.product({
-      from: r.invoiceItems.productId,
+      from: r.invoiceItem.productId,
       to: r.product.id,
       optional: false,
     }),
     uom: r.one.uom({
-      from: r.invoiceItems.uomId,
+      from: r.invoiceItem.uomId,
       to: r.uom.id,
       optional: false,
     }),

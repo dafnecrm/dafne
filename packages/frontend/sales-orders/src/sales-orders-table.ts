@@ -52,6 +52,7 @@ export function defineSalesOrdersTable({
     sortable: [
       "id",
       "status",
+      "completedAt",
       "createdAt",
       "updatedAt",
     ] satisfies SalesOrderSortField[],

@@ -1,4 +1,11 @@
-import { schema, type Database } from '@dafne/backend-database';
+import {
+  itemProduct,
+  salesOrderTypeDescription,
+  salesOrderTypeSummary,
+  schema,
+  uomSummary,
+  type Database,
+} from '@dafne/backend-database';
 import { InjectDrizzle } from '@nestjs/drizzle';
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { and, asc, desc, eq, isNull, ilike, type Column, type SQL } from 'drizzle-orm';
@@ -14,7 +21,7 @@ import {
   type SalesOrderItemBody,
   msg,
 } from '@dafne/contracts';
-import { PostgresErrorCode, rethrowPostgresError } from '@dafne/backend-common';
+import { currentLocale, PostgresErrorCode, rethrowPostgresError } from '@dafne/backend-common';
 import {
   CrudHooksRegistry,
   type Actor,
@@ -52,14 +59,9 @@ const notDeleted = isNull(quotation.deletedAt);
 /** Only the user's ID and name, for "created by" / "updated by". */
 const userSummary = { columns: { id: true, name: true } } as const;
 
-/** Only the unit's ID and name. */
-const uomSummary = { columns: { id: true, name: true } } as const;
-
-/** An item's product: its name, base unit and price of today. */
-const itemWith = {
-  product: { columns: { id: true, name: true, price: true }, with: { uom: uomSummary } },
-  uom: uomSummary,
-} as const;
+/** An item's product (its base unit and price of today) and unit, their names in `locale`. */
+const itemWith = (locale: string) =>
+  ({ product: itemProduct(locale), uom: uomSummary(locale) }) as const;
 
 /**
  * Turns the Postgres errors a body can cause into client errors (400): a
@@ -139,7 +141,7 @@ export class QuotationsService
           createdAt: quotation.createdAt,
           updatedAt: quotation.updatedAt,
           customer: { id: customer.id, name: customer.name },
-          type: { id: salesOrderType.id, description: salesOrderType.description },
+          type: { id: salesOrderType.id, description: salesOrderTypeDescription(currentLocale())(salesOrderType) },
           itemsCount: db.$count(quotationItem, eq(quotationItem.quotationId, quotation.id))
         })
         .from(quotation)
@@ -161,6 +163,7 @@ export class QuotationsService
    * move to. Throws 404 otherwise.
    */
   async get(id: number, db: Executor = this.db): Promise<QuotationDetail> {
+    const locale = currentLocale();
     const found = await db.query.quotation.findFirst({
       where: { id, deletedAt: { isNull: true } },
       columns: { createdById: false, updatedById: false },
@@ -168,8 +171,8 @@ export class QuotationsService
         createdBy: userSummary,
         updatedBy: userSummary,
         customer: { columns: { id: true, name: true } },
-        type: { columns: { id: true, description: true } },
-        items: { columns: { quotationId: false }, with: itemWith, orderBy: { position: 'asc' } },
+        type: salesOrderTypeSummary(locale),
+        items: { columns: { quotationId: false }, with: itemWith(locale), orderBy: { position: 'asc' } },
         salesOrder: { columns: { id: true, status: true }, where: { deletedAt: { isNull: true } } },
       },
     });
@@ -189,7 +192,7 @@ export class QuotationsService
     const found = await this.db.query.quotationItem.findFirst({
       where: { quotationId, position, quotation: { deletedAt: { isNull: true } } },
       columns: { quotationId: false },
-      with: itemWith,
+      with: itemWith(currentLocale()),
     });
     if (!found) {
       throw new NotFoundException(msg('quotations.items.notFound'));

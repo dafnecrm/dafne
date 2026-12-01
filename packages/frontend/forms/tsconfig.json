@@ -19,6 +19,9 @@
   "references": [
     {
       "path": "../ui"
+    },
+    {
+      "path": "../../contracts"
     }
   ]
 }

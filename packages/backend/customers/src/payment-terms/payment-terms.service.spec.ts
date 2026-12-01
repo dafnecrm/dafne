@@ -1,4 +1,12 @@
-import { schema } from '@dafne/backend-database';
+import {
+  collated,
+  matchesInAnyLanguage,
+  PAYMENT_TERM_TRANSLATIONS,
+  schema,
+  translatedText,
+  translationJoin,
+} from '@dafne/backend-database';
+import { withLocale } from '@dafne/backend-common';
 import { getDrizzleToken } from '@nestjs/drizzle';
 import { NotFoundException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
@@ -17,7 +25,7 @@ const actor = (id: string) => ({ id }) as Actor;
 const body = (input: PaymentTermBodyInput) =>
   paymentTermBodySchema.parse(input);
 
-const { paymentTerm } = schema;
+const { paymentTerm, paymentTermTranslation } = schema;
 const notDeleted = isNull(paymentTerm.deletedAt);
 
 describe('PaymentTermsService', () => {
@@ -26,6 +34,7 @@ describe('PaymentTermsService', () => {
   // Chainable stand-in for db.select().from().where().orderBy().limit().offset()
   const select = {
     from: vi.fn(),
+    leftJoin: vi.fn(),
     where: vi.fn(),
     orderBy: vi.fn(),
     limit: vi.fn(),
@@ -34,6 +43,7 @@ describe('PaymentTermsService', () => {
   // Stand-ins for insert().values().returning() and update().set().where()
   const insert = { values: vi.fn(), returning: vi.fn() };
   const update = { set: vi.fn(), where: vi.fn() };
+  const remove = { where: vi.fn() };
   const findFirst = vi.fn();
   const db = {
     transaction: vi.fn(),
@@ -54,6 +64,9 @@ describe('PaymentTermsService', () => {
     );
     db.select.mockReturnValue(select);
     select.from.mockReturnValue(select);
+    select.leftJoin.mockReturnValue(select);
+    db.delete.mockReturnValue(remove);
+    remove.where.mockResolvedValue({ rowCount: 0 });
     select.where.mockReturnValue(select);
     select.orderBy.mockReturnValue(select);
     select.limit.mockReturnValue(select);
@@ -88,6 +101,10 @@ describe('PaymentTermsService', () => {
       });
       const where = and(notDeleted);
       expect(select.from).toHaveBeenCalledWith(paymentTerm);
+      expect(select.leftJoin).toHaveBeenCalledWith(
+        paymentTermTranslation,
+        translationJoin(paymentTerm.id, PAYMENT_TERM_TRANSLATIONS, 'en'),
+      );
       expect(select.where).toHaveBeenCalledWith(where);
       expect(db.$count).toHaveBeenCalledWith(paymentTerm, where);
       expect(select.orderBy).toHaveBeenCalledWith(
@@ -110,6 +127,63 @@ describe('PaymentTermsService', () => {
       );
       expect(select.limit).toHaveBeenCalledWith(5);
       expect(select.offset).toHaveBeenCalledWith(10);
+    });
+  });
+
+  describe('translations', () => {
+    it("lists and sorts the descriptions in the request's language", async () => {
+      await withLocale('it', () =>
+        service.list({ sortBy: 'description', sortDirection: 'asc' }),
+      );
+
+      const description = translatedText(
+        paymentTermTranslation.description,
+        paymentTerm.description,
+      );
+      expect(db.select.mock.calls[0][0].description).toEqual(description);
+      expect(select.leftJoin).toHaveBeenCalledWith(
+        paymentTermTranslation,
+        translationJoin(paymentTerm.id, PAYMENT_TERM_TRANSLATIONS, 'it'),
+      );
+      expect(select.orderBy).toHaveBeenCalledWith(
+        asc(collated(description, 'it')),
+        asc(paymentTerm.id),
+      );
+    });
+
+    it('filters the description in any language', async () => {
+      await service.list({ description: 'days' });
+
+      expect(select.where).toHaveBeenCalledWith(
+        and(
+          notDeleted,
+          matchesInAnyLanguage(
+            paymentTerm.id,
+            paymentTerm.description,
+            PAYMENT_TERM_TRANSLATIONS,
+            paymentTermTranslation.description,
+            '%days%',
+          ),
+        ),
+      );
+    });
+
+    it('replaces the translations on update', async () => {
+      await service.update(
+        'net30',
+        body({
+          id: 'net30', description: '30 days', days: 30,
+          translations: [{ language: 'it', description: '30 giorni' }],
+        }),
+        actor('u2'),
+      );
+
+      expect(remove.where).toHaveBeenCalledWith(
+        eq(paymentTermTranslation.paymentTermId, 'net30'),
+      );
+      expect(insert.values).toHaveBeenCalledWith([
+        { paymentTermId: 'net30', language: 'it', description: '30 giorni' },
+      ]);
     });
   });
 

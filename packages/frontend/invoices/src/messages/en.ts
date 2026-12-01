@@ -33,6 +33,8 @@ export const en = {
     salesOrder: "Sales order",
     status: "Status",
     dueAt: "Due at",
+    notes: 'Notes',
+    paymentTermId: 'Payment term id',
   },
   items: {
     add: 'Add item'

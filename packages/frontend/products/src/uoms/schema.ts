@@ -1,12 +1,16 @@
 import { formOptions } from "@tanstack/react-form-nextjs";
 import { uomBodySchema, type UomKind, type UomBody } from "@dafne/contracts";
-import { formSchema } from "@dafne/frontend-forms";
+import { formSchema, translationRows, type TranslationRow } from "@dafne/frontend-forms";
 import type { UomDetail } from "./types.ts";
 import { type UomsMessageKey } from "./messages/index.ts";
 
-/** Form values: every field is text, "" when blank, but the kind. Keys follow the contract. */
-export type UomFormValues = Record<Exclude<keyof UomBody, "kind">, string> & {
+/** The fields a unit translates. */
+export const UOM_TRANSLATED = ["name", "description"] as const;
+
+/** Form values: every field is text, "" when blank (translations: a row per other language), but the kind. Keys follow the contract. */
+export type UomFormValues = Record<Exclude<keyof UomBody, "kind" | "translations">, string> & {
   kind: UomKind;
+  translations: TranslationRow<(typeof UOM_TRANSLATED)[number]>[];
 };
 
 /**
@@ -32,6 +36,7 @@ export function uomFormOpts(uom?: UomDetail) {
       name: uom?.name ?? "",
       description: uom?.description ?? "",
       kind: uom?.kind ?? "weight",
+      translations: translationRows(UOM_TRANSLATED, uom?.translations),
     } satisfies UomFormValues as UomFormValues,
   });
 }

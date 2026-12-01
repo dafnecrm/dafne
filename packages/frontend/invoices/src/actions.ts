@@ -120,19 +120,15 @@ export async function getInvoiceChanges(
 }
 
 /**
- * The days of the customer's payment term, for the form's due date. Null
- * when the customer has no payment term, or it (or the customer) no
- * longer exists.
+ * The id of the customer's payment term, for the form; null when the
+ * customer has none or no longer exists.
  */
-export async function getCustomerPaymentDays(customerId: string): Promise<number | null> {
+export async function getCustomerPaymentTermId(
+  customerId: string,
+): Promise<string | null> {
   try {
     const { paymentTermId } = await getCustomer(customerId);
-    if (!paymentTermId) {
-      return null;
-    }
-    const res = await backendFetch(`/payment-terms/${encodeURIComponent(paymentTermId)}`);
-    const { days } = (await res.json()) as Pick<PaymentTermDetail, "days">;
-    return days;
+    return paymentTermId ?? null;
   } catch (error) {
     if (error instanceof BackendError && error.status === 404) {
       return null;
@@ -150,4 +146,24 @@ export async function getInvoicedPositions(salesOrderId: string): Promise<number
     `/invoices/invoiced-positions?${new URLSearchParams({ salesOrderId })}`,
   );
   return res.json();
+}
+
+/**
+ * The payment term with this id, for the form's due date; null when it
+ * doesn't exist or was deleted.
+ */
+export async function getPaymentTerm(
+  paymentTermId: string,
+): Promise<PaymentTermDetail | null> {
+  try {
+    const res = await backendFetch(
+      `/payment-terms/${encodeURIComponent(paymentTermId)}`,
+    );
+    return (await res.json()) as PaymentTermDetail;
+  } catch (error) {
+    if (error instanceof BackendError && error.status === 404) {
+      return null;
+    }
+    throw error;
+  }
 }

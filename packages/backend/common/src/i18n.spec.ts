@@ -6,9 +6,9 @@ describe('localeFrom', () => {
     expect(localeFrom('en;q=0.2,it-IT')).toBe('it');
   });
 
-  it('falls back to Italian', () => {
-    expect(localeFrom(undefined)).toBe('it');
-    expect(localeFrom('de,fr')).toBe('it');
+  it('falls back to English', () => {
+    expect(localeFrom(undefined)).toBe('en');
+    expect(localeFrom('de,fr')).toBe('en');
   });
 });
 

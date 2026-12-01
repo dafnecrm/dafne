@@ -6,21 +6,32 @@ import { useTranslations } from "next-intl";
 import { Button } from "@dafne/frontend-ui/components/button";
 import { DetailSection } from "@dafne/frontend-ui/components/detail";
 import { FieldGroup } from "@dafne/frontend-ui/components/field";
-import { setServerError, useAppForm } from "@dafne/frontend-forms/client";
+import {
+  setServerError,
+  TranslationFields,
+  useAppForm,
+  useLanguageName,
+} from "@dafne/frontend-forms/client";
 import { useResetOnLeave } from "@dafne/frontend-forms/client";
-import type { PaymentTermDetail } from "@/lib/payment-terms";
-import { savePaymentTerm } from "./actions";
-import { paymentTermFormOpts, paymentTermSchema } from "./schema";
+import { savePaymentTerm } from "../actions.ts";
+import { paymentTermFormOpts, paymentTermSchema } from "../schema.ts";
+import type { PaymentTermDetail } from "../types.ts";
 import { TextIcon, HashIcon } from "lucide-react";
 import { InputGroupAddon } from "@dafne/frontend-ui/components/input-group";
 
-/** Creates a payment term, or edits `paymentTerm`. Saving opens its page. */
+/**
+ * Creates a payment term, or edits `paymentTerm`. Saving opens its page
+ * (`<path>/<id>`, `path` being the app's list).
+ */
 export function PaymentTermForm({
   paymentTerm,
+  path,
 }: {
   paymentTerm?: PaymentTermDetail;
+  path: string;
 }) {
   const t = useTranslations();
+  const languageName = useLanguageName();
   const form = useAppForm({
     ...paymentTermFormOpts(paymentTerm),
     // Validate on submit, then on every change.
@@ -28,7 +39,7 @@ export function PaymentTermForm({
     validators: { onDynamic: paymentTermSchema },
     onSubmit: async ({ value, formApi }) => {
       // Redirects on success, so only an error comes back.
-      const result = await savePaymentTerm(paymentTerm?.id ?? null, value);
+      const result = await savePaymentTerm(paymentTerm?.id ?? null, value, path);
       if (result?.error) {
         setServerError(formApi, result);
       }
@@ -37,8 +48,8 @@ export function PaymentTermForm({
   // The page stays mounted (hidden) after leaving it: start fresh next time.
   useResetOnLeave(form);
   const cancelHref = paymentTerm
-    ? `/payment-terms/${encodeURIComponent(paymentTerm.id)}`
-    : "/payment-terms";
+    ? `${path}/${encodeURIComponent(paymentTerm.id)}`
+    : path;
 
   return (
     <form
@@ -95,6 +106,15 @@ export function PaymentTermForm({
                 <field.CheckboxField label={t("paymentTerms.fields.active")} />
               )}
             </form.AppField>
+          </DetailSection>
+
+          <DetailSection title={t("common.translations.title")} groupClassName="flex flex-col gap-6">
+            <p className="text-muted-foreground text-sm">
+              {t("common.translations.hint", { language: languageName() })}
+            </p>
+            <TranslationFields
+              fields={[{ key: "description", label: t("paymentTerms.fields.description") }]}
+            />
           </DetailSection>
 
           <div className="flex justify-end gap-2">

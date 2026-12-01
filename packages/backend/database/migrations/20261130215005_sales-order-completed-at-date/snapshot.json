@@ -1,0 +1,42 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "4ea96e3e-3386-4961-bb26-61f07704b1e8",
+  "prevIds": [
+    "4df83931-551d-4050-b361-0ab1ecfdc4ec"
+  ],
+  "footprints": [
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "sales",
+        "sales_order",
+        "completed_at"
+      ],
+      "writes": [
+        "s|colprop|sales.sales_order.completed_at.notNull",
+        "s|colprop|sales.sales_order.completed_at.default",
+        "s|colprop|sales.sales_order.completed_at.type"
+      ],
+      "reads": [
+        "n|tbl|sales.sales_order",
+        "n|sch|sales",
+        "n|col|sales.sales_order.completed_at"
+      ],
+      "sqlHash": "a486bff296c54ee2"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"sales\",\"sales_order\",\"completed_at\"]",
+      "set": {
+        "type": "date",
+        "notNull": false,
+        "default": null
+      }
+    }
+  ]
+}

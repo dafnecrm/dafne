@@ -163,6 +163,9 @@
     },
     {
       "path": "./packages/backend/dashboard"
+    },
+    {
+      "path": "./packages/frontend/payment-terms"
     }
   ]
 }

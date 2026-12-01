@@ -12,8 +12,9 @@ import {
   PageContentTitle,
 } from "@dafne/frontend-ui/components/page-content";
 import { Skeleton } from "@dafne/frontend-ui/components/skeleton";
-import { PaymentTermDetailActions } from "../payment-term-detail-actions";
-import { PaymentTermDetails } from "../payment-term-detail";
+import { PaymentTermDetails } from "@dafne/frontend-payment-terms/components/payment-term-detail";
+import { PaymentTermDetailActions } from "@dafne/frontend-payment-terms/components/payment-term-detail-actions";
+import { paymentTermsTable } from "@/lib/payment-terms-table";
 import { loadPaymentTerm } from "./load-payment-term";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -41,7 +42,7 @@ async function PaymentTermProfile({
   return (
     <PageContent>
       <BreadcrumbLabel
-        href={`/payment-terms/${encodeURIComponent(paymentTerm.id)}`}
+        href={`${paymentTermsTable.path}/${encodeURIComponent(paymentTerm.id)}`}
         label={`${t("paymentTerms.singular")} ${paymentTerm.id}`}
       />
       <PageContentHeader>
@@ -49,14 +50,17 @@ async function PaymentTermProfile({
           back={
             <PageContentBack
               label={t("paymentTerms.all")}
-              render={<Link href="/payment-terms" />}
+              render={<Link href={paymentTermsTable.path} />}
             />
           }
         >
           {`${t("paymentTerms.singular")} ${paymentTerm.id}`}
         </PageContentTitle>
         <PageContentAction className="flex flex-wrap justify-end gap-2">
-          <PaymentTermDetailActions paymentTerm={paymentTerm} />
+          <PaymentTermDetailActions
+            paymentTerm={paymentTerm}
+            path={paymentTermsTable.path}
+          />
         </PageContentAction>
       </PageContentHeader>
       <PageContentBody>

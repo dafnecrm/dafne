@@ -3,6 +3,7 @@ import { APP_FILTER, APP_INTERCEPTOR } from '@nestjs/core';
 import { ConfigModule } from '@nestjs/config';
 import {
   I18nExceptionFilter,
+  LocaleInterceptor,
   PostgresErrorInterceptor,
 } from '@dafne/backend-common';
 import { DatabaseModule } from '@dafne/backend-database';
@@ -31,6 +32,8 @@ import { SalesTasksController } from './sales-tasks.controller.js';
     // Errors in the request's language (Accept-Language).
     { provide: APP_FILTER, useClass: I18nExceptionFilter },
     // Constraint errors no service handled: a 409 or 400, not a 500.
+    // Labels (product names…) in the request's language (Accept-Language).
+    { provide: APP_INTERCEPTOR, useClass: LocaleInterceptor },
     { provide: APP_INTERCEPTOR, useClass: PostgresErrorInterceptor },
   ],
 })

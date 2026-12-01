@@ -1,0 +1,1 @@
+ALTER TABLE "sales"."sales_order" ADD COLUMN "completed_at" timestamp(3) with time zone DEFAULT now() NOT NULL;

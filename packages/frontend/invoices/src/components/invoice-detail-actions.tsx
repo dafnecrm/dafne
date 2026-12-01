@@ -22,6 +22,8 @@ import {
 import { DeleteInvoiceDialog, type InvoiceRef } from "./invoice-dialogs.tsx";
 import { InvoiceChangelogSheet } from "./invoice-changelog.tsx";
 import { Can } from "@dafne/frontend-permissions";
+import { DownloadPdfMenuItems } from "@dafne/frontend-documents/components/document-pdf-menu-items";
+import { PdfTemplate } from "@dafne/frontend-documents/components/document-pdf-menu";
 
 /**
  * Actions on the invoice's page, in a menu: edit (`<path>/<id>/edit`),
@@ -30,9 +32,11 @@ import { Can } from "@dafne/frontend-permissions";
 export function InvoiceDetailActions({
   invoice,
   path,
+  pdfTemplates,
 }: {
   invoice: InvoiceRef;
   path: string;
+  pdfTemplates: PdfTemplate[];
 }) {
   const [deleting, setDeleting] = useState(false);
   const [history, setHistory] = useState(false);
@@ -46,6 +50,7 @@ export function InvoiceDetailActions({
           variant="outline"
           size="sm"
           nativeButton={false}
+          className="hidden sm:inline-flex"
           render={<Link href={`${href}/edit`} />}
         >
           <PencilIcon />
@@ -67,13 +72,18 @@ export function InvoiceDetailActions({
           <EllipsisVerticalIcon />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
-          <DropdownMenuGroup>
+          <DropdownMenuGroup className="sm:hidden">
             <DropdownMenuLabel>{t("common.actions")}</DropdownMenuLabel>
             <DropdownMenuItem render={<Link href={`${href}/edit`} />}>
               <PencilIcon />
               {t("common.edit")}
             </DropdownMenuItem>
           </DropdownMenuGroup>
+          <DownloadPdfMenuItems
+            resource="invoice"
+            id={invoice.id}
+            templates={pdfTemplates}
+          />
           <DropdownMenuSeparator />
           <DropdownMenuItem onClick={() => setHistory(true)}>
             <HistoryIcon />

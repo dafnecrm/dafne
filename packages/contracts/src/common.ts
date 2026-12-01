@@ -35,8 +35,104 @@ export const optionalText = <T extends z.ZodType<string, string>>(inner: T) =>
  * template of its documents, and formats their numbers and dates. The same
  * languages the contracts' messages have.
  */
-export const LANGUAGES = ['it', 'en'] as const satisfies readonly ContractLocale[];
+export const LANGUAGES = ['en', 'it'] as const satisfies readonly ContractLocale[];
 export type Language = (typeof LANGUAGES)[number];
+
+/**
+ * The default language: translatable labels (a product's name, a payment
+ * term's description…) keep it in the record's own columns, and the other
+ * languages fall back to it.
+ */
+export const DEFAULT_LANGUAGE = 'en' satisfies Language;
+
+/** The languages a label can be translated into: every one but the default. */
+export const TRANSLATION_LANGUAGES = LANGUAGES.filter(
+  (language): language is Exclude<Language, typeof DEFAULT_LANGUAGE> =>
+    language !== DEFAULT_LANGUAGE,
+) as [Exclude<Language, typeof DEFAULT_LANGUAGE>, ...Exclude<Language, typeof DEFAULT_LANGUAGE>[]];
+export type TranslationLanguage = (typeof TRANSLATION_LANGUAGES)[number];
+
+/** A translated field: its maximum length, and its message when required. */
+export interface TranslatedField {
+  max: number;
+  /** Set for a field every translation must fill (e.g. a name). */
+  required?: ContractMessageKey;
+}
+
+/** A translation as the backend gets it: its language and its fields. */
+export type Translation<F extends Record<string, TranslatedField>> = {
+  language: TranslationLanguage;
+} & { [K in keyof F]: F[K] extends { required: string } ? string : string | null };
+
+/**
+ * The translations of a record's labels into the other languages, e.g.
+ * `translationsSchema({ name: { max: 255, required: msg(…) }, description: { max: 65535 } })`:
+ * at most one per language, none in the default one (that is the record's
+ * own fields). Text is trimmed, blank is null. A translation left blank
+ * (e.g. a form's row nobody filled) is dropped; one with some text must
+ * fill the required fields. A language left out shows the default text.
+ * Replaced with the record.
+ */
+export const translationsSchema = <F extends Record<string, TranslatedField>>(fields: F) => {
+  const shape = Object.fromEntries(
+    Object.entries(fields).map(([key, { max }]) => [key, optionalText(z.string().max(max))]),
+  ) as { [K in keyof F]: ReturnType<typeof optionalText<z.ZodString>> };
+  const keys = Object.keys(fields);
+  const blank = (translation: Record<string, unknown>) => keys.every((key) => translation[key] == null);
+  return z
+    .array(
+      z.strictObject({
+        language: z.enum(TRANSLATION_LANGUAGES, {
+          error: 'common.translations.language.invalid' satisfies ContractMessageKey,
+        }),
+        ...shape,
+      }),
+    )
+    .default([])
+    .superRefine((translations, ctx) => {
+      // The generic shape hides the fields from the type checker.
+      const rows = translations as ({ language: string } & Record<string, unknown>)[];
+      const languages: string[] = [];
+      rows.forEach((row, i) => {
+        if (blank(row)) {
+          return;
+        }
+        if (languages.includes(row.language)) {
+          ctx.addIssue({
+            code: 'custom',
+            path: [i, 'language'],
+            message: 'common.translations.languageTaken' satisfies ContractMessageKey,
+          });
+        }
+        languages.push(row.language);
+        for (const [key, { required }] of Object.entries(fields)) {
+          if (required && row[key] == null) {
+            ctx.addIssue({ code: 'custom', path: [i, key], message: required });
+          }
+        }
+      });
+    })
+    .transform(
+      (translations) =>
+        (translations as unknown as Record<string, unknown>[]).filter(
+          (row) => !blank(row),
+        ) as unknown as Translation<F>[],
+    );
+};
+
+/**
+ * The text of `field` in `language`: its translation, or the record's own
+ * (the default language) when there is none.
+ */
+export function translated<
+  R extends { translations?: readonly { language: string }[] },
+  K extends keyof R & string,
+>(record: R, field: K, language: string): R[K] {
+  const translation = record.translations?.find((t) => t.language === language) as
+    | Partial<Record<K, R[K] | null>>
+    | undefined;
+  return translation?.[field] ?? record[field];
+}
 
 /** limit and offset of a paged list, from the query string. */
 export const pageQuery = {

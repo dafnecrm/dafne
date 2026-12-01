@@ -1,3 +1,4 @@
+import { TRANSLATION_LANGUAGES } from '@dafne/contracts';
 import { defineRelationsPart } from 'drizzle-orm';
 import {
   index,
@@ -75,7 +76,25 @@ export const productUom = salesSchema.table(
   ],
 );
 
-export const productRelations = defineRelationsPart({ user, product, productUom, uom }, (r) => ({
+/**
+ * The product's name and description in a language other than the default
+ * one (the product's own columns). Replaced with the product; a language
+ * without a row shows the default one.
+ */
+export const productTranslation = salesSchema.table(
+  'product_translation',
+  {
+    productId: integer('product_id')
+      .notNull()
+      .references(() => product.id, { onDelete: 'cascade' }),
+    language: text('language', { enum: TRANSLATION_LANGUAGES }).notNull(),
+    name: varchar('name', { length: 255 }).notNull(),
+    description: text('description'),
+  },
+  (table) => [primaryKey({ columns: [table.productId, table.language] })],
+);
+
+export const productRelations = defineRelationsPart({ user, product, productUom, productTranslation, uom }, (r) => ({
   product: {
     uom: r.one.uom({
       from: r.product.uomId,
@@ -87,6 +106,10 @@ export const productRelations = defineRelationsPart({ user, product, productUom,
       from: r.product.id,
       to: r.productUom.productId,
     }),
+    translations: r.many.productTranslation({
+      from: r.product.id,
+      to: r.productTranslation.productId,
+    }),
     createdBy: r.one.user({
       from: r.product.createdById,
       to: r.user.id,
@@ -96,6 +119,13 @@ export const productRelations = defineRelationsPart({ user, product, productUom,
       from: r.product.updatedById,
       to: r.user.id,
       alias: 'productUpdatedBy',
+    }),
+  },
+  productTranslation: {
+    product: r.one.product({
+      from: r.productTranslation.productId,
+      to: r.product.id,
+      optional: false,
     }),
   },
   productUom: {

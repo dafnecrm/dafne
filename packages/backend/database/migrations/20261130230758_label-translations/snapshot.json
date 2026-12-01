@@ -1,0 +1,577 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "8d5772db-9a98-4444-aebb-a950daafbffb",
+  "prevIds": [
+    "4ea96e3e-3386-4961-bb26-61f07704b1e8"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "sales",
+        "payment_term_translation"
+      ],
+      "writes": [
+        "s|tbl|sales.payment_term_translation",
+        "n|tbl|sales.payment_term_translation",
+        "e|tbl|sales.payment_term_translation",
+        "n|rel|sales.payment_term_translation",
+        "n|type|sales.payment_term_translation",
+        "n|rel|sales.payment_term_translation_pkey"
+      ],
+      "reads": [
+        "n|sch|sales"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "sales",
+        "product_translation"
+      ],
+      "writes": [
+        "s|tbl|sales.product_translation",
+        "n|tbl|sales.product_translation",
+        "e|tbl|sales.product_translation",
+        "n|rel|sales.product_translation",
+        "n|type|sales.product_translation",
+        "n|rel|sales.product_translation_pkey"
+      ],
+      "reads": [
+        "n|sch|sales"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "sales",
+        "sales_order_type_translation"
+      ],
+      "writes": [
+        "s|tbl|sales.sales_order_type_translation",
+        "n|tbl|sales.sales_order_type_translation",
+        "e|tbl|sales.sales_order_type_translation",
+        "n|rel|sales.sales_order_type_translation",
+        "n|type|sales.sales_order_type_translation",
+        "n|rel|sales.sales_order_type_translation_pkey"
+      ],
+      "reads": [
+        "n|sch|sales"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "sales",
+        "uom_translation"
+      ],
+      "writes": [
+        "s|tbl|sales.uom_translation",
+        "n|tbl|sales.uom_translation",
+        "e|tbl|sales.uom_translation",
+        "n|rel|sales.uom_translation",
+        "n|type|sales.uom_translation",
+        "n|rel|sales.uom_translation_pkey"
+      ],
+      "reads": [
+        "n|sch|sales"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "sales",
+        "payment_term_translation"
+      ],
+      "writes": [
+        "s|fk|sales.payment_term_translation.payment_term_translation_payment_term_id_payment_term_id_fkey",
+        "n|fk|sales.payment_term_translation.payment_term_translation_payment_term_id_payment_term_id_fkey",
+        "e|fk|sales.payment_term_translation.payment_term_translation_payment_term_id_payment_term_id_fkey",
+        "n|con|sales.payment_term_translation.payment_term_translation_payment_term_id_payment_term_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|sales.payment_term_translation",
+        "n|sch|sales",
+        "n|tbl|sales.payment_term",
+        "n|sch|sales",
+        "n|col|sales.payment_term_translation.payment_term_id",
+        "n|col|sales.payment_term.id",
+        "e|uniqueness|sales.payment_term.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "sales",
+        "product_translation"
+      ],
+      "writes": [
+        "s|fk|sales.product_translation.product_translation_product_id_product_id_fkey",
+        "n|fk|sales.product_translation.product_translation_product_id_product_id_fkey",
+        "e|fk|sales.product_translation.product_translation_product_id_product_id_fkey",
+        "n|con|sales.product_translation.product_translation_product_id_product_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|sales.product_translation",
+        "n|sch|sales",
+        "n|tbl|sales.product",
+        "n|sch|sales",
+        "n|col|sales.product_translation.product_id",
+        "n|col|sales.product.id",
+        "e|uniqueness|sales.product.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "sales",
+        "sales_order_type_translation"
+      ],
+      "writes": [
+        "s|fk|sales.sales_order_type_translation.sales_order_type_translation_ch5k8L6cTUY6_fkey",
+        "n|fk|sales.sales_order_type_translation.sales_order_type_translation_ch5k8L6cTUY6_fkey",
+        "e|fk|sales.sales_order_type_translation.sales_order_type_translation_ch5k8L6cTUY6_fkey",
+        "n|con|sales.sales_order_type_translation.sales_order_type_translation_ch5k8L6cTUY6_fkey"
+      ],
+      "reads": [
+        "n|tbl|sales.sales_order_type_translation",
+        "n|sch|sales",
+        "n|tbl|sales.sales_order_type",
+        "n|sch|sales",
+        "n|col|sales.sales_order_type_translation.sales_order_type_id",
+        "n|col|sales.sales_order_type.id",
+        "e|uniqueness|sales.sales_order_type.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "sales",
+        "uom_translation"
+      ],
+      "writes": [
+        "s|fk|sales.uom_translation.uom_translation_uom_id_uom_id_fkey",
+        "n|fk|sales.uom_translation.uom_translation_uom_id_uom_id_fkey",
+        "e|fk|sales.uom_translation.uom_translation_uom_id_uom_id_fkey",
+        "n|con|sales.uom_translation.uom_translation_uom_id_uom_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|sales.uom_translation",
+        "n|sch|sales",
+        "n|tbl|sales.uom",
+        "n|sch|sales",
+        "n|col|sales.uom_translation.uom_id",
+        "n|col|sales.uom.id",
+        "e|uniqueness|sales.uom.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "sales",
+        "name": "payment_term_translation",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "sales",
+        "name": "product_translation",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "sales",
+        "name": "sales_order_type_translation",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "sales",
+        "name": "uom_translation",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "sales",
+        "table": "payment_term_translation",
+        "name": "payment_term_id",
+        "type": "varchar(5)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "sales",
+        "table": "payment_term_translation",
+        "name": "language",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "sales",
+        "table": "payment_term_translation",
+        "name": "description",
+        "type": "varchar(255)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "sales",
+        "table": "product_translation",
+        "name": "product_id",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "sales",
+        "table": "product_translation",
+        "name": "language",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "sales",
+        "table": "product_translation",
+        "name": "name",
+        "type": "varchar(255)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "sales",
+        "table": "product_translation",
+        "name": "description",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "sales",
+        "table": "sales_order_type_translation",
+        "name": "sales_order_type_id",
+        "type": "varchar(5)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "sales",
+        "table": "sales_order_type_translation",
+        "name": "language",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "sales",
+        "table": "sales_order_type_translation",
+        "name": "description",
+        "type": "varchar(255)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "sales",
+        "table": "uom_translation",
+        "name": "uom_id",
+        "type": "varchar(10)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "sales",
+        "table": "uom_translation",
+        "name": "language",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "sales",
+        "table": "uom_translation",
+        "name": "name",
+        "type": "varchar(100)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "sales",
+        "table": "uom_translation",
+        "name": "description",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "sales",
+        "table": "payment_term_translation",
+        "name": "payment_term_translation_payment_term_id_payment_term_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "payment_term_id"
+        ],
+        "schemaTo": "sales",
+        "tableTo": "payment_term",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "sales",
+        "table": "product_translation",
+        "name": "product_translation_product_id_product_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "product_id"
+        ],
+        "schemaTo": "sales",
+        "tableTo": "product",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "sales",
+        "table": "sales_order_type_translation",
+        "name": "sales_order_type_translation_ch5k8L6cTUY6_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "sales_order_type_id"
+        ],
+        "schemaTo": "sales",
+        "tableTo": "sales_order_type",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "sales",
+        "table": "uom_translation",
+        "name": "uom_translation_uom_id_uom_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "uom_id"
+        ],
+        "schemaTo": "sales",
+        "tableTo": "uom",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "sales",
+        "table": "payment_term_translation",
+        "name": "payment_term_translation_pkey",
+        "columns": [
+          "payment_term_id",
+          "language"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "sales",
+        "table": "product_translation",
+        "name": "product_translation_pkey",
+        "columns": [
+          "product_id",
+          "language"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "sales",
+        "table": "sales_order_type_translation",
+        "name": "sales_order_type_translation_pkey",
+        "columns": [
+          "sales_order_type_id",
+          "language"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "sales",
+        "table": "uom_translation",
+        "name": "uom_translation_pkey",
+        "columns": [
+          "uom_id",
+          "language"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    }
+  ]
+}

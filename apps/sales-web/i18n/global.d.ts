@@ -20,6 +20,7 @@ import type { QuotationsMessages } from "@dafne/frontend-sales-orders/quotations
 import type { DocumentsMessages, DocumentTemplatesMessages } from "@dafne/frontend-documents";
 import type { TasksMessages } from "@dafne/frontend-tasks";
 import type { InvoicesMessages } from "@dafne/frontend-invoices";
+import type { PaymentTermsMessages } from "@dafne/frontend-payment-terms";
 
 /**
  * Typed messages: t("customers.title") only compiles if the key exists in
@@ -53,6 +54,7 @@ declare module "next-intl" {
       documents: DocumentsMessages;
       tasks: TasksMessages;
       invoices: InvoicesMessages;
+      paymentTerms: PaymentTermsMessages;
     };
   }
 }

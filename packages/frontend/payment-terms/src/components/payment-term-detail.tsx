@@ -8,11 +8,13 @@ import {
   HashIcon,
   ToggleLeftIcon,
 } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
+import { translated } from "@dafne/contracts";
 import CopyButton from "@dafne/frontend-ui/components/copy-button";
 import { Detail, DetailSection } from "@dafne/frontend-ui/components/detail";
+import { DetailTranslations } from "@dafne/frontend-ui/components/detail-translations";
 import { LocalDate } from "@dafne/frontend-ui/components/local-date";
-import type { PaymentTermDetail } from "@/lib/payment-terms";
+import type { PaymentTermDetail } from "../types.ts";
 
 /** The details of a payment term: its fields, then who created and updated it. */
 export function PaymentTermDetails({
@@ -21,6 +23,7 @@ export function PaymentTermDetails({
   paymentTerm: PaymentTermDetail;
 }) {
   const t = useTranslations();
+  const locale = useLocale();
   return (
     <>
       <DetailSection
@@ -28,7 +31,7 @@ export function PaymentTermDetails({
         groupVariant="grid"
       >
         <Detail icon={TextIcon} label={t("paymentTerms.fields.description")}>
-          {paymentTerm.description}
+          {translated(paymentTerm, "description", locale)}
         </Detail>
         <Detail icon={HashIcon} label={t("paymentTerms.fields.days")}>
           {paymentTerm.days}
@@ -39,6 +42,12 @@ export function PaymentTermDetails({
             : t(paymentTerm.active ? "common.yes" : "common.no")}
         </Detail>
       </DetailSection>
+      <DetailTranslations
+        title={t("common.translations.title")}
+        empty={t("common.translations.none")}
+        locale={locale}
+        translations={paymentTerm.translations.map(({ language, description }) => ({ language, text: description }))}
+      />
       <DetailSection title={t("common.record.title")} defaultOpen={false}>
         <Detail icon={FingerprintIcon} label={t("paymentTerms.fields.id")}>
           <div className="flex items-center gap-2">

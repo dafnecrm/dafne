@@ -3,11 +3,21 @@ import {
   pageQuery,
   SORT_DIRECTIONS,
   requiredText,
+  translationsSchema,
   type Page,
+  type TranslationLanguage,
 } from "./common.ts";
 import { msg } from "./messages/index.ts";
 
 /* ---------- Requests ---------- */
+
+/** The payment term's description in another language. */
+export const paymentTermTranslationsSchema = translationsSchema({
+  description: { max: 255, required: msg("common.translations.description.required") },
+});
+export type PaymentTermTranslationBody = z.output<
+  typeof paymentTermTranslationsSchema
+>[number];
 
 /**
  * Body of POST /payment-terms and PUT /payment-terms/:id. PUT replaces the
@@ -21,6 +31,8 @@ export const paymentTermBodySchema = z.strictObject({
     .boolean()
     .nullish()
     .transform((value) => value ?? null),
+  /** description in the other languages; `description` is the default one's. */
+  translations: paymentTermTranslationsSchema,
 });
 
 /** What a client sends: blank optional fields may be "", null or missing. */
@@ -69,7 +81,10 @@ export type ListPaymentTermsQuery = z.output<
 
 /* ---------- Responses (dates as Date; clients get Json<T>) ---------- */
 
-/** A payment term in GET /payment-terms. */
+/**
+ * A payment term in GET /payment-terms. `description` is in the request's
+ * language (Accept-Language), the default one's when it has no translation.
+ */
 export interface ListedPaymentTerm {
   id: string;
   description: string;
@@ -88,8 +103,19 @@ export interface PaymentTermUser {
   name: string;
 }
 
-/** Response of GET /payment-terms/:id, POST /payment-terms and PUT /payment-terms/:id. */
+/** The payment term's description in another language. */
+export interface PaymentTermTranslation {
+  language: TranslationLanguage;
+  description: string;
+}
+
+/**
+ * Response of GET /payment-terms/:id, POST /payment-terms and PUT
+ * /payment-terms/:id. `description` is the default language's (what the form
+ * edits); `translations` has the others.
+ */
 export interface PaymentTermDetail extends ListedPaymentTerm {
+  translations: PaymentTermTranslation[];
   createdBy: PaymentTermUser | null;
   updatedBy: PaymentTermUser | null;
   /** Always null: deleted payment terms aren't returned. */

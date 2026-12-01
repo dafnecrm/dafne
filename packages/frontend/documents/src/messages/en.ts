@@ -55,7 +55,8 @@ export const documentTemplates = {
   },
   resources: {
     quotation: "Quotation",
-    salesOrder: "Sales order"
+    salesOrder: "Sales order",
+    invoice: "Invoice"
   },
   sections: {
     details: "Details",

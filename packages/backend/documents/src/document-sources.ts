@@ -1,7 +1,7 @@
 import { Injectable, NotFoundException, type OnModuleInit } from '@nestjs/common';
 import { DiscoveryService } from '@nestjs/core';
 import type { SessionUser } from '@dafne/backend-session';
-import { msg, type DocumentPlaceholder, type DocumentResource } from '@dafne/contracts';
+import { msg, type ContractLocale, type DocumentPlaceholder, type DocumentResource } from '@dafne/contracts';
 
 /** Who asks for a document, and their language. */
 export interface DocumentContext {
@@ -10,7 +10,7 @@ export interface DocumentContext {
    * E.g. "it", the user's: picks the template when the record has no
    * language of its own (DocumentData.language).
    */
-  locale: string;
+  locale: ContractLocale;
 }
 
 /** What a source gives a template: its data, and the PDF's file name. */

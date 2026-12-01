@@ -61,6 +61,8 @@ export function invoiceFormOpts(invoice?: InvoiceDetail) {
           quantity: item.quantity,
           uomId: item.uomId,
         })) ?? [],
+      notes: invoice?.notes ?? "",
+      paymentTermId: invoice?.paymentTermId ?? "",
     } satisfies InvoiceFormValues as InvoiceFormValues,
   });
 }
@@ -70,9 +72,7 @@ export const invoiceItemSchema = formSchema<InvoiceItemFormValues>()(
 );
 
 /** Form values for a new item (all blank), or for editing `item`. */
-export const invoiceItem = (
-  item?: InvoiceItem,
-): InvoiceItemFormValues => ({
+export const invoiceItem = (item?: InvoiceItem): InvoiceItemFormValues => ({
   position: item?.position ?? null,
   productId: item?.productId ?? null,
   quantity: item?.quantity ?? null,

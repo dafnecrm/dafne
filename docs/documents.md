@@ -37,11 +37,16 @@ language**: "Quotation IT" and "Quotation EN" can both be defaults.
 A record's PDF uses the default in the record's language: the `language`
 its source's `load` returns (a quotation's and a sales order's is their
 customer's `language`), else the user's (`Accept-Language`). When there is
-no default in that language it falls back to the default in `it`
+no default in that language it falls back to the default in `en`
 (`DEFAULT_LOCALE`), then to any default. A template asked for with
 `?template=` is used whatever its language, and is filled in its own.
 Uploads are checked, and previews filled, with the sample data in the
 template's language.
+
+The data's labels follow the same language: a source whose customer has
+another language than the user's reads its record again in it
+(`withLocale`), so product and unit names, order types… are translated
+([Translated labels](databases.md#translated-labels)).
 
 ## The API
 

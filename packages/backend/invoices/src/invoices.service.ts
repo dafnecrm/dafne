@@ -1,4 +1,11 @@
-import { schema, type Database } from '@dafne/backend-database';
+import {
+  itemProduct,
+  salesOrderTypeDescription,
+  salesOrderTypeSummary,
+  schema,
+  uomSummary,
+  type Database,
+} from '@dafne/backend-database';
 import { InjectDrizzle } from '@nestjs/drizzle';
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 
@@ -24,7 +31,7 @@ import {
   type SalesOrderItemBody,
   msg,
 } from '@dafne/contracts';
-import { PostgresErrorCode, rethrowPostgresError } from '@dafne/backend-common';
+import { currentLocale, PostgresErrorCode, rethrowPostgresError } from '@dafne/backend-common';
 import { priceItems, ProductsService, type PricedItem } from '@dafne/backend-products';
 import {
   CrudHooksRegistry,
@@ -49,7 +56,7 @@ export interface CreateInvoiceOptions {
   prices?: PricedItem[];
 }
 
-const { invoice, invoiceItems, customer, salesOrder, salesOrderType } = schema;
+const { invoice, invoiceItem, customer, salesOrder, salesOrderType, paymentTerm } = schema;
 
 /**
  * Turns the Postgres errors a body can cause into client errors (400): a
@@ -99,8 +106,6 @@ const notDeleted = isNull(invoice.deletedAt);
 /** Only the user's ID and name, for "created by" / "updated by". */
 const userSummary = { columns: { id: true, name: true } } as const;
 
-/** Only the unit's ID and name. */
-const uomSummary = { columns: { id: true, name: true } } as const;
 
 @Injectable()
 export class InvoicesService implements CrudService<
@@ -161,10 +166,15 @@ export class InvoicesService implements CrudService<
           customerId: invoice.customerId,
           customer: { id: customer.id, name: customer.name },
           salesOrderId: invoice.salesOrderId,
+          paymentTerm: { id: paymentTerm.id, days: paymentTerm.days },
           // One level of nesting only: the order's type goes under it below.
-          salesOrderType: { id: salesOrderType.id, description: salesOrderType.description },
+          salesOrderType: {
+            id: salesOrderType.id,
+            description: salesOrderTypeDescription(currentLocale())(salesOrderType),
+          },
           status: invoice.status,
           dueAt: invoice.dueAt,
+          notes: invoice.notes,
           createdAt: invoice.createdAt,
           updatedAt: invoice.updatedAt,
         })
@@ -172,6 +182,7 @@ export class InvoicesService implements CrudService<
         .innerJoin(customer, eq(customer.id, invoice.customerId))
         .innerJoin(salesOrder, eq(salesOrder.id, invoice.salesOrderId))
         .innerJoin(salesOrderType, eq(salesOrderType.id, salesOrder.typeId))
+        .innerJoin(paymentTerm, eq(paymentTerm.id, invoice.paymentTermId))
         .where(where)
         .orderBy(direction(invoice[sortBy]), asc(invoice.id))
         .limit(limit)
@@ -193,9 +204,9 @@ export class InvoicesService implements CrudService<
    */
   async invoicedPositions(salesOrderId: number): Promise<number[]> {
     const rows = await this.db
-      .selectDistinct({ position: invoiceItems.position })
-      .from(invoiceItems)
-      .innerJoin(invoice, eq(invoice.id, invoiceItems.invoiceId))
+      .selectDistinct({ position: invoiceItem.position })
+      .from(invoiceItem)
+      .innerJoin(invoice, eq(invoice.id, invoiceItem.invoiceId))
       .where(
         and(
           eq(invoice.salesOrderId, salesOrderId),
@@ -203,7 +214,7 @@ export class InvoicesService implements CrudService<
           ne(invoice.status, 'cancelled'),
         ),
       )
-      .orderBy(asc(invoiceItems.position));
+      .orderBy(asc(invoiceItem.position));
     return rows.map((row) => row.position);
   }
 
@@ -212,24 +223,27 @@ export class InvoicesService implements CrudService<
    * updated it. Throws 404 otherwise.
    */
   async get(id: number, db: Executor = this.db): Promise<InvoiceDetail> {
+    const locale = currentLocale();
     const found = await db.query.invoice.findFirst({
       where: { id, deletedAt: { isNull: true } },
       columns: { createdById: false, updatedById: false },
       with: {
         createdBy: userSummary,
         updatedBy: userSummary,
-        customer: { columns: { id: true, name: true } },
+        paymentTerm: {
+          columns: { id: true, days: true }
+        },
+        customer: {
+          columns: { id: true, name: true }
+        },
         salesOrder: {
           columns: { id: true },
-          with: { type: { columns: { id: true, description: true } } },
+          with: { type: salesOrderTypeSummary(locale) },
         },
         items: {
           columns: { invoiceId: false },
           orderBy: { position: 'asc' },
-          with: {
-            product: { columns: { id: true, name: true, price: true }, with: { uom: uomSummary } },
-            uom: uomSummary,
-          },
+          with: { product: itemProduct(locale), uom: uomSummary(locale) },
         },
       },
     });
@@ -261,7 +275,9 @@ export class InvoicesService implements CrudService<
           .values({
             customerId: body.customerId,
             salesOrderId: body.salesOrderId,
+            paymentTermId: body.paymentTermId,
             dueAt: body.dueAt,
+            notes: body.notes,
             createdAt: now,
             updatedAt: now,
             createdById: actor.id,
@@ -298,7 +314,9 @@ export class InvoicesService implements CrudService<
           .set({
             customerId: body.customerId,
             salesOrderId: body.salesOrderId,
+            paymentTermId: body.paymentTermId,
             dueAt: body.dueAt,
+            notes: body.notes,
             updatedById: actor.id,
             // The time of this change.
             updatedAt: new Date(),
@@ -310,15 +328,15 @@ export class InvoicesService implements CrudService<
         // The items are written again: unchanged ones keep their price.
         const previous = await tx
           .select({
-            position: invoiceItems.position,
-            productId: invoiceItems.productId,
-            uomId: invoiceItems.uomId,
-            quantity: invoiceItems.quantity,
-            price: invoiceItems.price,
+            position: invoiceItem.position,
+            productId: invoiceItem.productId,
+            uomId: invoiceItem.uomId,
+            quantity: invoiceItem.quantity,
+            price: invoiceItem.price,
           })
-          .from(invoiceItems)
-          .where(eq(invoiceItems.invoiceId, id));
-        await tx.delete(invoiceItems).where(eq(invoiceItems.invoiceId, id));
+          .from(invoiceItem)
+          .where(eq(invoiceItem.invoiceId, id));
+        await tx.delete(invoiceItem).where(eq(invoiceItem.invoiceId, id));
         await this.insertInvoiceItems(tx, id, body.items, previous);
         // A status that changes moves through the state machine, in the same transaction.
         if (body.status) {
@@ -379,7 +397,7 @@ export class InvoicesService implements CrudService<
     }
     const rows = await priceItems(this.products, tx, items, previous);
     // Invoice items have no base quantity column: only the priced fields.
-    await tx.insert(invoiceItems).values(
+    await tx.insert(invoiceItem).values(
       rows.map(({ position, productId, quantity, uomId, price }) => ({
         invoiceId,
         position,

@@ -1,4 +1,11 @@
-import { schema, type Database } from '@dafne/backend-database';
+import {
+  itemProduct,
+  salesOrderTypeDescription,
+  salesOrderTypeSummary,
+  schema,
+  uomSummary,
+  type Database,
+} from '@dafne/backend-database';
 import { InjectDrizzle } from '@nestjs/drizzle';
 import { BadRequestException, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { and, asc, desc, eq, exists, isNull, ilike, ne, notExists, sql, type Column, type SQL } from 'drizzle-orm';
@@ -14,7 +21,7 @@ import {
   msg,
   type SalesOrderItemBody,
 } from '@dafne/contracts';
-import { PostgresErrorCode, rethrowPostgresError } from '@dafne/backend-common';
+import { currentLocale, PostgresErrorCode, rethrowPostgresError } from '@dafne/backend-common';
 import { InjectStateMachine, StateMachine } from '@dafne/backend-fsm';
 import { priceItems, ProductsService, type PricedItem } from '@dafne/backend-products';
 import type { SessionUser } from '@dafne/backend-session';
@@ -42,7 +49,7 @@ export interface CreateSalesOrderOptions {
   prices?: PricedItem[];
 }
 
-const { salesOrder, salesOrderItem, customer, salesOrderType, invoice, invoiceItems } = schema;
+const { salesOrder, salesOrderItem, customer, salesOrderType, invoice, invoiceItem } = schema;
 
 /** Escapes LIKE wildcards so the value is matched literally. */
 const escapeLike = (value: string) => value.replace(/[\\%_]/g, '\\$&');
@@ -76,12 +83,12 @@ export const hasUninvoicedItem = exists(
         notExists(
           qb
             .select({ one: sql`1` })
-            .from(invoiceItems)
-            .innerJoin(invoice, eq(invoice.id, invoiceItems.invoiceId))
+            .from(invoiceItem)
+            .innerJoin(invoice, eq(invoice.id, invoiceItem.invoiceId))
             .where(
               and(
                 eq(invoice.salesOrderId, salesOrderItem.orderId),
-                eq(invoiceItems.position, salesOrderItem.position),
+                eq(invoiceItem.position, salesOrderItem.position),
                 isNull(invoice.deletedAt),
                 ne(invoice.status, 'cancelled'),
               ),
@@ -94,8 +101,9 @@ export const hasUninvoicedItem = exists(
 /** Only the user's ID and name, for "created by" / "updated by". */
 const userSummary = { columns: { id: true, name: true } } as const;
 
-/** Only the unit's ID and name. */
-const uomSummary = { columns: { id: true, name: true } } as const;
+/** An item's product and unit, their names in `locale`. */
+const itemWith = (locale: string) =>
+  ({ product: itemProduct(locale), uom: uomSummary(locale) }) as const;
 
 /** Only the customer's ID and name, for "customer". */
 const customerSummary = { columns: { id: true, name: true } } as const;
@@ -182,6 +190,7 @@ export class SalesOrdersService
           status: salesOrder.status,
           customerId: salesOrder.customerId,
           typeId: salesOrder.typeId,
+          completedAt: salesOrder.completedAt,
           createdAt: salesOrder.createdAt,
           updatedAt: salesOrder.updatedAt,
           customer: {
@@ -190,7 +199,7 @@ export class SalesOrdersService
           },
           type: {
             id: salesOrderType.id,
-            description: salesOrderType.description,
+            description: salesOrderTypeDescription(currentLocale())(salesOrderType),
           },
           itemsCount: db.$count(salesOrderItem, eq(salesOrderItem.orderId, salesOrder.id))
         })
@@ -212,6 +221,7 @@ export class SalesOrdersService
    * updated it and the statuses it can move to. Throws 404 otherwise.
    */
   async get(id: number, db: Executor = this.db): Promise<SalesOrderDetail> {
+    const locale = currentLocale();
     const found = await db.query.salesOrder.findFirst({
       where: { id, deletedAt: { isNull: true } },
       columns: { createdById: false, updatedById: false },
@@ -219,13 +229,10 @@ export class SalesOrdersService
         createdBy: userSummary,
         updatedBy: userSummary,
         customer: customerSummary,
-        type: { columns: { id: true, description: true } },
+        type: salesOrderTypeSummary(locale),
         items: {
           columns: { orderId: false },
-          with: {
-            product: { columns: { id: true, name: true, price: true }, with: { uom: uomSummary } },
-            uom: uomSummary,
-          },
+          with: itemWith(locale),
         },
       },
     });
@@ -245,10 +252,7 @@ export class SalesOrdersService
     const found = await this.db.query.salesOrderItem.findFirst({
       where: { orderId, position, salesOrder: { deletedAt: { isNull: true } } },
       columns: { orderId: false },
-      with: {
-        product: { columns: { id: true, name: true, price: true }, with: { uom: uomSummary } },
-        uom: uomSummary,
-      },
+      with: itemWith(currentLocale()),
     });
     if (!found) {
       throw new NotFoundException(msg('salesOrders.items.notFound'));
