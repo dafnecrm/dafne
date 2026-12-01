@@ -17,6 +17,11 @@ export const en = {
     timeoutSeconds: "Timeout (seconds)",
     timezone: "Time zone",
   },
+  filters: {
+    anyStatus: "Any last run",
+    noMatch: "No tasks match the filters.",
+    search: "Search tasks",
+  },
   hints: {
     cron: "minute hour day month weekday, e.g. 0 3 * * * (every day at 3:00), */15 * * * * (every 15 minutes). Blank: it runs only when started.",
     customized: "Changed by an admin: the code's defaults no longer apply.",
