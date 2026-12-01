@@ -3,6 +3,7 @@
 import {
   EllipsisVerticalIcon,
   HistoryIcon,
+  PackageCheckIcon,
   PackageOpenIcon,
   PencilIcon,
   Trash2Icon,
@@ -76,7 +77,7 @@ export function SalesOrderDetailActions({
     steps.push({
       key: "complete",
       label: t("salesOrders.complete.action"),
-      icon: PackageOpenIcon,
+      icon: PackageCheckIcon,
       moves: true,
       onSelect: () => setCompleting(true),
     });
