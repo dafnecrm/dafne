@@ -14,7 +14,8 @@ import {
   AlertDialogTitle,
 } from "@dafne/frontend-ui/components/alert-dialog";
 import { Spinner } from "@dafne/frontend-ui/components/spinner";
-import { deleteSalesOrder } from "../actions.ts";
+import { changeSalesOrderStatus, deleteSalesOrder } from "../actions.ts";
+import { SalesOrderStatus } from "@dafne/contracts";
 
 /*
  * The confirmation dialogs of a sales order, shared by the table's row menu
@@ -22,7 +23,7 @@ import { deleteSalesOrder } from "../actions.ts";
  * (sales-order-detail-actions.tsx).
  */
 
-export type SalesOrderRef = { id: number };
+export type SalesOrderRef = { id: number, status: SalesOrderStatus };
 
 /**
  * Confirms the deletion and runs it, then goes back to the list at `path`
@@ -88,6 +89,115 @@ export function DeleteSalesOrderDialog({
           >
             {pending && <Spinner data-icon="inline-start" />}
             {t("common.delete")}
+          </AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
+  );
+}
+
+/**
+ * Confirms that sales order is ready to be processed and can be opened.
+ */
+export function OpenSalesOrderDialog({
+  salesOrder,
+  onClose,
+}: {
+  salesOrder: SalesOrderRef;
+  onClose: () => void;
+}) {
+  const router = useRouter();
+  const [error, setError] = useState<string>();
+  const t = useTranslations();
+  const [pending, startTransition] = useTransition();
+
+  const confirm = () =>
+    startTransition(async () => {
+      const result = await changeSalesOrderStatus(salesOrder.id, "open");
+      if ("error" in result) {
+        setError(result.error);
+        return;
+      }
+      onClose();
+      router.refresh();
+    });
+
+  return (
+    <AlertDialog open onOpenChange={(open) => !open && onClose()}>
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>{t("salesOrders.open.title")}</AlertDialogTitle>
+          <AlertDialogDescription>
+            {t("salesOrders.open.description")}
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        {error && (
+          <p role="alert" className="text-sm text-destructive">
+            {error}
+          </p>
+        )}
+        <AlertDialogFooter>
+          <AlertDialogCancel disabled={pending}>
+            {t("common.cancel")}
+          </AlertDialogCancel>
+          <AlertDialogAction disabled={pending} onClick={confirm}>
+            {pending && <Spinner data-icon="inline-start" />}
+            {t("salesOrders.open.confirm")}
+          </AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
+  );
+}
+
+/**
+ * Confirms that the sales order is completed (all items are ready to be delivered) 
+ * and invoice can be created.
+ */
+export function CompleteSalesOrderDialog({
+  salesOrder,
+  onClose,
+}: {
+  salesOrder: SalesOrderRef;
+  onClose: () => void;
+}) {
+  const router = useRouter();
+  const [error, setError] = useState<string>();
+  const t = useTranslations();
+  const [pending, startTransition] = useTransition();
+
+  const confirm = () =>
+    startTransition(async () => {
+      const result = await changeSalesOrderStatus(salesOrder.id, "completed");
+      if ("error" in result) {
+        setError(result.error);
+        return;
+      }
+      onClose();
+      router.refresh();
+    });
+
+  return (
+    <AlertDialog open onOpenChange={(open) => !open && onClose()}>
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>{t("salesOrders.complete.title")}</AlertDialogTitle>
+          <AlertDialogDescription>
+            {t("salesOrders.complete.description")}
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        {error && (
+          <p role="alert" className="text-sm text-destructive">
+            {error}
+          </p>
+        )}
+        <AlertDialogFooter>
+          <AlertDialogCancel disabled={pending}>
+            {t("common.cancel")}
+          </AlertDialogCancel>
+          <AlertDialogAction disabled={pending} onClick={confirm}>
+            {pending && <Spinner data-icon="inline-start" />}
+            {t("salesOrders.complete.confirm")}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

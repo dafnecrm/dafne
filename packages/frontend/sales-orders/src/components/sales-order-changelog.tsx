@@ -14,7 +14,7 @@ import { getProductOption } from "@dafne/frontend-products/actions";
 import { useOptionLabel } from "@dafne/frontend-ui/hooks/use-option-labels";
 import { getSalesOrderChanges } from "../actions.ts";
 import { getSalesOrderTypeOption } from "../sales-order-types/actions.ts";
-import { SALES_ORDER_STATUS_OPTIONS } from "../sales-orders-table.ts";
+import { SALES_ORDER_STATUS_OPTIONS } from "../sales-orders-status.ts";
 
 /**
  * A sales order's change log, in a sheet (opened from its actions menu):

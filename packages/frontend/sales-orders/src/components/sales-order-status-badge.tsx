@@ -1,6 +1,5 @@
 import { SalesOrderStatus } from "@dafne/contracts"
-import { SALES_ORDER_STATUS_OPTIONS } from "../sales-orders-table"
-import { SALES_ORDER_STATUS_ICONS } from "./sales-order-status-icons"
+import { SALES_ORDER_STATUS_ICONS, SALES_ORDER_STATUS_OPTIONS } from "../sales-orders-status.ts"
 import { Badge } from "@dafne/frontend-ui/components/badge"
 import { useOptionLabel } from "@dafne/frontend-ui/hooks/use-option-labels"
 

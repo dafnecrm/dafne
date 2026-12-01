@@ -21,12 +21,11 @@ import {
 } from "@dafne/frontend-ui/components/empty";
 import type { TableParams } from "@dafne/frontend-data-table";
 import { useOptionLabel } from "@dafne/frontend-ui/hooks/use-option-labels";
-import { Badge } from "@dafne/frontend-ui/components/badge";
 import { ListedActivity } from "../types";
 import { ACTIVITY_TYPE_OPTIONS } from "../activity-type-options";
-import { ACTIVITY_STATUS_OPTIONS } from "../activity-status-options";
+import { ACTIVITY_STATUS_OPTIONS } from "../activity-status";
 import { ActivitiesTableConfig } from "../activities-table";
-import { ACTIVITY_STATUS_ICONS } from "./activity-status-icons";
+import { ActivityStatusBadge } from "./activity-status-badge";
 
 /*
  * Columns of the activities table. Column ids double as the backend's
@@ -82,13 +81,8 @@ function useActivityColumns() {
             if (!status) {
               return "—";
             }
-            // A component, not an element: render it with a capitalized name.
-            const Icon = ACTIVITY_STATUS_ICONS[status.value];
             return (
-              <Badge variant="outline">
-                <Icon className="size-4 text-muted-foreground" />
-                {t(status.label)}
-              </Badge>
+              <ActivityStatusBadge status={status.value} />
             );
           },
         }),

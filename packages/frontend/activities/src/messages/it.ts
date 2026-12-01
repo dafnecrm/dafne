@@ -3,9 +3,12 @@ import type { ActivitiesMessages } from "./en.ts";
 /** Customer texts in Italian: same keys as en.ts, checked by the type. */
 export const it: ActivitiesMessages = {
   all: "Tutte le attività",
-  close: "Chiudi",
-  closeDescription: "L'attività non sarà più modificabile.",
-  closeTitle: "Chiudere {name}?",
+  close: {
+    title: "Chiudere l'attività?",
+    description: "L'attività verrà chiusa e non sarà più modificabile.",
+    confirm: "Chiudi attività",
+    action: "Segna come chiusa",
+  },
   create: "Crea attività",
   deleteDescription: "L'attività non sarà più elencata né modificabile.",
   editDescription: "Il salvataggio sostituisce i dati dell'attività.",
@@ -30,9 +33,12 @@ export const it: ActivitiesMessages = {
   newDescription: "Solo il nome è obbligatorio.",
   notFound: "Questa attività non esiste più.",
   noun: "attività",
-  reopen: "Riapri",
-  reopenDescription: "L'attività tornerà aperta e modificabile.",
-  reopenTitle: "Riaprire {name}?",
+  open: {
+    title: "Aprire l'attività?",
+    description: "L'attività verrà aperta e sarà nuovamente modificabile.",
+    confirm: "Apri attività",
+    action: "Segna come aperta",
+  },
   sections: {
     details: "Dati"
   },

@@ -42,13 +42,23 @@ export const en = {
   notFound: "This quotation no longer exists.",
   noun: "quotations",
   openSalesOrder: "Sales order {id}",
-  reject: "Mark as rejected",
+  reject: {
+    action: "Reject",
+    confirm: "Reject the quotation",
+    description: "The customer rejected the quotation.",
+    title: "Reject the quotation?",
+  },
   sections: { 
     dates: "Dates", 
     details: "Details",
     items: "Items",
   },
-  send: "Mark as sent",
+  send: {
+    title: "Send the quotation to the customer?",
+    description: "The customer will be notified that the quotation is ready. The quotation will be marked as sent, and no longer editable.",
+    action: "Mark as sent",
+    confirm: "Mark as sent",
+  },
   singular: "Quotation",
   status: {
     accepted: "Accepted",

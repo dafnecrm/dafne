@@ -6,7 +6,7 @@ import {
   type ChangeFieldConfig,
 } from "@dafne/frontend-changelog/components/changelog-drawer";
 import { useOptionLabel } from "@dafne/frontend-ui/hooks/use-option-labels";
-import { ACTIVITY_STATUS_OPTIONS } from "../activity-status-options.ts";
+import { ACTIVITY_STATUS_OPTIONS } from "../activity-status.ts";
 import { ACTIVITY_TYPE_OPTIONS } from "../activity-type-options.ts";
 import type { ActivityDetail } from "../types.ts";
 import { getActivityChanges } from "../actions.ts";

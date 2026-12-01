@@ -14,7 +14,6 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import type * as React from "react";
 import { useState, useTransition } from "react";
-import type { QuotationStatus } from "@dafne/contracts";
 import { Can } from "@dafne/frontend-permissions";
 import { Button } from "@dafne/frontend-ui/components/button";
 import {
@@ -27,17 +26,17 @@ import {
   DropdownMenuTrigger,
 } from "@dafne/frontend-ui/components/dropdown-menu";
 import { Spinner } from "@dafne/frontend-ui/components/spinner";
-import { changeQuotationStatus } from "../actions.ts";
 import type { QuotationDetail } from "../types.ts";
 import {
   AcceptQuotationDialog,
   DeleteQuotationDialog,
+  RejectQuotationDialog,
+  SendQuotationDialog,
 } from "./quotation-dialogs.tsx";
 import { QuotationChangelogSheet } from "./quotation-changelog.tsx";
-import { toast } from "@dafne/frontend-ui/components/toast";
 import { DownloadPdfMenuItems } from "@dafne/frontend-documents/components/document-pdf-menu-items";
 import type { PdfTemplate } from "@dafne/frontend-documents/components/document-pdf-menu";
-import { QUOTATION_EDITABLE_STATUSES } from "../quotations-table.ts";
+import { QUOTATION_EDITABLE_STATUSES } from "../quotations-status.ts";
 
 /**
  * Actions on the quotation's page: its next status (send a draft; accept,
@@ -60,30 +59,32 @@ export function QuotationDetailActions({
   pdfTemplates: PdfTemplate[];
 }) {
   const [deleting, setDeleting] = useState(false);
+  const [sending, setSending] = useState(false);
   const [accepting, setAccepting] = useState(false);
+  const [rejecting, setRejecting] = useState(false);
   const [history, setHistory] = useState(false);
   const [pending, startTransition] = useTransition();
   const router = useRouter();
   const t = useTranslations();
   const href = `${path}/${encodeURIComponent(quotation.id)}`;
 
-  const moveTo = (status: QuotationStatus) =>
-    startTransition(async () => {
-      const result = await changeQuotationStatus(quotation.id, status);
-      if ("error" in result) {
-        toast.add({
-          type: "error",
-          title: "Error",
-          description: result.error,
-        });
-        return;
-      }
-      toast.add({
-        type: "success",
-        title: "Quotation status changed",
-      });
-      router.refresh();
-    });
+  // const moveTo = (status: QuotationStatus) =>
+  //   startTransition(async () => {
+  //     const result = await changeQuotationStatus(quotation.id, status);
+  //     if ("error" in result) {
+  //       toast.add({
+  //         type: "error",
+  //         title: "Error",
+  //         description: result.error,
+  //       });
+  //       return;
+  //     }
+  //     toast.add({
+  //       type: "success",
+  //       title: "Quotation status changed",
+  //     });
+  //     router.refresh();
+  //   });
 
   const steps: {
     key: string;
@@ -97,20 +98,21 @@ export function QuotationDetailActions({
   if (quotation.status === "draft") {
     steps.push({
       key: "send",
-      label: t("quotations.send"),
+      label: t("quotations.send.action"),
       icon: SendIcon,
       moves: true,
-      onSelect: () => moveTo("sent"),
+      primary: true,
+      onSelect: () => setSending(true),
     });
   }
   if (quotation.status === "sent") {
     steps.push(
       {
         key: "reject",
-        label: t("quotations.reject"),
+        label: t("quotations.reject.action"),
         icon: XIcon,
         moves: true,
-        onSelect: () => moveTo("rejected"),
+        onSelect: () => setRejecting(true),
       },
       {
         key: "accept",
@@ -226,11 +228,23 @@ export function QuotationDetailActions({
         open={history}
         onOpenChange={setHistory}
       />
+      {sending && (
+        <SendQuotationDialog
+          quotation={quotation}
+          onClose={() => setSending(false)}
+        />
+      )}
       {accepting && (
         <AcceptQuotationDialog
           quotation={quotation}
           salesOrdersPath={salesOrdersPath}
           onClose={() => setAccepting(false)}
+        />
+      )}
+      {rejecting && (
+        <RejectQuotationDialog
+          quotation={quotation}
+          onClose={() => setRejecting(false)}
         />
       )}
       {deleting && (

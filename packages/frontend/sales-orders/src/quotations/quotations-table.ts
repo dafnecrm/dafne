@@ -1,6 +1,5 @@
 import type {
   QuotationSortField,
-  QuotationStatus,
   QuotationFilterField,
 } from "@dafne/contracts";
 import {
@@ -8,40 +7,10 @@ import {
   type DataTableConfig,
 } from "@dafne/frontend-data-table";
 import { type QuotationsMessageKey } from "./messages/index.ts";
-import {
-  AlarmClockOffIcon,
-  CircleCheckIcon,
-  CircleIcon,
-  CircleXIcon,
-  LucideIcon,
-  SendIcon,
-} from "lucide-react";
-
-/** Quotation status icons */
-export const QUOTATION_STATUS_ICONS: Record<QuotationStatus, LucideIcon> = {
-  draft: CircleIcon,
-  sent: SendIcon,
-  accepted: CircleCheckIcon,
-  expired: AlarmClockOffIcon,
-  rejected: CircleXIcon,
-};
-
-/** Labels (message keys) of the status values. */
-export const QUOTATION_STATUS_OPTIONS = [
-  { value: "draft", label: "quotations.status.draft" },
-  { value: "sent", label: "quotations.status.sent" },
-  { value: "accepted", label: "quotations.status.accepted" },
-  { value: "rejected", label: "quotations.status.rejected" },
-  { value: "expired", label: "quotations.status.expired" },
-] satisfies { value: QuotationStatus; label: QuotationsMessageKey }[];
+import { QUOTATION_STATUS_OPTIONS } from "./quotations-status.ts";
 
 /** Sort of the list without `?sort=`. */
 export const QUOTATIONS_DEFAULT_SORT = { id: "id", desc: true };
-
-/** Editable states for a quotation */
-export const QUOTATION_EDITABLE_STATUSES: Set<QuotationStatus> = new Set([
-  "draft",
-]);
 
 /** A quotations table's config: its path is always set (detail links use it). */
 export type QuotationsTableConfig = DataTableConfig & { path: string };

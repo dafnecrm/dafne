@@ -7,7 +7,7 @@ import {
   type DataTableConfig,
 } from "@dafne/frontend-data-table";
 import { ACTIVITY_TYPE_OPTIONS } from "./activity-type-options.ts";
-import { ACTIVITY_STATUS_OPTIONS } from "./activity-status-options.ts";
+import { ACTIVITY_STATUS_OPTIONS } from "./activity-status.ts";
 
 /** Sort of the list without `?sort=`. */
 export const ACTIVITIES_DEFAULT_SORT = { id: "id", desc: true };

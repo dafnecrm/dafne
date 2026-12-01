@@ -23,7 +23,7 @@ import {
   DeleteQuotationDialog,
   type QuotationRef,
 } from "./quotation-dialogs.tsx";
-import { QUOTATION_EDITABLE_STATUSES } from "../quotations-table.ts";
+import { QUOTATION_EDITABLE_STATUSES } from "../quotations-status.ts";
 
 /**
  * Actions of a row of the quotations table, in a menu: view (`<path>/<id>`),

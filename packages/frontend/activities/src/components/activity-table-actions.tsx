@@ -14,7 +14,9 @@ import { Button } from "@dafne/frontend-ui/components/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
+  DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@dafne/frontend-ui/components/dropdown-menu";
@@ -22,11 +24,11 @@ import {
   DeleteActivityDialog,
   type ActivityRef,
 } from "./activity-dialogs";
-import { ACTIVITY_STATUSES_ALLOW_EDIT } from "../activity-status-options";
+import { ACTIVITY_EDITABLE_STATUSES } from "../activity-status";
 
 /** Actions of a row of the activities table, in a menu. */
-export function ActivityTableActions({ 
-  activity, 
+export function ActivityTableActions({
+  activity,
   path
 }: {
   activity: ActivityRef,
@@ -53,18 +55,22 @@ export function ActivityTableActions({
           <EllipsisVerticalIcon />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
-          <DropdownMenuItem render={<Link href={href} />}>
-            <EyeIcon />
-            {t("viewDetails")}
-          </DropdownMenuItem>
-          {ACTIVITY_STATUSES_ALLOW_EDIT.includes(activity.status) && (
-            <Can I="update" a="Activity">
-              <DropdownMenuItem render={<Link href={`${href}/edit`} />}>
-                <PencilIcon />
-                {t("edit")}
-              </DropdownMenuItem>
-            </Can>
-          )}
+          <DropdownMenuGroup>
+            <DropdownMenuLabel>{t("actions")}</DropdownMenuLabel>
+            <DropdownMenuItem render={<Link href={href} />}>
+              <EyeIcon />
+              {t("viewDetails")}
+            </DropdownMenuItem>
+            {ACTIVITY_EDITABLE_STATUSES.has(activity.status) && (
+              <Can I="update" a="Activity">
+                <DropdownMenuItem render={<Link href={`${href}/edit`} />}>
+                  <PencilIcon />
+                  {t("edit")}
+                </DropdownMenuItem>
+              </Can>
+            )}
+
+          </DropdownMenuGroup>
           <Can I="delete" a="Activity">
             <DropdownMenuSeparator />
             <DropdownMenuItem
@@ -81,6 +87,7 @@ export function ActivityTableActions({
       {deleting && (
         <DeleteActivityDialog
           activity={activity}
+          path={path}
           onClose={() => setDeleting(false)}
         />
       )}

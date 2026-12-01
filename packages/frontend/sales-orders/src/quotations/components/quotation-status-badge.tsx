@@ -1,7 +1,7 @@
 import { QuotationStatus } from "@dafne/contracts";
 import { Badge } from "@dafne/frontend-ui/components/badge";
 import { useOptionLabel } from "@dafne/frontend-ui/hooks/use-option-labels";
-import { QUOTATION_STATUS_ICONS, QUOTATION_STATUS_OPTIONS } from "../quotations-table";
+import { QUOTATION_STATUS_ICONS, QUOTATION_STATUS_OPTIONS } from "../quotations-status";
 
 export function QuotationStatusBadge({ status }: { status: QuotationStatus }) {
     const optionLabel = useOptionLabel();

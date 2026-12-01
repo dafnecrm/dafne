@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { Can } from "@dafne/frontend-permissions";
 import {
   CircleCheckIcon,
+  CircleIcon,
   EllipsisVerticalIcon,
   HistoryIcon,
   PencilIcon,
@@ -12,8 +13,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import type * as React from "react";
-import { useState } from "react";
-import type { PERMISSIONS } from "@dafne/contracts";
+import { useState, useTransition } from "react";
 import { Button } from "@dafne/frontend-ui/components/button";
 import {
   DropdownMenu,
@@ -27,25 +27,13 @@ import {
 import {
   CloseActivityDialog,
   DeleteActivityDialog,
-  ReopenActivityDialog,
+  OpenActivityDialog,
   type ActivityRef,
 } from "./activity-dialogs";
 import { ActivityChangelogSheet } from "./activity-changelog.tsx";
-import { ACTIVITY_STATUSES_ALLOW_EDIT } from "../activity-status-options";
 import type { ActivityStatus } from "@dafne/contracts";
-
-/** An action of the page: a button from `sm`, an item of the menu below. */
-interface Step {
-  key: string;
-  label: string;
-  icon: React.ComponentType;
-  /** The permission it needs, on Activity. */
-  can: (typeof PERMISSIONS)["Activity"][number];
-  primary?: boolean;
-  /** A link (edit), or else what it does. */
-  href?: string;
-  onSelect?: () => void;
-}
+import { Spinner } from "@dafne/frontend-ui/components/spinner";
+import { ACTIVITY_EDITABLE_STATUSES } from "../activity-status.ts";
 
 /**
  * Actions on the activity's page: edit (open only), close or reopen (in
@@ -57,59 +45,78 @@ interface Step {
  */
 export function ActivityDetailActions({
   activity,
+  path
 }: {
   activity: ActivityRef & { nextStatuses: ActivityStatus[] };
+  path: string;
 }) {
-  const [dialog, setDialog] = useState<"reopen" | "close" | "delete">();
+  const [closing, setClosing] = useState(false);
+  const [opening, setOpening] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   const [history, setHistory] = useState(false);
   const t = useTranslations();
-  const href = `/activities/${encodeURIComponent(activity.id)}`;
-  const closeDialog = () => setDialog(undefined);
+  const href = `${path}/${encodeURIComponent(activity.id)}`;
+  const [pending, startTransition] = useTransition();
 
-  const steps: Step[] = [];
-  if (ACTIVITY_STATUSES_ALLOW_EDIT.includes(activity.status)) {
+  const steps: {
+    key: string;
+    label: string;
+    icon: React.ComponentType;
+    primary?: boolean;
+    /** Moves the status itself (a spinner while it runs), no dialog. */
+    moves?: boolean;
+    onSelect: () => void;
+  }[] = [];
+
+  if (activity.status === ("open")) {
     steps.push({
-      key: "edit",
-      label: t("common.edit"),
-      icon: PencilIcon,
-      can: "update",
-      href: `${href}/edit`,
-    });
-  }
-  if (activity.nextStatuses.includes("open")) {
-    steps.push({
-      key: "reopen",
-      label: t("activities.reopen"),
-      icon: RotateCcwIcon,
-      can: "changeStatus",
+      key: "open",
+      label: t("activities.close.action"),
+      icon: CircleCheckIcon,
+      moves: true,
       primary: true,
-      onSelect: () => setDialog("reopen"),
+      onSelect: () => setClosing(true),
     });
   }
-  if (activity.nextStatuses.includes("closed")) {
+  if (activity.status === "closed") {
     steps.push({
       key: "close",
-      label: t("activities.close"),
-      icon: CircleCheckIcon,
-      can: "changeStatus",
+      label: t("activities.open.action"),
+      icon: CircleIcon,
+      moves: true,
       primary: true,
-      onSelect: () => setDialog("close"),
+      onSelect: () => setOpening(true),
     });
   }
 
   return (
     <>
-      {steps.map(({ key, label, icon: Icon, can, primary, href, onSelect }) => (
-        <Can key={key} I={can} a="Activity">
+      {ACTIVITY_EDITABLE_STATUSES.has(activity.status) && <Can I="update" a="Activity">
+        <Button
+          variant="outline"
+          size="sm"
+          className="hidden sm:inline-flex"
+          nativeButton={false}
+          render={<Link href={`${href}/edit`} />}>
+          <PencilIcon />
+          {t("common.edit")}
+        </Button>
+      </Can>}
+      {steps.map(({ key, label, icon: Icon, primary, moves, onSelect }) => (
+        <Can key={key} I="changeStatus" a="Activity">
           <Button
+            key={key}
             className="hidden sm:inline-flex"
             variant={primary ? "default" : "outline"}
             size="sm"
-            {...(href
-              ? { nativeButton: false, render: <Link href={href} /> }
-              : { onClick: onSelect })}
+            disabled={pending}
+            onClick={onSelect}
           >
-            <Icon data-icon="inline-start" />
+            {pending && moves ? (
+              <Spinner data-icon="inline-start" />
+            ) : (
+              <Icon data-icon="inline-start" />
+            )}
             {label}
           </Button>
         </Can>
@@ -127,10 +134,18 @@ export function ActivityDetailActions({
           <EllipsisVerticalIcon />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
-          <DropdownMenuGroup className="sm:hidden">
+          {ACTIVITY_EDITABLE_STATUSES.has(activity.status) || steps.length > 0 && <DropdownMenuGroup className="sm:hidden">
             <DropdownMenuLabel>{t("common.actions")}</DropdownMenuLabel>
-            {steps.map(({ key, label, icon: Icon, can, href, onSelect }) => (
-              <Can key={key} I={can} a="Activity">
+            {ACTIVITY_EDITABLE_STATUSES.has(activity.status) && (
+              <Can I="update" a="Activity">
+                <DropdownMenuItem render={<Link href={`${href}/edit`} />}>
+                  <PencilIcon />
+                  {t("common.edit")}
+                </DropdownMenuItem>
+              </Can>
+            )}
+            {steps.map(({ key, label, icon: Icon, onSelect }) => (
+              <Can key={key} I="changeStatus" a="Activity">
                 <DropdownMenuItem
                   {...(href ? { render: <Link href={href} /> } : { onClick: onSelect })}
                 >
@@ -140,7 +155,7 @@ export function ActivityDetailActions({
               </Can>
             ))}
             {steps.length > 0 && <DropdownMenuSeparator />}
-          </DropdownMenuGroup>
+          </DropdownMenuGroup>}
           <DropdownMenuItem onClick={() => setHistory(true)}>
             <HistoryIcon />
             {t("changelog.open")}
@@ -149,7 +164,7 @@ export function ActivityDetailActions({
             <DropdownMenuSeparator />
             <DropdownMenuItem
               variant="destructive"
-              onClick={() => setDialog("delete")}
+              onClick={() => setDeleting(true)}
             >
               <Trash2Icon />
               {t("common.delete")}
@@ -163,18 +178,14 @@ export function ActivityDetailActions({
         open={history}
         onOpenChange={setHistory}
       />
-      {dialog === "reopen" && (
-        <ReopenActivityDialog activity={activity} onClose={closeDialog} />
+      {closing && (
+        <CloseActivityDialog activity={activity} onClose={() => setClosing(false)} />
       )}
-      {dialog === "close" && (
-        <CloseActivityDialog activity={activity} onClose={closeDialog} />
+      {opening && (
+        <OpenActivityDialog activity={activity} onClose={() => setOpening(false)} />
       )}
-      {dialog === "delete" && (
-        <DeleteActivityDialog
-          activity={activity}
-          then="list"
-          onClose={closeDialog}
-        />
+      {deleting && (
+        <DeleteActivityDialog activity={activity} path={path} onClose={() => setDeleting(false)} />
       )}
     </>
   );
