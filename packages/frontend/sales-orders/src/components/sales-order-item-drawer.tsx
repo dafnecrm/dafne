@@ -20,7 +20,7 @@ import {
   salesOrderItemSchema,
   type SalesOrderItemFormValues,
 } from "../schema.ts";
-import { useAppForm } from "./form-hook.ts";
+import { useAppForm } from "../form-hook.ts";
 import { revalidateLogic, useSelector } from "@tanstack/react-form-nextjs";
 import { FieldGroup } from "@dafne/frontend-ui/components/field";
 import { Button } from "@dafne/frontend-ui/components/button";

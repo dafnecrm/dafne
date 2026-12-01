@@ -49,6 +49,15 @@ export const customer = salesSchema.table(
       () => paymentTerm.id,
       { onDelete: 'restrict' },
     ),
+    /**
+     * The sales rep who follows the customer (a user with the salesrep
+     * role): they see it and its quotations, orders and invoices
+     * (docs/architecture.md, "Data scope").
+     */
+    salesRepId: varchar('sales_rep_id', { length: 36 }).references(
+      () => user.id,
+      { onDelete: 'set null' },
+    ),
     createdAt: timestamp('created_at', { precision: 3, withTimezone: true })
       .defaultNow()
       .notNull(),
@@ -70,6 +79,7 @@ export const customer = salesSchema.table(
   (table) => [
     index('customer_deletedAt_idx').on(table.deletedAt),
     index('customer_name_idx').on(table.name),
+    index('customer_salesRepId_idx').on(table.salesRepId),
     uniqueIndex('customer_email_unique_idx').on(table.email),
   ],
 );
@@ -127,6 +137,11 @@ export const customerRelations = defineRelationsPart(
         from: r.customer.updatedById,
         to: r.user.id,
         alias: 'customerUpdatedBy',
+      }),
+      salesRep: r.one.user({
+        from: r.customer.salesRepId,
+        to: r.user.id,
+        alias: 'customerSalesRep',
       }),
       paymentTerm: r.one.paymentTerm({
         from: r.customer.paymentTermId,

@@ -2,7 +2,7 @@ import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { AuthService as BetterAuthService } from '@thallesp/nestjs-better-auth';
 import { isAPIError } from 'better-auth/api';
-import { isSuperAdmin, SUPER_ADMIN_ROLE, type CreateUserBody } from '@dafne/contracts';
+import { isSuperAdmin, SUPER_ADMIN_ROLE, type CreateUserBody, type UpdateUserBody } from '@dafne/contracts';
 import type { Auth } from './auth.js';
 
 /**
@@ -78,6 +78,47 @@ export class AuthService implements OnModuleInit {
       },
     });
     return user.id;
+  }
+
+  /**
+   * Updates a user's names and role as the admin of `headers` (their
+   * request's): Better Auth checks they may (and the auth options'
+   * superAdminGuard that only a super-admin grants or changes super-admin),
+   * and the change log records them. Throws Better Auth's APIError.
+   */
+  async updateUser(userId: string, { firstname, lastname, role }: UpdateUserBody, headers: Headers) {
+    await this.betterAuth.api.adminUpdateUser({
+      body: { userId, data: { firstname, lastname, name: `${firstname} ${lastname}`, role } },
+      headers,
+    });
+  }
+
+  /**
+   * Deletes a user for good as the admin of `headers`, with their sessions,
+   * accounts and what cascades from them (group memberships, app access,
+   * AI conversations; the records they made keep no author). Better Auth
+   * checks the admin may, and refuses to delete themselves; the change log
+   * records it. Throws Better Auth's APIError.
+   */
+  async removeUser(userId: string, headers: Headers) {
+    await this.betterAuth.api.removeUser({ body: { userId }, headers });
+  }
+
+  /**
+   * Bans a user as the admin of `headers`: they can't sign in until
+   * unbanned, and their sessions end. Better Auth checks the admin may,
+   * and refuses to ban themselves; the change log records it.
+   */
+  async banUser(userId: string, reason: string | null, headers: Headers) {
+    await this.betterAuth.api.banUser({
+      body: { userId, ...(reason ? { banReason: reason } : {}) },
+      headers,
+    });
+  }
+
+  /** Lifts a user's ban as the admin of `headers`. */
+  async unbanUser(userId: string, headers: Headers) {
+    await this.betterAuth.api.unbanUser({ body: { userId }, headers });
   }
 
   /**

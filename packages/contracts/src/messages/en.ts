@@ -88,6 +88,7 @@ export const en = {
     notFound: 'Customer not found',
     paymentTermId: { notFound: 'Choose the payment term from the list' },
     phone: { invalid: 'Enter a valid phone number' },
+    salesRepId: { invalid: 'Choose a user with the sales rep role' },
     type: {
       locked: "The type can't be changed after the customer is created",
       required: 'Choose the type',
@@ -252,6 +253,9 @@ export const en = {
     lastname: { required: 'Enter the last name' },
     notFound: 'User not found',
     role: { superAdminRequired: 'Only a super-admin can grant the super-admin role' },
+    superAdminTarget: 'Only a super-admin can change a super-admin',
+    deleteSelf: 'You cannot delete yourself',
+    banSelf: 'You cannot ban yourself',
   },
   invoices: {
     notFound: 'Invoice not found',

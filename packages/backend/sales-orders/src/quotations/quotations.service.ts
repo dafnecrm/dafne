@@ -5,6 +5,8 @@ import {
   schema,
   uomSummary,
   type Database,
+  seesCustomer,
+  visibleViaCustomer,
 } from '@dafne/backend-database';
 import { InjectDrizzle } from '@nestjs/drizzle';
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
@@ -32,7 +34,7 @@ import {
 } from '@dafne/backend-crud';
 import { InjectStateMachine, StateMachine } from '@dafne/backend-fsm';
 import { priceItems, ProductsService, type PricedItem } from '@dafne/backend-products';
-import type { SessionUser } from '@dafne/backend-session';
+import { ownDataUserId, type SessionUser } from '@dafne/backend-session';
 import { QUOTATIONS_RESOURCE } from './quotation.changelog.js';
 import { QUOTATION_STATE_MACHINE } from './quotation.transition.js';
 
@@ -55,6 +57,29 @@ const EXACT_FILTERS: Partial<Record<QuotationFilterField, (value: string) => num
 
 /** Quotations that haven't been deleted. */
 const notDeleted = isNull(quotation.deletedAt);
+
+/**
+ * The quotations the current user may see (all of them, unless they see
+ * only their own: docs/architecture.md, "Data scope").
+ */
+const scope = () => {
+  const me = ownDataUserId();
+  return me ? visibleViaCustomer(me, quotation) : undefined;
+};
+
+/** The same, for a relational query's `where` (nothing when unscoped). */
+const rawScope = () => {
+  const me = ownDataUserId();
+  return me ? { RAW: (t: typeof quotation) => visibleViaCustomer(me, t) } : {};
+};
+
+/** 400 when a user who sees only their own records picks another's customer. */
+async function assertCustomer(db: Pick<Database, 'select'>, customerId: number) {
+  const me = ownDataUserId();
+  if (me && !(await seesCustomer(db, me, customerId))) {
+    throw new BadRequestException([`customerId: ${msg('quotations.customerId.notFound')}`]);
+  }
+}
 
 /** Only the user's ID and name, for "created by" / "updated by". */
 const userSummary = { columns: { id: true, name: true } } as const;
@@ -127,7 +152,7 @@ export class QuotationsService
       // As a plain Column: eq can't type a union of columns against number | string.
       return [exact ? eq(quotation[field] as Column, exact(value)) : ilike(quotation[field], `%${escapeLike(value)}%`)];
     });
-    const where = and(notDeleted, ...filters) as SQL;
+    const where = and(notDeleted, scope(), ...filters) as SQL;
     const direction = sortDirection === 'asc' ? asc : desc;
 
     const [quotations, total] = await Promise.all([
@@ -165,7 +190,7 @@ export class QuotationsService
   async get(id: number, db: Executor = this.db): Promise<QuotationDetail> {
     const locale = currentLocale();
     const found = await db.query.quotation.findFirst({
-      where: { id, deletedAt: { isNull: true } },
+      where: { id, deletedAt: { isNull: true }, ...rawScope() },
       columns: { createdById: false, updatedById: false },
       with: {
         createdBy: userSummary,
@@ -190,7 +215,7 @@ export class QuotationsService
    */
   async getQuotationItem(quotationId: number, position: number): Promise<QuotationDetailItem> {
     const found = await this.db.query.quotationItem.findFirst({
-      where: { quotationId, position, quotation: { deletedAt: { isNull: true } } },
+      where: { quotationId, position, quotation: { deletedAt: { isNull: true }, ...rawScope() } },
       columns: { quotationId: false },
       with: itemWith(currentLocale()),
     });
@@ -206,6 +231,7 @@ export class QuotationsService
     const now = new Date();
     return this.hooks
       .create({ body, actor }, async ({ tx, body }) => {
+        await assertCustomer(tx, body.customerId);
         // Born in draft: another status goes through the state machine.
         const [{ id }] = await tx
           .insert(quotation)
@@ -246,6 +272,7 @@ export class QuotationsService
   ): Promise<QuotationDetail> {
     return this.hooks
       .update({ id, body, actor }, async ({ tx, body }) => {
+        await assertCustomer(tx, body.customerId);
         const result = await tx
           .update(quotation)
           .set({
@@ -257,7 +284,7 @@ export class QuotationsService
             // The time of this change.
             updatedAt: new Date(),
           })
-          .where(and(eq(quotation.id, id), notDeleted));
+          .where(and(eq(quotation.id, id), notDeleted, scope()));
 
         if (result.rowCount === 0) {
           throw new NotFoundException(msg('quotations.notFound'));
@@ -298,7 +325,7 @@ export class QuotationsService
       const result = await tx
         .update(quotation)
         .set({ deletedAt: now, updatedAt: now, updatedById: actor.id })
-        .where(and(eq(quotation.id, id), notDeleted));
+        .where(and(eq(quotation.id, id), notDeleted, scope()));
       if (result.rowCount === 0) {
         throw new NotFoundException(msg('quotations.notFound'));
       }
@@ -312,6 +339,8 @@ export class QuotationsService
    * one, 403 if a guard says no.
    */
   async changeQuotationStatus(id: number, status: QuotationStatus, user: SessionUser): Promise<QuotationDetail> {
+    // 404 outside the user's scope: the state machine reads by id only.
+    await this.get(id);
     await this.stateMachine.transition(id, status, { user });
     return this.get(id);
   }

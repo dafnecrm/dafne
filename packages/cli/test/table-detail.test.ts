@@ -190,4 +190,12 @@ describe('syncEnumOptions', () => {
     expect(report.added).toEqual(['ACTIVITY_TYPE_OPTIONS']);
     expect(syncEnumOptions('lib.ts', content, names, [type]).report.added).toEqual([]);
   });
+
+  it('leaves labels imported from a module of their own (activity-type-options.ts)', () => {
+    const type = info().fields.find((f) => f.key === 'type')!;
+    const lib = 'import { ACTIVITY_TYPE_OPTIONS } from "./activity-type-options.ts";\n\nexport const activitiesTable = defineDataTable({});\n';
+    const { content, report } = syncEnumOptions('lib.ts', lib, names, [type]);
+    expect(content).toBe(lib);
+    expect(report.added).toEqual([]);
+  });
 });

@@ -1,4 +1,5 @@
-import { schema } from '@dafne/backend-database';
+import { schema, visibleViaCustomer } from '@dafne/backend-database';
+import { withUser } from '@dafne/backend-session';
 import { getDrizzleToken } from '@nestjs/drizzle';
 import { NotFoundException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
@@ -318,6 +319,38 @@ describe('InvoicesService', () => {
       await expect(service.delete(1, actor('u3'))).rejects.toBeInstanceOf(
         NotFoundException,
       );
+    });
+  });
+
+  describe('data scope', () => {
+    const rep = { id: 'rep1', role: 'salesrep' };
+    const { invoice: table } = schema;
+
+    it("lists only a sales rep's records", async () => {
+      await withUser(rep, () => service.list());
+
+      expect(select.where).toHaveBeenCalledWith(
+        and(isNull(table.deletedAt), visibleViaCustomer('rep1', table)),
+      );
+    });
+
+    it("gets, deletes and changes the status only within a sales rep's scope", async () => {
+      await withUser(rep, () => service.get(1));
+      expect(findFirst.mock.calls[0][0].where.RAW).toBeTypeOf('function');
+
+      findFirst.mockResolvedValueOnce(undefined);
+      await expect(withUser(rep, () => service.changeInvoiceStatus(1, 'sent', {} as never))).rejects.toBeInstanceOf(NotFoundException);
+      expect(stateMachine.transition).not.toHaveBeenCalled();
+    });
+
+    it("refuses another rep's customer", async () => {
+      // seesCustomer finds nothing.
+      select.where.mockResolvedValueOnce([]);
+
+      await expect(withUser(rep, () => service.create(body({ customerId: 1, salesOrderId: 1, dueAt: '2026-01-01' }), actor('rep1')))).rejects.toMatchObject({
+        status: 400,
+      });
+      expect(insert.values).not.toHaveBeenCalled();
     });
   });
 });

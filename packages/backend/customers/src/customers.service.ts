@@ -1,4 +1,5 @@
-import { schema, type Database } from '@dafne/backend-database';
+import { schema, visibleCustomer, type Database } from '@dafne/backend-database';
+import { ownDataUserId } from '@dafne/backend-session';
 import { InjectDrizzle } from '@nestjs/drizzle';
 import {
   BadRequestException,
@@ -33,7 +34,36 @@ import {
 
 export const CUSTOMERS_DEFAULT_PAGE_SIZE = 20;
 
-const { customer, customerAddress } = schema;
+const { customer, customerAddress, user } = schema;
+
+/**
+ * The customers the current user may see (all of them, unless they see
+ * only their own: docs/architecture.md, "Data scope").
+ */
+const scope = () => {
+  const me = ownDataUserId();
+  return me ? visibleCustomer(me) : undefined;
+};
+
+/** The same, for a relational query's `where` (nothing when unscoped). */
+const rawScope = () => {
+  const me = ownDataUserId();
+  return me ? { RAW: (t: typeof customer) => visibleCustomer(me, t) } : {};
+};
+
+/**
+ * 400 unless `salesRepId` (when set) is a user with the salesrep role.
+ */
+async function assertSalesRep(tx: Transaction, salesRepId: string | null) {
+  if (!salesRepId) {
+    return;
+  }
+  const [rep] = await tx.select({ role: user.role }).from(user).where(eq(user.id, salesRepId));
+  const roles = (rep?.role ?? '').split(',').map((role) => role.trim());
+  if (!roles.includes('salesrep')) {
+    throw new BadRequestException([`salesRepId: ${msg('customers.salesRepId.invalid')}`]);
+  }
+}
 
 /** Escapes LIKE wildcards so the value is matched literally. */
 const escapeLike = (value: string) => value.replace(/[\\%_]/g, '\\$&');
@@ -44,6 +74,7 @@ const escapeLike = (value: string) => value.replace(/[\\%_]/g, '\\$&');
  */
 const EXACT_FILTERS: Partial<Record<CustomerFilterField, (value: string) => number | string>> = {
   id: Number,
+  salesRepId: String,
 };
 
 /** Customers that haven't been deleted. */
@@ -138,7 +169,7 @@ export class CustomersService
       );
     }
 
-    const where = and(notDeleted, ...filters) as SQL;
+    const where = and(notDeleted, scope(), ...filters) as SQL;
     const direction = sortDirection === 'asc' ? asc : desc;
 
     const [customers, total] = await Promise.all([
@@ -149,10 +180,13 @@ export class CustomersService
           name: customer.name,
           email: customer.email,
           phone: customer.phone,
+          salesRepId: customer.salesRepId,
+          salesRep: { id: user.id, name: user.name },
           createdAt: customer.createdAt,
           updatedAt: customer.updatedAt,
         })
         .from(customer)
+        .leftJoin(user, eq(customer.salesRepId, user.id))
         .where(where)
         .orderBy(direction(customer[sortBy]), asc(customer.id))
         .limit(limit)
@@ -169,7 +203,7 @@ export class CustomersService
    */
   async get(id: number, db: Executor = this.db): Promise<CustomerDetail> {
     const found = await db.query.customer.findFirst({
-      where: { id, deletedAt: { isNull: true } },
+      where: { id, deletedAt: { isNull: true }, ...rawScope() },
       columns: { createdById: false, updatedById: false },
       with: {
         addresses: {
@@ -178,6 +212,7 @@ export class CustomersService
         },
         createdBy: userSummary,
         updatedBy: userSummary,
+        salesRep: userSummary,
       },
     });
     if (!found) {
@@ -195,8 +230,11 @@ export class CustomersService
   ): Promise<CustomerDetail> {
     // One instant for both: createdAt and updatedAt start equal.
     const now = new Date();
+    // A sales rep's new customer is theirs unless they pick another rep.
+    body = { ...body, salesRepId: body.salesRepId ?? ownDataUserId() };
     return this.hooks
       .create({ body, actor }, async ({ tx, body }) => {
+        await assertSalesRep(tx, body.salesRepId);
         const [created] = await tx
           .insert(customer)
           .values({
@@ -210,6 +248,7 @@ export class CustomersService
             notes: body.notes,
             language: body.language,
             paymentTermId: body.paymentTermId,
+            salesRepId: body.salesRepId,
             createdAt: now,
             updatedAt: now,
             createdById: actor.id,
@@ -235,6 +274,7 @@ export class CustomersService
   ): Promise<CustomerDetail> {
     return this.hooks
       .update({ id, body, actor }, async ({ tx, body }) => {
+        await assertSalesRep(tx, body.salesRepId);
         const result = await tx
           .update(customer)
           .set({
@@ -249,17 +289,18 @@ export class CustomersService
             notes: body.notes,
             language: body.language,
             paymentTermId: body.paymentTermId,
+            salesRepId: body.salesRepId,
             updatedById: actor.id,
             // The time of this change.
             updatedAt: new Date(),
           })
           .where(
-            and(eq(customer.id, id), notDeleted, eq(customer.type, body.type)),
+            and(eq(customer.id, id), notDeleted, scope(), eq(customer.type, body.type)),
           );
         if (result.rowCount === 0) {
           // Missing (404), or there with another type (400).
           const found = await tx.query.customer.findFirst({
-            where: { id, deletedAt: { isNull: true } },
+            where: { id, deletedAt: { isNull: true }, ...rawScope() },
             columns: { id: true },
           });
           if (!found) {
@@ -288,7 +329,7 @@ export class CustomersService
       const result = await tx
         .update(customer)
         .set({ deletedAt: now, updatedAt: now, updatedById: actor.id })
-        .where(and(eq(customer.id, id), notDeleted));
+        .where(and(eq(customer.id, id), notDeleted, scope()));
       if (result.rowCount === 0) {
         throw new NotFoundException(msg('customers.notFound'));
       }

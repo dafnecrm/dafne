@@ -32,7 +32,7 @@ import { SalesOrderChangelogSheet } from "./sales-order-changelog.tsx";
 import { DownloadPdfMenuItems } from "@dafne/frontend-documents/components/document-pdf-menu-items";
 import { PdfTemplate } from "@dafne/frontend-documents/components/document-pdf-menu";
 import { Spinner } from "@dafne/frontend-ui/components/spinner";
-import { SALES_ORDER_EDITABLE_STATUSES } from "../sales-orders-status.ts";
+import { EDITABLE_STATUSES } from "../schema.ts";
 
 /**
  * Actions on the sales order's page, in a menu (a drawer on mobile): edit (`<path>/<id>/edit`),
@@ -85,7 +85,7 @@ export function SalesOrderDetailActions({
 
   return (
     <>
-      {SALES_ORDER_EDITABLE_STATUSES.has(salesOrder.status) && <Can I="update" a="SalesOrder">
+      {EDITABLE_STATUSES.has(salesOrder.status) && <Can I="update" a="SalesOrder">
         <Button
           variant="outline"
           size="sm"
@@ -130,10 +130,10 @@ export function SalesOrderDetailActions({
           <EllipsisVerticalIcon />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
-          {SALES_ORDER_EDITABLE_STATUSES.has(salesOrder.status) || steps.length > 0 &&
+          {EDITABLE_STATUSES.has(salesOrder.status) || steps.length > 0 &&
             <DropdownMenuGroup className="sm:hidden">
               <DropdownMenuLabel>{t("common.actions")}</DropdownMenuLabel>
-              {SALES_ORDER_EDITABLE_STATUSES.has(salesOrder.status) && (
+              {EDITABLE_STATUSES.has(salesOrder.status) && (
                 <Can I="update" a="SalesOrder">
                   <DropdownMenuItem render={<Link href={`${href}/edit`} />}>
                     <PencilIcon />

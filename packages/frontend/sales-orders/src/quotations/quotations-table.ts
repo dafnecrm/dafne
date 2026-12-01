@@ -7,7 +7,7 @@ import {
   type DataTableConfig,
 } from "@dafne/frontend-data-table";
 import { type QuotationsMessageKey } from "./messages/index.ts";
-import { QUOTATION_STATUS_OPTIONS } from "./quotations-status.ts";
+import { STATUS_OPTIONS } from "./schema.ts";
 
 /** Sort of the list without `?sort=`. */
 export const QUOTATIONS_DEFAULT_SORT = { id: "id", desc: true };
@@ -52,7 +52,7 @@ export function defineQuotationsTable({
       {
         field: "status" satisfies QuotationFilterField,
         label: "quotations.fields.status" satisfies QuotationsMessageKey,
-        options: QUOTATION_STATUS_OPTIONS,
+        options: STATUS_OPTIONS,
       },
       {
         field: "customerId" satisfies QuotationFilterField,

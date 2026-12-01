@@ -10,6 +10,10 @@ import { DatabaseModule } from '@dafne/backend-database';
 import { LoggerModule } from '@dafne/backend-logger';
 import { SessionModule } from '@dafne/backend-session';
 import { TasksModule } from '@dafne/backend-tasks';
+import { EmailsWorkerModule } from '@dafne/backend-notifications';
+import { ActivitiesTasksModule } from '@dafne/backend-activities/tasks';
+import { QuotationsTasksModule } from '@dafne/backend-sales-orders/tasks';
+import { NotificationsTasksModule } from '@dafne/backend-notifications/tasks';
 import { SalesTasksController } from './sales-tasks.controller.js';
 
 /**
@@ -26,6 +30,12 @@ import { SalesTasksController } from './sales-tasks.controller.js';
     // The admins of the sales app (app_access: sales), signed in on apps/auth.
     SessionModule.forRoot({ app: 'sales' }),
     TasksModule,
+    // The feature libs' tasks (their ./tasks entry: no controllers).
+    ActivitiesTasksModule,
+    QuotationsTasksModule,
+    NotificationsTasksModule,
+    // Sends the emails the tasks and sales-api enqueue (Resend, RESEND_API_KEY).
+    EmailsWorkerModule,
   ],
   controllers: [SalesTasksController],
   providers: [

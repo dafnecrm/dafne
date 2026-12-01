@@ -10,6 +10,7 @@ import {
 import { formSchema } from "@dafne/frontend-forms";
 import type { InvoiceDetail } from "./types.ts";
 import { type InvoicesMessageKey } from "./messages/index.ts";
+import { BanknoteCheckIcon, CircleIcon, CircleXIcon, SendIcon, type LucideIcon } from "lucide-react";
 
 /**
  * An item's form values, as a sales order's: text ("" when blank) but the
@@ -39,12 +40,28 @@ export type InvoiceFormValues = Record<
  */
 export const invoiceSchema = formSchema<InvoiceFormValues>()(invoiceBodySchema);
 
+/** Labels (message keys) of the status values: the form's, the list's (filter, column) and the badge's. */
 export const STATUS_OPTIONS = [
   { value: "draft", label: "invoices.status.draft" },
   { value: "sent", label: "invoices.status.sent" },
   { value: "paid", label: "invoices.status.paid" },
   { value: "cancelled", label: "invoices.status.cancelled" },
 ] satisfies { value: InvoiceStatus; label: InvoicesMessageKey }[];
+
+/**
+ * Icon of each status, shown next to its label (the badge). Not in the
+ * plain-data options: components can't be passed from a server page to a
+ * client component, so each reads the icons itself.
+ */
+export const STATUS_ICONS: Record<InvoiceStatus, LucideIcon> = {
+  draft: CircleIcon,
+  sent: SendIcon,
+  paid: BanknoteCheckIcon,
+  cancelled: CircleXIcon,
+};
+
+/** Statuses an invoice can be edited from. */
+export const EDITABLE_STATUSES: ReadonlySet<InvoiceStatus> = new Set<InvoiceStatus>(["draft"]);
 
 /** Form values for a new invoice, or for editing `invoice`. */
 export function invoiceFormOpts(invoice?: InvoiceDetail) {

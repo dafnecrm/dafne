@@ -20,11 +20,20 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@dafne/backend-activities": "workspace:*",
+    "@dafne/backend-changelog": "workspace:*",
     "@dafne/backend-common": "workspace:*",
+    "@dafne/backend-crud": "workspace:*",
     "@dafne/backend-database": "workspace:*",
+    "@dafne/backend-database-auth": "workspace:*",
+    "@dafne/backend-database-changelog": "workspace:*",
+    "@dafne/backend-database-notifications": "workspace:*",
     "@dafne/backend-database-tasks": "workspace:*",
+    "@dafne/backend-fsm": "workspace:*",
     "@dafne/backend-logger": "workspace:*",
     "@dafne/backend-migrator": "workspace:*",
+    "@dafne/backend-notifications": "workspace:*",
+    "@dafne/backend-sales-orders": "workspace:*",
     "@dafne/backend-session": "workspace:*",
     "@dafne/backend-tasks": "workspace:*",
     "@dafne/backend-telemetry": "workspace:*",
@@ -51,6 +60,7 @@
     "pino-pretty": "catalog:",
     "pino-roll": "catalog:",
     "reflect-metadata": "^0.2.2",
+    "resend": "catalog:",
     "rxjs": "^7.8.1",
     "zod": "catalog:"
   },

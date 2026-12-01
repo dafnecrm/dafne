@@ -3,7 +3,7 @@ import { pageRefs, type PageRefs } from '../core/frontend-target.ts';
 import type { ResourceNames } from '../core/names.ts';
 import { editSource, ensureHookLine, ensureNamedImport, removeJsxElement, removeUnusedImports } from '../wiring/ast.ts';
 import type { FormReport as Report } from './form.ts';
-import { enumOptionsName, ignoredKeys, type ResponseField, type ResponseInfo } from './response.ts';
+import { enumOptionsModule, enumOptionsName, ignoredKeys, type ResponseField, type ResponseInfo } from './response.ts';
 
 /*
  * `sync frontend detail`: a <Detail> for each response field the detail page
@@ -49,8 +49,8 @@ function detailCode(names: ResourceNames, record: string, field: ResponseField, 
         : `{t(${value} ? "common.yes" : "common.no")}`;
       break;
     case 'enum': {
-      const name = enumOptionsName(names, field);
-      imports.push([refs.table, name]);
+      const name = enumOptionsName(names, field, refs);
+      imports.push([enumOptionsModule(field, refs), name]);
       body = `{optionLabel(${name}, ${value})}`;
       break;
     }
@@ -147,7 +147,7 @@ export function syncDetail(
         hook.remove();
       }
       if (report.removed!.length) {
-        removeUnusedImports(file, (module) => module === 'lucide-react' || module.startsWith('@dafne/frontend-ui/') || module.startsWith('@/lib/') || module === refs.table || module === '@dafne/frontend-ui/hooks/use-option-labels');
+        removeUnusedImports(file, (module) => module === 'lucide-react' || module.startsWith('@dafne/frontend-ui/') || module.startsWith('@/lib/') || module === refs.table || module === refs.schema || module === '@dafne/frontend-ui/hooks/use-option-labels');
       }
     }
     for (const field of missing) {

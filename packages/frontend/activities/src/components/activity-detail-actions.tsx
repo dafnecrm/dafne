@@ -8,7 +8,6 @@ import {
   EllipsisVerticalIcon,
   HistoryIcon,
   PencilIcon,
-  RotateCcwIcon,
   Trash2Icon,
 } from "lucide-react";
 import Link from "next/link";
@@ -33,7 +32,7 @@ import {
 import { ActivityChangelogSheet } from "./activity-changelog.tsx";
 import type { ActivityStatus } from "@dafne/contracts";
 import { Spinner } from "@dafne/frontend-ui/components/spinner";
-import { ACTIVITY_EDITABLE_STATUSES } from "../activity-status.ts";
+import { EDITABLE_STATUSES } from "../schema.ts";
 
 /**
  * Actions on the activity's page: edit (open only), close or reopen (in
@@ -56,7 +55,7 @@ export function ActivityDetailActions({
   const [history, setHistory] = useState(false);
   const t = useTranslations();
   const href = `${path}/${encodeURIComponent(activity.id)}`;
-  const [pending, startTransition] = useTransition();
+  const [pending] = useTransition();
 
   const steps: {
     key: string;
@@ -91,7 +90,7 @@ export function ActivityDetailActions({
 
   return (
     <>
-      {ACTIVITY_EDITABLE_STATUSES.has(activity.status) && <Can I="update" a="Activity">
+      {EDITABLE_STATUSES.has(activity.status) && <Can I="update" a="Activity">
         <Button
           variant="outline"
           size="sm"
@@ -134,9 +133,9 @@ export function ActivityDetailActions({
           <EllipsisVerticalIcon />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
-          {ACTIVITY_EDITABLE_STATUSES.has(activity.status) || steps.length > 0 && <DropdownMenuGroup className="sm:hidden">
+          {EDITABLE_STATUSES.has(activity.status) || steps.length > 0 && <DropdownMenuGroup className="sm:hidden">
             <DropdownMenuLabel>{t("common.actions")}</DropdownMenuLabel>
-            {ACTIVITY_EDITABLE_STATUSES.has(activity.status) && (
+            {EDITABLE_STATUSES.has(activity.status) && (
               <Can I="update" a="Activity">
                 <DropdownMenuItem render={<Link href={`${href}/edit`} />}>
                   <PencilIcon />

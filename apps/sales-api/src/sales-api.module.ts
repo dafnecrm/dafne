@@ -15,7 +15,7 @@ import { CustomersModule, PaymentTermsModule } from '@dafne/backend-customers';
 import { ActivitiesModule } from '@dafne/backend-activities';
 import { GeoModule } from '@dafne/backend-geo';
 import { ProductsModule } from '@dafne/backend-products';
-import { SessionModule } from '@dafne/backend-session';
+import { CurrentUserInterceptor, SessionModule } from '@dafne/backend-session';
 import { SalesOrdersModule, SalesOrderTypesModule, QuotationsModule } from '@dafne/backend-sales-orders';
 import { AssistantModule, AssistantProvidersModule, AssistantModelsModule, AssistantAgentsModule } from '@dafne/backend-assistant';
 import { UomsModule, UomConversionsModule } from '@dafne/backend-uom';
@@ -81,6 +81,8 @@ import { DashboardModule } from '@dafne/backend-dashboard';
     // Constraint errors no service handled: a 409 or 400, not a 500.
     // Labels (product names…) in the request's language (Accept-Language).
     { provide: APP_INTERCEPTOR, useClass: LocaleInterceptor },
+    // The signed-in user, for the sales records' data scope (currentUser()).
+    { provide: APP_INTERCEPTOR, useClass: CurrentUserInterceptor },
     { provide: APP_INTERCEPTOR, useClass: PostgresErrorInterceptor },
   ],
 })

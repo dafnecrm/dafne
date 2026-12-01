@@ -39,6 +39,7 @@ export const activityBodySchema = z.strictObject({
    * fields: a new activity is open, and another status is a status change.
    */
   status: z.enum(ACTIVITY_STATUSES, { error: msg('activities.status.required') }).optional(),
+  assignedToId: optionalText(z.string().max(36)),
 });
 
 /** What a client sends: blank optional fields may be "", null or missing. */
@@ -55,7 +56,7 @@ export type ActivitySortField = (typeof ACTIVITY_SORT_FIELDS)[number];
  * its own. Filters combine with AND and match text the field contains
  * (the id matches exactly).
  */
-export const ACTIVITY_FILTER_FIELDS = ['id', 'name', 'type', 'status', 'completedById'] as const;
+export const ACTIVITY_FILTER_FIELDS = ['id', 'name', 'type', 'status', 'completedById', 'assignedToId'] as const;
 export type ActivityFilterField = (typeof ACTIVITY_FILTER_FIELDS)[number];
 
 /** Query string of GET /activities. Deleted activities are never listed. */
@@ -69,6 +70,7 @@ export const listActivitiesQuerySchema = z.strictObject({
   type: z.enum(ACTIVITY_TYPES).optional(),
   status: z.enum(ACTIVITY_STATUSES).optional(),
   completedById: z.string().max(36).optional(),
+  assignedToId: z.string().max(36).optional(),
   /** Defaults to id. */
     sortBy: z.enum(ACTIVITY_SORT_FIELDS).optional(),
   /** Defaults to desc. */
@@ -77,6 +79,12 @@ export const listActivitiesQuerySchema = z.strictObject({
 export type ListActivitiesQuery = z.output<typeof listActivitiesQuerySchema>;
 
 /* ---------- Responses (dates as Date; clients get Json<T>) ---------- */
+
+/** A user who created or last updated a activity; null if since removed. */
+export interface ActivityUser {
+  id: string;
+  name: string;
+}
 
 /** A activity in GET /activities. */
 export interface ListedActivity {
@@ -87,6 +95,8 @@ export interface ListedActivity {
   completedAt: Date | null;
   status: ActivityStatus;
   completedById: string | null;
+  assignedToId: string | null;
+  assignedTo?: ActivityUser | null;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -94,16 +104,11 @@ export interface ListedActivity {
 /** Response of GET /activities. */
 export type ActivitiesList = Page<ListedActivity>;
 
-/** A user who created or last updated a activity; null if since removed. */
-export interface ActivityUser {
-  id: string;
-  name: string;
-}
-
 /** Response of GET /activities/:id, POST /activities and PUT /activities/:id. */
 export interface ActivityDetail extends ListedActivity {
   createdBy: ActivityUser | null;
   updatedBy: ActivityUser | null;
+  completedBy: ActivityUser | null;
   notes: string | null;
   /** Always null: deleted activities aren't returned. */
   deletedAt: Date | null;

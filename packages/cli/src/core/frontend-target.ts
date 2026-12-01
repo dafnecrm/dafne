@@ -160,8 +160,15 @@ export interface PageRefs {
   kind: FrontendTarget['kind'];
   /** The table config module, from the list, detail and form components. */
   table: string;
-  /** The form schema module, from the form component. */
+  /** The form schema module, from the components (the form, the list, the detail). */
   schema: string;
+  /**
+   * The form schema module from the table config, which reads the
+   * `status` labels there (STATUS_OPTIONS, with the status's icons and the
+   * like). Null when the table config declares <S>_STATUS_OPTIONS itself,
+   * as before: the pages keep reading those.
+   */
+  schemaFromTable: string | null;
   /** The list's path in a link: "/invoices", or "${path}" (the components' prop). */
   link: string;
   /** The message-key type and its module (from the table and schema modules). */
@@ -176,6 +183,7 @@ export function pageRefs(names: ResourceNames, target: FrontendTarget | string =
       kind: 'app',
       table: `@/lib/${p.kebab}-table`,
       schema: './schema',
+      schemaFromTable: `@/app/[locale]/(app)/${p.kebab}/schema`,
       link: `/${p.kebab}`,
       messageKey: { name: 'MessageKey', module: '@dafne/frontend-ui/lib/message-key' },
     };
@@ -184,6 +192,7 @@ export function pageRefs(names: ResourceNames, target: FrontendTarget | string =
     kind: 'lib',
     table: `../${p.kebab}-table.ts`,
     schema: '../schema.ts',
+    schemaFromTable: './schema.ts',
     link: '${path}',
     messageKey: { name: `${p.pascal}MessageKey`, module: './messages/index.ts' },
   };

@@ -105,6 +105,10 @@ function useCustomerColumns(path: string) {
           );
         },
       }),
+      col.accessor("salesRep", {
+        header: t("salesRepId"),
+        cell: (info) => info.getValue()?.name ?? "—",
+      }),
       col.accessor("type", {
         header: t("type"),
         meta: { mobile: "subtitle" },

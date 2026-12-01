@@ -4,9 +4,9 @@ import { getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
 import { BackendError, authFetch } from "@dafne/frontend-api/server";
 import type { ChangesPage } from "@dafne/frontend-changelog";
-import { userSchema, type UserFormValues } from "./schema.ts";
+import { userEditSchema, userSchema, type UserEditValues, type UserFormValues } from "./schema.ts";
 import { listUserChanges } from "./server.ts";
-import type { UserDetail } from "./types.ts";
+import type { UserDetail, UserOption, UserRole } from "./types.ts";
 
 /*
  * User mutations. The backend checks the session (forwarded by
@@ -71,6 +71,81 @@ export async function createUser(values: UserFormValues, path: string): Promise<
 }
 
 /**
+ * Replaces the names and role of the user `id`, then opens their page
+ * (`<path>/<id>`, `path` being the app's users list). Returns an error
+ * message when it fails (403 with the backend's reason, e.g. only a
+ * super-admin changes a super-admin).
+ */
+export async function updateUser(
+  id: string,
+  values: UserEditValues,
+  path: string,
+): Promise<ActionError> {
+  // Any POST can call this: only redirect within the app.
+  if (!/^\/[\w/-]*$/.test(path)) {
+    throw new Error(`Invalid path: ${path}`);
+  }
+  const parsed = userEditSchema.safeParse(values);
+  if (!parsed.success) {
+    return { error: (await getTranslations())("common.errors.invalid"), status: 400 };
+  }
+  try {
+    await authFetch(`/users/${encodeURIComponent(id)}`, {
+      method: "PUT",
+      body: JSON.stringify(parsed.data),
+    });
+  } catch (error) {
+    if (error instanceof BackendError && error.status === 403 && error.message) {
+      return { error: error.message, status: 403, messageKey: error.body.messageKey };
+    }
+    return await actionError(error);
+  }
+  // Outside the try: redirect works by throwing.
+  redirect(`${path}/${encodeURIComponent(id)}`);
+}
+
+/**
+ * Calls apps/auth for an admin action on a user: null when it worked,
+ * else an error message (the backend's reason for 400 and 403, e.g.
+ * acting on yourself or on a super-admin).
+ */
+async function userAction(path: string, init: RequestInit): Promise<ActionError | null> {
+  try {
+    await authFetch(path, init);
+    return null;
+  } catch (error) {
+    if (error instanceof BackendError && (error.status === 400 || error.status === 403) && error.message) {
+      return { error: error.message, status: error.status, messageKey: error.body.messageKey };
+    }
+    return await actionError(error);
+  }
+}
+
+/** Deletes the user `id` for good. */
+export async function deleteUser(id: string): Promise<ActionError | null> {
+  return userAction(`/users/${encodeURIComponent(id)}`, { method: "DELETE" });
+}
+
+/**
+ * Bans the user `id` (`reason` for admins, blank for none): they can't
+ * sign in until unbanned, and their sessions end.
+ */
+export async function banUser(id: string, reason: string): Promise<ActionError | null> {
+  return userAction(`/users/${encodeURIComponent(id)}/ban`, {
+    method: "POST",
+    body: JSON.stringify({ reason: reason.slice(0, 255) }),
+  });
+}
+
+/** Lifts the ban of the user `id`. */
+export async function unbanUser(id: string): Promise<ActionError | null> {
+  return userAction(`/users/${encodeURIComponent(id)}/unban`, {
+    method: "POST",
+    body: "{}",
+  });
+}
+
+/**
  * A page of the user's change log, for its history sheet (a client
  * component: authFetch only runs on the server).
  */
@@ -82,5 +157,50 @@ export async function getUserChanges(
     return await listUserChanges(id, query);
   } catch (error) {
     return await actionError(error);
+  }
+}
+
+/**
+ * The users whose name contains `search` (all when blank), by name, only
+ * those with one of `roles` when given, never banned ones:
+ * the first `limit`, for a picker that searches as the user types
+ * (UserSelect). Any signed-in user (GET /users/options, apps/auth).
+ */
+export async function searchUserOptions({
+  search = "",
+  roles,
+  limit = 20,
+}: {
+  search?: string;
+  roles?: readonly UserRole[];
+  limit?: number;
+}): Promise<UserOption[]> {
+  const query = new URLSearchParams({
+    // The backend allows up to 100.
+    limit: String(Math.min(Math.max(limit, 1), 100)),
+  });
+  if (search.trim()) {
+    query.set("search", search.trim());
+  }
+  if (roles?.length) {
+    query.set("roles", roles.join(","));
+  }
+  const res = await authFetch(`/users/options?${query}`);
+  return res.json();
+}
+
+/**
+ * The user with this `id`, for a picker that already has a value (e.g.
+ * editing an activity); null when they don't exist.
+ */
+export async function getUserOption(id: string): Promise<UserOption | null> {
+  try {
+    const res = await authFetch(`/users/options/${encodeURIComponent(id)}`);
+    return (await res.json()) as UserOption;
+  } catch (error) {
+    if (error instanceof BackendError && error.status === 404) {
+      return null;
+    }
+    throw error;
   }
 }

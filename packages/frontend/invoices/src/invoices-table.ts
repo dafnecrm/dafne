@@ -6,7 +6,7 @@ import {
   type DataTableConfig,
 } from "@dafne/frontend-data-table";
 import { type InvoicesMessageKey } from "./messages/index.ts";
-import { INVOICE_STATUS_OPTIONS } from "./invoice-status.ts";
+import { STATUS_OPTIONS } from "./schema.ts";
 
 /** Sort of the list without `?sort=`. */
 export const INVOICES_DEFAULT_SORT = { id: "id", desc: true };
@@ -73,7 +73,7 @@ export function defineInvoicesTable({
       {
         field: "status" satisfies InvoiceFilterField,
         label: "invoices.fields.status" satisfies InvoicesMessageKey,
-        options: INVOICE_STATUS_OPTIONS,
+        options: STATUS_OPTIONS,
       },
       {
         field: "notes" satisfies InvoiceFilterField,

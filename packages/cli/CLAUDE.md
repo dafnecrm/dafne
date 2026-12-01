@@ -164,7 +164,14 @@ erasable syntax (no enums, namespaces or constructor parameter properties;
   list and the detail, and with `prune` remove what the contract dropped;
   `frontend.ts` runs them on a resource's files (`syncForm`, `syncList`,
   `syncDetailPage`, all three in `syncResourcePages`) on an app or lib
-  target. `dropped.ts` fixes what removed columns leave in the backend
+  target. Enum labels are `<S>_<FIELD>_OPTIONS` in the table config,
+  except the `status`'s: `STATUS_OPTIONS` in `schema.ts` (the form's,
+  written by the list and detail syncs too, since a state machine's
+  status isn't in the body; `STATUS_ICONS` and `EDITABLE_STATUSES` go
+  next to it by hand, as in the libs), imported by the table config
+  (`PageRefs.schemaFromTable`), the columns and the detail. A table
+  config that still declares `<S>_STATUS_OPTIONS` keeps it
+  (`resourceRefs`). `dropped.ts` fixes what removed columns leave in the backend
   (default sort, enums, specs).
 - `src/wiring/`: edits to existing files (`backend.ts`: app module,
   package.json, project references, schema.ts, contracts index;

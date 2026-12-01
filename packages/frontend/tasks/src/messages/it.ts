@@ -16,6 +16,11 @@ export const it: TasksMessages = {
     timeoutSeconds: "Tempo massimo (secondi)",
     timezone: "Fuso orario",
   },
+  filters: {
+    anyStatus: "Qualsiasi ultima esecuzione",
+    noMatch: "Nessuna attività corrisponde ai filtri.",
+    search: "Cerca attività",
+  },
   hints: {
     cron: "minuto ora giorno mese giorno-settimana, es. 0 3 * * * (ogni giorno alle 3:00), */15 * * * * (ogni 15 minuti). Vuota: parte solo quando viene avviata.",
     customized: "Modificata da un amministratore: i valori predefiniti del codice non valgono più.",
@@ -24,9 +29,21 @@ export const it: TasksMessages = {
   },
   manualOnly: "Solo se avviata",
   names: {
+    activities: {
+      reminder: {
+        description: "Invia un'email all'assegnatario di ogni attività aperta in scadenza tra due giorni.",
+        name: "Promemoria attività",
+      },
+    },
+    notifications: {
+      cleanup: {
+        description: "Chiude come fallite le email in coda il cui job è andato perso, ed elimina i registri delle email più vecchi della conservazione.",
+        name: "Pulizia delle email",
+      },
+    },
     quotations: {
       expiry: {
-        description: "Assegna lo stato expired alle offerte non più valide.",
+        description: "Le offerte inviate con la validità scaduta diventano scadute.",
         name: "Scadenza offerte"
       }
     },

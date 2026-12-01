@@ -36,7 +36,6 @@ import {
   customerSchema,
 } from "../schema.ts";
 import {
-  CustomerAddressRow,
   CustomerAddressTable,
 } from "./customer-address-table.tsx";
 import { DetailSection } from "@dafne/frontend-ui/components/detail";
@@ -220,6 +219,15 @@ export function CustomerForm({
                     <CalendarClockIcon />
                   </InputGroupAddon>
                 </field.SelectField>
+              )}
+            </form.AppField>
+            <form.AppField name="salesRepId">
+              {(field) => (
+                <field.UserSelectField
+                  label={t("customers.fields.salesRepId")}
+                  option={customer?.salesRep ? { ...customer.salesRep, role: null } : null}
+                  roles={["salesrep"]}
+                />
               )}
             </form.AppField>
             <form.AppField name="notes">

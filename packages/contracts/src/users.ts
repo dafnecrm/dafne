@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { pageQuery, requiredText, SORT_DIRECTIONS, type Page } from './common.ts';
+import { optionalText, pageQuery, requiredText, SORT_DIRECTIONS, type Page } from './common.ts';
 import { msg } from './messages/index.ts';
 import { USER_ROLES } from './roles.ts';
 
@@ -41,6 +41,28 @@ export const createUserBodySchema = z.strictObject({
 });
 export type CreateUserBodyInput = z.input<typeof createUserBodySchema>;
 export type CreateUserBody = z.output<typeof createUserBodySchema>;
+
+/**
+ * Body of PUT /users/:id (admins only): the whole editable user. The email
+ * and the password aren't changed here (the email is how they sign in and
+ * was verified; the password is theirs).
+ */
+export const updateUserBodySchema = createUserBodySchema
+  .omit({ email: true, password: true })
+  .extend({ role: z.enum(USER_ROLES) });
+export type UpdateUserBodyInput = z.input<typeof updateUserBodySchema>;
+export type UpdateUserBody = z.output<typeof updateUserBodySchema>;
+
+/**
+ * Body of POST /users/:id/ban (admins only): the user can't sign in until
+ * unbanned (POST /users/:id/unban), and their sessions end.
+ */
+export const banUserBodySchema = z.strictObject({
+  /** Shown to admins on the user's page; blank for none. */
+  reason: optionalText(z.string().max(255)),
+});
+export type BanUserBodyInput = z.input<typeof banUserBodySchema>;
+export type BanUserBody = z.output<typeof banUserBodySchema>;
 
 /** User fields the list can be sorted by. */
 export const USER_SORT_FIELDS = [
@@ -100,6 +122,40 @@ export interface ListedUser {
 
 /** Response of GET /users. */
 export type UsersList = Page<ListedUser>;
+
+/**
+ * Query string of GET /users/options: the users a picker offers (any
+ * signed-in user may ask, unlike GET /users), sorted by name.
+ */
+export const listUserOptionsQuerySchema = z.strictObject({
+  /** Names containing this text (not emails: anyone may ask); all users when blank. */
+  search: z.string().trim().max(255).optional(),
+  /**
+   * Only the users with one of these roles (`user.role`),
+   * comma-separated in the query (`backoffice,salesrep`).
+   */
+  roles: z
+    .preprocess(
+      (value) => (typeof value === 'string' ? value.split(',').map((role) => role.trim()).filter(Boolean) : value),
+      z.array(z.enum(USER_ROLES)).transform((roles) => [...new Set(roles)]),
+    )
+    .optional(),
+  /** Defaults to 20. */
+  limit: pageQuery.limit,
+});
+export type ListUserOptionsQuery = z.output<typeof listUserOptionsQuerySchema>;
+
+/**
+ * A user as a picker shows them (GET /users/options and
+ * GET /users/options/:id): name and role, no email or ban, since anyone
+ * can ask.
+ */
+export interface UserOption {
+  id: string;
+  name: string;
+  /** Better Auth's role (USER_ROLES; several comma-separated), null when none. */
+  role: string | null;
+}
 
 /** A Better Auth account: one way the user signs in. */
 export interface UserAccount {

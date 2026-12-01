@@ -14,5 +14,8 @@ the tasks' schedules in Redis and serves the admins' API (`/tasks`,
   tasks work on), Redis (`REDIS_URL`) and apps/auth (`AUTH_URL`) for the
   admins' sessions. `TASKS_CONCURRENCY`, `TASKS_RETENTION_DAYS`:
   `.env.example`.
+- Also runs the emails' worker of `@dafne/backend-notifications`
+  (`EmailsWorkerModule`, `RESEND_API_KEY`): it sends what any backend
+  enqueued with `EmailsClient`.
 - `app.enableShutdownHooks()` (`main.ts`): SIGTERM lets the runs in
   progress end. A run cut short is failed at the next start.

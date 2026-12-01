@@ -7,7 +7,6 @@ import { TasksRegistry } from './tasks.registry.js';
 import { TasksScheduler } from './tasks.scheduler.js';
 import { TasksService } from './tasks.service.js';
 import { TasksWorker } from './tasks.worker.js';
-import { QuotationsExpiryTask } from './quotations/quotations-expiry.task.ts';
 
 /**
  * The tasks app's side (apps/sales-tasks): the worker that runs the
@@ -18,7 +17,13 @@ import { QuotationsExpiryTask } from './quotations/quotations-expiry.task.ts';
 @Module({
   imports: [DiscoveryModule, TasksClientModule],
   controllers: [TasksController],
-  providers: [TasksRegistry, TasksScheduler, TasksService, TasksWorker, TasksCleanupTask, QuotationsExpiryTask],
+  providers: [
+    TasksRegistry,
+    TasksScheduler,
+    TasksService,
+    TasksWorker,
+    TasksCleanupTask,
+  ],
   exports: [TasksClientModule],
 })
 export class TasksModule {}

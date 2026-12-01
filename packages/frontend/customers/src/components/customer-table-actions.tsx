@@ -3,7 +3,6 @@
 import { useTranslations } from "next-intl";
 import { Can } from "@dafne/frontend-permissions";
 import {
-  CopyIcon,
   EllipsisVerticalIcon,
   PencilIcon,
   Trash2Icon,

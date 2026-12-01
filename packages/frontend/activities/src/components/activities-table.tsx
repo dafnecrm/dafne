@@ -23,7 +23,7 @@ import type { TableParams } from "@dafne/frontend-data-table";
 import { useOptionLabel } from "@dafne/frontend-ui/hooks/use-option-labels";
 import { ListedActivity } from "../types";
 import { ACTIVITY_TYPE_OPTIONS } from "../activity-type-options";
-import { ACTIVITY_STATUS_OPTIONS } from "../activity-status";
+import { STATUS_OPTIONS } from "../schema.ts";
 import { ActivitiesTableConfig } from "../activities-table";
 import { ActivityStatusBadge } from "./activity-status-badge";
 
@@ -75,7 +75,7 @@ function useActivityColumns() {
           header: t("activities.fields.status"),
           meta: { mobile: 'aside' },
           cell: (info) => {
-            const status = ACTIVITY_STATUS_OPTIONS.find(
+            const status = STATUS_OPTIONS.find(
               (o) => o.value === info.getValue(),
             );
             if (!status) {
@@ -91,6 +91,13 @@ function useActivityColumns() {
           cell: (info) => {
             const value = info.getValue();
             return value ? <LocalDate value={value} format="dateTime" /> : "—";
+          },
+        }),
+        col.accessor("assignedTo", {
+          header: t("activities.fields.assignedToId"),
+          cell: (info) => {
+            const value = info.getValue();
+            return value?.name ?? "—";
           },
         }),
         col.accessor("createdAt", {

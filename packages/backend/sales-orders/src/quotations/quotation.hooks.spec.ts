@@ -1,10 +1,13 @@
-import { NotFoundException } from '@nestjs/common';
+import { ConflictException, NotFoundException } from '@nestjs/common';
+import type { ConfigService } from '@nestjs/config';
+import type { DocumentsService } from '@dafne/backend-documents';
+import type { EmailsClient } from '@dafne/backend-notifications';
 import type { CrudHookContext } from '@dafne/backend-crud';
 import type { Transaction, TransitionContext } from '@dafne/backend-fsm';
 import type { QuotationBody, QuotationDetail, QuotationStatus } from '@dafne/contracts';
 import type { SessionUser } from '@dafne/backend-session';
 import type { SalesOrdersService } from '../sales-orders.service.js';
-import { CreateSalesOrderFromQuotation, QuotationIsDraftHook } from './quotation.hooks.js';
+import { CreateSalesOrderFromQuotation, QuotationIsDraftHook, SendQuotationPdfToCustomer } from './quotation.hooks.js';
 import { QUOTATION_STATES } from './quotation.states.js';
 import { CustomerHasAddressGuard, QuotationHasItemsGuard } from './quotation.guards.js';
 
@@ -55,6 +58,78 @@ describe('CreateSalesOrderFromQuotation', () => {
   it('needs a user, the sales order creator', async () => {
     await expect(hook.run(context({ user: undefined }))).rejects.toThrow(/needs a user/);
     expect(salesOrders.create).not.toHaveBeenCalled();
+  });
+});
+
+describe('SendQuotationPdfToCustomer', () => {
+  const user = { id: 'u1' } as SessionUser;
+  const findFirst = vi.fn();
+  const tx = { query: { quotation: { findFirst } } } as unknown as Transaction;
+  const emails = { enqueue: vi.fn() };
+  const documents = { render: vi.fn() };
+  const config = { get: vi.fn() };
+  const hook = new SendQuotationPdfToCustomer(
+    emails as unknown as EmailsClient,
+    documents as unknown as DocumentsService,
+    config as unknown as ConfigService,
+  );
+  const context = (changes: Partial<TransitionContext<QuotationStatus, number>> = {}) =>
+    ({ id: 7, from: 'draft', to: 'sent', tx, user, ...changes }) as TransitionContext<QuotationStatus, number>;
+
+  beforeEach(() => {
+    vi.resetAllMocks();
+    findFirst.mockResolvedValue({ id: 7, customer: { email: 'c@d.e', name: 'ACME' } });
+    documents.render.mockResolvedValue({ pdf: Buffer.from('pdf'), fileName: 'Q-7.pdf' });
+    emails.enqueue.mockResolvedValue(true);
+  });
+
+  it("enqueues the PDF to the customer in the transition's transaction", async () => {
+    await hook.run(context());
+
+    expect(documents.render).toHaveBeenCalledWith('quotation', '7', { actor: user, locale: 'en' });
+    expect(emails.enqueue).toHaveBeenCalledWith(
+      {
+        key: expect.stringMatching(/^quotations\.sent\/7\/[0-9a-f-]{36}$/),
+        to: 'c@d.e',
+        templateId: 'quotation',
+        variables: { quotationId: '7', customerName: 'ACME' },
+        attachments: [{ filename: 'Q-7.pdf', content: Buffer.from('pdf').toString('base64') }],
+      },
+      { tx },
+    );
+  });
+
+  it('uses EMAIL_TEMPLATE_QUOTATION_SENT when set', async () => {
+    config.get.mockReturnValue('tpl_q');
+
+    await hook.run(context());
+
+    expect(emails.enqueue).toHaveBeenCalledWith(expect.objectContaining({ templateId: 'tpl_q' }), { tx });
+  });
+
+  it("lets the render's error through (e.g. no template)", async () => {
+    const error = new NotFoundException('documents.noTemplate');
+    documents.render.mockRejectedValue(error);
+
+    await expect(hook.run(context())).rejects.toBe(error);
+    expect(emails.enqueue).not.toHaveBeenCalled();
+  });
+
+  it('answers 409 when the email cannot be queued', async () => {
+    emails.enqueue.mockRejectedValue(new Error('redis down'));
+
+    await expect(hook.run(context())).rejects.toThrow(ConflictException);
+  });
+
+  it('throws 404 when the quotation is gone', async () => {
+    findFirst.mockResolvedValue(undefined);
+
+    await expect(hook.run(context())).rejects.toThrow(NotFoundException);
+    expect(documents.render).not.toHaveBeenCalled();
+  });
+
+  it('needs a user, whose rules the PDF follows', async () => {
+    await expect(hook.run(context({ user: undefined }))).rejects.toThrow(/needs a user/);
   });
 });
 

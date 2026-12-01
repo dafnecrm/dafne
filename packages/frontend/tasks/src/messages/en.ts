@@ -17,6 +17,11 @@ export const en = {
     timeoutSeconds: "Timeout (seconds)",
     timezone: "Time zone",
   },
+  filters: {
+    anyStatus: "Any last run",
+    noMatch: "No tasks match the filters.",
+    search: "Search tasks",
+  },
   hints: {
     cron: "minute hour day month weekday, e.g. 0 3 * * * (every day at 3:00), */15 * * * * (every 15 minutes). Blank: it runs only when started.",
     customized: "Changed by an admin: the code's defaults no longer apply.",
@@ -26,9 +31,21 @@ export const en = {
   manualOnly: "Only when started",
   /** Names and descriptions, by task key (`tasks.cleanup` → tasks.cleanup). */
   names: {
+    activities: {
+      reminder: {
+        description: "Emails the assignee of each open activity due in two days.",
+        name: "Activity reminders",
+      },
+    },
+    notifications: {
+      cleanup: {
+        description: "Fails the queued emails whose job was lost, and deletes the emails' records older than the retention.",
+        name: "Clean up emails",
+      },
+    },
     quotations: {
       expiry: {
-        description: "Set expired status for quotations not valid anymore.",
+        description: "Sent quotations past their validity date become expired.",
         name: "Quotation expiry task"
       }
     },

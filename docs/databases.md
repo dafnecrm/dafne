@@ -17,6 +17,7 @@ drizzle-kit.
 | `core`   | its own package (not created yet)             | Tables shared by several apps                         |
 | `changelog` | `@dafne/backend-database-changelog`        | The change log of the CRUD resources ([below](#the-change-log)) |
 | `tasks`  | `@dafne/backend-database-tasks` (`apps/sales-tasks`) | The scheduled tasks' settings, runs and logs ([Scheduled tasks](tasks.md)) |
+| `notifications` | `@dafne/backend-database-notifications` | The emails enqueued with `EmailsClient`, one row per key, and their outcome ([Scheduled tasks](tasks.md#sending-emails-from-a-task)) |
 
 Rules:
 
@@ -318,6 +319,16 @@ GRANT USAGE ON ALL SEQUENCES IN SCHEMA tasks TO dafne_sales;
 ALTER DEFAULT PRIVILEGES FOR ROLE dafne IN SCHEMA tasks
   GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO dafne_sales;
 ALTER DEFAULT PRIVILEGES FOR ROLE dafne IN SCHEMA tasks
+  GRANT USAGE ON SEQUENCES TO dafne_sales;
+
+-- The emails' log: EmailsClient (any sales backend) inserts and frees a
+-- key, EmailsWorker (apps/sales-tasks) records the outcome.
+GRANT USAGE ON SCHEMA notifications TO dafne_sales;
+GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA notifications TO dafne_sales;
+GRANT USAGE ON ALL SEQUENCES IN SCHEMA notifications TO dafne_sales;
+ALTER DEFAULT PRIVILEGES FOR ROLE dafne IN SCHEMA notifications
+  GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO dafne_sales;
+ALTER DEFAULT PRIVILEGES FOR ROLE dafne IN SCHEMA notifications
   GRANT USAGE ON SEQUENCES TO dafne_sales;
 ```
 

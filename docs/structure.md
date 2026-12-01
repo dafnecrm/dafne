@@ -47,12 +47,13 @@ Each project has one scope tag (see [Project boundaries](boundaries.md)).
 | `@dafne/backend-database-auth` | The `auth` schema: Better Auth tables and `app_access`, migrations                                  |
 | `@dafne/backend-database-changelog` | The `changelog` schema: the change log table (partitioned by resource), migrations written by hand |
 | `@dafne/backend-database-tasks` | The `tasks` schema: task settings, runs and their logs, migrations |
+| `@dafne/backend-database-notifications` | The `notifications` schema: the emails enqueued, by key, and their outcome, migrations |
 | `@dafne/backend-migrator`      | Applies the migrations of every schema in one order; generates them                                |
 | `@dafne/backend-auth`          | Better Auth in Nest (`AuthModule`), used only by `apps/auth`                                        |
 | `@dafne/backend-session`       | Session guard for the apps' APIs (`SessionModule.forRoot({ app })`, `@Session()`, `@Roles()`)        |
 | `@dafne/backend-users`         | Users API (runs in `apps/auth`)                                                                     |
 | `@dafne/backend-common`        | `ZodValidationPipe`, translated errors (`I18nExceptionFilter`), i18n helpers                        |
-| `@dafne/backend-notifications` | Notifications and emails (Resend)                                                                   |
+| `@dafne/backend-notifications` | Emails (Resend) through a BullMQ queue: `EmailsClient` (any backend), `EmailsWorker` (`apps/sales-tasks`) |
 | `@dafne/backend-geo`           | Place search and countries                                                                          |
 | `@dafne/backend-documents`     | PDFs from the Word templates admins upload (docxtemplater, Gotenberg): see [Documents](documents.md) |
 | `@dafne/backend-logger`        | pino for the APIs (`LoggerModule.forRoot({ app })`, `useAppLogger`): console, rotated files, redaction: see [Observability](observability.md) |

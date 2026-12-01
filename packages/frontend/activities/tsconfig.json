@@ -18,6 +18,9 @@
   ],
   "references": [
     {
+      "path": "../users"
+    },
+    {
       "path": "../ui"
     },
     {
@@ -31,6 +34,9 @@
     },
     {
       "path": "../data-table"
+    },
+    {
+      "path": "../customers"
     },
     {
       "path": "../changelog"

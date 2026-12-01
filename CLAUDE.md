@@ -102,7 +102,9 @@ keep it in line when these rules change. Each project has its own
   groups and their members; each app keeps its groups' permissions),
   `changelog` (the change log, written only by `@dafne/backend-changelog`,
   depending only on `auth`), `tasks` (the scheduled tasks' settings and runs, written
-  only by `@dafne/backend-tasks`; `docs/tasks.md`) and, once a second app needs a table, `core`.
+  only by `@dafne/backend-tasks`; `docs/tasks.md`), `notifications` (the
+  emails enqueued and their outcome, written only by
+  `@dafne/backend-notifications`) and, once a second app needs a table, `core`.
   Names are fixed. A table is
   born in the schema of the app that creates it and moves to `core` when
   another app must read it or reference it (`ALTER TABLE … SET SCHEMA`).
@@ -145,6 +147,12 @@ keep it in line when these rules change. Each project has its own
   machine (`@dafne/backend-fsm`: status column, states, transition,
   `POST :id/status`) comes from `dafne g backend-fsm <resource>
   --statuses a,b,c`.
+- **Data scope** (`docs/architecture.md`, "Data scope"): users with an
+  `OWN_DATA_ROLES` role (`salesrep`) see only their own sales records
+  (customers, quotations, orders, invoices, activities). Their services add
+  `ownDataUserId()` (`@dafne/backend-session`) and the conditions of
+  `@dafne/backend-database`'s `scope.ts` to `list`, `get`, `update` and
+  `delete`; a new sales resource does the same.
 - **Translated labels** (`docs/databases.md`): a record's own columns hold
   the default language (`en`), a `<record>_translation` child table the
   others; services read them in `currentLocale()` (`Accept-Language`,

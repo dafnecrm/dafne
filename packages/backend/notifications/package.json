@@ -5,15 +5,24 @@
   "license": "AGPL-3.0-only",
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./tasks": "./src/tasks/index.ts"
   },
   "scripts": {
     "lint": "oxlint -c ../.oxlintrc.json --type-aware src",
     "test": "vitest run --passWithNoTests"
   },
   "dependencies": {
+    "@dafne/backend-database": "workspace:*",
+    "@dafne/backend-database-notifications": "workspace:*",
+    "@dafne/backend-tasks": "workspace:*",
+    "@nestjs/bullmq": "catalog:",
     "@nestjs/common": "catalog:",
     "@nestjs/config": "catalog:",
+    "@nestjs/drizzle": "catalog:",
+    "bullmq": "catalog:",
+    "drizzle-orm": "catalog:",
+    "ioredis": "catalog:",
     "resend": "catalog:"
   },
   "devDependencies": {

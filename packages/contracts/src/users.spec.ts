@@ -1,4 +1,4 @@
-import { createUserBodySchema, listUsersQuerySchema } from './users.ts';
+import { createUserBodySchema, listUserOptionsQuerySchema, listUsersQuerySchema } from './users.ts';
 
 describe('listUsersQuerySchema', () => {
   it('turns limit and offset into numbers and keeps the filters', () => {
@@ -58,5 +58,21 @@ describe('createUserBodySchema', () => {
     ]) {
       expect(createUserBodySchema.safeParse(body).success).toBe(false);
     }
+  });
+});
+
+describe('listUserOptionsQuerySchema', () => {
+  it('takes a search, roles (comma-separated, each once) and a limit', () => {
+    expect(listUserOptionsQuerySchema.parse({ search: ' ada ', roles: 'salesrep, backoffice,salesrep', limit: '5' })).toEqual({
+      search: 'ada',
+      roles: ['salesrep', 'backoffice'],
+      limit: 5,
+    });
+    expect(listUserOptionsQuerySchema.parse({ roles: ['backoffice'] }).roles).toEqual(['backoffice']);
+  });
+
+  it('refuses an unknown role and other params', () => {
+    expect(listUserOptionsQuerySchema.safeParse({ roles: 'salesrep,manager' }).success).toBe(false);
+    expect(listUserOptionsQuerySchema.safeParse({ email: 'ada' }).success).toBe(false);
   });
 });

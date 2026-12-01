@@ -26,7 +26,7 @@ import type {
   SalesOrderDetailItem,
 } from "@dafne/contracts";
 import { useMemo, useRef, useState } from "react";
-import { useAppForm } from "./form-hook.ts";
+import { useAppForm } from "../form-hook.ts";
 import { fetchSalesOrder } from "@dafne/frontend-sales-orders/actions";
 import { toast } from "@dafne/frontend-ui/components/toast";
 

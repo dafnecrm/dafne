@@ -1,5 +1,7 @@
 import { getDrizzleToken } from '@nestjs/drizzle';
 import { Test } from '@nestjs/testing';
+import { PgDialect } from 'drizzle-orm/pg-core';
+import { withUser } from '@dafne/backend-session';
 import { DashboardService } from './dashboard.service.js';
 
 /**
@@ -85,5 +87,21 @@ describe('DashboardService', () => {
     expect(summary.winRate).toEqual({ accepted: 0, rejected: 0, expired: 0, rate: null });
     expect(summary.receivables).toEqual({ count: 0, amount: 0, overdue: { count: 0, amount: 0 } });
     expect(summary.activities).toEqual({ dueToday: 0, overdue: 0 });
+  });
+
+  it("counts only a sales rep's own records", async () => {
+    // 12 figures, plus the invoiced items' subquery of the last one (correlated to its scoped order).
+    const chains = Array.from({ length: 13 }, () => chain([]));
+    for (const query of chains) {
+      db.select.mockReturnValueOnce(query);
+    }
+
+    await withUser({ id: 'rep1', role: 'salesrep' }, () => service.summary());
+
+    // Every query's where names the rep: the scope of its table.
+    for (const query of chains.filter((_, index) => index !== 11)) {
+      const where = (query.where as ReturnType<typeof vi.fn>).mock.calls.at(-1)?.[0];
+      expect(new PgDialect().sqlToQuery(where).params).toContain('rep1');
+    }
   });
 });

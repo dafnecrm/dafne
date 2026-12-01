@@ -2,17 +2,26 @@ import { authSchema as schema, type AuthDatabase as Database } from '@dafne/back
 import { InjectDrizzle } from '@nestjs/drizzle';
 import { AuthService } from '@dafne/backend-auth';
 import {
+  BadRequestException,
   ConflictException,
+  ForbiddenException,
   Injectable,
   Logger,
   NotFoundException,
 } from '@nestjs/common';
 import { isAPIError } from 'better-auth/api';
-import { and, asc, desc, eq, ilike, type SQL } from 'drizzle-orm';
+import { and, asc, desc, eq, ilike, isNull, not, or, sql, type SQL } from 'drizzle-orm';
 import {
   USER_FILTER_FIELDS,
+  isSuperAdmin,
+  type BanUserBody,
   type CreateUserBody,
+  type RoleValue,
+  type UpdateUserBody,
+  type ListUserOptionsQuery,
   type ListUsersQuery,
+  type UserRole,
+  type UserOption,
   type UserDetail,
   type UserFilterField,
   type UsersList,
@@ -23,6 +32,34 @@ import type { CrudService } from '@dafne/backend-crud';
 export const USERS_DEFAULT_PAGE_SIZE = 20;
 
 const { user } = schema;
+
+/** Not banned: a picker never offers a banned user. */
+const notBanned = or(isNull(user.banned), not(user.banned))!;
+
+/**
+ * With one of `roles`: Better Auth's role may list several,
+ * comma-separated.
+ */
+const hasRole = (roles: UserRole[]) =>
+  sql`string_to_array(replace(${user.role}, ' ', ''), ',') && ${sql.param(roles)}::text[]`;
+
+/** The admin acting on a user (the session's). */
+type Actor = { id: string; role?: RoleValue };
+
+/** Runs a Better Auth admin call: its 403 (e.g. superAdminGuard) as Nest's. */
+async function asAdmin(call: () => Promise<void>) {
+  try {
+    await call();
+  } catch (error) {
+    if (isAPIError(error) && error.status === 'FORBIDDEN') {
+      throw new ForbiddenException(error.message);
+    }
+    throw error;
+  }
+}
+
+/** What a picker shows of a user. */
+const optionColumns = { id: user.id, name: user.name, role: user.role };
 
 /** Escapes LIKE wildcards so the value is matched literally. */
 const escapeLike = (value: string) => value.replace(/[\\%_]/g, '\\$&');
@@ -81,6 +118,76 @@ export class UsersService
     return this.get(id);
   }
 
+  /**
+   * Updates a user's names and role (admins only, checked by the
+   * controller), as the admin of `headers` (Better Auth checks them again
+   * and logs the change). Only a super-admin (`actorRole`) grants
+   * super-admin or changes a super-admin. 404 if the user doesn't exist.
+   */
+  async update(id: string, body: UpdateUserBody, actorRole: RoleValue, headers: Headers): Promise<UserDetail> {
+    const [found] = await this.db.select({ role: user.role }).from(user).where(eq(user.id, id));
+    if (!found) {
+      throw new NotFoundException(msg('users.notFound'));
+    }
+    if (!isSuperAdmin(actorRole)) {
+      if (isSuperAdmin(body.role)) {
+        throw new ForbiddenException(msg('users.role.superAdminRequired'));
+      }
+      if (isSuperAdmin(found.role)) {
+        throw new ForbiddenException(msg('users.superAdminTarget'));
+      }
+    }
+    await asAdmin(() => this.auth.updateUser(id, body, headers));
+    return this.get(id);
+  }
+
+  /**
+   * Deletes a user for good (admins only, checked by the controller), as
+   * the admin of `headers` (Better Auth checks them again and logs it).
+   * Nobody deletes themselves (`actor`), and only a super-admin deletes a
+   * super-admin. 404 if the user doesn't exist.
+   */
+  async delete(id: string, actor: Actor, headers: Headers): Promise<void> {
+    await this.checkTarget(id, actor, 'users.deleteSelf');
+    await asAdmin(() => this.auth.removeUser(id, headers));
+  }
+
+  /**
+   * Bans a user (admins only, checked by the controller), as the admin of
+   * `headers`: they can't sign in until unbanned, and their sessions end.
+   * Nobody bans themselves, and only a super-admin bans a super-admin.
+   */
+  async ban(id: string, body: BanUserBody, actor: Actor, headers: Headers): Promise<UserDetail> {
+    await this.checkTarget(id, actor, 'users.banSelf');
+    await asAdmin(() => this.auth.banUser(id, body.reason, headers));
+    return this.get(id);
+  }
+
+  /** Lifts a user's ban, as `ban` checks. */
+  async unban(id: string, actor: Actor, headers: Headers): Promise<UserDetail> {
+    await this.checkTarget(id, actor, 'users.banSelf');
+    await asAdmin(() => this.auth.unbanUser(id, headers));
+    return this.get(id);
+  }
+
+  /**
+   * Checks `actor` may act on the user `id`: 404 if they don't exist, 400
+   * (`selfMessage`) on themselves, 403 on a super-admin unless a
+   * super-admin.
+   */
+  private async checkTarget(id: string, actor: Actor, selfMessage: 'users.deleteSelf' | 'users.banSelf') {
+    const [found] = await this.db.select({ role: user.role }).from(user).where(eq(user.id, id));
+    if (!found) {
+      throw new NotFoundException(msg('users.notFound'));
+    }
+    if (id === actor.id) {
+      throw new BadRequestException(msg(selfMessage));
+    }
+    if (isSuperAdmin(found.role) && !isSuperAdmin(actor.role)) {
+      throw new ForbiddenException(msg('users.superAdminTarget'));
+    }
+  }
+
   /** Lists users, paged and sorted, filtered by every field given (AND). */
   async list(query: ListUsersQuery = {}): Promise<UsersList> {
     const {
@@ -109,6 +216,43 @@ export class UsersService
     ]);
 
     return { items: users, total, limit, offset };
+  }
+
+  /**
+   * The users a picker offers, by name: those whose name contains
+   * `search`, only those with one of `roles` when given, never banned
+   * ones. Only ids, names and roles: anyone signed in may ask.
+   */
+  async listOptions(query: ListUserOptionsQuery = {}): Promise<UserOption[]> {
+    const { search, roles, limit = USERS_DEFAULT_PAGE_SIZE } = query;
+    const conditions: SQL[] = [notBanned];
+    if (search) {
+      conditions.push(contains(user.name)(search));
+    }
+    if (roles?.length) {
+      conditions.push(hasRole(roles));
+    }
+    return this.db
+      .select(optionColumns)
+      .from(user)
+      .where(and(...conditions))
+      .orderBy(asc(user.name), asc(user.id))
+      .limit(limit);
+  }
+
+  /**
+   * One user as a picker shows them (a value it already has), banned ones
+   * included: the record still names them. 404 if they don't exist.
+   */
+  async getOption(id: string): Promise<UserOption> {
+    const [found] = await this.db
+      .select(optionColumns)
+      .from(user)
+      .where(eq(user.id, id));
+    if (!found) {
+      throw new NotFoundException(msg('users.notFound'));
+    }
+    return found;
   }
 
   /**

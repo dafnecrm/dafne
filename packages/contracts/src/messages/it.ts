@@ -85,6 +85,7 @@ export const it: ContractMessages = {
     notFound: 'Cliente non trovato',
     paymentTermId: { notFound: "Scegli il termine di pagamento dall'elenco" },
     phone: { invalid: 'Inserisci un numero di telefono valido' },
+    salesRepId: { invalid: 'Scegli un utente con il ruolo di agente di commercio' },
     type: {
       locked: 'Il tipo non può essere cambiato dopo la creazione del cliente',
       required: 'Scegli il tipo',
@@ -249,6 +250,9 @@ export const it: ContractMessages = {
     lastname: { required: 'Inserisci il cognome' },
     notFound: 'Utente non trovato',
     role: { superAdminRequired: 'Solo un super-admin può assegnare il ruolo super-admin' },
+    superAdminTarget: 'Solo un super-admin può modificare un super-admin',
+    deleteSelf: 'Non puoi eliminare te stesso',
+    banSelf: 'Non puoi bloccare te stesso',
   },
   invoices: {
     notFound: 'Fattura non trovata',

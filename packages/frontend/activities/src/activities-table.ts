@@ -1,13 +1,14 @@
 import type {
   ActivityFilterField,
-  ActivitySortField
+  ActivitySortField,
 } from "@dafne/contracts";
 import {
   defineDataTable,
   type DataTableConfig,
 } from "@dafne/frontend-data-table";
 import { ACTIVITY_TYPE_OPTIONS } from "./activity-type-options.ts";
-import { ACTIVITY_STATUS_OPTIONS } from "./activity-status.ts";
+import { STATUS_OPTIONS } from "./schema.ts";
+import { type ActivitiesMessageKey } from "./messages/index.ts";
 
 /** Sort of the list without `?sort=`. */
 export const ACTIVITIES_DEFAULT_SORT = { id: "id", desc: true };
@@ -35,6 +36,7 @@ export function defineActivitiesTable({
     // The backend allows up to 100.
     pageSizes: [10, 20, 50],
     sortable: [
+      "id",
       "name",
       "type",
       "dueDate",
@@ -61,14 +63,18 @@ export function defineActivitiesTable({
       {
         field: "status" satisfies ActivityFilterField,
         label: "activities.fields.status",
-        options: ACTIVITY_STATUS_OPTIONS,
+        options: STATUS_OPTIONS,
+      },
+      {
+        field: "completedById" satisfies ActivityFilterField,
+        label: "activities.fields.completedById" satisfies ActivitiesMessageKey,
+      },
+      {
+        field: "assignedToId" satisfies ActivityFilterField,
+        label: "activities.fields.assignedToId" satisfies ActivitiesMessageKey,
       },
     ],
-  })
+  });
 
   return { ...config, path };
-
 }
-
-
-

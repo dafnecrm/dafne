@@ -48,6 +48,14 @@ Their names, for any signed-in user, come from apps/auth's
   or changes a super-admin (`superAdminGuard`, `@dafne/auth-options`).
   The first one comes from `SUPER_ADMIN_EMAILS` (apps/auth), applied on
   startup to users who exist.
+- Back-office staff (`role: backoffice`) and sales reps (`role: salesrep`)
+  are plain users (Better Auth's `userAc`) whose role says what they do:
+  user pickers (`UserSelect` of `@dafne/frontend-users`) ask
+  `GET /users/options?roles=backoffice,salesrep` for the users with one of
+  those roles, and show each one's role. `GET /users/options` and
+  `/users/options/:id` answer any signed-in user, with ids, names and
+  roles only, never banned users in the search. What they may do still
+  comes from their [user groups](#permissions).
 
 ## User groups
 
@@ -104,6 +112,35 @@ everything.
 To protect a new action: add it to `PERMISSIONS`, its labels to
 `userGroups.permissions` (frontend), `@Can` on the route, `<Can>` on the
 button.
+
+## Data scope
+
+Permissions say what a user may do; the data scope says **which records**.
+Users with a role of `OWN_DATA_ROLES` (`@dafne/contracts`, today
+`salesrep`) and no admin role (`seesOnlyOwnData`) see only their own sales
+records; everyone else sees them all. Reference data (products, units,
+countries, payment terms, order types, templates) is never scoped.
+
+| Records | Visible to a sales rep when |
+| --- | --- |
+| customers | they created it, or are its sales rep (`customer.sales_rep_id`) |
+| quotations, sales orders, invoices | they created it, or its customer is visible |
+| activities | they created it, or it's assigned to them |
+
+- `CurrentUserInterceptor` (`@dafne/backend-session`, an `APP_INTERCEPTOR` of
+  the API) makes the request's user `currentUser()`, like the locale;
+  `ownDataUserId()` is their id when they're scoped, null otherwise
+  (scheduled tasks have no user: they see everything).
+- The conditions are in `@dafne/backend-database` (`scope.ts`:
+  `visibleCustomer`, `visibleViaCustomer`, `visibleActivity`). Each service
+  adds them to `list` (and its count), `get` (`RAW`), `update` and `delete`,
+  and checks `get` before a status change, so a record out of scope is a
+  404 everywhere: pages, pickers, change log, PDFs, the AI assistant's
+  tools (all go through `list`/`get`) and the dashboard's figures.
+- A quotation, order or invoice can only be saved for a visible customer
+  (`seesCustomer`, 400). A sales rep's new customer gets them as its sales
+  rep; a customer's sales rep must have the `salesrep` role.
+- **A new sales resource** applies the same conditions in its service.
 
 ## Sessions in the apps' APIs: `@dafne/backend-session`
 

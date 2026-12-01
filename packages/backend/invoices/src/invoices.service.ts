@@ -5,6 +5,8 @@ import {
   schema,
   uomSummary,
   type Database,
+  seesCustomer,
+  visibleViaCustomer,
 } from '@dafne/backend-database';
 import { InjectDrizzle } from '@nestjs/drizzle';
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
@@ -43,7 +45,7 @@ import {
 } from '@dafne/backend-crud';
 import { INVOICES_RESOURCE } from './invoice.changelog.js';
 import { InjectStateMachine, type StateMachine } from '@dafne/backend-fsm';
-import type { SessionUser } from '@dafne/backend-session';
+import { ownDataUserId, type SessionUser } from '@dafne/backend-session';
 import { INVOICE_STATE_MACHINE } from './invoice.states.js';
 
 export const INVOICES_DEFAULT_PAGE_SIZE = 20;
@@ -103,6 +105,29 @@ const EXACT_FILTERS: Partial<
 /** Invoices that haven't been deleted. */
 const notDeleted = isNull(invoice.deletedAt);
 
+/**
+ * The invoices the current user may see (all of them, unless they see
+ * only their own: docs/architecture.md, "Data scope").
+ */
+const scope = () => {
+  const me = ownDataUserId();
+  return me ? visibleViaCustomer(me, invoice) : undefined;
+};
+
+/** The same, for a relational query's `where` (nothing when unscoped). */
+const rawScope = () => {
+  const me = ownDataUserId();
+  return me ? { RAW: (t: typeof invoice) => visibleViaCustomer(me, t) } : {};
+};
+
+/** 400 when a user who sees only their own records picks another's customer. */
+async function assertCustomer(db: Pick<Database, 'select'>, customerId: number) {
+  const me = ownDataUserId();
+  if (me && !(await seesCustomer(db, me, customerId))) {
+    throw new BadRequestException([`customerId: ${msg('invoices.customerId.notFound')}`]);
+  }
+}
+
 /** Only the user's ID and name, for "created by" / "updated by". */
 const userSummary = { columns: { id: true, name: true } } as const;
 
@@ -156,7 +181,7 @@ export class InvoicesService implements CrudService<
           : ilike(invoice[field], `%${escapeLike(value)}%`),
       ];
     });
-    const where = and(notDeleted, ...filters) as SQL;
+    const where = and(notDeleted, scope(), ...filters) as SQL;
     const direction = sortDirection === 'asc' ? asc : desc;
 
     const [rows, total] = await Promise.all([
@@ -212,6 +237,7 @@ export class InvoicesService implements CrudService<
           eq(invoice.salesOrderId, salesOrderId),
           isNull(invoice.deletedAt),
           ne(invoice.status, 'cancelled'),
+          scope(),
         ),
       )
       .orderBy(asc(invoiceItem.position));
@@ -225,7 +251,7 @@ export class InvoicesService implements CrudService<
   async get(id: number, db: Executor = this.db): Promise<InvoiceDetail> {
     const locale = currentLocale();
     const found = await db.query.invoice.findFirst({
-      where: { id, deletedAt: { isNull: true } },
+      where: { id, deletedAt: { isNull: true }, ...rawScope() },
       columns: { createdById: false, updatedById: false },
       with: {
         createdBy: userSummary,
@@ -269,6 +295,10 @@ export class InvoicesService implements CrudService<
     const now = new Date();
     return this.hooks
       .create({ body, actor, tx: outer }, async ({ tx, body }) => {
+        // Internal creates (a transition's hook, in its transaction) follow a record already in scope.
+        if (!outer) {
+          await assertCustomer(tx, body.customerId);
+        }
         // The id is serial: the database picks it.
         const [{ id }] = await tx
           .insert(invoice)
@@ -309,6 +339,7 @@ export class InvoicesService implements CrudService<
   ): Promise<InvoiceDetail> {
     return this.hooks
       .update({ id, body, actor }, async ({ tx, body }) => {
+        await assertCustomer(tx, body.customerId);
         const result = await tx
           .update(invoice)
           .set({
@@ -321,7 +352,7 @@ export class InvoicesService implements CrudService<
             // The time of this change.
             updatedAt: new Date(),
           })
-          .where(and(eq(invoice.id, id), notDeleted));
+          .where(and(eq(invoice.id, id), notDeleted, scope()));
         if (result.rowCount === 0) {
           throw new NotFoundException(msg('invoices.notFound'));
         }
@@ -359,7 +390,7 @@ export class InvoicesService implements CrudService<
       const result = await tx
         .update(invoice)
         .set({ deletedAt: now, updatedAt: now, updatedById: actor.id })
-        .where(and(eq(invoice.id, id), notDeleted));
+        .where(and(eq(invoice.id, id), notDeleted, scope()));
       if (result.rowCount === 0) {
         throw new NotFoundException(msg('invoices.notFound'));
       }
@@ -376,6 +407,8 @@ export class InvoicesService implements CrudService<
     status: InvoiceStatus,
     user: SessionUser,
   ): Promise<InvoiceDetail> {
+    // 404 outside the user's scope: the state machine reads by id only.
+    await this.get(id);
     await this.stateMachine.transition(id, status, { user });
     return this.get(id);
   }

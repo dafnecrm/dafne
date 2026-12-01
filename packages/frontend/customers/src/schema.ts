@@ -99,6 +99,7 @@ export function customerFormOpts(customer?: CustomerDetail) {
       notes: customer?.notes ?? "",
       language: customer?.language ?? "",
       paymentTermId: customer?.paymentTermId ?? "",
+      salesRepId: customer?.salesRepId ?? "",
     } satisfies CustomerFormValues as CustomerFormValues,
   });
 }

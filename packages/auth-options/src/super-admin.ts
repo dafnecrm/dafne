@@ -10,6 +10,9 @@ import { ADMIN_ROLES, isSuperAdmin, SUPER_ADMIN_ROLE } from '@dafne/contracts';
 export const adminPluginOptions = {
   roles: {
     user: userAc,
+    // Plain users whose role says what they do (USER_ROLES).
+    backoffice: userAc,
+    salesrep: userAc,
     admin: adminAc,
     [SUPER_ADMIN_ROLE]: defaultAc.newRole({
       user: [...defaultStatements.user],

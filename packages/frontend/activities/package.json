@@ -19,11 +19,13 @@
     "@dafne/contracts": "workspace:*",
     "@dafne/frontend-api": "workspace:*",
     "@dafne/frontend-changelog": "workspace:*",
+    "@dafne/frontend-customers": "workspace:*",
     "@dafne/frontend-data-table": "workspace:*",
     "@dafne/frontend-forms": "workspace:*",
     "@dafne/frontend-geo": "workspace:*",
     "@dafne/frontend-permissions": "workspace:*",
     "@dafne/frontend-ui": "workspace:*",
+    "@dafne/frontend-users": "workspace:*",
     "@tanstack/react-form-nextjs": "catalog:",
     "lucide-react": "catalog:",
     "zod": "catalog:"

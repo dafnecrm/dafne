@@ -21,7 +21,7 @@ import {
 } from "@dafne/frontend-ui/components/dropdown-menu";
 import { DeleteInvoiceDialog, type InvoiceRef } from "./invoice-dialogs.tsx";
 import { Can } from "@dafne/frontend-permissions";
-import { INVOICE_EDITABLE_STATUSES } from "../invoice-status.ts";
+import { EDITABLE_STATUSES } from "../schema.ts";
 
 /**
  * Actions of a row of the invoices table, in a menu: view (`<path>/<id>`),
@@ -61,7 +61,7 @@ export function InvoiceTableActions({
               <EyeIcon />
               {t("common.viewDetails")}
             </DropdownMenuItem>
-            {INVOICE_EDITABLE_STATUSES.has(invoice.status) && <Can I="update" a="Invoice">
+            {EDITABLE_STATUSES.has(invoice.status) && <Can I="update" a="Invoice">
               <DropdownMenuItem render={<Link href={`${href}/edit`} />}>
                 <PencilIcon />
                 {t("common.edit")}

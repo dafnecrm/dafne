@@ -9,6 +9,7 @@ import {
   routeDir,
   toTarget,
   type FrontendTarget,
+  type PageRefs,
 } from '../core/frontend-target.ts';
 import { contractFile, tableFile } from '../pieces/backend.ts';
 import { CONTRACTS_PACKAGE } from '../wiring/backend.ts';
@@ -17,7 +18,7 @@ import { SyntaxKind } from 'ts-morph';
 import { readBody } from './body.ts';
 import { syncDetail } from './detail.ts';
 import { syncFormComponent, syncFormSchema, type FormReport } from './form.ts';
-import { enumOptionsName, readResponse } from './response.ts';
+import { enumOptionsName, ignoredKeys, isStatusField, readResponse, type ResponseField } from './response.ts';
 import { syncColumns, syncEnumOptions, syncTableConfig } from './table-page.ts';
 import { readTable } from './table.ts';
 
@@ -73,7 +74,36 @@ function apply(
   return [path, report];
 }
 
-/** The list page: table config (filters, sort, enum labels) and columns. */
+/**
+ * How the pages refer to the resource's modules. The `status` labels are
+ * STATUS_OPTIONS in schema.ts, unless the table config still declares
+ * <S>_STATUS_OPTIONS (as before): then the pages keep reading those.
+ */
+function resourceRefs(changes: Changes, names: ResourceNames, target: FrontendTarget | string): PageRefs {
+  const refs = pageRefs(names, target);
+  const table = changes.read(dataFiles(names, target).table);
+  const legacy = `${names.s.constant}_STATUS_OPTIONS`;
+  if (table && new RegExp(`\\b(?:const|let|var)\\s+${legacy}\\b`).test(table)) {
+    return { ...refs, schemaFromTable: null };
+  }
+  return refs;
+}
+
+/**
+ * The `status` labels, STATUS_OPTIONS in schema.ts (the form's, also when
+ * the form has no status input: a state machine's status isn't in the body).
+ * Without schema.ts (no form yet) they wait for it, with a warning.
+ */
+function syncStatusOptions(changes: Changes, names: ResourceNames, target: FrontendTarget | string, field: ResponseField, refs: PageRefs): FrontendReports {
+  const { schema } = formFiles(names, target);
+  if (!changes.exists(schema)) {
+    changes.warn(`${schema} not found: the status labels (STATUS_OPTIONS) go there; generate the form (dafne g frontend-form ${names.s.kebab}).`);
+    return [];
+  }
+  return [apply(changes, schema, (text) => syncEnumOptions(schema, text, names, [field], refs))];
+}
+
+/** The list page: table config (filters, sort, enum labels), the status labels (schema.ts) and columns. */
 export function syncList(changes: Changes, names: ResourceNames, target: FrontendTarget | string, options: SyncOptions = {}): FrontendReports {
   const source = contractOf(changes, names);
   if (!source) {
@@ -82,14 +112,20 @@ export function syncList(changes: Changes, names: ResourceNames, target: Fronten
   const info = readResponse(source.contractPath, source.contract, names, source.table);
   const { table } = dataFiles(names, target);
   const { columns } = listFiles(names, target);
-  const refs = pageRefs(names, target);
+  const refs = resourceRefs(changes, names, target);
+  const reports: FrontendReports = [];
+  const status = info.fields.find(isStatusField);
+  if (status && refs.schemaFromTable && !ignoredKeys(changes.read(table) ?? '').has(status.key)) {
+    reports.push(...syncStatusOptions(changes, names, target, status, refs));
+  }
   return [
+    ...reports,
     apply(changes, table, (text) => syncTableConfig(table, text, names, info, { ...options, refs })),
     apply(changes, columns, (text) => syncColumns(columns, text, names, info, { ...options, refs })),
   ];
 }
 
-/** The detail component, and the enum labels it reads in lib/<plural>-table.ts. */
+/** The detail component, and the enum labels it reads in lib/<plural>-table.ts (the status's in schema.ts). */
 export function syncDetailPage(changes: Changes, names: ResourceNames, target: FrontendTarget | string, options: SyncOptions = {}): FrontendReports {
   const source = contractOf(changes, names);
   if (!source) {
@@ -97,17 +133,23 @@ export function syncDetailPage(changes: Changes, names: ResourceNames, target: F
   }
   const info = readResponse(source.contractPath, source.contract, names, source.table);
   const { component, page } = detailFiles(names, target);
-  const refs = pageRefs(names, target);
+  const refs = resourceRefs(changes, names, target);
   // The page shows the title and the actions: what it reads counts too.
   const pageSource = changes.read(page);
   const reports = [
     apply(changes, component, (text) => syncDetail(component, text, names, info, pageSource ? [pageSource] : [], { ...options, refs })),
   ];
   const detail = changes.read(component)!;
-  const used = info.fields.filter((f) => f.kind === 'enum' && detail.includes(enumOptionsName(names, f)));
+  const used = info.fields.filter((f) => f.kind === 'enum' && detail.includes(enumOptionsName(names, f, refs)));
+  // The status's labels in schema.ts (unless the table config has them), the others in the table config.
+  const status = refs.schemaFromTable ? used.find(isStatusField) : undefined;
+  if (status) {
+    reports.push(...syncStatusOptions(changes, names, target, status, refs));
+  }
+  const inTable = used.filter((f) => f !== status);
   const { table } = dataFiles(names, target);
-  if (used.length && changes.exists(table)) {
-    reports.push(apply(changes, table, (text) => syncEnumOptions(table, text, names, used, refs)));
+  if (inTable.length && changes.exists(table)) {
+    reports.push(apply(changes, table, (text) => syncEnumOptions(table, text, names, inTable, refs)));
   }
   return reports;
 }
@@ -191,14 +233,16 @@ function filesIn(changes: Changes, dir: string): string[] {
 
 /**
  * The labels of enums the contract no longer exports (STATUS_OPTIONS in
- * schema.ts, INVOICE_STATUS_OPTIONS in lib/<plural>-table.ts, typed
- * `satisfies { value: InvoiceStatus; … }`), then what used only them in the
+ * schema.ts, INVOICE_TYPE_OPTIONS in lib/<plural>-table.ts, typed
+ * `satisfies { value: InvoiceType; … }`), then what used only them in the
  * resource's pages: `const statusOptions = useOptionLabels(STATUS_OPTIONS)`
- * and the imports.
+ * and the imports. What else schema.ts holds for the status (icons,
+ * editable statuses) is hand-written: warned about, not removed.
  */
 function pruneEnumOptions(changes: Changes, names: ResourceNames, target: FrontendTarget, contract: string): FrontendReports {
   const exported = (type: string) => new RegExp(`\\bexport\\s+type\\s+${type}\\b`).test(contract);
   const removed = new Set<string>();
+  const droppedTypes = new Set<string>();
   const reports: FrontendReports = [];
   for (const path of [dataFiles(names, target).table, formFiles(names, target).schema]) {
     if (!changes.exists(path)) {
@@ -219,6 +263,7 @@ function pruneEnumOptions(changes: Changes, names: ResourceNames, target: Fronte
               break;
             }
             const name = statement.getDeclarations()[0].getName();
+            droppedTypes.add(/satisfies\s*\{\s*value:\s*(\w+)/.exec(statement.getText())![1]);
             statement.remove();
             removed.add(name);
             report.removed!.push(name);
@@ -229,7 +274,13 @@ function pruneEnumOptions(changes: Changes, names: ResourceNames, target: Fronte
         }),
       { format: true },
     );
-    if (report.removed!.length) {
+    // The status's icons, editable statuses… next to STATUS_OPTIONS: hand-written, left to the user.
+    for (const type of droppedTypes) {
+      if (new RegExp(`\\b${type}\\b`).test(changes.read(path)!)) {
+        report.warnings.push(`${path}: still uses ${type} (icons, editable statuses…), which the contract dropped: fix it by hand.`);
+      }
+    }
+    if (report.removed!.length || report.warnings.length) {
       reports.push([path, report]);
     }
   }

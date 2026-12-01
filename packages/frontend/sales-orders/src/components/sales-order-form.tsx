@@ -9,7 +9,7 @@ import { FieldGroup } from "@dafne/frontend-ui/components/field";
 import { setServerError } from "@dafne/frontend-forms/client";
 import { useResetOnLeave } from "@dafne/frontend-forms/client";
 import { saveSalesOrder } from "../actions.ts";
-import { useAppForm } from "./form-hook.ts";
+import { useAppForm } from "../form-hook.ts";
 import {
   salesOrderFormOpts,
   salesOrderSchema,

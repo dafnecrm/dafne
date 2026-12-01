@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { isSuperAdmin as isSuperAdminRole } from "@dafne/contracts";
 import {
   PageContent,
   PageContentAction,
@@ -16,9 +17,10 @@ import { BreadcrumbLabel } from "@/components/page-breadcrumb";
 import { Avatar, AvatarFallback, AvatarImage } from "@dafne/frontend-ui/components/avatar";
 import { Skeleton } from "@dafne/frontend-ui/components/skeleton";
 import { BackendError } from "@dafne/frontend-api";
-import { isAdmin, requireUser } from "@/lib/session";
+import { isAdmin, isSuperAdmin, requireUser } from "@/lib/session";
 import { NotAllowed } from "@dafne/frontend-users/components/not-allowed";
 import { UserChangelogButton } from "@dafne/frontend-users/components/user-changelog";
+import { UserDetailActions } from "@dafne/frontend-users/components/user-detail-actions";
 import { UserDetails } from "@dafne/frontend-users/components/user-detail";
 import { getUser } from "@dafne/frontend-users/server";
 import { usersTable } from "@/lib/users-table";
@@ -43,7 +45,8 @@ async function UserProfile({
   params,
 }: Pick<PageProps<"/[locale]/admin/users/[id]">, "params">) {
   const t = await getTranslations("users");
-  if (!isAdmin(await requireUser())) {
+  const me = await requireUser();
+  if (!isAdmin(me)) {
     return <NotAllowed>{t("notAllowed.detail")}</NotAllowed>;
   }
 
@@ -62,6 +65,10 @@ async function UserProfile({
     throw error;
   }
 
+  // Only a super-admin changes a super-admin, and nobody bans or deletes
+  // themselves (the backend checks both too).
+  const canEdit = isSuperAdmin(me) || !isSuperAdminRole(user.role);
+  const canManage = canEdit && user.id !== me.id;
   const initials =
     `${user.firstname?.[0] ?? ""}${user.lastname?.[0] ?? ""}`.toUpperCase();
 
@@ -88,6 +95,12 @@ async function UserProfile({
         </div>
         <PageContentAction className="flex gap-2">
           <UserChangelogButton userId={user.id} />
+          <UserDetailActions
+            user={user}
+            path={usersTable.path}
+            canEdit={canEdit}
+            canManage={canManage}
+          />
         </PageContentAction>
       </PageContentHeader>
 

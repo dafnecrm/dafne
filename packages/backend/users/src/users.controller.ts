@@ -1,4 +1,19 @@
-import { Body, Controller, ForbiddenException, Get, Param, Post, Query } from '@nestjs/common';
+import type { IncomingHttpHeaders } from 'node:http';
+import {
+  Body,
+  Controller,
+  Delete,
+  ForbiddenException,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Param,
+  Post,
+  Put,
+  Query,
+  Req,
+} from '@nestjs/common';
+import { fromNodeHeaders } from 'better-auth/node';
 import { Session, Roles } from '@thallesp/nestjs-better-auth';
 import type { UserSession } from '@thallesp/nestjs-better-auth';
 import { ZodValidationPipe } from '@dafne/backend-common';
@@ -7,25 +22,31 @@ import { USERS_RESOURCE } from '@dafne/backend-auth';
 import { ChangelogService } from '@dafne/backend-changelog';
 import {
   ADMIN_ROLES,
+  banUserBodySchema,
   createUserBodySchema,
   isSuperAdmin,
   msg,
   listChangesQuerySchema,
+  listUserOptionsQuerySchema,
   listUsersQuerySchema,
+  updateUserBodySchema,
+  type BanUserBody,
   type ChangesList,
   type CreateUserBody,
   type ListChangesQuery,
+  type ListUserOptionsQuery,
   type ListUsersQuery,
+  type UpdateUserBody,
+  type UserOption,
   type UserDetail,
   type UsersList,
 } from '@dafne/contracts';
 import { UsersService } from './users.service.js';
 
 /**
- * Users: list, get and create, and their change log, for admins and
- * super-admins (Better
- * Auth's session, in apps/auth). No update or delete yet; `me` is the
- * signed-in user.
+ * Users: list, get, create, update and delete, and their change log, for
+ * admins and super-admins (Better Auth's session, in apps/auth); `me` is the
+ * signed-in user, `options` what a user picker offers (any signed-in user).
  */
 @Controller('users')
 export class UsersController
@@ -53,6 +74,23 @@ export class UsersController
     return this.usersService.list(query);
   }
 
+  /**
+   * The users a picker offers (ids and names, by name; `groupId` for a
+   * group's members). Any signed-in user: no @Roles.
+   */
+  @Get('options')
+  async listOptions(
+    @Query(new ZodValidationPipe(listUserOptionsQuerySchema)) query: ListUserOptionsQuery,
+  ): Promise<UserOption[]> {
+    return this.usersService.listOptions(query);
+  }
+
+  /** One user as a picker shows them. Declared before :id, which would catch it. */
+  @Get('options/:id')
+  async getOption(@Param('id') id: string): Promise<UserOption> {
+    return this.usersService.getOption(id);
+  }
+
   @Post()
   @Roles([...ADMIN_ROLES])
   async create(
@@ -66,6 +104,66 @@ export class UsersController
       throw new ForbiddenException(msg('users.role.superAdminRequired'));
     }
     return this.usersService.create(body);
+  }
+
+  /**
+   * Replaces a user's names and role (not the email or the password). Only
+   * a super-admin grants super-admin or changes a super-admin.
+   */
+  @Put(':id')
+  @Roles([...ADMIN_ROLES])
+  async update(
+    @Param('id') id: string,
+    @Body(new ZodValidationPipe(updateUserBodySchema)) body: UpdateUserBody,
+    @Session() session: { user: { role?: string | string[] | null } },
+    // Better Auth acts as the admin of this request.
+    @Req() request: { headers: IncomingHttpHeaders },
+  ): Promise<UserDetail> {
+    return this.usersService.update(id, body, session.user.role, fromNodeHeaders(request.headers));
+  }
+
+  /**
+   * Deletes a user for good (204); banning keeps them. Nobody deletes themselves; only a
+   * super-admin deletes a super-admin.
+   */
+  @Delete(':id')
+  @Roles([...ADMIN_ROLES])
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async delete(
+    @Param('id') id: string,
+    @Session() session: { user: { id: string; role?: string | string[] | null } },
+    // Better Auth acts as the admin of this request.
+    @Req() request: { headers: IncomingHttpHeaders },
+  ): Promise<void> {
+    await this.usersService.delete(id, session.user, fromNodeHeaders(request.headers));
+  }
+
+  /**
+   * Bans a user: they can't sign in until unbanned, and their sessions
+   * end. Nobody bans themselves; only a super-admin bans a super-admin.
+   */
+  @Post(':id/ban')
+  @Roles([...ADMIN_ROLES])
+  @HttpCode(HttpStatus.OK)
+  async ban(
+    @Param('id') id: string,
+    @Body(new ZodValidationPipe(banUserBodySchema)) body: BanUserBody,
+    @Session() session: { user: { id: string; role?: string | string[] | null } },
+    @Req() request: { headers: IncomingHttpHeaders },
+  ): Promise<UserDetail> {
+    return this.usersService.ban(id, body, session.user, fromNodeHeaders(request.headers));
+  }
+
+  /** Lifts a user's ban (the same checks as ban). */
+  @Post(':id/unban')
+  @Roles([...ADMIN_ROLES])
+  @HttpCode(HttpStatus.OK)
+  async unban(
+    @Param('id') id: string,
+    @Session() session: { user: { id: string; role?: string | string[] | null } },
+    @Req() request: { headers: IncomingHttpHeaders },
+  ): Promise<UserDetail> {
+    return this.usersService.unban(id, session.user, fromNodeHeaders(request.headers));
   }
 
   /**
