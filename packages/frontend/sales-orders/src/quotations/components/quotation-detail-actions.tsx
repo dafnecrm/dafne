@@ -36,7 +36,7 @@ import {
 import { QuotationChangelogSheet } from "./quotation-changelog.tsx";
 import { DownloadPdfMenuItems } from "@dafne/frontend-documents/components/document-pdf-menu-items";
 import type { PdfTemplate } from "@dafne/frontend-documents/components/document-pdf-menu";
-import { QUOTATION_EDITABLE_STATUSES } from "../quotations-status.ts";
+import { EDITABLE_STATUSES } from "../schema.ts";
 
 /**
  * Actions on the quotation's page: its next status (send a draft; accept,
@@ -126,7 +126,7 @@ export function QuotationDetailActions({
 
   return (
     <>
-      {QUOTATION_EDITABLE_STATUSES.has(quotation.status) &&
+      {EDITABLE_STATUSES.has(quotation.status) &&
         <Can I="update" a="Quotation">
           <Button
             variant="outline"
@@ -173,9 +173,9 @@ export function QuotationDetailActions({
           <EllipsisVerticalIcon />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
-          {(QUOTATION_EDITABLE_STATUSES.has(quotation.status) || steps.length > 0) && <DropdownMenuGroup className="sm:hidden">
+          {(EDITABLE_STATUSES.has(quotation.status) || steps.length > 0) && <DropdownMenuGroup className="sm:hidden">
             <DropdownMenuLabel>{t("common.actions")}</DropdownMenuLabel>
-            {QUOTATION_EDITABLE_STATUSES.has(quotation.status) &&
+            {EDITABLE_STATUSES.has(quotation.status) &&
               <Can I="update" a="Quotation">
                 <DropdownMenuItem render={<Link href={`${href}/edit`} />}>
                   <PencilIcon />

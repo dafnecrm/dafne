@@ -27,7 +27,7 @@ import { Can } from "@dafne/frontend-permissions";
 import { DownloadPdfMenuItems } from "@dafne/frontend-documents/components/document-pdf-menu-items";
 import { PdfTemplate } from "@dafne/frontend-documents/components/document-pdf-menu";
 import { Spinner } from "@dafne/frontend-ui/components/spinner";
-import { INVOICE_EDITABLE_STATUSES } from "../invoice-status.ts";
+import { EDITABLE_STATUSES } from "../schema.ts";
 
 /**
  * Actions on the invoice's page, in a menu: edit (`<path>/<id>/edit`),
@@ -95,7 +95,7 @@ export function InvoiceDetailActions({
 
   return (
     <>
-      {INVOICE_EDITABLE_STATUSES.has(invoice.status) && <Can I="update" a="Invoice">
+      {EDITABLE_STATUSES.has(invoice.status) && <Can I="update" a="Invoice">
         <Button
           variant="outline"
           size="sm"
@@ -139,9 +139,9 @@ export function InvoiceDetailActions({
           <EllipsisVerticalIcon />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
-          {INVOICE_EDITABLE_STATUSES.has(invoice.status) || steps.length > 0 && <DropdownMenuGroup className="sm:hidden">
+          {EDITABLE_STATUSES.has(invoice.status) || steps.length > 0 && <DropdownMenuGroup className="sm:hidden">
             <DropdownMenuLabel>{t("common.actions")}</DropdownMenuLabel>
-            {INVOICE_EDITABLE_STATUSES.has(invoice.status) && <Can I="update" a="Invoice">
+            {EDITABLE_STATUSES.has(invoice.status) && <Can I="update" a="Invoice">
               <DropdownMenuItem render={<Link href={`${href}/edit`} />}>
                 <PencilIcon />
                 {t("common.edit")}

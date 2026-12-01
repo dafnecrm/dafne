@@ -48,6 +48,14 @@ Their names, for any signed-in user, come from apps/auth's
   or changes a super-admin (`superAdminGuard`, `@dafne/auth-options`).
   The first one comes from `SUPER_ADMIN_EMAILS` (apps/auth), applied on
   startup to users who exist.
+- Back-office staff (`role: backoffice`) and sales reps (`role: salesrep`)
+  are plain users (Better Auth's `userAc`) whose role says what they do:
+  user pickers (`UserSelect` of `@dafne/frontend-users`) ask
+  `GET /users/options?roles=backoffice,salesrep` for the users with one of
+  those roles, and show each one's role. `GET /users/options` and
+  `/users/options/:id` answer any signed-in user, with ids, names and
+  roles only, never banned users in the search. What they may do still
+  comes from their [user groups](#permissions).
 
 ## User groups
 

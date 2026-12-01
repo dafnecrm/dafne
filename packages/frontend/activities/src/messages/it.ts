@@ -27,7 +27,9 @@ export const it: ActivitiesMessages = {
     name: "Nome",
     notes: "Note",
     status: "Stato",
-    type: "Tipo"
+    type: "Tipo",
+    completedById: "Completed by id",
+    assignedToId: "Assigned to id"
   },
   new: "Nuova attività",
   newDescription: "Solo il nome è obbligatorio.",

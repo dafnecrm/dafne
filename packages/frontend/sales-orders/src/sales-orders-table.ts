@@ -7,7 +7,7 @@ import {
   type DataTableConfig,
 } from "@dafne/frontend-data-table";
 import type { SalesOrdersMessageKey } from "./messages";
-import { SALES_ORDER_STATUS_OPTIONS } from "./sales-orders-status";
+import { STATUS_OPTIONS } from "./schema.ts";
 
 /** Sort of the list without `?sort=`. */
 export const SALES_ORDERS_DEFAULT_SORT = { id: "id", desc: true };
@@ -64,7 +64,7 @@ export function defineSalesOrdersTable({
       {
         field: "status" satisfies SalesOrderFilterField,
         label: "salesOrders.fields.status" satisfies SalesOrdersMessageKey,
-        options: SALES_ORDER_STATUS_OPTIONS,
+        options: STATUS_OPTIONS,
       },
     ],
   });

@@ -7,7 +7,11 @@ import {
   TagIcon,
   UserPenIcon,
   UserPlusIcon,
-  CalendarClockIcon, TextIcon, UserCheck2Icon
+  CalendarClockIcon,
+  TextIcon,
+  UserCheck2Icon,
+  LinkIcon,
+  UserRoundArrowLeftIcon,
 } from "lucide-react";
 import CopyButton from "@dafne/frontend-ui/components/copy-button";
 import { Detail, DetailSection } from "@dafne/frontend-ui/components/detail";
@@ -18,13 +22,20 @@ import { ActivityDetail } from "../types";
 import { ActivityStatusBadge } from "./activity-status-badge";
 
 /** The details of an activity: its fields, then who created and updated it. */
-export function ActivityDetails({ activity }: { activity: ActivityDetail }) {
+export function ActivityDetails({ 
+  activity
+}: { 
+  activity: ActivityDetail
+}) {
   const t = useTranslations();
   const optionLabel = useOptionLabel();
 
   return (
     <>
-      <DetailSection title={t("activities.sections.details")} groupVariant="grid">
+      <DetailSection
+        title={t("activities.sections.details")}
+        groupVariant="grid"
+      >
         <Detail icon={TextIcon} label={t("activities.fields.name")}>
           {activity.name}
         </Detail>
@@ -34,6 +45,15 @@ export function ActivityDetails({ activity }: { activity: ActivityDetail }) {
         <Detail icon={TagIcon} label={t("activities.fields.status")}>
           <ActivityStatusBadge status={activity.status} />
         </Detail>
+
+        <Detail icon={UserRoundArrowLeftIcon} label={t("activities.fields.assignedToId")}>
+          {activity.assignedToId ? (
+            activity.assignedTo?.name
+          ) : (
+            "—"
+          )}
+        </Detail>
+
         <Detail icon={CalendarClockIcon} label={t("activities.fields.dueDate")}>
           {activity.dueDate ? (
             <LocalDate value={activity.dueDate} format="dateTime" />
@@ -52,9 +72,12 @@ export function ActivityDetails({ activity }: { activity: ActivityDetail }) {
             "—"
           )}
         </Detail>
-        <Detail icon={UserCheck2Icon} label={t("activities.fields.completedBy")}>
+        <Detail
+          icon={UserCheck2Icon}
+          label={t("activities.fields.completedBy")}
+        >
           {activity.completedById ? (
-            <code className="font-sans text-xs">{activity.completedById}</code>
+            activity.completedBy?.name
           ) : (
             "—"
           )}
@@ -67,7 +90,11 @@ export function ActivityDetails({ activity }: { activity: ActivityDetail }) {
           )}
         </Detail>
       </DetailSection>
-      <DetailSection title={t("common.record.title")} defaultOpen={false} groupVariant="grid">
+      <DetailSection
+        title={t("common.record.title")}
+        defaultOpen={false}
+        groupVariant="grid"
+      >
         <Detail icon={FingerprintIcon} label={t("activities.fields.id")}>
           <div className="flex items-center gap-2">
             <code className="truncate font-sans text-xs">{activity.id}</code>

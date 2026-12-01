@@ -493,7 +493,14 @@ describe('frontend-resource', () => {
     expect(read(`${PAGES}/invoice-form.tsx`)).toContain('name="number"');
     expect(read(`${PAGES}/invoice-form.tsx`)).toContain('name="status"');
     expect(read(`${PAGES}/invoices-table.tsx`)).toContain('col.accessor("status"');
-    expect(read('apps/sales-web/lib/invoices-table.ts')).toContain('INVOICE_STATUS_OPTIONS');
+    // The status's labels are the form's, in schema.ts: the table config and the columns import them.
+    const schema = read(`${PAGES}/schema.ts`);
+    expect(schema.match(/export const STATUS_OPTIONS = \[/g)).toHaveLength(1);
+    const table = read('apps/sales-web/lib/invoices-table.ts');
+    expect(table).not.toContain('INVOICE_STATUS_OPTIONS');
+    expect(table).toContain('import { STATUS_OPTIONS } from "@/app/[locale]/(app)/invoices/schema";');
+    expect(table).toContain('options: STATUS_OPTIONS');
+    expect(read(`${PAGES}/invoices-table.tsx`)).toMatch(/import \{[^}]*STATUS_OPTIONS[^}]*\} from "\.\/schema"/);
     expect(JSON.parse(read('apps/sales-web/messages/en.json')).invoices.fields.number).toBe('Number');
   });
 
@@ -754,16 +761,17 @@ describe('frontend-resource in a lib', () => {
 
     // Synced with the contract, in the lib's way.
     const table = read(`${LIB}/src/invoices-table.ts`);
-    expect(table).toContain('INVOICE_STATUS_OPTIONS');
-    expect(table).toContain('label: InvoicesMessageKey');
+    expect(table).not.toContain('INVOICE_STATUS_OPTIONS');
+    expect(table).toContain('import { STATUS_OPTIONS } from "./schema.ts";');
+    expect(read(`${LIB}/src/schema.ts`).match(/export const STATUS_OPTIONS = \[/g)).toHaveLength(1);
     expect(table).toContain('label: "invoices.fields.number" satisfies InvoicesMessageKey');
     expect(table).toContain('from "./messages/index.ts"');
     const columns = read(`${LIB}/src/components/invoices-table.tsx`);
     expect(columns).toContain('col.accessor("status"');
     expect(columns).toContain('href={`${path}/${encodeURIComponent(row.original.id)}`}');
     expect(columns).toContain('from "../invoices-table.ts"');
-    // A value from the module the table's config type comes from: not a type-only import.
-    expect(columns).not.toMatch(/import type \{[^}]*INVOICE_STATUS_OPTIONS/);
+    // A value, not a type-only import.
+    expect(columns).toMatch(/import \{[^}]*STATUS_OPTIONS[^}]*\} from "\.\.\/schema\.ts"/);
     expect(read(`${LIB}/src/components/invoice-form.tsx`)).toContain('name="number"');
     expect(read(`${LIB}/src/schema.ts`)).toContain('label: InvoicesMessageKey');
   });

@@ -36,7 +36,7 @@ import { ACTIVITY_STATE_MACHINE } from './activity.states.js';
 
 export const ACTIVITIES_DEFAULT_PAGE_SIZE = 20;
 
-const { activity } = schema;
+const { activity, user } = schema;
 
 /** Escapes LIKE wildcards so the value is matched literally. */
 const escapeLike = (value: string) => value.replace(/[\\%_]/g, '\\$&');
@@ -50,6 +50,7 @@ const EXACT_FILTERS: Partial<
 > = {
   id: Number,
   completedById: String,
+  assignedToId: String,
 };
 
 /** Activities that haven't been deleted. */
@@ -62,14 +63,13 @@ const userSummary = { columns: { id: true, name: true } } as const;
 @Injectable()
 export class ActivitiesService
   implements
-    CrudService<
-      number,
-      ListActivitiesQuery,
-      ActivitiesList,
-      ActivityBody,
-      ActivityDetail
-    >
-{
+  CrudService<
+    number,
+    ListActivitiesQuery,
+    ActivitiesList,
+    ActivityBody,
+    ActivityDetail
+  > {
   /** Runs the writes with the hooks registered on `activities`. */
   private readonly hooks: CrudHooks<number, ActivityBody, ActivityDetail>;
 
@@ -121,11 +121,17 @@ export class ActivitiesService
           dueDate: activity.dueDate,
           completedAt: activity.completedAt,
           completedById: activity.completedById,
+          assignedToId: activity.assignedToId,
+          assignedTo: {
+            id: user.id,
+            name: user.name
+          },
           status: activity.status,
           createdAt: activity.createdAt,
           updatedAt: activity.updatedAt,
         })
         .from(activity)
+        .leftJoin(user, eq(activity.assignedToId, user.id))
         .where(where)
         .orderBy(direction(activity[sortBy]), asc(activity.id))
         .limit(limit)
@@ -147,6 +153,8 @@ export class ActivitiesService
       with: {
         createdBy: userSummary,
         updatedBy: userSummary,
+        assignedTo: userSummary,
+        completedBy: userSummary,
       },
     });
     if (!found) {
@@ -173,6 +181,7 @@ export class ActivitiesService
           type: body.type,
           dueDate: body.dueDate,
           notes: body.notes,
+          assignedToId: body.assignedToId,
           createdAt: now,
           updatedAt: now,
           createdById: actor.id,
@@ -209,6 +218,7 @@ export class ActivitiesService
           type: body.type,
           dueDate: body.dueDate,
           notes: body.notes,
+          assignedToId: body.assignedToId,
           updatedById: actor.id,
           // The time of this change.
           updatedAt: new Date(),

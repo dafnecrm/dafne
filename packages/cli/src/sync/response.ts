@@ -116,8 +116,28 @@ export function ignoredKeys(source: string): Set<string> {
   );
 }
 
-/** ACTIVITY_TYPE_OPTIONS: the labels of an enum, in lib/<plural>-table.ts. */
-export const enumOptionsName = (names: ResourceNames, field: ResponseField) =>
-  `${names.s.constant}_${casings(words(field.key)).constant}_OPTIONS`;
+/**
+ * Whether the `status` labels are STATUS_OPTIONS in schema.ts (with the
+ * status's icons and the like), not <S>_STATUS_OPTIONS in the table config:
+ * always, unless the table config still declares those
+ * (PageRefs.schemaFromTable null).
+ */
+export const isStatusField = (field: Pick<ResponseField, 'key' | 'kind'>) => field.kind === 'enum' && field.key === 'status';
+const inSchema = (field: Pick<ResponseField, 'key' | 'kind'>, refs?: { schemaFromTable: string | null }) =>
+  isStatusField(field) && !!refs?.schemaFromTable;
+
+/**
+ * The labels of an enum: ACTIVITY_TYPE_OPTIONS in lib/<plural>-table.ts, or
+ * for the `status` STATUS_OPTIONS in schema.ts (the form's, see inSchema).
+ */
+export const enumOptionsName = (names: ResourceNames, field: Pick<ResponseField, 'key' | 'kind'>, refs?: { schemaFromTable: string | null }) =>
+  inSchema(field, refs) ? 'STATUS_OPTIONS' : `${names.s.constant}_${casings(words(field.key)).constant}_OPTIONS`;
+
+/** The module the components import an enum's labels from. */
+export const enumOptionsModule = (field: ResponseField, refs: { table: string; schema: string; schemaFromTable: string | null }) =>
+  inSchema(field, refs) ? refs.schema : refs.table;
+
+/** Whether the table config imports an enum's labels (from schema.ts) rather than declaring them. */
+export const importedByTable = (field: ResponseField, refs: { schemaFromTable: string | null }) => inSchema(field, refs);
 
 export const optionLabel = (value: string) => casings(words(value)).title;

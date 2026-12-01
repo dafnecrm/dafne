@@ -249,6 +249,9 @@ export const it: ContractMessages = {
     lastname: { required: 'Inserisci il cognome' },
     notFound: 'Utente non trovato',
     role: { superAdminRequired: 'Solo un super-admin può assegnare il ruolo super-admin' },
+    superAdminTarget: 'Solo un super-admin può modificare un super-admin',
+    deleteSelf: 'Non puoi eliminare te stesso',
+    banSelf: 'Non puoi bloccare te stesso',
   },
   invoices: {
     notFound: 'Fattura non trovata',

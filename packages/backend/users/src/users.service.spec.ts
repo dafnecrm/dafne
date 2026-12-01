@@ -2,10 +2,11 @@ import { authSchema as schema } from '@dafne/backend-database-auth';
 import { getDrizzleToken } from '@nestjs/drizzle';
 import { AuthService } from '@dafne/backend-auth';
 import { createUserBodySchema } from '@dafne/contracts';
-import { ConflictException, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ConflictException, ForbiddenException, NotFoundException } from '@nestjs/common';
 import { APIError } from 'better-auth/api';
 import { Test, TestingModule } from '@nestjs/testing';
-import { and, asc, desc, eq, ilike } from 'drizzle-orm';
+import { and, asc, desc, eq, ilike, isNull, not, or } from 'drizzle-orm';
+import { PgDialect } from 'drizzle-orm/pg-core';
 import { UsersService } from './users.service.js';
 
 describe('UsersService', () => {
@@ -26,7 +27,7 @@ describe('UsersService', () => {
     query: { user: { findFirst } },
   };
 
-  const auth = { createUser: vi.fn(), sendVerificationEmail: vi.fn() };
+  const auth = { createUser: vi.fn(), sendVerificationEmail: vi.fn(), updateUser: vi.fn(), removeUser: vi.fn(), banUser: vi.fn(), unbanUser: vi.fn() };
 
   beforeEach(async () => {
     vi.resetAllMocks();
@@ -256,6 +257,149 @@ describe('UsersService', () => {
         ConflictException,
       );
       expect(auth.sendVerificationEmail).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('listOptions', () => {
+    const options = [{ id: 'u1', name: 'Ada Lovelace', role: 'salesrep' }];
+    const notBanned = or(isNull(schema.user.banned), not(schema.user.banned));
+
+    it('lists ids, names and roles by name, never banned users', async () => {
+      query.limit.mockResolvedValueOnce(options);
+
+      await expect(service.listOptions({ search: 'ada' })).resolves.toEqual(options);
+      expect(db.select).toHaveBeenCalledWith({ id: schema.user.id, name: schema.user.name, role: schema.user.role });
+      expect(query.where).toHaveBeenCalledWith(and(notBanned, ilike(schema.user.name, '%ada%')));
+      expect(query.orderBy).toHaveBeenCalledWith(asc(schema.user.name), asc(schema.user.id));
+      expect(query.limit).toHaveBeenCalledWith(20);
+    });
+
+    it('keeps the users with one of the roles', async () => {
+      query.limit.mockResolvedValueOnce(options);
+
+      await expect(service.listOptions({ roles: ['salesrep', 'backoffice'], limit: 5 })).resolves.toEqual(options);
+      const where = query.where.mock.calls[0][0];
+      const { sql: text, params } = new PgDialect().sqlToQuery(where);
+      expect(text).toContain(`string_to_array(replace("auth"."user"."role", ' ', ''), ',') && $`);
+      expect(params).toContainEqual(['salesrep', 'backoffice']);
+      expect(query.limit).toHaveBeenCalledWith(5);
+    });
+  });
+
+  describe('getOption', () => {
+    it("returns the user's id, name and role", async () => {
+      query.where.mockResolvedValueOnce([{ id: 'u1', name: 'Ada Lovelace', role: 'user' }]);
+
+      await expect(service.getOption('u1')).resolves.toEqual({ id: 'u1', name: 'Ada Lovelace', role: 'user' });
+      expect(query.where).toHaveBeenCalledWith(eq(schema.user.id, 'u1'));
+    });
+
+    it('throws 404 when the user does not exist', async () => {
+      query.where.mockResolvedValueOnce([]);
+
+      await expect(service.getOption('nope')).rejects.toBeInstanceOf(NotFoundException);
+    });
+  });
+
+  describe('update', () => {
+    const body = { firstname: 'Ada', lastname: 'Lovelace', role: 'salesrep' as const };
+    const headers = new Headers();
+
+    it('updates the user as the admin and returns them', async () => {
+      query.where.mockResolvedValueOnce([{ role: 'user' }]);
+      findFirst.mockResolvedValue({ id: 'u1', accounts: [], sessions: [], groups: [] });
+
+      await expect(service.update('u1', body, 'admin', headers)).resolves.toMatchObject({ id: 'u1' });
+      expect(auth.updateUser).toHaveBeenCalledWith('u1', body, headers);
+    });
+
+    it('throws 404 when the user does not exist', async () => {
+      query.where.mockResolvedValueOnce([]);
+
+      await expect(service.update('nope', body, 'admin', headers)).rejects.toBeInstanceOf(NotFoundException);
+      expect(auth.updateUser).not.toHaveBeenCalled();
+    });
+
+    it('lets only a super-admin grant super-admin or change a super-admin', async () => {
+      query.where.mockResolvedValueOnce([{ role: 'user' }]);
+      await expect(
+        service.update('u1', { ...body, role: 'super-admin' }, 'admin', headers),
+      ).rejects.toBeInstanceOf(ForbiddenException);
+
+      query.where.mockResolvedValueOnce([{ role: 'super-admin' }]);
+      await expect(service.update('u1', body, 'admin', headers)).rejects.toBeInstanceOf(ForbiddenException);
+      expect(auth.updateUser).not.toHaveBeenCalled();
+
+      query.where.mockResolvedValueOnce([{ role: 'super-admin' }]);
+      findFirst.mockResolvedValue({ id: 'u1', accounts: [], sessions: [], groups: [] });
+      await expect(service.update('u1', body, 'super-admin', headers)).resolves.toMatchObject({ id: 'u1' });
+    });
+  });
+
+  describe('delete', () => {
+    const headers = new Headers();
+    const admin = { id: 'a1', role: 'admin' };
+
+    it('deletes the user as the admin', async () => {
+      query.where.mockResolvedValueOnce([{ role: 'salesrep' }]);
+
+      await service.delete('u1', admin, headers);
+      expect(auth.removeUser).toHaveBeenCalledWith('u1', headers);
+    });
+
+    it('throws 404 when the user does not exist', async () => {
+      query.where.mockResolvedValueOnce([]);
+
+      await expect(service.delete('nope', admin, headers)).rejects.toBeInstanceOf(NotFoundException);
+    });
+
+    it('refuses to delete yourself', async () => {
+      query.where.mockResolvedValueOnce([{ role: 'admin' }]);
+
+      await expect(service.delete('a1', admin, headers)).rejects.toBeInstanceOf(BadRequestException);
+      expect(auth.removeUser).not.toHaveBeenCalled();
+    });
+
+    it('lets only a super-admin delete a super-admin', async () => {
+      query.where.mockResolvedValueOnce([{ role: 'super-admin' }]);
+      await expect(service.delete('u1', admin, headers)).rejects.toBeInstanceOf(ForbiddenException);
+      expect(auth.removeUser).not.toHaveBeenCalled();
+
+      query.where.mockResolvedValueOnce([{ role: 'super-admin' }]);
+      await service.delete('u1', { id: 's1', role: 'super-admin' }, headers);
+      expect(auth.removeUser).toHaveBeenCalledWith('u1', headers);
+    });
+  });
+
+  describe('ban and unban', () => {
+    const headers = new Headers();
+    const admin = { id: 'a1', role: 'admin' };
+    const detail = { id: 'u1', accounts: [], sessions: [], groups: [] };
+
+    it('bans with the reason and unbans, as the admin', async () => {
+      query.where.mockResolvedValue([{ role: 'salesrep' }]);
+      findFirst.mockResolvedValue(detail);
+
+      await expect(service.ban('u1', { reason: 'Left' }, admin, headers)).resolves.toMatchObject({ id: 'u1' });
+      expect(auth.banUser).toHaveBeenCalledWith('u1', 'Left', headers);
+      await expect(service.unban('u1', admin, headers)).resolves.toMatchObject({ id: 'u1' });
+      expect(auth.unbanUser).toHaveBeenCalledWith('u1', headers);
+    });
+
+    it('refuses yourself and, for an admin, a super-admin', async () => {
+      query.where.mockResolvedValueOnce([{ role: 'admin' }]);
+      await expect(service.ban('a1', { reason: null }, admin, headers)).rejects.toBeInstanceOf(BadRequestException);
+
+      query.where.mockResolvedValueOnce([{ role: 'super-admin' }]);
+      await expect(service.ban('u1', { reason: null }, admin, headers)).rejects.toBeInstanceOf(ForbiddenException);
+      expect(auth.banUser).not.toHaveBeenCalled();
+    });
+
+    it("turns Better Auth's 403 into Nest's", async () => {
+      query.where.mockResolvedValueOnce([{ role: 'user' }]);
+      auth.banUser.mockRejectedValueOnce(new APIError('FORBIDDEN', { message: 'No' }));
+
+      await expect(service.ban('u1', { reason: null }, admin, headers)).rejects.toBeInstanceOf(ForbiddenException);
     });
   });
 });

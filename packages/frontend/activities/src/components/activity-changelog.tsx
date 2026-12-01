@@ -6,7 +6,7 @@ import {
   type ChangeFieldConfig,
 } from "@dafne/frontend-changelog/components/changelog-drawer";
 import { useOptionLabel } from "@dafne/frontend-ui/hooks/use-option-labels";
-import { ACTIVITY_STATUS_OPTIONS } from "../activity-status.ts";
+import { STATUS_OPTIONS } from "../schema.ts";
 import { ACTIVITY_TYPE_OPTIONS } from "../activity-type-options.ts";
 import type { ActivityDetail } from "../types.ts";
 import { getActivityChanges } from "../actions.ts";
@@ -39,7 +39,7 @@ export function ActivityChangelogSheet({
     // Logged by the state machine, on each close and reopen.
     status: {
       label: t("activities.fields.status"),
-      value: (value) => optionLabel(ACTIVITY_STATUS_OPTIONS, value as string | null),
+      value: (value) => optionLabel(STATUS_OPTIONS, value as string | null),
     },
   };
 

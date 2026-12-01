@@ -1,15 +1,16 @@
 import { Node, type ObjectLiteralExpression, type SourceFile, SyntaxKind } from 'ts-morph';
 import { pageRefs, type PageRefs } from '../core/frontend-target.ts';
 import type { ResourceNames } from '../core/names.ts';
-import { appendToList, editSource, ensureHookLine, ensureNamedImport, insertImportLine, insertListElement, removeListElement, removeUnusedImports } from '../wiring/ast.ts';
+import { appendToList, editSource, ensureHookLine, hasName, ensureNamedImport, insertImportLine, insertListElement, removeListElement, removeUnusedImports } from '../wiring/ast.ts';
 import { fallbackSort } from './dropped.ts';
 import { CONTRACTS_PACKAGE } from '../wiring/backend.ts';
 import type { FormReport as Report } from './form.ts';
-import { enumOptionsName, ignoredKeys, optionLabel, type ResponseField, type ResponseInfo } from './response.ts';
+import { enumOptionsModule, enumOptionsName, ignoredKeys, importedByTable, optionLabel, type ResponseField, type ResponseInfo } from './response.ts';
 
 /*
  * `sync frontend table`: adds what the contract has and the table lacks, in
- * lib/<plural>-table.ts (sort fields, filters, enum labels) and in
+ * lib/<plural>-table.ts (sort fields, filters, enum labels; the `status`
+ * labels are STATUS_OPTIONS in schema.ts, which `syncList` keeps) and in
  * app/[locale]/(app)/<plural>/<plural>-table.tsx (columns), or in a lib's
  * <plural>-table.ts (define<Plural>Table) and components/<plural>-table.tsx. Nothing that's there
  * changes, unless `prune`: then what the contract dropped goes too (and a
@@ -42,8 +43,9 @@ const idColumn = (names: ResourceNames, key: (k: string) => string, link: string
 
 /** The `{ value, label }` list of an enum, shared by filters, columns and the detail page; labels are message keys. */
 export function ensureEnumOptions(file: SourceFile, names: ResourceNames, field: ResponseField, report: Report, refs = pageRefs(names)) {
-  const name = enumOptionsName(names, field);
-  if (file.getVariableDeclaration(name)) {
+  const name = enumOptionsName(names, field, refs);
+  // Declared here, or imported from a module of its own (activity-type-options.ts).
+  if (hasName(file, name)) {
     return;
   }
   const options = field.values!.map((v) => `{ value: "${v}", label: "${names.p.camel}.${field.key}.${v}" }`).join(',\n  ');
@@ -58,18 +60,24 @@ export function ensureEnumOptions(file: SourceFile, names: ResourceNames, field:
   report.added.push(name);
 }
 
-/** What the enum labels go before: the app's `<plural>Table`, or a lib's default sort or define<Plural>Table. */
-function tableAnchor(file: SourceFile, { p }: ResourceNames): Node | undefined {
+/**
+ * What the enum labels go before: the app's `<plural>Table`, or a lib's
+ * default sort or define<Plural>Table; in schema.ts, <singular>FormOpts.
+ */
+function tableAnchor(file: SourceFile, { s, p }: ResourceNames): Node | undefined {
   return (
     file.getVariableStatement(`${p.camel}Table`) ??
     file.getVariableStatement(`${p.constant}_DEFAULT_SORT`) ??
-    file.getFunction(`define${p.pascal}Table`)
+    file.getFunction(`define${p.pascal}Table`) ??
+    file.getFunction(`${s.camel}FormOpts`) ??
+    file.getVariableStatement(`${s.camel}FormOpts`)
   );
 }
 
 /**
- * The enum labels other pages use (the detail page), in lib/<plural>-table.ts,
- * for a resource without a table page: `sync frontend table` would add them otherwise.
+ * The enum labels other pages use (the detail page), in lib/<plural>-table.ts
+ * (or the status's in schema.ts), for a resource without a table page:
+ * `sync frontend table` would add them otherwise.
  */
 export function syncEnumOptions(path: string, source: string, names: ResourceNames, fields: ResponseField[], refs = pageRefs(names)): { content: string; report: Report } {
   const report = newReport();
@@ -114,8 +122,9 @@ export function syncTableConfig(
     source = editSource(path, source, edit);
   };
 
-  // Enum labels used by the filters, the columns and the detail page.
-  for (const field of info.fields.filter((f) => f.kind === 'enum' && !ignored.has(f.key))) {
+  // Enum labels used by the filters, the columns and the detail page. The
+  // status's are STATUS_OPTIONS in schema.ts (syncList writes them there).
+  for (const field of info.fields.filter((f) => f.kind === 'enum' && !ignored.has(f.key) && !importedByTable(f, refs))) {
     step((file) => ensureEnumOptions(file, names, field, report, refs));
   }
 
@@ -194,7 +203,10 @@ export function syncTableConfig(
       const label = `"${names.p.camel}.fields.${key}"${keyType ? ` satisfies ${keyType.name}` : ''}`;
       const parts = [`field: "${key}" satisfies ${s.pascal}FilterField`, `label: ${label}`];
       if (field?.kind === 'enum') {
-        parts.push(`options: ${enumOptionsName(names, field)}`);
+        parts.push(`options: ${enumOptionsName(names, field, refs)}`);
+        if (importedByTable(field, refs)) {
+          ensureNamedImport(file, refs.schemaFromTable!, enumOptionsName(names, field, refs));
+        }
       }
       if (field?.kind === 'boolean') {
         parts.push(`options: [{ value: "true", label: "common.yes" }, { value: "false", label: "common.no" }]`);
@@ -264,8 +276,8 @@ function columnCode(
       );
       break;
     case 'enum': {
-      const name = enumOptionsName(names, field);
-      imports.push([refs.table, name]);
+      const name = enumOptionsName(names, field, refs);
+      imports.push([enumOptionsModule(field, refs), name]);
       options.push(`cell: (info) => optionLabel(${name}, info.getValue())`);
       break;
     }
@@ -374,7 +386,7 @@ export function syncColumns(
     }
     // Imports only the removed cells used (Link, LocalDate, enum labels…).
     if (report.removed!.length) {
-      removeUnusedImports(file, (m) => ['next/link', 'lucide-react', refs.table].includes(m) || m.startsWith('@dafne/frontend-ui/') || m.startsWith('@/lib/'));
+      removeUnusedImports(file, (m) => ['next/link', 'lucide-react', refs.table, refs.schema].includes(m) || m.startsWith('@dafne/frontend-ui/') || m.startsWith('@/lib/'));
     }
 
     // The id, listed unless its @api tags say otherwise (detail, internal…): the first column.

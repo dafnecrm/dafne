@@ -6,20 +6,26 @@ import { revalidateLogic } from "@tanstack/react-form-nextjs";
 import Link from "next/link";
 import { Button } from "@dafne/frontend-ui/components/button";
 import { FieldGroup } from "@dafne/frontend-ui/components/field";
-import { setServerError, useAppForm } from "@dafne/frontend-forms/client";
+import { setServerError } from "@dafne/frontend-forms/client";
 import { useResetOnLeave } from "@dafne/frontend-forms/client";
 import { saveActivity } from "../actions";
-import { activityFormOpts, activitySchema } from "../schema";
+import {
+  activityFormOpts,
+  activitySchema,
+  STATUS_OPTIONS,
+  TYPE_OPTIONS,
+} from "../schema.ts";
 import { ActivityDetail } from "../types";
-import { ACTIVITY_TYPE_OPTIONS } from "../activity-type-options";
 import { DetailSection } from "@dafne/frontend-ui/components/detail";
 import { InputGroupAddon } from "@dafne/frontend-ui/components/input-group";
 import { CalendarClockIcon, TagIcon, TextIcon } from "lucide-react";
+import { useAppForm } from "../form-hook.ts";
 
 /** Creates a activity, or edits `activity`. Saving opens its page. */
 export function ActivityForm({ activity }: { activity?: ActivityDetail }) {
   const t = useTranslations();
-  const typeOptions = useOptionLabels(ACTIVITY_TYPE_OPTIONS);
+  const statusOptions = useOptionLabels(STATUS_OPTIONS);
+  const typeOptions = useOptionLabels(TYPE_OPTIONS);
   const form = useAppForm({
     ...activityFormOpts(activity),
     // Validate on submit, then on every change.
@@ -51,7 +57,10 @@ export function ActivityForm({ activity }: { activity?: ActivityDetail }) {
         <FieldGroup>
           <form.FormErrors />
 
-          <DetailSection title={t("activities.sections.details")} groupVariant="grid">
+          <DetailSection
+            title={t("activities.sections.details")}
+            groupVariant="grid"
+          >
             <form.AppField name="name">
               {(field) => (
                 <field.TextField
@@ -78,6 +87,14 @@ export function ActivityForm({ activity }: { activity?: ActivityDetail }) {
                 </field.SelectField>
               )}
             </form.AppField>
+            <form.AppField name="assignedToId">
+              {(field) => (
+                <field.UserSelectField
+                  label={t("activities.fields.assignedToId")}
+                  roles={["backoffice", "salesrep"]}
+                />
+              )}
+            </form.AppField>
             <form.AppField name="dueDate">
               {(field) => (
                 <field.DateTimePickerField
@@ -92,6 +109,18 @@ export function ActivityForm({ activity }: { activity?: ActivityDetail }) {
                   label={t("activities.fields.notes")}
                   className="col-span-full"
                 />
+              )}
+            </form.AppField>
+            <form.AppField name="status">
+              {(field) => (
+                <field.SelectField
+                  label={t("activities.fields.status")}
+                  options={statusOptions}
+                >
+                  <InputGroupAddon>
+                    <TagIcon />
+                  </InputGroupAddon>
+                </field.SelectField>
               )}
             </form.AppField>
           </DetailSection>

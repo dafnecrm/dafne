@@ -38,6 +38,19 @@ export function quoteOf(file: SourceFile): string {
 }
 
 /** Inserts a full import line after the last import. */
+/**
+ * Whether `name` is already there to use or export: declared, imported
+ * (`import { A as name }` counts by its local name) or re-exported
+ * (`export { A as name } from …`).
+ */
+export function hasName(file: SourceFile, name: string): boolean {
+  return (
+    !!file.getVariableDeclaration(name) ||
+    file.getImportDeclarations().some((d) => d.getNamedImports().some((n) => (n.getAliasNode()?.getText() ?? n.getName()) === name)) ||
+    file.getExportDeclarations().some((d) => d.getNamedExports().some((e) => (e.getAliasNode()?.getText() ?? e.getName()) === name))
+  );
+}
+
 export function insertImportLine(file: SourceFile, clause: string, module: string) {
   const q = quoteOf(file);
   const line = `import ${clause} from ${q}${module}${q};`;

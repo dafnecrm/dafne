@@ -42,7 +42,10 @@ export function defineUsersTable({ path }: UsersTableOptions): UsersTableConfig 
         field: "role" satisfies UserFilterField,
         label: "users.fields.role" satisfies UsersMessageKey,
         options: [
+          { value: "super-admin", label: "users.role.super-admin" satisfies UsersMessageKey },
           { value: "admin", label: "users.role.admin" satisfies UsersMessageKey },
+          { value: "backoffice", label: "users.role.backoffice" satisfies UsersMessageKey },
+          { value: "salesrep", label: "users.role.salesrep" satisfies UsersMessageKey },
           { value: "user", label: "users.role.user" satisfies UsersMessageKey },
         ],
       },

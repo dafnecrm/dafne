@@ -10,6 +10,7 @@ import {
 import { formSchema } from "@dafne/frontend-forms";
 import type { SalesOrderDetail } from "./types.ts";
 import { type SalesOrdersMessageKey } from "./messages/index.ts";
+import { BanIcon, CircleCheckIcon, CircleIcon, CircleOffIcon, LoaderCircleIcon, type LucideIcon } from "lucide-react";
 
 /**
  * Form values: every field is text, "" when blank (an item's `uomId`: its
@@ -40,6 +41,7 @@ export type SalesOrderFormValues = Record<
 export const salesOrderSchema =
   formSchema<SalesOrderFormValues>()(salesOrderBodySchema);
 
+/** Labels (message keys) of the status values: the form's, the list's (filter, column) and the badge's. */
 export const STATUS_OPTIONS = [
   { value: "draft", label: "salesOrders.status.draft" },
   { value: "open", label: "salesOrders.status.open" },
@@ -47,6 +49,22 @@ export const STATUS_OPTIONS = [
   { value: "cancelled", label: "salesOrders.status.cancelled" },
   { value: "rejected", label: "salesOrders.status.rejected" },
 ] satisfies { value: SalesOrderStatus; label: SalesOrdersMessageKey }[];
+
+/**
+ * Icon of each status, shown next to its label (the badge). Not in the
+ * plain-data options: components can't be passed from a server page to a
+ * client component, so each reads the icons itself.
+ */
+export const STATUS_ICONS: Record<SalesOrderStatus, LucideIcon> = {
+  draft: CircleIcon,
+  open: LoaderCircleIcon,
+  completed: CircleCheckIcon,
+  cancelled: CircleOffIcon,
+  rejected: BanIcon,
+};
+
+/** Statuses a sales order can be edited from. */
+export const EDITABLE_STATUSES: ReadonlySet<SalesOrderStatus> = new Set<SalesOrderStatus>(["draft", "open"]);
 
 /** Form values for a new sales order, or for editing `salesOrder`. */
 export function salesOrderFormOpts(salesOrder?: SalesOrderDetail, defaults?: { customerId?: string | null }) {

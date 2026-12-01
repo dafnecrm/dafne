@@ -5,7 +5,7 @@ import { APIError } from 'better-auth/api';
 import { AuthService } from './auth.service.js';
 
 describe('AuthService', () => {
-  const api = { createUser: vi.fn(), sendVerificationEmail: vi.fn() };
+  const api = { createUser: vi.fn(), sendVerificationEmail: vi.fn(), adminUpdateUser: vi.fn(), removeUser: vi.fn(), banUser: vi.fn(), unbanUser: vi.fn() };
   const internalAdapter = { updateUserByEmail: vi.fn(), findUserByEmail: vi.fn(), updateUser: vi.fn() };
   const instance = { $context: Promise.resolve({ internalAdapter }) };
   let env: Record<string, string>;
@@ -24,6 +24,43 @@ describe('AuthService', () => {
   beforeEach(() => {
     vi.resetAllMocks();
     env = { ADMIN_EMAIL: 'admin@example.com', ADMIN_PASSWORD: 'Str0ng!pass' };
+  });
+
+  it("updates a user's names and role as the request's admin", async () => {
+    const service = await createService();
+    const headers = new Headers({ cookie: 'session=1' });
+
+    await service.updateUser('u1', { firstname: 'Ada', lastname: 'Lovelace', role: 'salesrep' }, headers);
+
+    expect(api.adminUpdateUser).toHaveBeenCalledWith({
+      body: {
+        userId: 'u1',
+        data: { firstname: 'Ada', lastname: 'Lovelace', name: 'Ada Lovelace', role: 'salesrep' },
+      },
+      headers,
+    });
+  });
+
+  it("removes a user as the request's admin", async () => {
+    const service = await createService();
+    const headers = new Headers({ cookie: 'session=1' });
+
+    await service.removeUser('u1', headers);
+
+    expect(api.removeUser).toHaveBeenCalledWith({ body: { userId: 'u1' }, headers });
+  });
+
+  it("bans and unbans a user as the request's admin", async () => {
+    const service = await createService();
+    const headers = new Headers({ cookie: 'session=1' });
+
+    await service.banUser('u1', 'Left the company', headers);
+    await service.banUser('u2', null, headers);
+    await service.unbanUser('u1', headers);
+
+    expect(api.banUser).toHaveBeenNthCalledWith(1, { body: { userId: 'u1', banReason: 'Left the company' }, headers });
+    expect(api.banUser).toHaveBeenNthCalledWith(2, { body: { userId: 'u2' }, headers });
+    expect(api.unbanUser).toHaveBeenCalledWith({ body: { userId: 'u1' }, headers });
   });
 
   it('creates the admin user on init', async () => {

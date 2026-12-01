@@ -17,6 +17,7 @@ describe('activityBodySchema', () => {
       type: 'email',
       dueDate: null,
       notes: null,
+      assignedToId: null,
     });
   });
 

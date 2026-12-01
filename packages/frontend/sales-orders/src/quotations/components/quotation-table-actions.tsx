@@ -23,7 +23,7 @@ import {
   DeleteQuotationDialog,
   type QuotationRef,
 } from "./quotation-dialogs.tsx";
-import { QUOTATION_EDITABLE_STATUSES } from "../quotations-status.ts";
+import { EDITABLE_STATUSES } from "../schema.ts";
 
 /**
  * Actions of a row of the quotations table, in a menu: view (`<path>/<id>`),
@@ -63,7 +63,7 @@ export function QuotationTableActions({
               <EyeIcon />
               {t("common.viewDetails")}
             </DropdownMenuItem>
-            {QUOTATION_EDITABLE_STATUSES.has(quotation.status) &&
+            {EDITABLE_STATUSES.has(quotation.status) &&
               <DropdownMenuItem render={<Link href={`${href}/edit`} />}>
                 <PencilIcon />
                 {t("common.edit")}

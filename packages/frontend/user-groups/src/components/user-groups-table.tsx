@@ -17,7 +17,6 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from "@dafne/frontend-ui/components/empty";
-import { useOptionLabel } from "@dafne/frontend-ui/hooks/use-option-labels";
 import type { TableParams } from "@dafne/frontend-data-table";
 import type { UserGroupsTableConfig } from "../user-groups-table.ts";
 import type { ListedUserGroup } from "../types.ts";
@@ -38,7 +37,6 @@ const col = createDataTableColumnHelper<ListedUserGroup>();
 function useUserGroupColumns(path: string) {
   const t = useTranslations();
   // Labels of enum values, for their columns.
-  const optionLabel = useOptionLabel();
   return useMemo(
     () =>
       col.columns([
@@ -91,7 +89,7 @@ function useUserGroupColumns(path: string) {
           ),
         }),
       ]),
-    [t, optionLabel, path],
+    [t, path],
   );
 }
 

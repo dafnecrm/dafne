@@ -14,7 +14,7 @@ import { getProductOption } from "@dafne/frontend-products/actions";
 import { useOptionLabel } from "@dafne/frontend-ui/hooks/use-option-labels";
 import { getSalesOrderChanges } from "../actions.ts";
 import { getSalesOrderTypeOption } from "../sales-order-types/actions.ts";
-import { SALES_ORDER_STATUS_OPTIONS } from "../sales-orders-status.ts";
+import { STATUS_OPTIONS } from "../schema.ts";
 
 /**
  * A sales order's change log, in a sheet (opened from its actions menu):
@@ -46,7 +46,7 @@ export function SalesOrderChangelogSheet({
   const fields: Record<string, ChangeFieldConfig> = {
     status: {
       label: t("status"),
-      value: (value) => optionLabel(SALES_ORDER_STATUS_OPTIONS, value as string | null),
+      value: (value) => optionLabel(STATUS_OPTIONS, value as string | null),
     },
     typeId: {
       label: t("type"),

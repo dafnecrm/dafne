@@ -24,7 +24,7 @@ import {
   DeleteSalesOrderDialog,
   type SalesOrderRef,
 } from "./sales-order-dialogs.tsx";
-import { SALES_ORDER_EDITABLE_STATUSES } from "../sales-orders-status.ts";
+import { EDITABLE_STATUSES } from "../schema.ts";
 
 /**
  * Actions of a row of the sales orders table, in a menu: view (`<path>/<id>`),
@@ -64,7 +64,7 @@ export function SalesOrderTableActions({
               <EyeIcon />
               {t("common.viewDetails")}
             </DropdownMenuItem>
-            {SALES_ORDER_EDITABLE_STATUSES.has(salesOrder.status) && <Can I="update" a="SalesOrder">
+            {EDITABLE_STATUSES.has(salesOrder.status) && <Can I="update" a="SalesOrder">
               <DropdownMenuItem render={<Link href={`${href}/edit`} />}>
                 <PencilIcon />
                 {t("common.edit")}

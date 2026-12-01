@@ -2,7 +2,7 @@ import { Node, type SourceFile, SyntaxKind } from 'ts-morph';
 import { pageRefs, type PageRefs } from '../core/frontend-target.ts';
 import { casings, words, type ResourceNames } from '../core/names.ts';
 import type { FormField } from './body.ts';
-import { appendToList, editSource, ensureHookLine, ensureNamedImport, removeJsxElement, removeListElement } from '../wiring/ast.ts';
+import { appendToList, editSource, ensureHookLine, hasName, ensureNamedImport, removeJsxElement, removeListElement } from '../wiring/ast.ts';
 import { CONTRACTS_PACKAGE } from '../wiring/backend.ts';
 
 /*
@@ -177,11 +177,8 @@ export function syncFormSchema(
   for (const f of usable.filter((f) => f.kind === 'enum')) {
     step((file) => {
       const name = optionsName(f);
-      // Declared here, or re-exported (`export { CUSTOMER_TYPE_OPTIONS as TYPE_OPTIONS } from …`).
-      const exported = file
-        .getExportDeclarations()
-        .some((d) => d.getNamedExports().some((e) => (e.getAliasNode()?.getText() ?? e.getName()) === name));
-      if (file.getVariableDeclaration(name) || exported) {
+      // Declared here, imported, or re-exported (`export { CUSTOMER_TYPE_OPTIONS as TYPE_OPTIONS } from …`).
+      if (hasName(file, name)) {
         return;
       }
       // Labels are message keys, translated by the form (useOptionLabels).

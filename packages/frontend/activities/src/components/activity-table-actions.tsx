@@ -24,7 +24,7 @@ import {
   DeleteActivityDialog,
   type ActivityRef,
 } from "./activity-dialogs";
-import { ACTIVITY_EDITABLE_STATUSES } from "../activity-status";
+import { EDITABLE_STATUSES } from "../schema.ts";
 
 /** Actions of a row of the activities table, in a menu. */
 export function ActivityTableActions({
@@ -61,7 +61,7 @@ export function ActivityTableActions({
               <EyeIcon />
               {t("viewDetails")}
             </DropdownMenuItem>
-            {ACTIVITY_EDITABLE_STATUSES.has(activity.status) && (
+            {EDITABLE_STATUSES.has(activity.status) && (
               <Can I="update" a="Activity">
                 <DropdownMenuItem render={<Link href={`${href}/edit`} />}>
                   <PencilIcon />

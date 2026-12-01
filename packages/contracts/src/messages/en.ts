@@ -252,6 +252,9 @@ export const en = {
     lastname: { required: 'Enter the last name' },
     notFound: 'User not found',
     role: { superAdminRequired: 'Only a super-admin can grant the super-admin role' },
+    superAdminTarget: 'Only a super-admin can change a super-admin',
+    deleteSelf: 'You cannot delete yourself',
+    banSelf: 'You cannot ban yourself',
   },
   invoices: {
     notFound: 'Invoice not found',

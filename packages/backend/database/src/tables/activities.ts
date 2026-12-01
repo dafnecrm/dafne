@@ -33,6 +33,10 @@ export const activity = salesSchema.table(
     ),
     /** @api detail @form editor */
     notes: text('notes'),
+    assignedToId: varchar('assigned_to_id', { length: 36 }).references(
+      () => user.id,
+      { onDelete: 'set null' },
+    ),
     createdAt: timestamp('created_at', { precision: 3, withTimezone: true })
       .defaultNow()
       .notNull(),
@@ -76,6 +80,11 @@ export const activityRelations = defineRelationsPart(
         from: r.activity.completedById,
         to: r.user.id,
         alias: 'activityCompletedBy',
+      }),
+      assignedTo: r.one.user({
+        from: r.activity.assignedToId,
+        to: r.user.id,
+        alias: 'activityAssignedTo',
       }),
     },
     user: {

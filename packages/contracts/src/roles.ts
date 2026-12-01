@@ -2,9 +2,11 @@
  * Global roles (Better Auth's admin plugin, `user.role`). Admins and
  * super-admins see every app and manage users; only super-admins manage
  * what's above that (e.g. the AI assistant's providers, models and agents)
- * and may grant or touch the super-admin role.
+ * and may grant or touch the super-admin role. Back-office staff and sales
+ * reps are plain users whose role says what they do (user pickers offer
+ * them by role); what they may do comes from their user groups.
  */
-export const USER_ROLES = ['user', 'admin', 'super-admin'] as const;
+export const USER_ROLES = ['user', 'backoffice', 'salesrep', 'admin', 'super-admin'] as const;
 export type UserRole = (typeof USER_ROLES)[number];
 
 /** Roles with every admin permission. */

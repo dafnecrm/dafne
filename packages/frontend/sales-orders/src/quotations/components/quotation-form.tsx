@@ -12,17 +12,17 @@ import { FieldGroup } from "@dafne/frontend-ui/components/field";
 import { InputGroupAddon } from "@dafne/frontend-ui/components/input-group";
 import { useOptionLabels } from "@dafne/frontend-ui/hooks/use-option-labels";
 import { setServerError, useResetOnLeave } from "@dafne/frontend-forms/client";
-import { useAppForm } from "../../components/form-hook.ts";
+import { useAppForm } from "../../form-hook.ts";
 import {
   DocumentItemsSection,
   hasOutdatedPrices,
 } from "../../components/document-items-section.tsx";
 import { saveQuotation } from "../actions.ts";
-import { QUOTATION_EDITABLE_STATUSES } from "../quotations-status.ts";
 import {
   quotationFormOpts,
   quotationSchema,
   STATUS_OPTIONS,
+  EDITABLE_STATUSES,
 } from "../schema.ts";
 import type { QuotationDetail } from "../types.ts";
 import type { QuotationStatus } from "@dafne/contracts";
@@ -32,7 +32,7 @@ import { useMemo } from "react";
  * Creates a quotation, or edits `quotation`. Saving opens the quotation's page
  * (`<path>/<id>`, `path` being the app's quotations list). Its items are
  * edited as a sales order's. A quotation whose status isn't in
- * QUOTATION_EDITABLE_STATUSES is only shown: every field is disabled and
+ * EDITABLE_STATUSES is only shown: every field is disabled and
  * there's nothing to save. The status select offers the current status
  * and those it can move to: the quotation's `nextStatuses`, or, for a new
  * quotation (born in draft), `nextStatuses`.
@@ -82,7 +82,7 @@ export function QuotationForm({
   // The page stays mounted (hidden) after leaving it: start fresh next time.
   useResetOnLeave(form);
   const readOnly =
-    !!quotation && !QUOTATION_EDITABLE_STATUSES.has(quotation.status);
+    !!quotation && !EDITABLE_STATUSES.has(quotation.status);
   const cancelHref = quotation
     ? `${path}/${encodeURIComponent(quotation.id)}`
     : path;
