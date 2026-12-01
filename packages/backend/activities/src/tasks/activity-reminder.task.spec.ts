@@ -74,7 +74,7 @@ describe('ActivityReminderTask', () => {
         activity: 'Call',
         type: 'call',
         dueDate: '2026-12-03T10:00:00.000Z',
-        loginUrl: 'https://sales.example/auth/sign-in?redirect=/activities/42',
+        loginUrl: 'https://sales.example/sign-in?redirect=/activities/42',
       },
     });
   });
