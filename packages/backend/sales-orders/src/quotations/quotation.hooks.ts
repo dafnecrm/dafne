@@ -91,7 +91,7 @@ export class SendQuotationPdfToCustomer implements TransitionHook<QuotationStatu
     const quotation = await tx.query.quotation.findFirst({
       where: { id, deletedAt: { isNull: true } },
       columns: { id: true },
-      with: { customer: { columns: { email: true, name: true } } },
+      with: { customer: { columns: { email: true, name: true, language: true } } },
     });
     if (!quotation) {
       throw new NotFoundException(msg('quotations.notFound'));
@@ -99,7 +99,7 @@ export class SendQuotationPdfToCustomer implements TransitionHook<QuotationStatu
 
     const { pdf, fileName } = await this.documents.render(QUOTATION_DOCUMENT, String(id), {
       actor: user,
-      locale: 'en',
+      locale: quotation.customer.language || 'en',
     });
     try {
       await this.emails.enqueue(
