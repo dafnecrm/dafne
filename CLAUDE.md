@@ -103,7 +103,7 @@ keep it in line when these rules change. Each project has its own
   `changelog` (the change log, written only by `@dafne/backend-changelog`,
   depending only on `auth`), `tasks` (the scheduled tasks' settings and runs, written
   only by `@dafne/backend-tasks`; `docs/tasks.md`), `notifications` (the
-  emails enqueued and their outcome, written only by
+  emails enqueued and their outcome, and the email templates, written only by
   `@dafne/backend-notifications`) and, once a second app needs a table, `core`.
   Names are fixed. A table is
   born in the schema of the app that creates it and moves to `core` when

@@ -1,12 +1,12 @@
 import type { TransitionContext, TransitionHook, TransitionHookResult } from '@dafne/backend-fsm';
-import { msg, type QuotationBody, type QuotationDetail, type QuotationStatus } from '@dafne/contracts';
+import { DEFAULT_LANGUAGE, msg, type QuotationBody, type QuotationDetail, type QuotationStatus } from '@dafne/contracts';
 import { ConflictException, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { randomUUID } from 'node:crypto';
 import { draftOnlyHook } from '../items/document-hooks.js';
 import { SalesOrdersService } from '../sales-orders.service.js';
 import { QUOTATION_CHANGELOG } from './quotation.changelog.js';
-import { EmailsClient } from '@dafne/backend-notifications';
+import { EmailsClient, EmailTemplateResolver } from '@dafne/backend-notifications';
 import { DocumentsService } from '@dafne/backend-documents';
 import { QUOTATION_DOCUMENT } from './quotation.document.js';
 
@@ -63,7 +63,11 @@ export class CreateSalesOrderFromQuotation implements TransitionHook<QuotationSt
   }
 }
 
-/** The Resend template of a sent quotation, unless EMAIL_TEMPLATE_QUOTATION_SENT says. */
+/**
+ * The Resend template of a sent quotation when no email template is set
+ * for `quotation.sent` (in the customer's language or the default one), nor
+ * EMAIL_TEMPLATE_QUOTATION_SENT.
+ */
 export const DEFAULT_QUOTATION_SENT_TEMPLATE = 'quotation';
 
 /**
@@ -79,6 +83,7 @@ export class SendQuotationPdfToCustomer implements TransitionHook<QuotationStatu
 
   constructor(
     private readonly emails: EmailsClient,
+    private readonly templates: EmailTemplateResolver,
     private readonly documents: DocumentsService,
     private readonly config: ConfigService,
   ) {}
@@ -91,23 +96,29 @@ export class SendQuotationPdfToCustomer implements TransitionHook<QuotationStatu
     const quotation = await tx.query.quotation.findFirst({
       where: { id, deletedAt: { isNull: true } },
       columns: { id: true },
-      with: { customer: { columns: { email: true, name: true } } },
+      with: { customer: { columns: { email: true, name: true, language: true } } },
     });
     if (!quotation) {
       throw new NotFoundException(msg('quotations.notFound'));
     }
 
+    // The customer's language for both the PDF and the email.
+    const language = quotation.customer.language || DEFAULT_LANGUAGE;
     const { pdf, fileName } = await this.documents.render(QUOTATION_DOCUMENT, String(id), {
       actor: user,
-      locale: 'en',
+      locale: language,
     });
+    const templateId =
+      (await this.templates.templateIdFor('quotation.sent', language)) ||
+      this.config.get<string>('EMAIL_TEMPLATE_QUOTATION_SENT') ||
+      DEFAULT_QUOTATION_SENT_TEMPLATE;
     try {
       await this.emails.enqueue(
         {
           // Each sending is its own email (sent → draft → sent sends twice).
           key: `quotations.sent/${id}/${randomUUID()}`,
           to: quotation.customer.email,
-          templateId: this.config.get<string>('EMAIL_TEMPLATE_QUOTATION_SENT') || DEFAULT_QUOTATION_SENT_TEMPLATE,
+          templateId,
           variables: { quotationId: String(id), customerName: quotation.customer.name },
           attachments: [{ filename: fileName, content: Buffer.from(pdf).toString('base64') }],
         },

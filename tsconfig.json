@@ -169,6 +169,9 @@
     },
     {
       "path": "./packages/backend/database-notifications"
+    },
+    {
+      "path": "./packages/frontend/notifications"
     }
   ]
 }

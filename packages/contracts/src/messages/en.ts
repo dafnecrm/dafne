@@ -269,6 +269,7 @@ export const en = {
     description: { required: 'Enter the description' },
     days: { required: 'Enter the days' },
   },
+  emailTemplates: { notFound: 'Email template not found', duplicate: 'This event already has a template in this language', event: { required: 'Choose the event' }, language: { required: 'Choose the language' }, resendTemplateId: { required: 'Enter the Resend template id' } },
 };
 
 /** The shape every language must have: same keys, any text. */

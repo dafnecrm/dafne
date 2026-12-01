@@ -274,7 +274,8 @@
     "userGroups": "User groups",
     "users": "Users",
     "invoices": "Invoices",
-    "paymentTerms": "Payment terms"
+    "paymentTerms": "Payment terms",
+    "emailTemplates": "Email templates"
   },
   "sidebar": {
     "description": "Displays the mobile sidebar.",

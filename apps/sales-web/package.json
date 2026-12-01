@@ -31,6 +31,7 @@
     "@dafne/frontend-geo": "workspace:*",
     "@dafne/frontend-invoices": "workspace:*",
     "@dafne/frontend-logger": "workspace:*",
+    "@dafne/frontend-notifications": "workspace:*",
     "@dafne/frontend-payment-terms": "workspace:*",
     "@dafne/frontend-permissions": "workspace:*",
     "@dafne/frontend-products": "workspace:*",

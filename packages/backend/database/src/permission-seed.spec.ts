@@ -6,9 +6,16 @@ import { PERMISSION_KEYS } from '@dafne/contracts';
 // a migration that gives it too. The groups are in auth since
 // 20261120105132_user-groups: `SELECT "id", p FROM "auth"."user_group" … WHERE "all_users"`.
 // Except the permissions meant for admins only, which no group gets by
-// itself: the document templates (only admins upload them, unless a group
-// is given them on purpose).
-const NOT_SEEDED = new Set(['DocumentTemplate.create', 'DocumentTemplate.update', 'DocumentTemplate.delete']);
+// itself: the document and email templates (only admins set them, unless
+// a group is given them on purpose).
+const NOT_SEEDED = new Set([
+  'DocumentTemplate.create',
+  'DocumentTemplate.update',
+  'DocumentTemplate.delete',
+  'EmailTemplate.create',
+  'EmailTemplate.update',
+  'EmailTemplate.delete',
+]);
 
 describe('permission seeds', () => {
   it('seeds every permission of the catalog', () => {

@@ -13,9 +13,15 @@
     "test": "vitest run --passWithNoTests"
   },
   "dependencies": {
+    "@dafne/backend-common": "workspace:*",
+    "@dafne/backend-crud": "workspace:*",
     "@dafne/backend-database": "workspace:*",
+    "@dafne/backend-database-auth": "workspace:*",
     "@dafne/backend-database-notifications": "workspace:*",
+    "@dafne/backend-permissions": "workspace:*",
+    "@dafne/backend-session": "workspace:*",
     "@dafne/backend-tasks": "workspace:*",
+    "@dafne/contracts": "workspace:*",
     "@nestjs/bullmq": "catalog:",
     "@nestjs/common": "catalog:",
     "@nestjs/config": "catalog:",

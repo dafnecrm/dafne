@@ -274,7 +274,8 @@
     "userGroups": "Gruppi utenti",
     "users": "Utenti",
     "invoices": "Fatture",
-    "paymentTerms": "Termini di pagamento"
+    "paymentTerms": "Termini di pagamento",
+    "emailTemplates": "Modelli di email"
   },
   "sidebar": {
     "description": "Mostra la barra laterale su mobile.",

@@ -1,6 +1,7 @@
 import { BullModule } from '@nestjs/bullmq';
 import { Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { EmailTemplateResolver } from './email-templates/email-template-resolver.js';
 import { EmailsClient } from './emails.client.js';
 import {
   EMAIL_JOB_OPTIONS,
@@ -13,7 +14,8 @@ import { EmailsWorker } from './emails.worker.js';
 
 /**
  * The emails' queue (BullMQ, Redis at REDIS_URL) and EmailsClient, to
- * enqueue emails from any backend (needs the app's DatabaseModule). Its
+ * enqueue emails from any backend, with EmailTemplateResolver to pick each
+ * event's Resend template (needs the app's DatabaseModule). Its
  * own connection: it doesn't rely on another module's BullModule.forRoot.
  */
 @Module({
@@ -28,8 +30,8 @@ import { EmailsWorker } from './emails.worker.js';
       }),
     }),
   ],
-  providers: [EmailsClient],
-  exports: [EmailsClient, BullModule],
+  providers: [EmailsClient, EmailTemplateResolver],
+  exports: [EmailsClient, EmailTemplateResolver, BullModule],
 })
 export class EmailsClientModule {}
 

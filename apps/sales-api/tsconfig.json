@@ -36,10 +36,16 @@
       "path": "../../packages/backend/permissions"
     },
     {
+      "path": "../../packages/backend/notifications"
+    },
+    {
       "path": "../../packages/backend/migrator"
     },
     {
       "path": "../../packages/backend/logger"
+    },
+    {
+      "path": "../../packages/backend/invoices"
     },
     {
       "path": "../../packages/backend/geo"
@@ -54,6 +60,9 @@
       "path": "../../packages/backend/database-tasks"
     },
     {
+      "path": "../../packages/backend/database-notifications"
+    },
+    {
       "path": "../../packages/backend/database-changelog"
     },
     {
@@ -61,6 +70,9 @@
     },
     {
       "path": "../../packages/backend/database"
+    },
+    {
+      "path": "../../packages/backend/dashboard"
     },
     {
       "path": "../../packages/backend/customers"
@@ -79,12 +91,6 @@
     },
     {
       "path": "../../packages/backend/activities"
-    },
-    {
-      "path": "../../packages/backend/invoices"
-    },
-    {
-      "path": "../../packages/backend/dashboard"
     }
   ]
 }

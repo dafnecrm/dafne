@@ -126,7 +126,7 @@ export const it: ContractMessages = {
     unavailable: 'La ricerca indirizzi non è disponibile. Riprova più tardi.',
   },
   notifications: {
-    emailNotSent: 'Email couldn\'t be sent'
+    emailNotSent: "Impossibile inviare l'email"
   },
   permissions: {
     forbidden: 'Non hai il permesso di farlo',
@@ -269,4 +269,5 @@ export const it: ContractMessages = {
     description: { required: 'Inserisci la descrizione' },
     days: { required: 'Inserisci i giorni' },
   },
+  emailTemplates: { notFound: 'Template email non trovato', duplicate: 'Questo evento ha già un template in questa lingua', event: { required: "Scegli l'evento" }, language: { required: 'Scegli la lingua' }, resendTemplateId: { required: "Inserisci l'id del template Resend" } },
 };

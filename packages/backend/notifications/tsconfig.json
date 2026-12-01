@@ -9,13 +9,31 @@
   "include": ["src"],
   "references": [
     {
+      "path": "../../contracts"
+    },
+    {
       "path": "../tasks"
+    },
+    {
+      "path": "../session"
+    },
+    {
+      "path": "../permissions"
     },
     {
       "path": "../database-notifications"
     },
     {
+      "path": "../database-auth"
+    },
+    {
       "path": "../database"
+    },
+    {
+      "path": "../crud"
+    },
+    {
+      "path": "../common"
     }
   ]
 }

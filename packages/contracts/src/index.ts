@@ -32,3 +32,4 @@ export * from './tasks.ts';
 export * from './invoices.ts';
 export * from './payment-terms.ts';
 export * from './dashboard.ts';
+export * from './email-templates.ts';

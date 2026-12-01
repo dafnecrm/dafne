@@ -120,10 +120,23 @@ await this.emails.enqueue({
 });
 ```
 
+**Which template**: the admins set each event's Resend template, by
+language, under Settings → Email templates (`notifications.email_template`,
+the `EmailTemplate` permissions; subject and body stay in Resend). A
+sender asks `EmailTemplateResolver.templateIdFor(event, language)`
+(provided by `EmailsClientModule`): the template in that language, else
+in the default one (`en`), else null, and then falls back to its env var
+(`EMAIL_TEMPLATE_QUOTATION_SENT`, `EMAIL_TEMPLATE_ACTIVITY_REMINDER`). A
+new event goes in `EMAIL_TEMPLATE_EVENTS` (`@dafne/contracts`, with the
+variables it sends) and in the frontend's event labels.
+
 The `key` names the email for good: `enqueue` records it in
-`notifications.email` first (unique), so a key seen before, whatever came
-of it, is skipped (`enqueue` returns `false`) and a task run again sends
-nothing twice. It's also the job's id and Resend's Idempotency-Key. The
+`notifications.email` first (unique), so a key already sent, or whose job
+is still waiting or running, is skipped (`enqueue` returns `false`) and a
+task run again sends nothing twice. A key whose email failed (or whose job
+finished without sending it) is queued again, with the new data: running
+the task again retries what it couldn't send, e.g. once a Resend template
+is fixed (not from a transaction: there it's skipped). It's also the job's id and Resend's Idempotency-Key. The
 worker writes each attempt's outcome on that row (`queued`, `sent`,
 `failed`, Resend's id, the last error): the run's result says how many
 were enqueued, the table how many were delivered.
