@@ -56,7 +56,7 @@ async function ActivityProfile({
           {activity.name}
         </PageContentTitle>
         <PageContentAction className="flex flex-wrap justify-end gap-2">
-          <ActivityDetailActions activity={activity} />
+          <ActivityDetailActions activity={activity} path="/activities" />
         </PageContentAction>
       </PageContentHeader>
       <PageContentBody>

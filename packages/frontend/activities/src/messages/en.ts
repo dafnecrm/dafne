@@ -4,9 +4,12 @@
  */
 export const en = {
   all: "All activities",
-  close: "Close",
-  closeDescription: "The activity will no longer be editable.",
-  closeTitle: "Close {name}?",
+  close: {
+    title: "Close activity?",
+    description: "The activity will be closed and no longer editable.",
+    confirm: "Close activity",
+    action: "Mark as closed",
+  },
   create: "Create activity",
   deleteDescription: "The activity will no longer be listed or editable.",
   editDescription: "Saving replaces the activity's details.",
@@ -31,9 +34,12 @@ export const en = {
   newDescription: "Only the name is required.",
   notFound: "This activity no longer exists.",
   noun: "activities",
-  reopen: "Reopen",
-  reopenDescription: "The activity will be open and editable again.",
-  reopenTitle: "Reopen {name}?",
+  open: {
+    title: "Open activity?",
+    description: "The activity will be opened and editable.",
+    confirm: "Open activity",
+    action: "Mark as open",
+  },
   sections: {
     details: "Details"
   },

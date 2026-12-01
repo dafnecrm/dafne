@@ -1,22 +1,13 @@
 import type {
   SalesOrderFilterField,
   SalesOrderSortField,
-  SalesOrderStatus,
 } from "@dafne/contracts";
 import {
   defineDataTable,
   type DataTableConfig,
 } from "@dafne/frontend-data-table";
-import type { SalesOrdersMessageKey } from "./messages/index.ts";
-
-/** Labels (message keys) of the status values. */
-export const SALES_ORDER_STATUS_OPTIONS = [
-  { value: "draft", label: "salesOrders.status.draft" },
-  { value: "open", label: "salesOrders.status.open" },
-  { value: "completed", label: "salesOrders.status.completed" },
-  { value: "cancelled", label: "salesOrders.status.cancelled" },
-  { value: "rejected", label: "salesOrders.status.rejected" },
-] satisfies { value: SalesOrderStatus; label: SalesOrdersMessageKey }[];
+import type { SalesOrdersMessageKey } from "./messages";
+import { SALES_ORDER_STATUS_OPTIONS } from "./sales-orders-status";
 
 /** Sort of the list without `?sort=`. */
 export const SALES_ORDERS_DEFAULT_SORT = { id: "id", desc: true };

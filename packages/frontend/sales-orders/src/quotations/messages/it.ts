@@ -40,13 +40,23 @@ export const it: QuotationsMessages = {
   notFound: "Questa offerta non esiste più.",
   noun: "offerte",
   openSalesOrder: "Ordine di vendita {id}",
-  reject: "Segna come rifiutata",
+  reject: {
+    action: "Rifiuta",
+    confirm: "Rifiuta l'offerta",
+    description: "Il cliente ha rifiutato l'offerta.",
+    title: "Rifiutare l'offerta?",
+  },
   sections: { 
     dates: "Date",
     details: "Dettagli",
     items: "Righe",
   },
-  send: "Segna come inviata",
+  send: {
+    title: "Inviare l'offerta al cliente?",
+    description: "Il cliente sarà notificato che l'offerta è pronta. L'offerta verrà contrassegnata come inviata e non sarà più modificabile.",
+    action: "Segna come inviata",
+    confirm: "Invia l'offerta",
+  },
   singular: "Offerta",
   status: {
     accepted: "Accettata",

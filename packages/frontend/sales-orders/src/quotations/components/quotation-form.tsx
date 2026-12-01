@@ -18,7 +18,7 @@ import {
   hasOutdatedPrices,
 } from "../../components/document-items-section.tsx";
 import { saveQuotation } from "../actions.ts";
-import { QUOTATION_EDITABLE_STATUSES } from "../quotations-table.ts";
+import { QUOTATION_EDITABLE_STATUSES } from "../quotations-status.ts";
 import {
   quotationFormOpts,
   quotationSchema,

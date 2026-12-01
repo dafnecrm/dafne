@@ -1,8 +1,7 @@
 import { ActivityStatus } from "@dafne/contracts";
 import { Badge } from "@dafne/frontend-ui/components/badge";
 import { useOptionLabel } from "@dafne/frontend-ui/hooks/use-option-labels";
-import { ACTIVITY_STATUS_ICONS } from "./activity-status-icons";
-import { ACTIVITY_STATUS_OPTIONS } from "../activity-status-options";
+import { ACTIVITY_STATUS_OPTIONS, ACTIVITY_STATUS_ICONS } from "../activity-status.ts";
 
 export function ActivityStatusBadge({ status }: { status: ActivityStatus }) {
   const optionLabel = useOptionLabel();

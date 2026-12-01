@@ -3,7 +3,7 @@
 // code both import it. Also: "./components/*", "./schema" (Zod, for
 // forms), "./actions" (server actions), "./server" (backend reads).
 export * from "./activity-type-options.ts";
-export * from "./activity-status-options.ts";
+export * from "./activity-status.ts";
 export * from "./activities-table.ts";
 export * from "./messages/index.ts";
 export type * from "./types.ts";

@@ -5,6 +5,12 @@
  */
 export const en = {
   all: "All orders",
+  complete: {
+    action: "Mark as completed",
+    title: "Complete the sales order?",
+    description: "The order will be marked as completed and no more changes can be made. An invoice will be created from it.",
+    confirm: "Complete and create the invoice"
+  },
   create: "Create order",
   /** The section on a customer's page. */
   customerSection: {
@@ -77,6 +83,12 @@ export const en = {
   noneFound: "No sales order found",
   notFound: "This order no longer exists.",
   noun: "orders",
+  open: {
+    action: "Mark as open",
+    title: "Open the sales order?",
+    description: "The order will be marked as open and ready to be processed.",
+    confirm: "Open the order",
+  },
   placeholder: "Choose a sales order",
   saveChangesAndUpdatePrices: "Save changes and update prices",
   sections: {
@@ -85,6 +97,7 @@ export const en = {
   },
   singular: "Sales order",
   status: { cancelled: 'Cancelled', completed: 'Completed', draft: 'Draft', open: 'Open', rejected: 'Rejected' },
+  statusChanged: "Sales order status changed.",
   title: "Sales orders",
   totalPrice: "Total price"
 };

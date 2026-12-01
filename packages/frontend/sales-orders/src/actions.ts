@@ -8,7 +8,7 @@ import { salesOrderSchema, type SalesOrderFormValues } from "./schema.ts";
 import { getSalesOrder, getSalesOrderItem, listSalesOrderChanges, listSalesOrders } from "./server.ts";
 import type { ChangesPage } from "@dafne/frontend-changelog";
 import type { ListedSalesOrder, SalesOrderDetail, SalesOrdersList } from "./types.ts";
-import type { SalesOrderItem, SalesOrderStatus } from "@dafne/contracts";
+import { SALES_ORDER_STATUSES, type SalesOrderItem, type SalesOrderStatus } from "@dafne/contracts";
 
 /*
  * Sales order mutations shared by the apps. The backend checks the session (forwarded by
@@ -219,6 +219,29 @@ export async function getCustomerSalesOrders(
       ...query,
       filters: { customerId: String(customerId) }
     });
+  } catch (error) {
+    return await actionError(error);
+  }
+}
+
+/**
+ * Moves a sales order to `status` (POST /sales-orders/:id/status). The caller
+ * refreshes or leaves the page. Returns an error message when it fails.
+ */
+export async function changeSalesOrderStatus(
+  id: SalesOrderDetail["id"],
+  status: SalesOrderStatus,
+): Promise<SalesOrderDetail | ActionError> {
+  // Any POST can call this: only a known status (the backend checks it too).
+  if (!(SALES_ORDER_STATUSES as readonly string[]).includes(status)) {
+    return { error: (await getTranslations())("common.errors.invalid"), status: 400 };
+  }
+  try {
+    const res = await backendFetch(`/sales-orders/${encodeURIComponent(id)}/status`, {
+      method: "POST",
+      body: JSON.stringify({ status }),
+    });
+    return (await res.json()) as SalesOrderDetail;
   } catch (error) {
     return await actionError(error);
   }

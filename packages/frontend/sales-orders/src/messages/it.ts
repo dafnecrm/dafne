@@ -3,6 +3,12 @@ import type { SalesOrdersMessages } from "./en.ts";
 /** Sales order texts in Italian: same keys as en.ts, checked by the type. */
 export const it: SalesOrdersMessages = {
   all: "Tutti gli ordini",
+  complete: {
+    action: "Segna come completato",
+    title: "Completare l'ordine di vendita?",
+    description: "L'ordine verrà segnato come completato e non potranno essere apportate ulteriori modifiche. Verrà creato un documento di fatturazione.",
+    confirm: "Completa e crea la fattura"
+  },
   create: "Crea ordine",
   customerSection: {
     delete: "Elimina ordine",
@@ -74,6 +80,12 @@ export const it: SalesOrdersMessages = {
   noneFound: "Nessun ordine trovato",
   notFound: "Questo ordine non esiste più.",
   noun: "ordini",
+  open: {
+    action: "Apri ordine",
+    title: "Apri l'ordine di vendita?",
+    description: "L'ordine verrà segnato come aperto e pronto per essere elaborato.",
+    confirm: "Apri l'ordine",
+  },
   placeholder: "Scegli un ordine di vendita",
   saveChangesAndUpdatePrices: "Salva le modifiche e aggiorna i prezzi",
   sections: {
@@ -82,6 +94,7 @@ export const it: SalesOrdersMessages = {
   },
   singular: "Ordine di vendita",
   status: { cancelled: "Cancelled", completed: "Completed", draft: "Draft", open: "Open", rejected: "Rejected" },
+  statusChanged: "Status dell'ordine di vendita aggiornato.",
   title: "Ordini di vendita",
   totalPrice: "Prezzo totale"
 };

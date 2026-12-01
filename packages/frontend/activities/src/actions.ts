@@ -7,7 +7,7 @@ import { activitySchema, type ActivityFormValues } from "./schema";
 import { ActivityDetail } from "./types";
 import { listActivityChanges } from "./server.ts";
 import type { ChangesPage } from "@dafne/frontend-changelog";
-import type { ActivityStatus, ActivityStatusBody } from "@dafne/contracts";
+import { ACTIVITY_STATUSES, type ActivityStatus } from "@dafne/contracts";
 
 /*
  * Activity mutations. The backend checks the session (forwarded by
@@ -87,36 +87,6 @@ export async function deleteActivity(id: number): Promise<ActionError | null> {
 }
 
 /**
- * Moves an activity to `status` (POST /activities/:id/status, through its
- * state machine). The caller refreshes or leaves the page. Returns an
- * error message when it fails.
- */
-async function changeActivityStatus(
-  id: number,
-  status: ActivityStatus,
-): Promise<ActionError | null> {
-  try {
-    await backendFetch(`/activities/${encodeURIComponent(id)}/status`, {
-      method: "POST",
-      body: JSON.stringify({ status } satisfies ActivityStatusBody),
-    });
-    return null;
-  } catch (error) {
-    return await actionError(error);
-  }
-}
-
-/** Closes an open activity (see changeActivityStatus). */
-export async function closeActivity(id: number): Promise<ActionError | null> {
-  return changeActivityStatus(id, "closed");
-}
-
-/** Reopens a closed activity (see changeActivityStatus). */
-export async function reopenActivity(id: number): Promise<ActionError | null> {
-  return changeActivityStatus(id, "open");
-}
-
-/**
  * A page of the activity's change log, for its history sheet (a client
  * component: backendFetch only runs on the server).
  */
@@ -126,6 +96,29 @@ export async function getActivityChanges(
 ): Promise<ChangesPage | ActionError> {
   try {
     return await listActivityChanges(id, query);
+  } catch (error) {
+    return await actionError(error);
+  }
+}
+
+/**
+ * Moves an activity to `status` (POST /activities/:id/status). The caller
+ * refreshes or leaves the page. Returns an error message when it fails.
+ */
+export async function changeActivityStatus(
+  id: ActivityDetail["id"],
+  status: ActivityStatus,
+): Promise<ActivityDetail | ActionError> {
+  // Any POST can call this: only a known status (the backend checks it too).
+  if (!(ACTIVITY_STATUSES as readonly string[]).includes(status)) {
+    return { error: (await getTranslations())("common.errors.invalid"), status: 400 };
+  }
+  try {
+    const res = await backendFetch(`/activities/${encodeURIComponent(id)}/status`, {
+      method: "POST",
+      body: JSON.stringify({ status }),
+    });
+    return (await res.json()) as ActivityDetail;
   } catch (error) {
     return await actionError(error);
   }
