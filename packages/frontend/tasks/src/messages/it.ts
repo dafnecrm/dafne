@@ -29,9 +29,21 @@ export const it: TasksMessages = {
   },
   manualOnly: "Solo se avviata",
   names: {
+    activities: {
+      reminder: {
+        description: "Invia un'email all'assegnatario di ogni attività aperta in scadenza tra due giorni.",
+        name: "Promemoria attività",
+      },
+    },
+    notifications: {
+      cleanup: {
+        description: "Chiude come fallite le email in coda il cui job è andato perso, ed elimina i registri delle email più vecchi della conservazione.",
+        name: "Pulizia delle email",
+      },
+    },
     quotations: {
       expiry: {
-        description: "Assegna lo stato expired alle offerte non più valide.",
+        description: "Le offerte inviate con la validità scaduta diventano scadute.",
         name: "Scadenza offerte"
       }
     },

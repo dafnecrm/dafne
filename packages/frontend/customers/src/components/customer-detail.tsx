@@ -16,6 +16,7 @@ import {
   TextIcon,
   LanguagesIcon,
   LinkIcon,
+  UserRoundIcon,
 } from "lucide-react";
 import type { ReactNode } from "react";
 import CopyButton from "@dafne/frontend-ui/components/copy-button";
@@ -97,6 +98,9 @@ export function CustomerDetails({
             "—"
           )}
         </Detail>
+        <Detail icon={UserRoundIcon} label={t("customers.fields.salesRepId")}>
+          {customer.salesRep?.name ?? "—"}
+        </Detail>
       </DetailSection>
 
       {/* Contact */}
@@ -147,7 +151,11 @@ export function CustomerDetails({
       {children}
 
       {/* Record */}
-      <DetailSection title={t("common.record.title")} defaultOpen={false} groupVariant="grid">
+      <DetailSection
+        title={t("common.record.title")}
+        defaultOpen={false}
+        groupVariant="grid"
+      >
         <Detail icon={FingerprintIcon} label={t("customers.fields.id")}>
           <div className="flex items-center gap-2">
             <code className="truncate font-sans text-xs">{customer.id}</code>

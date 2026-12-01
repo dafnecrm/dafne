@@ -1,4 +1,4 @@
-import { schema, type Database } from '@dafne/backend-database';
+import { schema, visibleActivity, type Database } from '@dafne/backend-database';
 import { InjectDrizzle } from '@nestjs/drizzle';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import {
@@ -30,7 +30,7 @@ import {
   type Executor,
 } from '@dafne/backend-crud';
 import { InjectStateMachine, type StateMachine } from '@dafne/backend-fsm';
-import type { SessionUser } from '@dafne/backend-session';
+import { ownDataUserId, type SessionUser } from '@dafne/backend-session';
 import { ACTIVITIES_RESOURCE } from './activity.changelog.js';
 import { ACTIVITY_STATE_MACHINE } from './activity.states.js';
 
@@ -56,6 +56,21 @@ const EXACT_FILTERS: Partial<
 /** Activities that haven't been deleted. */
 const notDeleted = isNull(activity.deletedAt);
 const notClosed = ne(activity.status, 'closed');
+
+/**
+ * The activities the current user may see (all of them, unless they see
+ * only their own: docs/architecture.md, "Data scope").
+ */
+const scope = () => {
+  const me = ownDataUserId();
+  return me ? visibleActivity(me, activity) : undefined;
+};
+
+/** The same, for a relational query's `where` (nothing when unscoped). */
+const rawScope = () => {
+  const me = ownDataUserId();
+  return me ? { RAW: (t: typeof activity) => visibleActivity(me, t) } : {};
+};
 
 /** Only the user's ID and name, for "created by" / "updated by". */
 const userSummary = { columns: { id: true, name: true } } as const;
@@ -109,7 +124,7 @@ export class ActivitiesService
           : ilike(activity[field], `%${escapeLike(value)}%`),
       ];
     });
-    const where = and(notDeleted, ...filters) as SQL;
+    const where = and(notDeleted, scope(), ...filters) as SQL;
     const direction = sortDirection === 'asc' ? asc : desc;
 
     const [activities, total] = await Promise.all([
@@ -148,7 +163,7 @@ export class ActivitiesService
    */
   async get(id: number, db: Executor = this.db): Promise<ActivityDetail> {
     const found = await db.query.activity.findFirst({
-      where: { id, deletedAt: { isNull: true } },
+      where: { id, deletedAt: { isNull: true }, ...rawScope() },
       columns: { createdById: false, updatedById: false },
       with: {
         createdBy: userSummary,
@@ -209,6 +224,8 @@ export class ActivitiesService
   ): Promise<ActivityDetail> {
     return this.hooks.update({ id, body, actor }, async ({ tx, body }) => {
       if (body.status === 'open') {
+        // Not a reopen of an activity outside the user's scope (404).
+        await this.get(id, tx);
         await this.stateMachine.transition(id, 'open', { tx, user: actor });
       }
       const result = await tx
@@ -223,7 +240,7 @@ export class ActivitiesService
           // The time of this change.
           updatedAt: new Date(),
         })
-        .where(and(eq(activity.id, id), notDeleted, notClosed));
+        .where(and(eq(activity.id, id), notDeleted, notClosed, scope()));
       if (result.rowCount === 0) {
         throw new NotFoundException(msg('activities.notFound'));
       }
@@ -243,7 +260,7 @@ export class ActivitiesService
       const result = await tx
         .update(activity)
         .set({ deletedAt: now, updatedAt: now, updatedById: actor.id })
-        .where(and(eq(activity.id, id), notDeleted));
+        .where(and(eq(activity.id, id), notDeleted, scope()));
       if (result.rowCount === 0) {
         throw new NotFoundException(msg('activities.notFound'));
       }
@@ -260,6 +277,8 @@ export class ActivitiesService
     status: ActivityStatus,
     user: SessionUser,
   ): Promise<ActivityDetail> {
+    // 404 outside the user's scope: the state machine reads by id only.
+    await this.get(id);
     await this.stateMachine.transition(id, status, { user });
     return this.get(id);
   }

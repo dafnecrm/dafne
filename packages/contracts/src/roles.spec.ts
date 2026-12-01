@@ -1,4 +1,4 @@
-import { isGlobalAdmin, isSuperAdmin } from './roles.ts';
+import { isGlobalAdmin, isSuperAdmin, seesOnlyOwnData } from './roles.ts';
 
 describe('roles', () => {
   it('treats admin and super-admin as global admins', () => {
@@ -21,5 +21,15 @@ describe('role lists', () => {
   it('accepts a list of roles', () => {
     expect(isSuperAdmin(['user', 'super-admin'])).toBe(true);
     expect(isGlobalAdmin(['user'])).toBe(false);
+  });
+});
+
+describe('seesOnlyOwnData', () => {
+  it('scopes sales reps, unless they are also admins', () => {
+    expect(seesOnlyOwnData('salesrep')).toBe(true);
+    expect(seesOnlyOwnData('user,salesrep')).toBe(true);
+    expect(seesOnlyOwnData('admin,salesrep')).toBe(false);
+    expect(seesOnlyOwnData('backoffice')).toBe(false);
+    expect(seesOnlyOwnData(null)).toBe(false);
   });
 });

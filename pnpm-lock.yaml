@@ -828,21 +828,48 @@ importers:
 
   apps/sales-tasks:
     dependencies:
+      '@dafne/backend-activities':
+        specifier: workspace:*
+        version: link:../../packages/backend/activities
+      '@dafne/backend-changelog':
+        specifier: workspace:*
+        version: link:../../packages/backend/changelog
       '@dafne/backend-common':
         specifier: workspace:*
         version: link:../../packages/backend/common
+      '@dafne/backend-crud':
+        specifier: workspace:*
+        version: link:../../packages/backend/crud
       '@dafne/backend-database':
         specifier: workspace:*
         version: link:../../packages/backend/database
+      '@dafne/backend-database-auth':
+        specifier: workspace:*
+        version: link:../../packages/backend/database-auth
+      '@dafne/backend-database-changelog':
+        specifier: workspace:*
+        version: link:../../packages/backend/database-changelog
+      '@dafne/backend-database-notifications':
+        specifier: workspace:*
+        version: link:../../packages/backend/database-notifications
       '@dafne/backend-database-tasks':
         specifier: workspace:*
         version: link:../../packages/backend/database-tasks
+      '@dafne/backend-fsm':
+        specifier: workspace:*
+        version: link:../../packages/backend/fsm
       '@dafne/backend-logger':
         specifier: workspace:*
         version: link:../../packages/backend/logger
       '@dafne/backend-migrator':
         specifier: workspace:*
         version: link:../../packages/backend/migrator
+      '@dafne/backend-notifications':
+        specifier: workspace:*
+        version: link:../../packages/backend/notifications
+      '@dafne/backend-sales-orders':
+        specifier: workspace:*
+        version: link:../../packages/backend/sales-orders
       '@dafne/backend-session':
         specifier: workspace:*
         version: link:../../packages/backend/session
@@ -921,6 +948,9 @@ importers:
       reflect-metadata:
         specifier: ^0.2.2
         version: 0.2.2
+      resend:
+        specifier: 'catalog:'
+        version: 6.37.0
       rxjs:
         specifier: ^7.8.1
         version: 7.8.2
@@ -1134,18 +1164,27 @@ importers:
       '@dafne/backend-fsm':
         specifier: workspace:*
         version: link:../fsm
+      '@dafne/backend-notifications':
+        specifier: workspace:*
+        version: link:../notifications
       '@dafne/backend-permissions':
         specifier: workspace:*
         version: link:../permissions
       '@dafne/backend-session':
         specifier: workspace:*
         version: link:../session
+      '@dafne/backend-tasks':
+        specifier: workspace:*
+        version: link:../tasks
       '@dafne/contracts':
         specifier: workspace:*
         version: link:../../contracts
       '@nestjs/common':
         specifier: 'catalog:'
         version: 12.3.2(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0)
+      '@nestjs/config':
+        specifier: 'catalog:'
+        version: 12.0.1(@nestjs/common@12.3.2(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0))(rxjs@7.8.2)
       '@nestjs/drizzle':
         specifier: 'catalog:'
         version: 0.0.2(@nestjs/common@12.3.2(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0))(@nestjs/core@12.3.2)(drizzle-orm@1.0.0-rc.5(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(mysql2@3.24.6(@types/node@24.19.2))(pg@8.23.1)(zod@4.6.7))(reflect-metadata@0.2.2)
@@ -1543,6 +1582,9 @@ importers:
       '@dafne/backend-database':
         specifier: workspace:*
         version: link:../database
+      '@dafne/backend-session':
+        specifier: workspace:*
+        version: link:../session
       '@dafne/contracts':
         specifier: workspace:*
         version: link:../../contracts
@@ -1703,6 +1745,40 @@ importers:
       '@types/node':
         specifier: 'catalog:'
         version: 24.19.2
+      oxlint:
+        specifier: 'catalog:'
+        version: 1.91.0(oxlint-tsgolint@7.0.2005)
+      oxlint-tsgolint:
+        specifier: 'catalog:'
+        version: 7.0.2005
+      typescript:
+        specifier: 'catalog:'
+        version: 6.0.3
+      unplugin-swc:
+        specifier: 'catalog:'
+        version: 2.0.0(@rspack/core@2.3.1(@swc/helpers@0.5.23))(@swc/core@1.16.21(@swc/helpers@0.5.23))(esbuild@0.28.2)(rolldown@1.2.16)(rollup@4.67.5)(vite@8.3.5(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.0))
+      vitest:
+        specifier: 'catalog:'
+        version: 4.1.12(@opentelemetry/api@1.10.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.12)(vite@8.3.5(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.0))
+
+  packages/backend/database-notifications:
+    dependencies:
+      drizzle-orm:
+        specifier: 'catalog:'
+        version: 1.0.0-rc.5(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(mysql2@3.24.6(@types/node@24.19.2))(pg@8.23.1)(zod@4.6.7)
+    devDependencies:
+      '@dafne/backend-migrator':
+        specifier: workspace:*
+        version: link:../migrator
+      '@swc/core':
+        specifier: 'catalog:'
+        version: 1.16.21(@swc/helpers@0.5.23)
+      '@types/node':
+        specifier: 'catalog:'
+        version: 24.19.2
+      drizzle-kit:
+        specifier: 'catalog:'
+        version: 1.0.0-rc.5(drizzle-orm@1.0.0-rc.5(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(mysql2@3.24.6(@types/node@24.19.2))(pg@8.23.1)(zod@4.6.7))
       oxlint:
         specifier: 'catalog:'
         version: 1.91.0(oxlint-tsgolint@7.0.2005)
@@ -2079,12 +2155,36 @@ importers:
 
   packages/backend/notifications:
     dependencies:
+      '@dafne/backend-database':
+        specifier: workspace:*
+        version: link:../database
+      '@dafne/backend-database-notifications':
+        specifier: workspace:*
+        version: link:../database-notifications
+      '@dafne/backend-tasks':
+        specifier: workspace:*
+        version: link:../tasks
+      '@nestjs/bullmq':
+        specifier: 'catalog:'
+        version: 12.0.2(@nestjs/common@12.3.2(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0))(@nestjs/core@12.3.2)(bullmq@6.7.10(ioredis@5.11.1(supports-color@7.2.0))(pg@8.23.1))
       '@nestjs/common':
         specifier: 'catalog:'
         version: 12.3.2(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0)
       '@nestjs/config':
         specifier: 'catalog:'
         version: 12.0.1(@nestjs/common@12.3.2(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0))(rxjs@7.8.2)
+      '@nestjs/drizzle':
+        specifier: 'catalog:'
+        version: 0.0.2(@nestjs/common@12.3.2(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0))(@nestjs/core@12.3.2)(drizzle-orm@1.0.0-rc.5(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(mysql2@3.24.6(@types/node@24.19.2))(pg@8.23.1)(zod@4.6.7))(reflect-metadata@0.2.2)
+      bullmq:
+        specifier: 'catalog:'
+        version: 6.7.10(ioredis@5.11.1(supports-color@7.2.0))(pg@8.23.1)
+      drizzle-orm:
+        specifier: 'catalog:'
+        version: 1.0.0-rc.5(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(mysql2@3.24.6(@types/node@24.19.2))(pg@8.23.1)(zod@4.6.7)
+      ioredis:
+        specifier: 'catalog:'
+        version: 5.11.1(supports-color@7.2.0)
       resend:
         specifier: 'catalog:'
         version: 6.37.0
@@ -2277,12 +2377,18 @@ importers:
       '@dafne/backend-session':
         specifier: workspace:*
         version: link:../session
+      '@dafne/backend-tasks':
+        specifier: workspace:*
+        version: link:../tasks
       '@dafne/contracts':
         specifier: workspace:*
         version: link:../../contracts
       '@nestjs/common':
         specifier: 'catalog:'
         version: 12.3.2(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0)
+      '@nestjs/config':
+        specifier: 'catalog:'
+        version: 12.0.1(@nestjs/common@12.3.2(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0))(rxjs@7.8.2)
       '@nestjs/drizzle':
         specifier: 'catalog:'
         version: 0.0.2(@nestjs/common@12.3.2(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0))(@nestjs/core@12.3.2)(drizzle-orm@1.0.0-rc.5(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(mysql2@3.24.6(@types/node@24.19.2))(pg@8.23.1)(zod@4.6.7))(reflect-metadata@0.2.2)
@@ -2332,6 +2438,9 @@ importers:
       '@nestjs/core':
         specifier: 'catalog:'
         version: 12.3.2(@nestjs/common@12.3.2(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0))(@nestjs/platform-express@12.3.2)(reflect-metadata@0.2.2)(rxjs@7.8.2)
+      rxjs:
+        specifier: ^7.8.1
+        version: 7.8.2
     devDependencies:
       '@nestjs/testing':
         specifier: 'catalog:'
@@ -2947,6 +3056,9 @@ importers:
       '@dafne/frontend-ui':
         specifier: workspace:*
         version: link:../ui
+      '@dafne/frontend-users':
+        specifier: workspace:*
+        version: link:../users
       '@tanstack/react-form-nextjs':
         specifier: 'catalog:'
         version: 1.33.5(react-dom@19.3.0(react@19.3.0))(react@19.3.0)

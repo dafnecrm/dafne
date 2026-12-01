@@ -166,6 +166,9 @@
     },
     {
       "path": "./packages/frontend/payment-terms"
+    },
+    {
+      "path": "./packages/backend/database-notifications"
     }
   ]
 }

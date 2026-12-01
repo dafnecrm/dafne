@@ -81,9 +81,18 @@ export class ExpireQuotationsTask implements TaskHandler<{ before?: string }, { 
 
 - **Key**: dot-separated lowercase words, unique; checked at startup with
   the cron pattern, time zone and timeout.
-- **Register it** in a module that `apps/sales-tasks` imports
-  (`SalesTasksModule`): the worker finds every `@Task` provider of the app.
-  The app must list the lib, and its runtime dependencies.
+- **Register it** in a tasks-only module of its lib (e.g.
+  `ActivitiesTasksModule`, in `src/tasks/`), exported from a `./tasks`
+  entry of the lib's `package.json` (`@dafne/backend-activities/tasks`),
+  and import that module in `SalesTasksModule`: the worker finds every
+  `@Task` provider of the app. The entry keeps the lib's controllers and
+  their modules out of the tasks app. The app must list the lib, and the
+  runtime dependencies of what the entry imports.
+- **Writes go the usual way**: a status change through the record's state
+  machine (the change log, the row locked), not a bulk `UPDATE`. A tasks
+  module can build a state machine of its own with only the transitions
+  it makes (`QuotationsTasksModule`: `sent → expired`), reusing the
+  resource's `StateTransition` and change-log hook.
 - **Name it** in `@dafne/frontend-tasks` (`src/messages/en.ts` and
   `it.ts`, `names.<key>.name` and `.description`, `quotations.expire` →
   `names.quotations.expire`); without them the pages show the key.
@@ -91,6 +100,47 @@ export class ExpireQuotationsTask implements TaskHandler<{ before?: string }, { 
   admins see it) and the app's log. Log ids, never customer data.
 - `ctx.payload` is what the trigger passed; `ctx.trigger`,
   `ctx.triggeredBy` and `ctx.source` say who started it.
+
+## Sending emails from a task
+
+A task doesn't call Resend: it enqueues each email with `EmailsClient`
+(`@dafne/backend-notifications`, `EmailsClientModule`; `TasksModule`
+imports it), and `EmailsWorker` sends them, in `apps/sales-tasks` too
+(`EmailsWorkerModule`). The emails' queue (`dafne:emails:*`) is apart from
+the tasks' one: each email is retried on its own (6 attempts, exponential
+backoff from 30 s; a 4xx from Resend other than 429 fails at once), sent
+within Resend's rate limit, and outlives the run's timeout.
+
+```ts
+await this.emails.enqueue({
+  key: `activities.reminder/${activity.id}/${activity.dueDate.toISOString()}`,
+  to: user.email,
+  templateId,
+  variables: { name: user.name },
+});
+```
+
+The `key` names the email for good: `enqueue` records it in
+`notifications.email` first (unique), so a key seen before, whatever came
+of it, is skipped (`enqueue` returns `false`) and a task run again sends
+nothing twice. It's also the job's id and Resend's Idempotency-Key. The
+worker writes each attempt's outcome on that row (`queued`, `sent`,
+`failed`, Resend's id, the last error): the run's result says how many
+were enqueued, the table how many were delivered.
+
+**From a transaction** (a state machine's hook, a CRUD hook), pass it:
+`enqueue(email, { tx })`. The row is then part of the caller's writes and
+the job waits 2 s; the worker sends only an email whose row is there, so
+it waits for the commit (retrying) and drops the email if the transaction
+rolled back. `SendQuotationPdfToCustomer` (draft → sent) does this, with
+the quotation's PDF, rendered in `sales-api` with the user's rules, as a
+base64 attachment (it sits in Redis until sent: keep attachments small).
+
+**Housekeeping**: `notifications.cleanup` (daily at 3:30, in
+`@dafne/backend-notifications/tasks`) fails the queued emails older than a
+day whose job is gone, and deletes the rows of emails sent or failed more
+than `NOTIFICATIONS_RETENTION_DAYS` (default 90) ago. A deleted key can be
+enqueued again: keep the retention longer than any task looks back.
 
 ## Starting a task from another backend
 

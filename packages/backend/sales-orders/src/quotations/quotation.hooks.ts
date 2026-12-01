@@ -1,10 +1,12 @@
 import type { TransitionContext, TransitionHook, TransitionHookResult } from '@dafne/backend-fsm';
 import { msg, type QuotationBody, type QuotationDetail, type QuotationStatus } from '@dafne/contracts';
 import { ConflictException, Injectable, Logger, NotFoundException } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import { randomUUID } from 'node:crypto';
 import { draftOnlyHook } from '../items/document-hooks.js';
 import { SalesOrdersService } from '../sales-orders.service.js';
 import { QUOTATION_CHANGELOG } from './quotation.changelog.js';
-import { EmailsService } from '@dafne/backend-notifications';
+import { EmailsClient } from '@dafne/backend-notifications';
 import { DocumentsService } from '@dafne/backend-documents';
 import { QUOTATION_DOCUMENT } from './quotation.document.js';
 
@@ -61,52 +63,59 @@ export class CreateSalesOrderFromQuotation implements TransitionHook<QuotationSt
   }
 }
 
-/** Send quotation pdf to customer */
+/** The Resend template of a sent quotation, unless EMAIL_TEMPLATE_QUOTATION_SENT says. */
+export const DEFAULT_QUOTATION_SENT_TEMPLATE = 'quotation';
+
+/**
+ * Post hook of draft → sent: the quotation's PDF to its customer. The PDF
+ * is rendered here, with the user's rules (the source's), and the email is
+ * enqueued in the transition's transaction: EmailsWorker sends it once
+ * that commits, and never if it rolls back. A missing template fails the
+ * transition (404 documents.noTemplate), as does a queue that's down.
+ */
 @Injectable()
 export class SendQuotationPdfToCustomer implements TransitionHook<QuotationStatus, number> {
-  logger = new Logger(SendQuotationPdfToCustomer.name);
+  private readonly logger = new Logger(SendQuotationPdfToCustomer.name);
 
   constructor(
-    private emailsService: EmailsService,
-    private documentsService: DocumentsService,
-  ) { }
+    private readonly emails: EmailsClient,
+    private readonly documents: DocumentsService,
+    private readonly config: ConfigService,
+  ) {}
 
   async run({ id, tx, user }: TransitionContext<QuotationStatus, number>): Promise<TransitionHookResult> {
+    // The PDF follows the user's rules (data scope): sending is a user's act.
     if (!user) {
-      throw new Error(`Quotation ${id}: accepting it needs a user.`);
+      throw new Error(`Quotation ${id}: sending it needs a user.`);
     }
-
     const quotation = await tx.query.quotation.findFirst({
       where: { id, deletedAt: { isNull: true } },
       columns: { id: true },
       with: { customer: { columns: { email: true, name: true } } },
     });
-
     if (!quotation) {
       throw new NotFoundException(msg('quotations.notFound'));
     }
 
+    const { pdf, fileName } = await this.documents.render(QUOTATION_DOCUMENT, String(id), {
+      actor: user,
+      locale: 'en',
+    });
     try {
-      /** render the default template */
-      const { pdf, fileName } = await this.documentsService.render(QUOTATION_DOCUMENT, String(quotation.id), {
-        actor: user,
-        locale: 'en'
-      })
-
-      this.logger.log(`Sending quotation pdf to ${quotation.customer.email}`);
-      try {
-        await this.emailsService.sendEmailWithTemplate(quotation.customer.email, 'quotation', {
-          quotationId: String(quotation.id),
-          customerName: quotation.customer.name,
-        }, [{
-          filename: fileName,
-          content: pdf
-        }])
-      } catch (error) {
-        throw new ConflictException(msg('notifications.emailNotSent'));
-      }
+      await this.emails.enqueue(
+        {
+          // Each sending is its own email (sent → draft → sent sends twice).
+          key: `quotations.sent/${id}/${randomUUID()}`,
+          to: quotation.customer.email,
+          templateId: this.config.get<string>('EMAIL_TEMPLATE_QUOTATION_SENT') || DEFAULT_QUOTATION_SENT_TEMPLATE,
+          variables: { quotationId: String(id), customerName: quotation.customer.name },
+          attachments: [{ filename: fileName, content: Buffer.from(pdf).toString('base64') }],
+        },
+        { tx },
+      );
     } catch (error) {
-      throw new ConflictException(msg('documentTemplates.notFound'));
+      this.logger.error(`Quotation ${id}: email not queued: ${error instanceof Error ? error.message : String(error)}`);
+      throw new ConflictException(msg('notifications.emailNotSent'));
     }
   }
 }

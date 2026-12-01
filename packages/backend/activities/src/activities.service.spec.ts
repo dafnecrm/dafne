@@ -8,6 +8,8 @@ import { ActivitiesService } from './activities.service.js';
 import { CrudHooksRegistry, type Actor } from '@dafne/backend-crud';
 import { getStateMachineToken } from '@dafne/backend-fsm';
 import { ACTIVITY_STATE_MACHINE } from './activity.states.js';
+import { visibleActivity } from '@dafne/backend-database';
+import { withUser } from '@dafne/backend-session';
 
 /** A signed-in user, as the services get it; only the id matters here. */
 const actor = (id: string) => ({ id }) as Actor;
@@ -26,6 +28,7 @@ describe('ActivitiesService', () => {
   // Chainable stand-in for db.select().from().where().orderBy().limit().offset()
   const select = {
     from: vi.fn(),
+    leftJoin: vi.fn(),
     where: vi.fn(),
     orderBy: vi.fn(),
     limit: vi.fn(),
@@ -55,6 +58,7 @@ describe('ActivitiesService', () => {
     db.transaction.mockImplementation((run: (tx: typeof db) => unknown) => run(db));
     db.select.mockReturnValue(select);
     select.from.mockReturnValue(select);
+    select.leftJoin.mockReturnValue(select);
     select.where.mockReturnValue(select);
     select.orderBy.mockReturnValue(select);
     select.limit.mockReturnValue(select);
@@ -268,6 +272,38 @@ describe('ActivitiesService', () => {
       stateMachine.nextStatuses.mockReturnValue(['closed']);
       expect(service.nextStatuses('open')).toEqual(['closed']);
       expect(stateMachine.nextStatuses).toHaveBeenCalledWith('open');
+    });
+  });
+
+  describe('data scope', () => {
+    const rep = { id: 'rep1', role: 'salesrep' };
+    const { activity } = schema;
+
+    it("lists only a sales rep's activities", async () => {
+      await withUser(rep, () => service.list());
+
+      expect(select.where).toHaveBeenCalledWith(
+        and(isNull(activity.deletedAt), visibleActivity('rep1', activity)),
+      );
+    });
+
+    it("gets, changes and deletes only within a sales rep's scope", async () => {
+      await withUser(rep, () => service.get(1));
+      expect(findFirst.mock.calls[0][0].where.RAW).toBeTypeOf('function');
+
+      await withUser(rep, () => service.delete(1, actor('rep1')));
+      expect(update.where).toHaveBeenCalledWith(
+        and(eq(activity.id, 1), isNull(activity.deletedAt), visibleActivity('rep1', activity)),
+      );
+    });
+
+    it('checks the scope before a status change', async () => {
+      findFirst.mockResolvedValueOnce(undefined);
+
+      await expect(
+        withUser(rep, () => service.changeActivityStatus(1, 'closed', actor('rep1') as never)),
+      ).rejects.toBeInstanceOf(NotFoundException);
+      expect(stateMachine.transition).not.toHaveBeenCalled();
     });
   });
 });

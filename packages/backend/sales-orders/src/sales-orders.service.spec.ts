@@ -1,5 +1,6 @@
 import type { SessionUser } from '@dafne/backend-session';
-import { schema } from '@dafne/backend-database';
+import { schema, visibleViaCustomer } from '@dafne/backend-database';
+import { withUser } from '@dafne/backend-session';
 import { getDrizzleToken } from '@nestjs/drizzle';
 import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
@@ -419,7 +420,8 @@ describe('SalesOrdersService', () => {
     it('passes on the state machine errors', async () => {
       stateMachine.transition.mockRejectedValue(new NotFoundException());
       await expect(service.changeSalesOrderStatus(1, 'open', {} as never)).rejects.toThrow(NotFoundException);
-      expect(findFirst).not.toHaveBeenCalled();
+      // Read once before (the scope check), not after.
+      expect(findFirst).toHaveBeenCalledTimes(1);
     });
   });
 
@@ -428,6 +430,38 @@ describe('SalesOrdersService', () => {
       stateMachine.nextStatuses.mockReturnValue(['open', 'cancelled']);
       expect(service.nextStatuses('draft')).toEqual(['open', 'cancelled']);
       expect(stateMachine.nextStatuses).toHaveBeenCalledWith('draft');
+    });
+  });
+
+  describe('data scope', () => {
+    const rep = { id: 'rep1', role: 'salesrep' };
+    const { salesOrder: table } = schema;
+
+    it("lists only a sales rep's records", async () => {
+      await withUser(rep, () => service.list());
+
+      expect(select.where).toHaveBeenCalledWith(
+        and(isNull(table.deletedAt), visibleViaCustomer('rep1', table)),
+      );
+    });
+
+    it("gets, deletes and changes the status only within a sales rep's scope", async () => {
+      await withUser(rep, () => service.get(1));
+      expect(findFirst.mock.calls[0][0].where.RAW).toBeTypeOf('function');
+
+      findFirst.mockResolvedValueOnce(undefined);
+      await expect(withUser(rep, () => service.changeSalesOrderStatus(1, 'open', {} as never))).rejects.toBeInstanceOf(NotFoundException);
+      expect(stateMachine.transition).not.toHaveBeenCalled();
+    });
+
+    it("refuses another rep's customer", async () => {
+      // seesCustomer finds nothing.
+      select.where.mockResolvedValueOnce([]);
+
+      await expect(withUser(rep, () => service.create(body({ customerId: 1, typeId: 'T1' }), actor('rep1')))).rejects.toMatchObject({
+        status: 400,
+      });
+      expect(insert.values).not.toHaveBeenCalled();
     });
   });
 });

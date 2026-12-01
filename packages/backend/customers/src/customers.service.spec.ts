@@ -10,6 +10,8 @@ import { and, asc, desc, eq, isNull, ilike } from 'drizzle-orm';
 import { customerBodySchema, type CustomerBodyInput } from '@dafne/contracts';
 import { CustomersService } from './customers.service.js';
 import { CrudHooksRegistry, type Actor } from '@dafne/backend-crud';
+import { visibleCustomer } from '@dafne/backend-database';
+import { withUser } from '@dafne/backend-session';
 
 /** A signed-in user, as the services get it; only the id matters here. */
 const actor = (id: string) => ({ id }) as Actor;
@@ -26,6 +28,7 @@ describe('CustomersService', () => {
   // Chainable stand-in for db.select().from().where().orderBy().limit().offset()
   const select = {
     from: vi.fn(),
+    leftJoin: vi.fn(),
     where: vi.fn(),
     orderBy: vi.fn(),
     limit: vi.fn(),
@@ -60,6 +63,7 @@ describe('CustomersService', () => {
     vi.resetAllMocks();
     db.select.mockReturnValue(select);
     select.from.mockReturnValue(select);
+    select.leftJoin.mockReturnValue(select);
     select.where.mockReturnValue(select);
     select.orderBy.mockReturnValue(select);
     select.limit.mockReturnValue(select);
@@ -373,6 +377,58 @@ describe('CustomersService', () => {
       await expect(service.delete(1, actor('u3'))).rejects.toBeInstanceOf(
         NotFoundException,
       );
+    });
+  });
+
+  describe('data scope', () => {
+    const rep = { id: 'rep1', role: 'salesrep' };
+
+    it("lists only a sales rep's customers", async () => {
+      await withUser(rep, () => service.list());
+
+      expect(select.where).toHaveBeenCalledWith(and(notDeleted, visibleCustomer('rep1')));
+    });
+
+    it("gets a customer only within a sales rep's scope", async () => {
+      await withUser(rep, () => service.get(1));
+
+      expect(findFirst.mock.calls[0][0].where.RAW).toBeTypeOf('function');
+    });
+
+    it('leaves admins and plain users unscoped', async () => {
+      await withUser({ id: 'a1', role: 'admin' }, () => service.get(1));
+
+      expect(findFirst.mock.calls[0][0].where).toEqual({ id: 1, deletedAt: { isNull: true } });
+    });
+
+    it("updates and deletes only within a sales rep's scope", async () => {
+      await withUser(rep, () => service.delete(1, actor('rep1')));
+
+      expect(update.where).toHaveBeenCalledWith(
+        and(eq(customer.id, 1), notDeleted, visibleCustomer('rep1')),
+      );
+    });
+
+    it("makes a sales rep's new customer theirs, and checks the rep's role", async () => {
+      select.where.mockResolvedValueOnce([{ role: 'salesrep' }]);
+
+      await withUser(rep, () =>
+        service.create(body({ type: 'company', name: 'Acme', email: 'info@acme.test' }), actor('rep1')),
+      );
+
+      expect(insert.values.mock.calls[0][0]).toMatchObject({ salesRepId: 'rep1' });
+    });
+
+    it('refuses a sales rep without the salesrep role', async () => {
+      select.where.mockResolvedValueOnce([{ role: 'user' }]);
+
+      await expect(
+        service.create(
+          body({ type: 'company', name: 'Acme', email: 'info@acme.test', salesRepId: 'u9' }),
+          actor('a1'),
+        ),
+      ).rejects.toBeInstanceOf(BadRequestException);
+      expect(insert.values).not.toHaveBeenCalled();
     });
   });
 });

@@ -27,3 +27,15 @@ export const isGlobalAdmin = (role: RoleValue): boolean =>
 /** Super-admin only. */
 export const isSuperAdmin = (role: RoleValue): boolean =>
   rolesOf(role).includes(SUPER_ADMIN_ROLE);
+
+/**
+ * Roles that see only their own sales records (customers they created or
+ * are the sales rep of, those customers' quotations, orders and invoices,
+ * activities they created or are assigned): docs/architecture.md, "Data
+ * scope". Reference data (products, payment terms…) stays visible.
+ */
+export const OWN_DATA_ROLES = ['salesrep'] as const satisfies readonly UserRole[];
+
+/** Has an own-data role and no admin one: their sales records are scoped. */
+export const seesOnlyOwnData = (role: RoleValue): boolean =>
+  !isGlobalAdmin(role) && rolesOf(role).some((r) => (OWN_DATA_ROLES as readonly string[]).includes(r));

@@ -1,0 +1,75 @@
+import { Injectable } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import { InjectDrizzle } from '@nestjs/drizzle';
+import { type Database } from '@dafne/backend-database';
+import { EmailsClient } from '@dafne/backend-notifications';
+import { Task, type TaskContext, type TaskHandler } from '@dafne/backend-tasks';
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** Activities are reminded when due this many days ahead (a day-long window). */
+export const REMINDER_DAYS_AHEAD = 2;
+
+/**
+ * Open activities due in two days: one email to each assignee, through
+ * the emails' queue (EmailsClient). The window is one day long, as the
+ * task runs daily, so an activity falls in one run only; the email's key
+ * (activity and due date) keeps a re-run from sending it twice: the
+ * result counts the emails queued now, not those seen before.
+ */
+@Task({ key: 'activities.reminder', cron: '2 18 * * *', timeoutSeconds: 600 })
+@Injectable()
+export class ActivityReminderTask implements TaskHandler<unknown, { found: number; enqueued: number }> {
+  constructor(
+    @InjectDrizzle() private readonly db: Database,
+    private readonly emails: EmailsClient,
+    private readonly config: ConfigService,
+  ) {}
+
+  async run(ctx: TaskContext) {
+    const templateId = this.config.getOrThrow<string>('EMAIL_TEMPLATE_ACTIVITY_REMINDER');
+    const now = Date.now();
+    const from = new Date(now + REMINDER_DAYS_AHEAD * DAY_MS);
+    const to = new Date(now + (REMINDER_DAYS_AHEAD + 1) * DAY_MS);
+
+    const activities = await this.db.query.activity.findMany({
+      columns: { id: true, name: true, type: true, dueDate: true },
+      where: {
+        status: 'open',
+        deletedAt: { isNull: true },
+        dueDate: { gte: from, lt: to },
+      },
+      with: {
+        assignedTo: { columns: { email: true, name: true } },
+      },
+    });
+    await ctx.log.info(`${activities.length} activities due between ${from.toISOString()} and ${to.toISOString()}`);
+
+    let enqueued = 0;
+    for (const activity of activities) {
+      if (ctx.signal.aborted) {
+        break;
+      }
+      if (!activity.assignedTo?.email || !activity.dueDate) {
+        await ctx.log.debug(`Activity ${activity.id}: no assignee, skipped`);
+        continue;
+      }
+      const queued = await this.emails.enqueue({
+        key: `activities.reminder/${activity.id}/${activity.dueDate.toISOString()}`,
+        to: activity.assignedTo.email,
+        templateId,
+        variables: {
+          name: activity.assignedTo.name,
+          activity: activity.name,
+          type: activity.type,
+          dueDate: activity.dueDate.toISOString(),
+        },
+      });
+      if (queued) {
+        enqueued++;
+      }
+    }
+
+    return { found: activities.length, enqueued };
+  }
+}

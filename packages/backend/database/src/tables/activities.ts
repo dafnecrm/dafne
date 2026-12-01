@@ -59,6 +59,7 @@ export const activity = salesSchema.table(
     index('activity_deletedAt_idx').on(table.deletedAt),
     index('activity_name_idx').on(table.name),
     index('activity_completedById_idx').on(table.completedById),
+    index('activity_assignedToId_idx').on(table.assignedToId),
   ],
 );
 

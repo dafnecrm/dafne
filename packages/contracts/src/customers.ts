@@ -96,6 +96,7 @@ export const customerBodySchema = z
     /** Blank: the documents use the user's language. */
     language: optionalText(z.enum(CUSTOMER_LANGUAGES, { error: msg('customers.language.required') })),
     paymentTermId: optionalText(z.string().max(5)),
+    salesRepId: optionalText(z.string().max(36)),
     /** In display order; at most one address of each type. */
     addresses: z
       .array(customerAddressBodySchema)
@@ -135,7 +136,7 @@ export type CustomerSortField = (typeof CUSTOMER_SORT_FIELDS)[number];
  * own. Filters combine with AND and match text the field contains
  * (the id matches exactly).
  */
-export const CUSTOMER_FILTER_FIELDS = ['id', 'type', 'name', 'email', 'phone'] as const;
+export const CUSTOMER_FILTER_FIELDS = ['id', 'type', 'name', 'email', 'phone', 'salesRepId'] as const;
 export type CustomerFilterField = (typeof CUSTOMER_FILTER_FIELDS)[number];
 
 /** Query string of GET /customers. Deleted customers are never listed. */
@@ -149,6 +150,7 @@ export const listCustomersQuerySchema = z.strictObject({
   name: z.string().max(255).optional(),
   email: z.string().max(255).optional(),
   phone: z.string().max(32).optional(),
+  salesRepId: z.string().max(36).optional(),
   /** Free text: customers whose id is it or whose name contains it. */
   search: z.string().max(255).optional(),
   /** Defaults to id. */
@@ -167,6 +169,9 @@ export interface ListedCustomer {
   name: string;
   email: string;
   phone: string | null;
+  /** A user with the salesrep role: they see the customer and its records. */
+  salesRepId: string | null;
+  salesRep: CustomerUser | null;
   createdAt: Date;
   updatedAt: Date;
 }

@@ -1,5 +1,12 @@
 import { currentLocale } from '@dafne/backend-common';
-import { salesOrderTypeDescription, schema, type Database } from '@dafne/backend-database';
+import {
+  salesOrderTypeDescription,
+  schema,
+  visibleActivity,
+  visibleViaCustomer,
+  type Database,
+} from '@dafne/backend-database';
+import { ownDataUserId } from '@dafne/backend-session';
 import { InjectDrizzle } from '@nestjs/drizzle';
 import { Injectable } from '@nestjs/common';
 import { and, asc, countDistinct, eq, gte, inArray, isNull, lt, ne, sql, type AnyColumn, type SQL } from 'drizzle-orm';
@@ -36,11 +43,31 @@ const daysFromToday = (days: number) => sql`current_date + ${days}::integer`;
 const monthStart = sql`date_trunc('month', now())`;
 const lastMonthStart = sql`date_trunc('month', now()) - interval '1 month'`;
 
+/**
+ * What the current user may see of a table (everything, unless they see
+ * only their own records: docs/architecture.md, "Data scope"), so their
+ * figures are their own.
+ */
+const ownInvoices = () => scopeVia(invoice);
+const ownQuotations = () => scopeVia(quotation);
+const ownSalesOrders = () => scopeVia(salesOrder);
+function scopeVia(table: typeof invoice | typeof quotation | typeof salesOrder) {
+  const me = ownDataUserId();
+  return me ? visibleViaCustomer(me, table) : undefined;
+}
+const ownActivities = () => {
+  const me = ownDataUserId();
+  return me ? visibleActivity(me, activity) : undefined;
+};
+
 /** A sum of prices: 0 for no rows (sum is null then), as a number (Postgres numeric is a string). */
 const sumOf = (price: AnyColumn) =>
   sql<number>`coalesce(sum(${price}), 0)`.mapWith(Number);
 
-/** Reads the home page's figures (GET /dashboard). Deleted rows never count. */
+/**
+ * Reads the home page's figures (GET /dashboard). Deleted rows never count,
+ * and a user who sees only their own records gets only their own figures.
+ */
 @Injectable()
 export class DashboardService {
   constructor(@InjectDrizzle() private readonly db: Database) {}
@@ -99,7 +126,7 @@ export class DashboardService {
       .select({ count: countDistinct(invoice.id), amount: sumOf(invoiceItem.price) })
       .from(invoice)
       .leftJoin(invoiceItem, eq(invoiceItem.invoiceId, invoice.id))
-      .where(and(isNull(invoice.deletedAt), where));
+      .where(and(isNull(invoice.deletedAt), ownInvoices(), where));
     return row ?? { count: 0, amount: 0 };
   }
 
@@ -109,7 +136,7 @@ export class DashboardService {
       .select({ count: countDistinct(quotation.id), amount: sumOf(quotationItem.price) })
       .from(quotation)
       .leftJoin(quotationItem, eq(quotationItem.quotationId, quotation.id))
-      .where(and(isNull(quotation.deletedAt), eq(quotation.status, 'sent'), gte(quotation.validUntil, today)));
+      .where(and(isNull(quotation.deletedAt), ownQuotations(), eq(quotation.status, 'sent'), gte(quotation.validUntil, today)));
     return row ?? { count: 0, amount: 0 };
   }
 
@@ -123,7 +150,7 @@ export class DashboardService {
         expired: sql<number>`count(*) filter (where ${quotation.status} = 'expired' and ${quotation.validUntil} >= ${since})`.mapWith(Number),
       })
       .from(quotation)
-      .where(isNull(quotation.deletedAt));
+      .where(and(isNull(quotation.deletedAt), ownQuotations()));
     const { accepted = 0, rejected = 0, expired = 0 } = row ?? {};
     const closed = accepted + rejected + expired;
     return { accepted, rejected, expired, rate: closed > 0 ? accepted / closed : null };
@@ -135,7 +162,7 @@ export class DashboardService {
       .select({ count: countDistinct(salesOrder.id), amount: sumOf(salesOrderItem.price) })
       .from(salesOrder)
       .leftJoin(salesOrderItem, eq(salesOrderItem.orderId, salesOrder.id))
-      .where(and(isNull(salesOrder.deletedAt), eq(salesOrder.status, 'open')));
+      .where(and(isNull(salesOrder.deletedAt), ownSalesOrders(), eq(salesOrder.status, 'open')));
     return row ?? { count: 0, amount: 0 };
   }
 
@@ -147,7 +174,7 @@ export class DashboardService {
         overdue: sql<number>`count(*) filter (where ${activity.dueDate} < ${today})`.mapWith(Number),
       })
       .from(activity)
-      .where(and(isNull(activity.deletedAt), eq(activity.status, 'open')));
+      .where(and(isNull(activity.deletedAt), ownActivities(), eq(activity.status, 'open')));
     return row ?? { dueToday: 0, overdue: 0 };
   }
 
@@ -162,7 +189,7 @@ export class DashboardService {
       .from(invoice)
       .innerJoin(customer, eq(customer.id, invoice.customerId))
       .leftJoin(invoiceItem, eq(invoiceItem.invoiceId, invoice.id))
-      .where(and(isNull(invoice.deletedAt), eq(invoice.status, 'sent'), lt(invoice.dueAt, today)))
+      .where(and(isNull(invoice.deletedAt), ownInvoices(), eq(invoice.status, 'sent'), lt(invoice.dueAt, today)))
       .groupBy(invoice.id, customer.id)
       .orderBy(asc(invoice.dueAt), asc(invoice.id))
       .limit(DASHBOARD_LIST_SIZE);
@@ -182,6 +209,7 @@ export class DashboardService {
       .where(
         and(
           isNull(quotation.deletedAt),
+          ownQuotations(),
           eq(quotation.status, 'sent'),
           gte(quotation.validUntil, today),
           lt(quotation.validUntil, daysFromToday(DASHBOARD_EXPIRING_DAYS + 1)),
@@ -196,7 +224,7 @@ export class DashboardService {
     return this.db
       .select({ id: activity.id, name: activity.name, type: activity.type, dueDate: activity.dueDate })
       .from(activity)
-      .where(and(isNull(activity.deletedAt), eq(activity.status, 'open')))
+      .where(and(isNull(activity.deletedAt), ownActivities(), eq(activity.status, 'open')))
       .orderBy(sql`${activity.dueDate} asc nulls last`, asc(activity.id))
       .limit(DASHBOARD_LIST_SIZE);
   }
@@ -237,6 +265,7 @@ export class DashboardService {
       .where(
         and(
           isNull(salesOrder.deletedAt),
+          ownSalesOrders(),
           inArray(salesOrder.status, ['open', 'completed']),
           sql`not exists (${invoiced})`,
         ),

@@ -31,9 +31,21 @@ export const en = {
   manualOnly: "Only when started",
   /** Names and descriptions, by task key (`tasks.cleanup` → tasks.cleanup). */
   names: {
+    activities: {
+      reminder: {
+        description: "Emails the assignee of each open activity due in two days.",
+        name: "Activity reminders",
+      },
+    },
+    notifications: {
+      cleanup: {
+        description: "Fails the queued emails whose job was lost, and deletes the emails' records older than the retention.",
+        name: "Clean up emails",
+      },
+    },
     quotations: {
       expiry: {
-        description: "Set expired status for quotations not valid anymore.",
+        description: "Sent quotations past their validity date become expired.",
         name: "Quotation expiry task"
       }
     },
