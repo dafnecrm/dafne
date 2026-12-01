@@ -15,9 +15,9 @@ import CopyButton from "@dafne/frontend-ui/components/copy-button";
 import { Detail, DetailSection } from "@dafne/frontend-ui/components/detail";
 import { LocalDate } from "@dafne/frontend-ui/components/local-date";
 import type { InvoiceDetail } from "../types.ts";
-import { INVOICE_STATUS_OPTIONS } from "../invoices-table.ts";
 import { useOptionLabel } from "@dafne/frontend-ui/hooks/use-option-labels";
 import { InvoiceItemTable } from "./invoice-items-table.tsx";
+import { InvoiceStatusBadge } from "./invoice-status-badge.tsx";
 
 /**
  * The details of an invoice: its fields, then who created and updated it.
@@ -58,7 +58,7 @@ export function InvoiceDetails({
           </Link>
         </Detail>
         <Detail icon={TagIcon} label={t("invoices.fields.status")}>
-          {optionLabel(INVOICE_STATUS_OPTIONS, invoice.status)}
+          <InvoiceStatusBadge status={invoice.status} />
         </Detail>
         <Detail icon={CalendarIcon} label={t("invoices.fields.dueAt")}>
           <LocalDate value={invoice.dueAt} format="longDate" />
@@ -79,7 +79,7 @@ export function InvoiceDetails({
         <InvoiceItemTable items={invoice.items} />
       </DetailSection>
 
-      <DetailSection title={t("common.record.title")} defaultOpen={false}>
+      <DetailSection title={t("common.record.title")} defaultOpen={false} groupVariant="grid">
         <Detail icon={FingerprintIcon} label={t("invoices.fields.id")}>
           <div className="flex items-center gap-2">
             <code className="truncate font-sans text-xs">{invoice.id}</code>

@@ -14,7 +14,9 @@ import { Button } from "@dafne/frontend-ui/components/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
+  DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@dafne/frontend-ui/components/dropdown-menu";
@@ -22,6 +24,7 @@ import {
   DeleteSalesOrderDialog,
   type SalesOrderRef,
 } from "./sales-order-dialogs.tsx";
+import { SALES_ORDER_EDITABLE_STATUSES } from "../sales-orders-status.ts";
 
 /**
  * Actions of a row of the sales orders table, in a menu: view (`<path>/<id>`),
@@ -55,16 +58,19 @@ export function SalesOrderTableActions({
           <EllipsisVerticalIcon />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
-          <DropdownMenuItem render={<Link href={href} />}>
-            <EyeIcon />
-            {t("common.viewDetails")}
-          </DropdownMenuItem>
-          <Can I="update" a="SalesOrder">
-            <DropdownMenuItem render={<Link href={`${href}/edit`} />}>
-              <PencilIcon />
-              {t("common.edit")}
+          <DropdownMenuGroup>
+            <DropdownMenuLabel>{t("common.actions")}</DropdownMenuLabel>
+            <DropdownMenuItem render={<Link href={href} />}>
+              <EyeIcon />
+              {t("common.viewDetails")}
             </DropdownMenuItem>
-          </Can>
+            {SALES_ORDER_EDITABLE_STATUSES.has(salesOrder.status) && <Can I="update" a="SalesOrder">
+              <DropdownMenuItem render={<Link href={`${href}/edit`} />}>
+                <PencilIcon />
+                {t("common.edit")}
+              </DropdownMenuItem>
+            </Can>}
+          </DropdownMenuGroup>
           <Can I="delete" a="SalesOrder">
             <DropdownMenuSeparator />
             <DropdownMenuItem

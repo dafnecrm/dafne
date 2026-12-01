@@ -39,6 +39,24 @@ export const en = {
   items: {
     add: 'Add item'
   },
+  sent: {
+    action: "Mark as sent",
+    confirm: "Send invoice",
+    description: "The invoice will be marked as sent and will no longer be editable. The customer will be notified.",
+    title: "Send invoice to customer?",
+  },
+  paid: {
+    action: "Mark as paid",
+    confirm: "Mark invoice as paid",
+    description: "The invoice will be marked as paid.",
+    title: "Mark invoice as paid?",
+  },
+  cancelled: {
+    action: "Mark as cancelled",
+    confirm: "Cancel invoice",
+    description: "The invoice will be marked as cancelled and .",
+    title: "Cancel invoice?",
+  },
   status: {
     draft: "Draft",
     sent: "Sent",
