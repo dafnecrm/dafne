@@ -1,6 +1,6 @@
 import { logger } from '@nx/devkit';
 import { parse } from 'jsonc-parser';
-import { mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { flushChanges } from 'nx/src/generators/tree.js';
 import backendAppGenerator from '../src/generators/backend-app/generator.ts';
@@ -380,6 +380,16 @@ describe('backend-fsm', () => {
     await generate(backendResourceGenerator, { name: 'payment' });
     await expect(generate(backendFsmGenerator, { name: 'payment' })).rejects.toThrow(/no status column.*--statuses/);
     await expect(generate(backendFsmGenerator, { name: 'payment', statuses: 'a,b', initial: 'c' })).rejects.toThrow(/initial status "c"/);
+  });
+
+  it('refuses a nullable status column, writing nothing', async () => {
+    await generate(backendResourceGenerator, { name: 'ticket', fields: ['status:enum:values=open|closed:default=open:api=nosave'] });
+    const tickets = 'packages/backend/sales/tickets/src';
+    const service = read(`${tickets}/tickets.service.ts`);
+    await expect(generate(backendFsmGenerator, { name: 'ticket' })).rejects.toThrow(/status is nullable.*\.notNull\(\)\.default\('open'\)/);
+    await expect(generate(backendFsmGenerator, { name: 'ticket', statuses: 'open,closed' })).rejects.toThrow(/status is nullable/);
+    expect(existsSync(join(root, `${tickets}/ticket.states.ts`))).toBe(false);
+    expect(read(`${tickets}/tickets.service.ts`)).toBe(service);
   });
 });
 

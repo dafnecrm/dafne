@@ -42,7 +42,8 @@ erasable syntax (no enums, namespaces or constructor parameter properties;
     (`wireStatusChangelog`, `wiring/fsm.ts`).
   - `backend-fsm`: `addStateMachine` (`wiring/fsm.ts`) gives a resource a
     state machine: the `status` column (`--statuses`, `--initial`; an
-    enum, NOT NULL, `@api nosave`) unless the table has one, then
+    enum, NOT NULL, `@api nosave`) unless the table has one (named
+    `status`, an enum, NOT NULL: a nullable one is refused), then
     `syncOne`; `<s>StatusBodySchema` and `nextStatuses` (a `known`
     member of the detail for the sync) in the contract;
     `<singular>.states.ts` and `<singular>.transition.ts`

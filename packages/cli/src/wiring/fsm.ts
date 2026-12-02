@@ -122,9 +122,11 @@ function statusColumn(changes: Changes, names: ResourceNames): Column | undefine
 }
 
 /**
- * The `status` column: kept when the table has one (an enum), else added
- * (NOT NULL, default the initial status, `@api nosave`); then the contract
- * and the service are synced with the table.
+ * The `status` column (named so): kept when the table has one (an enum,
+ * NOT NULL: a nullable one is refused, the machine's code needs a status
+ * on every record), else added (NOT NULL, default the initial status,
+ * `@api nosave`); then the contract and the service are synced with the
+ * table.
  */
 async function ensureStatusColumn(changes: Changes, names: ResourceNames, options: FsmOptions) {
   const existing = statusColumn(changes, names);
@@ -132,14 +134,14 @@ async function ensureStatusColumn(changes: Changes, names: ResourceNames, option
     if (!existing.enumValues?.length) {
       throw new Error(`${tableFile(changes, names)}: "status" isn't an enum (text('status', { enum: [...] })): the state machine needs its values.`);
     }
+    if (!existing.notNull) {
+      throw new Error(
+        `${tableFile(changes, names)}: status is nullable, but the state machine needs a status on every record: make it .notNull().default('${existing.enumValues[0]}'), then dafne sync contract ${names.p.kebab}, and run this again (then generate the migration).`,
+      );
+    }
     if (options.statuses?.length && options.statuses.join() !== existing.enumValues.join()) {
       changes.warn(
         `${tableFile(changes, names)} has a status column already (${existing.enumValues.join(', ')}): its values are kept, not ${options.statuses.join(', ')}.`,
-      );
-    }
-    if (!existing.notNull) {
-      changes.warn(
-        `${tableFile(changes, names)}: status is nullable, but the state machine needs a status on every record: make it .notNull().default('${existing.enumValues[0]}') (and generate the migration).`,
       );
     }
     if (!existing.tags.has('nosave')) {

@@ -178,7 +178,9 @@ Gives an existing resource a state machine (`@dafne/backend-fsm`):
 - **Table and contract:** a `status` column, an enum, `NOT NULL`, default
   the initial status (`--initial`, else the first), `@api nosave` (the
   service's insert and update never write it), unless the table has
-  one; then the contract is synced with it. It also gets
+  one; then the contract is synced with it. The column must be named
+  `status`, an enum and `NOT NULL`: a nullable one is refused (make it
+  `.notNull().default(…)`, `dafne sync contract`, then run it again). It also gets
   `<singular>StatusBodySchema` and `nextStatuses` in the detail.
 - **`<singular>.states.ts`:** `<S>_STATE_MACHINE` and `<S>_STATES`, each
   status moving to the next. Edit it: which status moves to which, with
