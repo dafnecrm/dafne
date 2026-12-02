@@ -10,12 +10,13 @@ are asked interactively; `-y` fails instead.
 ## Generating
 
 ```sh
-dafne g backend-resource invoice         # contract + table + lib with service and controller
-dafne g backend-resource invoice-line --lib invoices   # the module in packages/backend/invoices/src/invoice-lines
+dafne g backend-resource invoice         # contract + table + lib with service and controller (asks the area: sales, core)
+dafne g backend-resource warehouse --area core   # in packages/backend/core, its table in database-core
+dafne g backend-resource invoice-line --lib invoices   # the module in packages/backend/sales/invoices/src/invoice-lines
 dafne g backend-resource invoice --changelog --partition   # with its change log, in a partition of its own
 dafne g backend-changelog customer       # turn on the change log of an existing resource (asks: own partition?)
 dafne g backend-fsm invoice --statuses draft,sent,paid   # a state machine: status column, states, transition, POST :id/status
-dafne g backend-lib reports              # empty Nest lib: @dafne/backend-reports
+dafne g backend-lib reports              # empty Nest lib: @dafne/backend-reports (asks the area)
 dafne g backend-lib jobs --app worker    # wire the lib into another app (default: sales-api)
 dafne g backend-app worker --port 3002   # NestJS app in apps/worker
 dafne g contract report                  # packages/contracts/src/reports.ts
@@ -131,7 +132,7 @@ out of the list.
 
 ```sh
 dafne db create                      # the database and its owner (MIGRATIONS_DATABASE_URL)
-dafne db generate                    # a migration of @dafne/backend-database (the sales schema)
+dafne db generate                    # a migration of @dafne/backend-database-sales (the sales schema)
 dafne db generate <package> --name x # of another schema package
 dafne db migrate                     # apply every schema's migrations, in one order
 ```

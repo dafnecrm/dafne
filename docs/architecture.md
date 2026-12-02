@@ -9,7 +9,7 @@ database. One service,
 
 ```
 browser ──► sales-web ──/api/auth/*──► apps/auth ──► auth schema
-                    └─ data ───────► sales-api ──► sales schema (FK → auth.user)
+                    └─ data ───────► sales-api ──► sales, core schemas (FK → auth.user)
                                        └─ session? ─► apps/auth
 ```
 
@@ -22,7 +22,8 @@ browser ──► sales-web ──/api/auth/*──► apps/auth ──► auth 
   `@dafne/backend-user-groups` and `@dafne/backend-database-auth`.
 - **Only this app runs Better Auth** and writes the `auth` schema. The
   apps' APIs never add `AuthModule`; they only read the `auth` tables
-  (`auth.user`, `auth.user_group`…: joins, foreign keys).
+  (`auth.user`, `auth.user_group`…: joins, foreign keys), except their own
+  rows of the groups' permissions (`auth.user_group_permission`, by app).
 - The frontends **proxy `/api/auth/*`** to it (`next.config.ts`), so the
   session cookie (`dafne.session_token`) belongs to the frontend's origin.
   With `COOKIE_DOMAIN` (e.g. `cliente.it`) it belongs to the parent domain,
@@ -63,8 +64,8 @@ Their names, for any signed-in user, come from apps/auth's
 global admins and super-admins, like `/users`), keeps named groups of
 users (`auth.user_group`, `auth.user_group_member`): generic, not tied to
 a feature, and **shared by every app**. What a group can do is each app's
-own: its [permissions](#permissions) live in the app's schema
-(`sales.user_group_permission`, pointing to `auth.user_group`), and in
+own: its [permissions](#permissions) are kept by app
+(`auth.user_group_permission`, its `app` column), and in
 sales a group also decides who can use an
 [AI agent](assistant.md#who-can-use-an-agent).
 
@@ -85,7 +86,8 @@ everything.
 
 - The catalog is `PERMISSIONS` in `packages/contracts/src/permissions.ts`
   (subject → actions, stored as `"Customer.create"`).
-- Groups hold them per app (`sales.user_group_permission`,
+- Groups hold them per app (`auth.user_group_permission`, with the app's
+  name in `app`, from `SessionModule.forRoot({ app })`;
   `@dafne/backend-permissions`: `PUT /user-groups/:id/permissions`, admins
   of the app), managed in Admin → Accesso → Gruppi di utenti. The "Tutti
   gli utenti" group (`all_users`) applies to every user of the app: the
@@ -131,7 +133,7 @@ countries, payment terms, order types, templates) is never scoped.
   the API) makes the request's user `currentUser()`, like the locale;
   `ownDataUserId()` is their id when they're scoped, null otherwise
   (scheduled tasks have no user: they see everything).
-- The conditions are in `@dafne/backend-database` (`scope.ts`:
+- The conditions are in `@dafne/backend-database-core` (`scope.ts`, re-exported by the sales package:
   `visibleCustomer`, `visibleViaCustomer`, `visibleActivity`). Each service
   adds them to `list` (and its count), `get` (`RAW`), `update` and `delete`,
   and checks `get` before a status change, so a record out of scope is a
@@ -298,8 +300,11 @@ client.
 ## Adding an app
 
 A new app follows the same shape: its API with
-`SessionModule.forRoot({ app: '<name>' })`, its own schema
-(`<name>`), its frontend proxying `/api/auth`. `dafne g backend-app`
+`SessionModule.forRoot({ app: '<name>' })`, its own schema (`<name>`, in
+its area `packages/backend/<name>`, with `@dafne/backend-database-<name>`
+merging `coreRelationParts`), its frontend proxying `/api/auth`. It reuses
+the `core` libs (customers, products…) and never the other scenarios'
+([Project boundaries](boundaries.md#backend-areas)). `dafne g backend-app`
 generates the API (see [CLI](cli.md#g-app)).
 
 ## See also

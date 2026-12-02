@@ -19,7 +19,7 @@ Every route needs a signed-in user of the CRM (the session cookie of
 
 Request schemas and response types are in `@dafne/contracts`
 (`products.ts`); bodies and queries are validated with `ZodValidationPipe`
-(`@dafne/backend-common`). The table is in `@dafne/backend-database`
+(`@dafne/backend-common`). The table is in `@dafne/backend-database-core`
 (`tables/products.ts`).
 
 ## Usage

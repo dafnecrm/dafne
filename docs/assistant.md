@@ -59,8 +59,16 @@ writing to them.
 
 ## Tools and confirmations
 
-The tools (`src/tools`) call the CRM services directly, the way the
-controllers do:
+The tools come from **toolkits**: each area that has something for the
+assistant writes one (`AssistantToolkit`, `@dafne/backend-assistant`'s
+`src/tools/toolkit.ts`), an injectable with its read and write tools, and
+adds it with `AssistantToolsModule.forFeature(Toolkit, { imports })`. Core's
+(`CoreAssistantToolkit`: customers, activities, products) comes with
+`AssistantModule`; the sales tools (quotations, orders, invoices) are
+`SalesAssistantToolkit` in `@dafne/backend-assistant-sales`
+(`AssistantSalesModule`, imported by sales-api). An app gets the tools of
+the toolkits it imports: an agent's tool no toolkit has is left out. The
+tools call the CRM services directly, the way the controllers do:
 
 - **Reads** (`search_customers`, `list_sales_orders`…) run at once and answer
   compact JSON, at most 20 rows, with `total` for counts.
@@ -81,7 +89,7 @@ controllers do:
 
 ## Conversations
 
-`assistant_conversation`, `assistant_message` and `assistant_action` (sales
+`assistant_conversation`, `assistant_message` and `assistant_action` (core
 schema) belong to one user. Messages are stored append-only in the AI
 SDK's provider-neutral format (`ModelMessage`), so a conversation can move
 to another model. A user may send `ASSISTANT_RATE_LIMIT` messages (default
@@ -104,22 +112,25 @@ Then enable the "Ollama (locale)" provider and its model. Notes:
 
 ## Comparing models
 
-`eval/assistant.eval.ts` asks fixed CRM requests (counting a customer's
+`eval/assistant.eval.ts` (`@dafne/backend-assistant-sales`, the core and sales toolkits) asks fixed CRM requests (counting a customer's
 open orders, proposing a customer, an ambiguous name…) to a real model,
 over a CRM faked in memory, and checks the tools it called. Not in CI.
 
 ```sh
-EVAL_MODEL=qwen3:8b EVAL_REASONING=none pnpm nx eval @dafne/backend-assistant
-EVAL_KIND=anthropic EVAL_MODEL=claude-opus-5-5 EVAL_REASONING=low pnpm nx eval @dafne/backend-assistant
+EVAL_MODEL=qwen3:8b EVAL_REASONING=none pnpm nx eval @dafne/backend-assistant-sales
+EVAL_KIND=anthropic EVAL_MODEL=claude-opus-5-5 EVAL_REASONING=low pnpm nx eval @dafne/backend-assistant-sales
 ```
 
 ## Adding a tool
 
 1. Add its name to `ASSISTANT_READ_TOOLS` or `ASSISTANT_WRITE_TOOLS`
    (`packages/contracts/src/assistant.ts`).
-2. Write it in `src/tools/read-tools.ts`, or, for a write, `prepare` and
-   `run` in `src/tools/write-tools.ts` (inject the service in
-   `AssistantTools`, and its module in `AssistantModule`).
+2. Write it in the toolkit of its area: `readTools()`, or, for a write,
+   `prepare` and `run` in `writeTools()` (`CoreAssistantToolkit` in
+   `@dafne/backend-assistant`, `SalesAssistantToolkit` in
+   `@dafne/backend-assistant-sales`; inject the service in the toolkit,
+   and its module in the `imports` of `AssistantToolsModule.forFeature`).
+   A new area writes a toolkit of its own.
 3. Add its labels to the frontend's messages (`assistantAgents.tools`,
    `assistantChat.tools`, and for writes `assistantChat.action.title`).
 4. Turn it on in the agents that should have it.

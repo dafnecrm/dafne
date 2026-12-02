@@ -58,7 +58,8 @@ Common options:
 | `--force`             | overwrite files that already exist (otherwise creating one fails) |
 | `-y`, `--yes`         | never prompt                                                      |
 | `--app <name>`        | the app to generate into: `backend-lib`, `backend-resource` (default `sales-api`); `frontend-resource`, its parts and `frontend-lib` (default `sales-web`) |
-| `--lib <name>`        | `frontend-resource` and its parts but `nav`: the frontend lib for the code (`packages/frontend/<name>`, created if missing); asked when left out, the app with `-y`. `backend-resource`: an existing backend lib for the module (`packages/backend/<name>/src/<plural>`); asked when left out, a new lib with `-y` |
+| `--lib <name>`        | `frontend-resource` and its parts but `nav`: the frontend lib for the code (`packages/frontend/<name>`, created if missing); asked when left out, the app with `-y`. `backend-resource`: an existing backend lib for the module (`packages/backend/<area>/<name>/src/<plural>`); asked when left out, a new lib with `-y` |
+| `--area <area>`       | `backend-resource`, `backend-lib`: the area of a new lib (`packages/backend/<area>`; a resource's table goes to `database-<area>`: `core` or `sales`); asked when left out, `sales` with `-y`. An existing lib keeps its own |
 | `--port <port>`       | `backend-app` (3001; `PORT` overrides it), `frontend-app` (4001)  |
 | `--field <spec>`      | `backend-resource`: a field of the new table, repeatable          |
 | `--icon <name>`       | `frontend-resource`, `frontend-list`, `frontend-nav`: a lucide-react icon (default `FileIcon`) |
@@ -83,23 +84,35 @@ dafne g backend-resource invoice \
   --field dueDate:date \
   --field customer:ref:to=customers
 dafne g backend-resource sales-order-type --lib sales-orders
+dafne g backend-resource warehouse --area core   # shared by every scenario
 ```
 
 It creates, following the patterns of the `customers` resource:
 
-- `packages/backend/<plural>/`: the lib `@dafne/backend-<plural>` (module,
-  service, controller, specs), a workspace package; or, with `--lib
-  <lib>` (the CLI asks: a new lib or an existing one), the same module,
-  service, controller and specs in `packages/backend/<lib>/src/<plural>/`
+- `packages/backend/<area>/<plural>/`: the lib `@dafne/backend-<plural>`
+  (module, service, controller, specs), a workspace package, in the area
+  asked (`--area`: `sales`, or `core` for data every scenario shares); or,
+  with `--lib <lib>` (the CLI asks: a new lib or an existing one), the same
+  module, service, controller and specs in
+  `packages/backend/<area>/<lib>/src/<plural>/`
   (as `sales-order-types` in `sales-orders`): the lib's index exports
   the module and the service, the lib gets the dependencies a new
   lib would have, and the app imports the module from `@dafne/backend-<lib>`;
 - `packages/contracts/src/<plural>.ts` and its spec;
-- `packages/backend/sales/database-sales/src/tables/<plural>.ts`.
+- `packages/backend/<area>/database-<area>/src/tables/<plural>.ts`
+  (`packages/backend/sales/database-sales/…`, or `core/database-core/…`).
 
 And wires them: the lib into the app (`package.json`, app module, project
-references), the table into `schema.ts`, the contract into the contracts'
-index, the message keys into the catalogs.
+references; `DatabaseModule.forRoot({ relations })` when the app has
+none), the table into its package's `schema.ts` (a core table's relations
+into `coreRelationParts`, which the sales package merges), the contract
+into the contracts' index, the message keys into the catalogs.
+
+A key to another table (`--field customer:ref:to=customers`) may point to
+its own area's tables, to core's and to the users; a sales table imports a
+core one from `src/core.ts` of the sales package, which re-exports it (the
+CLI adds it there, and to the core package's index). A core table never
+points to a sales one.
 
 Each resource starts with only an `id`: `serial` (an `integer` the
 database picks) unless `--id-type uuid` (a random uuid the database picks)
@@ -194,10 +207,12 @@ changes nothing.
 ```sh
 dafne g backend-lib reports              # @dafne/backend-reports, wired into sales-api
 dafne g backend-lib jobs --app worker    # wired into apps/worker
+dafne g backend-lib reports --area core  # in packages/backend/core
 ```
 
-An empty Nest lib in `packages/backend/<name>` (module, `index.ts`, vitest),
-tagged `scope:backend` and registered in the app.
+An empty Nest lib in `packages/backend/<area>/<name>` (`--area`, asked;
+default `sales`) (module, `index.ts`, vitest), tagged `scope:backend` and
+`area:<area>`, and registered in the app.
 
 ### `g backend-app`
 
@@ -360,7 +375,7 @@ removed columns used leave the contracts' catalogs.
 
 Last, it asks whether to generate the migration (default yes;
 `--migration` / `--no-migration` skip the question, `-y` means yes):
-`dafne db generate --name drop-<table>-<columns>`. Never with `--dry-run`.
+`dafne db generate <the table's schema package> --name drop-<table>-<columns>`. Never with `--dry-run`.
 
 ### `sync contract`
 
@@ -372,7 +387,7 @@ dafne sync contract sales-orders --no-service  # only the contract and its spec
 ```
 
 Brings `packages/contracts/src/<plural>.ts` in line with
-`packages/backend/sales/database-sales/src/tables/<plural>.ts`: the body schema, the
+`packages/backend/<area>/database-<area>/src/tables/<plural>.ts`: the body schema, the
 sort and filter fields, the list query and the response types (child
 tables, e.g. customer addresses, too). New columns are added, columns gone
 from the API are removed, hand-written validation and members that aren't
@@ -422,7 +437,7 @@ links, actions and ids read it. A field that must stay off a page: `{/* dafne-ig
 ```sh
 dafne db create                          # the database and its owner (MIGRATIONS_DATABASE_URL), as ADMIN_DATABASE_URL
 dafne db migrate                         # apply every schema's pending migrations
-dafne db generate                        # a migration of @dafne/backend-database (the sales schema)
+dafne db generate                        # a migration of @dafne/backend-database-sales (the sales schema)
 dafne db generate <package> --name x     # of another schema package
 dafne db generate --custom --name x      # an empty migration, for SQL by hand
 ```

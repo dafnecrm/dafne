@@ -9,7 +9,7 @@ dafne/
 │   ├── sales-api/        the sales app's NestJS API
 │   └── sales-web/        the sales app's Next.js frontend
 ├── packages/             what is shared or published
-│   ├── backend/*         Nest libs of the backend (@dafne/backend-*)
+│   ├── backend/<area>/*  Nest libs of the backend (@dafne/backend-*), by area
 │   ├── frontend/*        libs of the frontend (@dafne/frontend-*)
 │   ├── contracts/        API schemas and response types (backend ↔ frontend)
 │   ├── auth-options/     Better Auth options shared by backend and frontend
@@ -39,30 +39,78 @@ Each project has one scope tag (see [Project boundaries](boundaries.md)).
 | `@dafne/sales-tasks` | `apps/sales-tasks` | backend | The sales app's scheduled tasks: BullMQ worker, schedules and admin API, on the `tasks` schema: see [Scheduled tasks](tasks.md). |
 | `@dafne/sales-web` | `apps/sales-web` | frontend | The sales app's Next.js frontend: talks to the APIs over HTTP.                         |
 
-### Backend libs (`packages/backend/*`)
+### Backend libs (`packages/backend/<area>/*`)
+
+The backend libs are grouped by **area**, a folder with its own tag
+(`area:<area>`) and, for most, its own database schema. An area depends
+only on the ones before it (see [Project boundaries](boundaries.md#backend-areas)):
+
+| Area            | Schema          | What                                                             |
+| --------------- | --------------- | ---------------------------------------------------------------- |
+| `platform`      | `changelog`     | Infrastructure every area uses: CRUD, state machines, change log, logging, telemetry, migrations, the database connection |
+| `auth`          | `auth`          | Users, groups, sessions, app access and the groups' permissions   |
+| `tasks`         | `tasks`         | Scheduled tasks                                                   |
+| `notifications` | `notifications` | Emails                                                            |
+| `core`          | `core`          | Data every scenario shares: customers, products, units, countries… |
+| `sales`         | `sales`         | The sales scenario: quotations, sales orders, invoices            |
+
+Package names don't carry the area (`@dafne/backend-customers` is in
+`packages/backend/core/customers`). Each area with tables has a schema
+package, `@dafne/backend-database-<area>` (`"dafne": { "schema": … }`),
+with its tables, their relations, its migrations and its `Database` type.
+
+**platform**
 
 | Package                        | Role                                                                                                |
 | ------------------------------ | --------------------------------------------------------------------------------------------------- |
-| `@dafne/backend-database`      | The `sales` schema: Drizzle tables, `DatabaseModule`, migrations                                      |
-| `@dafne/backend-database-auth` | The `auth` schema: Better Auth tables and `app_access`, migrations                                  |
+| `@dafne/backend-database`      | The connection (`DatabaseModule.forRoot({ relations })`, once per app), `DatabaseOf`, `mergeRelations`, the translated labels' helpers |
 | `@dafne/backend-database-changelog` | The `changelog` schema: the change log table (partitioned by resource), migrations written by hand |
-| `@dafne/backend-database-tasks` | The `tasks` schema: task settings, runs and their logs, migrations |
-| `@dafne/backend-database-notifications` | The `notifications` schema: the emails enqueued, by key, and their outcome, migrations |
 | `@dafne/backend-migrator`      | Applies the migrations of every schema in one order; generates them                                |
-| `@dafne/backend-auth`          | Better Auth in Nest (`AuthModule`), used only by `apps/auth`                                        |
-| `@dafne/backend-session`       | Session guard for the apps' APIs (`SessionModule.forRoot({ app })`, `@Session()`, `@Roles()`)        |
-| `@dafne/backend-users`         | Users API (runs in `apps/auth`)                                                                     |
 | `@dafne/backend-common`        | `ZodValidationPipe`, translated errors (`I18nExceptionFilter`), i18n helpers                        |
-| `@dafne/backend-notifications` | Emails (Resend) through a BullMQ queue: `EmailsClient` (any backend), `EmailsWorker` (`apps/sales-tasks`) |
-| `@dafne/backend-geo`           | Place search and countries                                                                          |
-| `@dafne/backend-documents`     | PDFs from the Word templates admins upload (docxtemplater, Gotenberg): see [Documents](documents.md) |
+| `@dafne/backend-crud`          | The interface every CRUD resource implements (`CrudController`, `CrudService`, `Actor`) and its write hooks (`CrudHooksModule.forFeature`) |
+| `@dafne/backend-fsm`           | State machines for a record's status (`FsmModule.forFeature`, `@InjectStateMachine()`): guards, pre/post hooks (per transition, or of every transition), one transaction |
+| `@dafne/backend-changelog`     | Change log of CRUD resources (`ChangelogModule.forFeature`, `changelogTransitionHook`, `ChangelogService`) |
 | `@dafne/backend-logger`        | pino for the APIs (`LoggerModule.forRoot({ app })`, `useAppLogger`): console, rotated files, redaction: see [Observability](observability.md) |
 | `@dafne/backend-telemetry`     | OpenTelemetry for the APIs (`startTelemetry`, loaded with `node --import`): traces, metrics, logs to Grafana |
-| `@dafne/backend-crud`          | The interface every CRUD resource implements (`CrudController`, `CrudService`, `Actor`) and its write hooks (`CrudHooksModule.forFeature`) |
-| `@dafne/backend-changelog`     | Change log of CRUD resources (`ChangelogModule.forFeature`, `changelogTransitionHook`, `ChangelogService`) |
+
+**auth**
+
+| Package                        | Role                                                                                                |
+| ------------------------------ | --------------------------------------------------------------------------------------------------- |
+| `@dafne/backend-database-auth` | The `auth` schema: Better Auth tables, `app_access`, user groups and their permissions (by app), migrations |
+| `@dafne/backend-auth`          | Better Auth in Nest (`AuthModule`), used only by `apps/auth`                                        |
+| `@dafne/backend-session`       | Session guard for the apps' APIs (`SessionModule.forRoot({ app })`, `@Session()`, `@Roles()`)        |
+| `@dafne/backend-users`, `-user-groups` | Users and groups APIs                                                                       |
+| `@dafne/backend-permissions`   | What a user may do (CASL), from their groups' permissions for the app (`@Can()`)                    |
+
+**tasks, notifications**
+
+| Package                        | Role                                                                                                |
+| ------------------------------ | --------------------------------------------------------------------------------------------------- |
+| `@dafne/backend-database-tasks` | The `tasks` schema: task settings, runs and their logs, migrations |
 | `@dafne/backend-tasks`         | Scheduled tasks (BullMQ): `@Task` handlers, `TasksModule` (worker, schedules, admin API), `TasksClient` to start them from any backend |
-| `@dafne/backend-fsm`           | State machines for a record's status (`FsmModule.forFeature`, `@InjectStateMachine()`): guards, pre/post hooks (per transition, or of every transition), one transaction |
-| `@dafne/backend-customers`, `-products`, `-activities` | Feature libs of the sales app (module, controller, service)                       |
+| `@dafne/backend-database-notifications` | The `notifications` schema: the emails enqueued, by key, and their outcome, migrations |
+| `@dafne/backend-notifications` | Emails (Resend) through a BullMQ queue: `EmailsClient` (any backend), `EmailsWorker` (`apps/sales-tasks`) |
+
+**core**
+
+| Package                        | Role                                                                                                |
+| ------------------------------ | --------------------------------------------------------------------------------------------------- |
+| `@dafne/backend-database-core` | The `core` schema: customers, products, units, countries, payment terms, sales order types, document templates, activities, the assistant's settings; `scope.ts` (data scope), the labels' helpers |
+| `@dafne/backend-customers`, `-products`, `-uom`, `-sales-order-types`, `-activities` | Feature libs (module, controller, service) |
+| `@dafne/backend-geo`           | Place search and countries                                                                          |
+| `@dafne/backend-documents`     | PDFs from the Word templates admins upload (docxtemplater, Gotenberg): see [Documents](documents.md) |
+| `@dafne/backend-assistant`     | The AI assistant: providers, models, agents, chats; its tools come from toolkits (`AssistantToolsModule.forFeature`): see [Assistant](assistant.md) |
+
+**sales**
+
+| Package                        | Role                                                                                                |
+| ------------------------------ | --------------------------------------------------------------------------------------------------- |
+| `@dafne/backend-database-sales` | The `sales` schema: quotations, sales orders, invoices; re-exports the core package, and its `relations` hold the core and auth tables too |
+| `@dafne/backend-sales-orders`  | Quotations and sales orders                                                                         |
+| `@dafne/backend-invoices`      | Invoices                                                                                            |
+| `@dafne/backend-dashboard`     | The dashboard's figures                                                                             |
+| `@dafne/backend-assistant-sales` | The assistant's sales tools (quotations, orders, invoices), a toolkit                             |
 
 ### Frontend libs (`packages/frontend/*`)
 
@@ -88,7 +136,7 @@ They ship TypeScript sources, compiled by Next.
 
 ## Dependencies and versions
 
-- Folders in the workspace: `apps/*`, `packages/*`, `packages/backend/*`,
+- Folders in the workspace: `apps/*`, `packages/*`, `packages/backend/*/*`,
   `packages/frontend/*` (`pnpm-workspace.yaml`).
 - **Workspace packages** are referenced as `"workspace:*"`.
 - **Versions shared by several projects** live in the `catalog:` of
