@@ -8,7 +8,8 @@ One table, `changelog.change`, **partitioned by resource**
 
 - `change_default` (DEFAULT) takes the resources without a partition of
   their own: a new resource needs no migration;
-- `change_sales_orders` takes `sales-orders`.
+- `change_sales_orders`, `change_customers`, `change_invoices` take
+  `sales-orders`, `customers`, `invoices`.
 
 A resource that grows big gets its own partition with a migration (recipe
 in [docs/databases.md](../../../../docs/databases.md#the-change-log)).

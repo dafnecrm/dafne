@@ -1,2 +1,0 @@
-ALTER TABLE "sales"."activity" ADD COLUMN "assigned_to_id" varchar(36);--> statement-breakpoint
-ALTER TABLE "sales"."activity" ADD CONSTRAINT "activity_assigned_to_id_user_id_fkey" FOREIGN KEY ("assigned_to_id") REFERENCES "auth"."user"("id") ON DELETE SET NULL;

@@ -1,1 +1,0 @@
-ALTER TABLE "sales"."invoice" ADD COLUMN "notes" text;

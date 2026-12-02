@@ -23,9 +23,9 @@ them.
   `visibleViaCustomer`, `visibleActivity`), `src/labels.ts` the
   translations of each translated table; the generic label helpers are
   re-exported from `@dafne/backend-database`.
-- `migrations/`: the migrations of the core schema. The first one,
-  `move-tables-to-core`, moved the tables from `sales`
-  (`ALTER TABLE … SET SCHEMA core`).
+- `migrations/`: the migrations of the core schema, from `init` (its
+  tables and seed data: countries, units and their conversions, the
+  default sales order type, the assistant's providers, models and agent).
 
 ## Migrations
 

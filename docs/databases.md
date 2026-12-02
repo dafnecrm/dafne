@@ -32,7 +32,7 @@ Rules:
   (rows, indexes and foreign keys move with it, no copy), by hand: a
   migration of the core package with the `ALTER`s, then one of the
   scenario's package (generated, its SQL replaced) for the foreign keys
-  drizzle-kit renames, as `20261202144054_move-tables-to-core` did.
+  drizzle-kit renames.
 - **Dependencies go one way: app → core → auth**, foreign keys included.
   E.g. `sales.sales_order.customer_id` points to `core.customer`,
   `core.customer.created_by_id` to `auth.user`.
@@ -138,7 +138,17 @@ are written by its CLI, then moved into the auth schema
 `@dafne/backend-migrator` applies the migrations of **every** schema
 package in **one order, by timestamp**, whatever their schema. A fresh
 database replays the history as it happened (e.g. a table created in
-`sales`, later moved to `core`, as the customers and products were).
+`sales`, later moved to `core`).
+
+Each schema starts from **one `init` migration**: the history up to
+2026-12-02 squashed into its tables and its seed data (the "Tutti gli
+utenti" group and its permissions in `auth`; countries, units and their
+conversions, the default sales order type, the assistant's providers,
+models and agent in `core`). The inits run in the order of the foreign
+keys: auth, changelog, tasks, notifications, core, sales. A database
+migrated before the squash has the old names in `public._migrations`:
+drop it and recreate it (`DROP DATABASE`, then `pnpm dafne db create`
+and `migrate`).
 
 - Each migration runs **in a transaction**, with `search_path` set to its
   schema, and is recorded in `public._migrations` in the same

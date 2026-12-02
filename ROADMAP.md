@@ -7,7 +7,7 @@
 The `core` schema and its package (`@dafne/backend-database-core`) exist,
 and `dafne g backend-resource --area core` creates a table there; but
 nothing moves an existing table from an app's schema to `core` (the
-customers and products moved by hand, `20261202144054_move-tables-to-core`).
+customers and products moved by hand).
 When a second app needs a table of another app (e.g. `reporting` reading
 `invoice` from `sales`), the CLI should handle it, both when the app is
 created and later, when a feature is added to it:

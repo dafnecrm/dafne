@@ -19,8 +19,7 @@ invoices, with their items, in the Postgres database, with
   labels, data scope), with this package's `schema`, `relations` and
   types: the sales libs import from here only.
 - `migrations/`: the migrations of the sales schema (drizzle-kit, one
-  folder per migration), and the history from before the core schema
-  existed. The package declares its schema in `package.json`
+  folder per migration), from `init`. The package declares its schema in `package.json`
   (`"dafne": { "schema": "sales" }`), so `@dafne/backend-migrator` finds
   them.
 
