@@ -26,6 +26,7 @@ import { msg } from "./messages/index.ts";
  */
 export const EMAIL_TEMPLATE_EVENTS = [
   "quotation.sent",
+  "invoice.sent",
   "activity.reminder",
 ] as const;
 export type EmailTemplateEvent = (typeof EMAIL_TEMPLATE_EVENTS)[number];

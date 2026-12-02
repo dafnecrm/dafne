@@ -18,6 +18,9 @@
       "path": "../products"
     },
     {
+      "path": "../notifications"
+    },
+    {
       "path": "../fsm"
     },
     {
