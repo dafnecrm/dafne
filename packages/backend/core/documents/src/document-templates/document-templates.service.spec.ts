@@ -1,4 +1,3 @@
-import { schema } from '@dafne/backend-database';
 import { getDrizzleToken } from '@nestjs/drizzle';
 import {
   BadRequestException,
@@ -15,6 +14,7 @@ import { CrudHooksRegistry, type Actor } from '@dafne/backend-crud';
 import { DocumentSources } from '../document-sources.js';
 import { docx, paragraph } from '../testing/docx-fixtures.js';
 import { DocumentTemplatesService } from './document-templates.service.js';
+import { schema } from '@dafne/backend-database-core';
 
 /** A signed-in user, as the services get it; only the id matters here. */
 const actor = (id: string) => ({ id }) as Actor;

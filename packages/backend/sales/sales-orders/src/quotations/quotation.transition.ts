@@ -1,8 +1,8 @@
-import { schema } from '@dafne/backend-database';
-import { StateTransition, type Transaction, type TransitionContext } from '@dafne/backend-fsm';
+import { StateTransition, type TransitionContext } from '@dafne/backend-fsm';
 import { msg, type QuotationStatus } from '@dafne/contracts';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { and, eq, isNull } from 'drizzle-orm';
+import { schema, type Transaction } from '@dafne/backend-database-sales';
 
 const { quotation } = schema;
 

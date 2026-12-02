@@ -1,5 +1,4 @@
 import { CrudHooksModule } from '@dafne/backend-crud';
-import { DatabaseModule } from '@dafne/backend-database';
 import { PermissionsModule } from '@dafne/backend-permissions';
 import { Module } from '@nestjs/common';
 import { DiscoveryModule } from '@nestjs/core';
@@ -18,7 +17,7 @@ import { GotenbergClient } from './gotenberg.client.js';
  * `DocumentSource`): `GET /documents/quotation/:id/pdf` uses it.
  */
 @Module({
-  imports: [DatabaseModule, CrudHooksModule, PermissionsModule, DiscoveryModule],
+  imports: [CrudHooksModule, PermissionsModule, DiscoveryModule],
   controllers: [DocumentTemplatesController, DocumentsController],
   providers: [DocumentSources, DocumentTemplatesService, DocumentsService, GotenbergClient],
   exports: [DocumentSources, DocumentTemplatesService, DocumentsService],

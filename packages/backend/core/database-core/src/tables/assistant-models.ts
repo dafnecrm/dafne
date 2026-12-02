@@ -9,14 +9,14 @@ import {
   jsonb,
 } from 'drizzle-orm/pg-core';
 import { user } from '../auth.js';
-import { salesSchema } from './sales.js';
+import { coreSchema } from './core.js';
 import { assistantProvider } from './assistant-providers.js';
 
 /**
  * An assistant model managed by the users. Deletion is logical: `deletedAt` is
  * set and the row is hidden from every query, but kept in the table.
  */
-export const assistantModel = salesSchema.table(
+export const assistantModel = coreSchema.table(
   'assistant_model',
   {
     id: serial('id').primaryKey(),

@@ -1,12 +1,9 @@
 import { defineRelationsPart } from 'drizzle-orm';
 import { index, primaryKey, timestamp, varchar, serial, integer, numeric, text, date } from 'drizzle-orm/pg-core';
 import { user } from '../auth.js';
+import { customer, product, uom, paymentTerm } from '../core.js';
 import { salesSchema } from './sales.js';
-import { customer } from './customers.js';
 import { salesOrder } from './sales-orders.js';
-import { product } from './products.js';
-import { uom } from './uoms.js';
-import { paymentTerm } from './payment-terms.ts';
 
 /**
  * An invoice managed by the users. Deletion is logical: `deletedAt` is

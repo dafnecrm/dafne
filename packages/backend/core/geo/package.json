@@ -13,7 +13,7 @@
   },
   "dependencies": {
     "@dafne/backend-common": "workspace:*",
-    "@dafne/backend-database": "workspace:*",
+    "@dafne/backend-database-core": "workspace:*",
     "@dafne/contracts": "workspace:*",
     "@nestjs/cache-manager": "catalog:",
     "@nestjs/common": "catalog:",

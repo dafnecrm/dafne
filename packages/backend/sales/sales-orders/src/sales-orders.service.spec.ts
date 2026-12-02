@@ -1,5 +1,4 @@
 import type { SessionUser } from '@dafne/backend-session';
-import { schema, visibleViaCustomer } from '@dafne/backend-database';
 import { withUser } from '@dafne/backend-session';
 import { getDrizzleToken } from '@nestjs/drizzle';
 import { BadRequestException, NotFoundException } from '@nestjs/common';
@@ -12,6 +11,7 @@ import { hasUninvoicedItem, SalesOrdersService } from './sales-orders.service.js
 import { SALES_ORDER_STATE_MACHINE } from './sales-order.states.js';
 import { CrudHooksRegistry, type Actor } from '@dafne/backend-crud';
 import { ProductsService } from '@dafne/backend-products';
+import { schema, visibleViaCustomer } from '@dafne/backend-database-sales';
 
 /** A signed-in user, as the services get it; only the id matters here. */
 const actor = (id: string) => ({ id }) as Actor;

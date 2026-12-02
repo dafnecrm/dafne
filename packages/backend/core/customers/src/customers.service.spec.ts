@@ -1,4 +1,3 @@
-import { schema } from '@dafne/backend-database';
 import { getDrizzleToken } from '@nestjs/drizzle';
 import {
   BadRequestException,
@@ -10,8 +9,8 @@ import { and, asc, desc, eq, isNull, ilike } from 'drizzle-orm';
 import { customerBodySchema, type CustomerBodyInput } from '@dafne/contracts';
 import { CustomersService } from './customers.service.js';
 import { CrudHooksRegistry, type Actor } from '@dafne/backend-crud';
-import { visibleCustomer } from '@dafne/backend-database';
 import { withUser } from '@dafne/backend-session';
+import { schema, visibleCustomer } from '@dafne/backend-database-core';
 
 /** A signed-in user, as the services get it; only the id matters here. */
 const actor = (id: string) => ({ id }) as Actor;

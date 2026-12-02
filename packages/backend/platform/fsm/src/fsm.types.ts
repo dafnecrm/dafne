@@ -1,9 +1,6 @@
-import type { Database } from '@dafne/backend-database';
 import type { SessionUser } from '@dafne/backend-session';
 import type { Type } from '@nestjs/common';
-
-/** A database transaction: every write of a transition goes through it. */
-export type Transaction = Parameters<Parameters<Database['transaction']>[0]>[0];
+import type { AnyTransaction } from '@dafne/backend-database';
 
 /** What guards, hooks and the transition get. */
 export interface TransitionContext<S extends string = string, Id = unknown> {
@@ -14,7 +11,7 @@ export interface TransitionContext<S extends string = string, Id = unknown> {
   /** The status it moves to. */
   to: S;
   /** The transition's transaction: a throw rolls back everything in it. */
-  tx: Transaction;
+  tx: AnyTransaction;
   /** Who asked for the change, when there is a user. */
   user?: SessionUser;
 }
@@ -80,5 +77,5 @@ export interface TransitionOptions {
    * A transaction to run in, so the change is part of the caller's own
    * writes. Without it the machine opens one.
    */
-  tx?: Transaction;
+  tx?: AnyTransaction;
 }

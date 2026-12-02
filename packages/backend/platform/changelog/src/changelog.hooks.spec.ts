@@ -1,7 +1,8 @@
-import type { Actor, CrudHookContext, Transaction } from '@dafne/backend-crud';
+import type { Actor, CrudHookContext } from '@dafne/backend-crud';
 import type { TransitionContext } from '@dafne/backend-fsm';
 import { changelogCrudHook, changelogTransitionHook } from './changelog.hooks.js';
 import type { ChangelogService } from './changelog.service.js';
+import type { AnyTransaction } from '@dafne/backend-database';
 
 interface Detail {
   id: number;
@@ -10,7 +11,7 @@ interface Detail {
   items: { position: number; product: { id: number; name: string } }[];
 }
 
-const tx = {} as Transaction;
+const tx = {} as AnyTransaction;
 const actor = { id: 'u1' } as Actor;
 const changelog = { record: vi.fn() };
 

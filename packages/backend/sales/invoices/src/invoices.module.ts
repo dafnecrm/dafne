@@ -1,5 +1,4 @@
 import { CrudHooksModule } from '@dafne/backend-crud';
-import { DatabaseModule } from '@dafne/backend-database';
 import { Module } from '@nestjs/common';
 import { InvoicesService } from './invoices.service.js';
 import { InvoicesController } from './invoices.controller.js';
@@ -17,7 +16,6 @@ import { EmailsClientModule } from '@dafne/backend-notifications';
 
 @Module({
   imports: [
-    DatabaseModule,
     // ProductsService: the units an item's product is sold in (priceItems).
     ProductsModule,
     CrudHooksModule,

@@ -11,6 +11,7 @@ import {
   PostgresErrorInterceptor,
 } from '@dafne/backend-common';
 import { DatabaseModule } from '@dafne/backend-database';
+import { relations } from '@dafne/backend-database-sales';
 import { CustomersModule, PaymentTermsModule } from '@dafne/backend-customers';
 import { ActivitiesModule } from '@dafne/backend-activities';
 import { GeoModule } from '@dafne/backend-geo';
@@ -50,7 +51,8 @@ import { EmailTemplatesModule } from '@dafne/backend-notifications';
         return { ttl, stores: [redis] };
       },
     }),
-    DatabaseModule,
+    // The sales, core and auth tables, with their relations.
+    DatabaseModule.forRoot({ relations }),
     CustomersModule,
     ActivitiesModule,
     GeoModule,

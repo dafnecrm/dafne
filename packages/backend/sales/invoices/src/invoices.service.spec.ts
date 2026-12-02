@@ -1,4 +1,3 @@
-import { schema, visibleViaCustomer } from '@dafne/backend-database';
 import { withUser } from '@dafne/backend-session';
 import { getDrizzleToken } from '@nestjs/drizzle';
 import { NotFoundException } from '@nestjs/common';
@@ -10,6 +9,7 @@ import { InvoicesService } from './invoices.service.js';
 import { getStateMachineToken } from '@dafne/backend-fsm';
 import { ProductsService } from '@dafne/backend-products';
 import { INVOICE_STATE_MACHINE } from './invoice.transition.js';
+import { schema, visibleViaCustomer } from '@dafne/backend-database-sales';
 
 /** A signed-in user, as the services get it; only the id matters here. */
 const actor = (id: string) => ({ id }) as Actor;

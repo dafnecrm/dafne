@@ -1,4 +1,3 @@
-import { DatabaseModule } from '@dafne/backend-database';
 import { Module } from '@nestjs/common';
 import { EmailsClientModule } from '../emails.module.js';
 import { EmailsCleanupTask } from './emails-cleanup.task.js';
@@ -8,7 +7,7 @@ import { EmailsCleanupTask } from './emails-cleanup.task.js';
  * apps/sales-tasks imports it, next to TasksModule.
  */
 @Module({
-  imports: [DatabaseModule, EmailsClientModule],
+  imports: [EmailsClientModule],
   providers: [EmailsCleanupTask],
 })
 export class NotificationsTasksModule {}

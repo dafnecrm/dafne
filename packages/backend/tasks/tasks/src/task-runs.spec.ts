@@ -1,6 +1,6 @@
-import type { Database } from '@dafne/backend-database';
 import { NotFoundException } from '@nestjs/common';
 import { TaskRuns, toJson } from './task-runs.js';
+import type { AnyDatabase } from '@dafne/backend-database';
 
 /** A Postgres error as drizzle wraps it. */
 function pgError(code: string, constraint = '') {
@@ -15,7 +15,7 @@ function database(outcomes: (number | Error)[]) {
       return outcome instanceof Error ? Promise.reject(outcome) : Promise.resolve([{ id: outcome, row }]);
     },
   }));
-  return { db: { insert: () => ({ values }) } as unknown as Database, values };
+  return { db: { insert: () => ({ values }) } as unknown as AnyDatabase, values };
 }
 
 describe('TaskRuns.claim', () => {

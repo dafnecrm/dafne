@@ -11,14 +11,14 @@ import {
   boolean,
 } from 'drizzle-orm/pg-core';
 import { user, userGroup } from '../auth.js';
-import { salesSchema } from './sales.js';
+import { coreSchema } from './core.js';
 import { assistantModel } from './assistant-models.js';
 
 /**
  * An assistant agent managed by the users. Deletion is logical: `deletedAt` is
  * set and the row is hidden from every query, but kept in the table.
  */
-export const assistantAgent = salesSchema.table(
+export const assistantAgent = coreSchema.table(
   'assistant_agent',
   {
     id: serial('id').primaryKey(),
@@ -61,7 +61,7 @@ export const assistantAgent = salesSchema.table(
 );
 
 /** The groups an agent with audience "groups" is open to. */
-export const assistantAgentGroup = salesSchema.table(
+export const assistantAgentGroup = coreSchema.table(
   'assistant_agent_group',
   {
     agentId: integer('agent_id')

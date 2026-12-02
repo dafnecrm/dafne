@@ -1,11 +1,3 @@
-import {
-  collated,
-  matchesInAnyLanguage,
-  PAYMENT_TERM_TRANSLATIONS,
-  schema,
-  translatedText,
-  translationJoin,
-} from '@dafne/backend-database';
 import { withLocale } from '@dafne/backend-common';
 import { getDrizzleToken } from '@nestjs/drizzle';
 import { NotFoundException } from '@nestjs/common';
@@ -17,6 +9,7 @@ import {
 } from '@dafne/contracts';
 import { CrudHooksRegistry, type Actor } from '@dafne/backend-crud';
 import { PaymentTermsService } from './payment-terms.service.js';
+import { collated, matchesInAnyLanguage, PAYMENT_TERM_TRANSLATIONS, schema, translatedText, translationJoin } from '@dafne/backend-database-core';
 
 /** A signed-in user, as the services get it; only the id matters here. */
 const actor = (id: string) => ({ id }) as Actor;

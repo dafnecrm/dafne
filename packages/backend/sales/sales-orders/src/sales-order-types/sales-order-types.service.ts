@@ -1,13 +1,4 @@
 import { currentLocale, PostgresErrorCode, rethrowPostgresError } from '@dafne/backend-common';
-import {
-  collated,
-  matchesInAnyLanguage,
-  SALES_ORDER_TYPE_TRANSLATIONS,
-  schema,
-  translatedText,
-  translationJoin,
-  type Database,
-} from '@dafne/backend-database';
 import { InjectDrizzle } from '@nestjs/drizzle';
 import {
   ConflictException,
@@ -35,15 +26,9 @@ import {
   type ListSalesOrderTypesQuery,
   msg,
 } from '@dafne/contracts';
-import {
-  CrudHooksRegistry,
-  type Actor,
-  type CrudHooks,
-  type CrudService,
-  type Executor,
-  type Transaction,
-} from '@dafne/backend-crud';
+import { CrudHooksRegistry, type Actor, type CrudHooks, type CrudService } from '@dafne/backend-crud';
 import { SALES_ORDER_TYPES_RESOURCE } from './sales-order-type.changelog.js';
+import { collated, matchesInAnyLanguage, SALES_ORDER_TYPE_TRANSLATIONS, schema, translatedText, translationJoin, type Database, type Executor, type Transaction } from '@dafne/backend-database-sales';
 
 export const SALES_ORDER_TYPES_DEFAULT_PAGE_SIZE = 20;
 

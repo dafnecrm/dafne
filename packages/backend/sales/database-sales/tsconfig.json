@@ -9,10 +9,16 @@
   "include": ["src"],
   "references": [
     {
+      "path": "../../core/database-core"
+    },
+    {
       "path": "../../../contracts"
     },
     {
       "path": "../../auth/database-auth"
+    },
+    {
+      "path": "../../platform/database"
     },
     {
       "path": "../../platform/migrator"

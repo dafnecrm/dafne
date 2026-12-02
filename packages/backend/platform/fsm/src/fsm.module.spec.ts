@@ -2,15 +2,16 @@ import { Global, Injectable, Module } from '@nestjs/common';
 import { getDrizzleToken } from '@nestjs/drizzle';
 import { Test } from '@nestjs/testing';
 import { FsmModule, InjectStateMachine } from './fsm.module.js';
-import type { Transaction, TransitionContext, TransitionGuard, TransitionHook } from './fsm.types.js';
+import type { TransitionContext, TransitionGuard, TransitionHook } from './fsm.types.js';
 import { StateMachine } from './state-machine.js';
 import { StateTransition } from './state-transition.js';
+import type { AnyTransaction } from '@dafne/backend-database';
 
 type Status = 'draft' | 'open';
 
-const db = { transaction: vi.fn((callback: (tx: Transaction) => unknown) => callback({} as Transaction)) };
+const db = { transaction: vi.fn((callback: (tx: AnyTransaction) => unknown) => callback({} as AnyTransaction)) };
 
-/** Stands in for DatabaseModule, which is global. */
+/** Stands in for which is global. */
 @Global()
 @Module({ providers: [{ provide: getDrizzleToken(), useValue: db }], exports: [getDrizzleToken()] })
 class FakeDatabaseModule {}

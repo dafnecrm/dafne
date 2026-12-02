@@ -1,5 +1,4 @@
-import type { Executor } from '@dafne/backend-crud';
-import type { Database } from '@dafne/backend-database';
+
 import { user } from '@dafne/backend-database-auth';
 import { change, type ChangeFields } from '@dafne/backend-database-changelog';
 import type { ChangeOperation, ChangesList, ListChangesQuery } from '@dafne/contracts';
@@ -7,6 +6,7 @@ import { Injectable } from '@nestjs/common';
 import { InjectDrizzle } from '@nestjs/drizzle';
 import { and, asc, desc, eq } from 'drizzle-orm';
 import { diff } from './diff.js';
+import type { AnyDatabase, AnyExecutor } from '@dafne/backend-database';
 
 export const CHANGES_DEFAULT_PAGE_SIZE = 20;
 
@@ -39,12 +39,12 @@ export interface SnapshotRecord {
  * What the change log writes and reads with: an app's database (the
  * sales one, or the auth app's), or a transaction of it.
  */
-export type ChangelogExecutor = Pick<Executor, 'insert' | 'select'>;
+export type ChangelogExecutor = Pick<AnyExecutor, 'insert' | 'select'>;
 
 /** Writes and reads the change log ("changelog"."change"). */
 @Injectable()
 export class ChangelogService {
-  constructor(@InjectDrizzle() private readonly db: Database) {}
+  constructor(@InjectDrizzle() private readonly db: AnyDatabase) {}
 
   /**
    * Records a change through `executor`: pass the write's transaction, so

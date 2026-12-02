@@ -1,4 +1,3 @@
-import { schema } from '@dafne/backend-database';
 import { getDrizzleToken } from '@nestjs/drizzle';
 import { NotFoundException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
@@ -8,8 +7,8 @@ import { ActivitiesService } from './activities.service.js';
 import { CrudHooksRegistry, type Actor } from '@dafne/backend-crud';
 import { getStateMachineToken } from '@dafne/backend-fsm';
 import { ACTIVITY_STATE_MACHINE } from './activity.states.js';
-import { visibleActivity } from '@dafne/backend-database';
 import { withUser } from '@dafne/backend-session';
+import { schema, visibleActivity } from '@dafne/backend-database-core';
 
 /** A signed-in user, as the services get it; only the id matters here. */
 const actor = (id: string) => ({ id }) as Actor;

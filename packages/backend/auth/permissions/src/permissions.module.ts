@@ -1,4 +1,3 @@
-import { DatabaseModule } from '@dafne/backend-database';
 import { PermissionsVersion } from '@dafne/backend-user-groups/version';
 import { Module } from '@nestjs/common';
 import { AbilityGuard } from './can.decorator.js';
@@ -14,7 +13,7 @@ import { PermissionsService } from './permissions.service.js';
  * CacheModule, shared with apps/auth (Redis).
  */
 @Module({
-  imports: [DatabaseModule],
+  imports: [],
   controllers: [GroupPermissionsController, PermissionsController],
   providers: [PermissionsService, GroupPermissionsService, PermissionsVersion, AbilityGuard],
   exports: [PermissionsService, AbilityGuard],

@@ -1,6 +1,7 @@
 {
-  "name": "@dafne/backend-database",
+  "name": "@dafne/backend-database-sales",
   "version": "0.0.1",
+  "description": "sales: quotations, sales orders and invoices, with their migrations",
   "private": true,
   "license": "AGPL-3.0-only",
   "type": "module",
@@ -17,20 +18,17 @@
     "db:studio": "pnpm drizzle-kit studio"
   },
   "dependencies": {
+    "@dafne/backend-database": "workspace:*",
     "@dafne/backend-database-auth": "workspace:*",
+    "@dafne/backend-database-core": "workspace:*",
     "@dafne/contracts": "workspace:*",
-    "@nestjs/common": "catalog:",
-    "@nestjs/config": "catalog:",
-    "@nestjs/drizzle": "catalog:",
     "drizzle-kit": "catalog:",
-    "drizzle-orm": "catalog:",
-    "pg": "catalog:"
+    "drizzle-orm": "catalog:"
   },
   "devDependencies": {
     "@dafne/backend-migrator": "workspace:*",
     "@swc/core": "catalog:",
     "@types/node": "catalog:",
-    "@types/pg": "catalog:",
     "oxlint": "catalog:",
     "oxlint-tsgolint": "catalog:",
     "typescript": "catalog:",

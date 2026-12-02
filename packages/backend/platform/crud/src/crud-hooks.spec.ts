@@ -1,17 +1,10 @@
-import type { Database } from '@dafne/backend-database';
 import { ForbiddenException, Injectable, Module } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import type { Actor } from './crud.js';
 import { CrudHooksRegistry } from './crud-hooks.js';
 import { CrudHooksModule } from './crud-hooks.module.js';
-import type {
-  CrudAfterCommitHook,
-  CrudCommittedContext,
-  CrudHook,
-  CrudHookContext,
-  CrudHooksConfig,
-  Transaction,
-} from './crud-hooks.types.js';
+import type { CrudAfterCommitHook, CrudCommittedContext, CrudHook, CrudHookContext, CrudHooksConfig } from './crud-hooks.types.js';
+import type { AnyDatabase, AnyTransaction } from '@dafne/backend-database';
 
 interface Body {
   name: string;
@@ -23,7 +16,7 @@ interface Detail {
 type Context = CrudHookContext<number, Body, Detail>;
 
 const actor = { id: 'u1' } as Actor;
-const tx = { tx: true } as unknown as Transaction;
+const tx = { tx: true } as unknown as AnyTransaction;
 
 /** What ran, in order. */
 let calls: string[];
@@ -76,13 +69,13 @@ describe('CrudHooks', () => {
   function runner(hooks: CrudHooksConfig, instances: object[] = []) {
     const registry = new CrudHooksRegistry();
     registry.register('things', hooks, new Map(instances.map((instance) => [instance.constructor as never, instance])));
-    return registry.for<number, Body, Detail>('things', { db: db as unknown as Database, load });
+    return registry.for<number, Body, Detail>('things', { db: db as unknown as AnyDatabase, load });
   }
 
   beforeEach(() => {
     calls = [];
     vi.resetAllMocks();
-    db.transaction.mockImplementation((callback: (tx: Transaction) => unknown) => callback(tx));
+    db.transaction.mockImplementation((callback: (tx: AnyTransaction) => unknown) => callback(tx));
     load.mockImplementation(async (id: number) => {
       calls.push(`load ${id}`);
       return { id, name: 'saved' };
@@ -104,7 +97,7 @@ describe('CrudHooks', () => {
   });
 
   it('writes in the caller\'s transaction when given one, opening none', async () => {
-    const outer = { outer: true } as unknown as Transaction;
+    const outer = { outer: true } as unknown as AnyTransaction;
     const audit = new Audit();
     const write = vi.fn(async (_context: Context) => 7);
 

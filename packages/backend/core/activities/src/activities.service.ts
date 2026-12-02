@@ -1,4 +1,3 @@
-import { schema, visibleActivity, type Database } from '@dafne/backend-database';
 import { InjectDrizzle } from '@nestjs/drizzle';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import {
@@ -22,17 +21,12 @@ import {
   type ActivityStatus,
   msg,
 } from '@dafne/contracts';
-import {
-  CrudHooksRegistry,
-  type Actor,
-  type CrudHooks,
-  type CrudService,
-  type Executor,
-} from '@dafne/backend-crud';
+import { CrudHooksRegistry, type Actor, type CrudHooks, type CrudService } from '@dafne/backend-crud';
 import { InjectStateMachine, type StateMachine } from '@dafne/backend-fsm';
 import { ownDataUserId, type SessionUser } from '@dafne/backend-session';
 import { ACTIVITIES_RESOURCE } from './activity.changelog.js';
 import { ACTIVITY_STATE_MACHINE } from './activity.states.js';
+import { schema, visibleActivity, type Database, type Executor } from '@dafne/backend-database-core';
 
 export const ACTIVITIES_DEFAULT_PAGE_SIZE = 20;
 

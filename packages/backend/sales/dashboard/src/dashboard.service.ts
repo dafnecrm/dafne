@@ -1,11 +1,4 @@
 import { currentLocale } from '@dafne/backend-common';
-import {
-  salesOrderTypeDescription,
-  schema,
-  visibleActivity,
-  visibleViaCustomer,
-  type Database,
-} from '@dafne/backend-database';
 import { ownDataUserId } from '@dafne/backend-session';
 import { InjectDrizzle } from '@nestjs/drizzle';
 import { Injectable } from '@nestjs/common';
@@ -21,6 +14,7 @@ import {
   type DashboardSummary,
   type DashboardTotal,
 } from '@dafne/contracts';
+import { salesOrderTypeDescription, schema, visibleActivity, visibleViaCustomer, type Database } from '@dafne/backend-database-sales';
 
 const {
   activity,

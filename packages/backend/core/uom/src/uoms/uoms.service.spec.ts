@@ -1,11 +1,3 @@
-import {
-  collated,
-  matchesInAnyLanguage,
-  schema,
-  translatedText,
-  translationJoin,
-  UOM_TRANSLATIONS,
-} from '@dafne/backend-database';
 import { withLocale } from '@dafne/backend-common';
 import { getDrizzleToken } from '@nestjs/drizzle';
 import { BadRequestException, NotFoundException } from '@nestjs/common';
@@ -14,6 +6,7 @@ import { and, asc, desc, eq, ilike, isNull, or } from 'drizzle-orm';
 import { uomBodySchema, type UomBodyInput } from '@dafne/contracts';
 import { CrudHooksRegistry, type Actor } from '@dafne/backend-crud';
 import { UomsService } from './uoms.service.js';
+import { collated, matchesInAnyLanguage, schema, translatedText, translationJoin, UOM_TRANSLATIONS } from '@dafne/backend-database-core';
 
 /** A signed-in user, as the services get it; only the id matters here. */
 const actor = (id: string) => ({ id }) as Actor;

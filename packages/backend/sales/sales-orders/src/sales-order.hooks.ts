@@ -4,6 +4,7 @@ import { Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { SALES_ORDER_CHANGELOG } from './sales-order.changelog.js';
 import { InvoicesService } from '@dafne/backend-invoices';
 import { draftOnlyHook } from './items/document-hooks.js';
+import type { Transaction } from '@dafne/backend-database-sales';
 
 type Context = TransitionContext<SalesOrderStatus, number>;
 
@@ -56,7 +57,9 @@ export const dueDate = (date: Date, days = 0) =>
 export class CreateInvoiceFromSalesOrder implements TransitionHook<SalesOrderStatus, number> {
   constructor(private readonly invoices: InvoicesService) {}
 
-  async run({ id, tx, user }: Context): Promise<void> {
+  async run({ id, tx: write, user }: Context): Promise<void> {
+    // The transition's transaction, with the sales tables' relational queries.
+    const tx = write as Transaction;
     // The invoice's creator: completing an order is a user's act.
     if (!user) {
       throw new Error(`Sales order ${id}: completing it needs a user, the invoice's creator.`);

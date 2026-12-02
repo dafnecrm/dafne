@@ -172,6 +172,12 @@
     },
     {
       "path": "./packages/frontend/notifications"
+    },
+    {
+      "path": "./packages/backend/core/database-core"
+    },
+    {
+      "path": "./packages/backend/platform/database"
     }
   ]
 }

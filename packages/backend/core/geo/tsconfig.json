@@ -12,7 +12,7 @@
       "path": "../../../contracts"
     },
     {
-      "path": "../../sales/database-sales"
+      "path": "../database-core"
     },
     {
       "path": "../../platform/common"

@@ -1,16 +1,16 @@
-import type { Database } from '@dafne/backend-database';
 import type { Queue } from 'bullmq';
 import type { ActiveRun, TaskRuns } from './task-runs.js';
 import type { TaskJobData } from './tasks.constants.js';
 import type { TasksRegistry } from './tasks.registry.js';
 import { TasksScheduler } from './tasks.scheduler.js';
+import type { AnyDatabase } from '@dafne/backend-database';
 
 const now = new Date('2026-11-25T12:00:00Z');
 const old = new Date(now.getTime() - 5 * 60_000);
 
 function scheduler({ settings = [] as object[], active = [] as ActiveRun[], jobs = {} as Record<string, string>, known = ['a.b'] } = {}) {
   const query = { from: () => query, where: () => Promise.resolve(settings) };
-  const db = { select: () => query } as unknown as Database;
+  const db = { select: () => query } as unknown as AnyDatabase;
   const queue = {
     upsertJobScheduler: vi.fn(),
     removeJobScheduler: vi.fn(),

@@ -10,7 +10,7 @@ import {
   decimal,
   serial,
 } from 'drizzle-orm/pg-core';
-import { salesSchema } from './sales.js';
+import { coreSchema } from './core.js';
 import { user } from '../auth.js';
 import { uom } from './uoms.js';
 
@@ -18,7 +18,7 @@ import { uom } from './uoms.js';
  * A product managed by the users. Deletion is logical: `deletedAt` is
  * set and the row is hidden from every query, but kept in the table.
  */
-export const product = salesSchema.table(
+export const product = coreSchema.table(
   'product',
   {
     id: serial('id').primaryKey(),
@@ -60,7 +60,7 @@ export const product = salesSchema.table(
  * unit converts to (uom_conversion gives the factor). Replaced with the
  * product.
  */
-export const productUom = salesSchema.table(
+export const productUom = coreSchema.table(
   'product_uom',
   {
     productId: integer('product_id')
@@ -81,7 +81,7 @@ export const productUom = salesSchema.table(
  * one (the product's own columns). Replaced with the product; a language
  * without a row shows the default one.
  */
-export const productTranslation = salesSchema.table(
+export const productTranslation = coreSchema.table(
   'product_translation',
   {
     productId: integer('product_id')

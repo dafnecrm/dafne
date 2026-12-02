@@ -1,8 +1,8 @@
-import { schema } from '@dafne/backend-database';
 import type { TransitionContext, TransitionGuard, TransitionGuardResult } from '@dafne/backend-fsm';
 import { msg, type QuotationStatus } from '@dafne/contracts';
 import { Injectable } from '@nestjs/common';
 import { eq } from 'drizzle-orm';
+import { schema, type Transaction } from '@dafne/backend-database-sales';
 
 /** A quotation needs at least one item to be sent (and accepted). */
 @Injectable()
@@ -16,7 +16,9 @@ export class QuotationHasItemsGuard implements TransitionGuard<QuotationStatus, 
 /** A quotation needs at least one item to be sent (and accepted). */
 @Injectable()
 export class CustomerHasAddressGuard implements TransitionGuard<QuotationStatus, number> {
-  async canTransition({ id, tx }: TransitionContext<QuotationStatus, number>): Promise<TransitionGuardResult> {
+  async canTransition({ id, tx: write }: TransitionContext<QuotationStatus, number>): Promise<TransitionGuardResult> {
+    // The transition's transaction, with the sales tables' relational queries.
+    const tx = write as Transaction;
     const quotation = await tx.query.quotation.findFirst({
       columns: {
         customerId: true

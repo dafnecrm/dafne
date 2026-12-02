@@ -12,13 +12,13 @@
       "path": "../../../contracts"
     },
     {
-      "path": "../../auth/permissions"
-    },
-    {
       "path": "../../auth/session"
     },
     {
-      "path": "../../sales/database-sales"
+      "path": "../../auth/permissions"
+    },
+    {
+      "path": "../database-core"
     },
     {
       "path": "../../platform/crud"

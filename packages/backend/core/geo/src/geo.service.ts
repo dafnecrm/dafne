@@ -16,7 +16,7 @@ import type {
 import { msg } from '@dafne/contracts';
 import { asc, isNull } from 'drizzle-orm';
 import { InjectDrizzle } from '@nestjs/drizzle';
-import { schema, type Database } from '@dafne/backend-database';
+import { schema, type Database } from '@dafne/backend-database-core';
 
 const { country } = schema;
 

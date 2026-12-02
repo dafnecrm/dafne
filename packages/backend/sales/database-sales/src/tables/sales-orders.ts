@@ -13,10 +13,7 @@ import {
 } from 'drizzle-orm/pg-core';
 import { salesSchema } from './sales.js';
 import { user } from '../auth.js';
-import { customer } from './customers.js';
-import { product } from './products.js';
-import { salesOrderType } from './sales-order-types.ts';
-import { uom } from './uoms.js';
+import { customer, product, salesOrderType, uom } from '../core.js';
 import { quotation } from './quotations.js';
 
 /**

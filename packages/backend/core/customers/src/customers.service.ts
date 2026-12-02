@@ -1,4 +1,3 @@
-import { schema, visibleCustomer, type Database } from '@dafne/backend-database';
 import { ownDataUserId } from '@dafne/backend-session';
 import { InjectDrizzle } from '@nestjs/drizzle';
 import {
@@ -23,14 +22,8 @@ import {
   PostgresErrorCode,
   rethrowPostgresError,
 } from '@dafne/backend-common';
-import {
-  CrudHooksRegistry,
-  type Actor,
-  type CrudHooks,
-  type CrudService,
-  type Executor,
-  type Transaction,
-} from '@dafne/backend-crud';
+import { CrudHooksRegistry, type Actor, type CrudHooks, type CrudService } from '@dafne/backend-crud';
+import { schema, visibleCustomer, type Database, type Executor, type Transaction } from '@dafne/backend-database-core';
 
 export const CUSTOMERS_DEFAULT_PAGE_SIZE = 20;
 
@@ -273,7 +266,9 @@ export class CustomersService
     actor: Actor,
   ): Promise<CustomerDetail> {
     return this.hooks
-      .update({ id, body, actor }, async ({ tx, body }) => {
+      .update({ id, body, actor }, async ({ tx: write, body }) => {
+        // The write's transaction, with the core tables' relational queries.
+        const tx = write as Transaction;
         await assertSalesRep(tx, body.salesRepId);
         const result = await tx
           .update(customer)

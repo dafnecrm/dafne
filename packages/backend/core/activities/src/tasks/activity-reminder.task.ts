@@ -1,10 +1,10 @@
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { InjectDrizzle } from '@nestjs/drizzle';
-import { type Database } from '@dafne/backend-database';
 import { EmailsClient, EmailTemplateResolver } from '@dafne/backend-notifications';
 import { DEFAULT_LANGUAGE } from '@dafne/contracts';
 import { DEFAULT_TIMEZONE, Task, type TaskContext, type TaskHandler } from '@dafne/backend-tasks';
+import type { Database } from '@dafne/backend-database-core';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 

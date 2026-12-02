@@ -11,11 +11,8 @@ import {
   primaryKey,
 } from 'drizzle-orm/pg-core';
 import { user } from '../auth.js';
+import { customer, salesOrderType, product, uom } from '../core.js';
 import { salesSchema } from './sales.js';
-import { customer } from './customers.js';
-import { salesOrderType } from './sales-order-types.js';
-import { product } from './products.js';
-import { uom } from './uoms.js';
 
 /**
  * An offer to a customer: once accepted it becomes a sales order

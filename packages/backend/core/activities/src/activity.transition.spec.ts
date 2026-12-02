@@ -1,9 +1,8 @@
-import { schema } from '@dafne/backend-database';
-import type { Transaction } from '@dafne/backend-fsm';
 import type { SessionUser } from '@dafne/backend-session';
 import { NotFoundException } from '@nestjs/common';
 import { eq } from 'drizzle-orm';
 import { ActivityTransition } from './activity.transition.js';
+import { schema, type Transaction } from '@dafne/backend-database-core';
 
 const { activity } = schema;
 

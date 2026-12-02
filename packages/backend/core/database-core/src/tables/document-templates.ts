@@ -11,7 +11,7 @@ import {
   text,
 } from 'drizzle-orm/pg-core';
 import { user } from '../auth.js';
-import { salesSchema } from './sales.js';
+import { coreSchema } from './core.js';
 
 /**
  * A Word (.docx) template an admin uploads for a resource (e.g. `quotation`),
@@ -20,7 +20,7 @@ import { salesSchema } from './sales.js';
  * resource has at most one default per language. Deletion is logical: `deletedAt` is set and the row is hidden
  * from every query, but kept in the table.
  */
-export const documentTemplate = salesSchema.table(
+export const documentTemplate = coreSchema.table(
   'document_template',
   {
     id: serial('id').primaryKey(),

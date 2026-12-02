@@ -1,12 +1,3 @@
-import {
-  collated,
-  matchesInAnyLanguage,
-  PAYMENT_TERM_TRANSLATIONS,
-  schema,
-  translatedText,
-  translationJoin,
-  type Database,
-} from '@dafne/backend-database';
 import { InjectDrizzle } from '@nestjs/drizzle';
 import { currentLocale, PostgresErrorCode, rethrowPostgresError } from '@dafne/backend-common';
 import {
@@ -35,15 +26,9 @@ import {
   type ListPaymentTermsQuery,
   msg,
 } from '@dafne/contracts';
-import {
-  CrudHooksRegistry,
-  type Actor,
-  type CrudHooks,
-  type CrudService,
-  type Executor,
-  type Transaction,
-} from '@dafne/backend-crud';
+import { CrudHooksRegistry, type Actor, type CrudHooks, type CrudService } from '@dafne/backend-crud';
 import { PAYMENT_TERMS_RESOURCE } from './payment-term.changelog.js';
+import { collated, matchesInAnyLanguage, PAYMENT_TERM_TRANSLATIONS, schema, translatedText, translationJoin, type Database, type Executor, type Transaction } from '@dafne/backend-database-core';
 
 export const PAYMENT_TERMS_DEFAULT_PAGE_SIZE = 20;
 

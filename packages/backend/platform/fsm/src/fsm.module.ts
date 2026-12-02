@@ -1,4 +1,3 @@
-import type { Database } from '@dafne/backend-database';
 import { getDrizzleToken } from '@nestjs/drizzle';
 import {
   Inject,
@@ -11,6 +10,7 @@ import {
 import type { EveryTransitionHooks, StatesConfig } from './fsm.types.js';
 import { StateMachine } from './state-machine.js';
 import type { StateTransition } from './state-transition.js';
+import type { AnyDatabase } from '@dafne/backend-database';
 
 export interface StateMachineOptions<S extends string = string, Id = unknown> {
   /** The machine's name, to inject it with `@InjectStateMachine(name)`. */
@@ -71,7 +71,7 @@ export class FsmModule {
         {
           provide: token,
           inject: [getDrizzleToken(), transition, ...aspects],
-          useFactory: (db: Database, instance: StateTransition<S, Id>, ...instances: unknown[]) =>
+          useFactory: (db: AnyDatabase, instance: StateTransition<S, Id>, ...instances: unknown[]) =>
             new StateMachine<S, Id>(
               name,
               db,

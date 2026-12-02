@@ -1,5 +1,4 @@
 import { PostgresErrorCode, rethrowPostgresError } from '@dafne/backend-common';
-import type { Database } from '@dafne/backend-database';
 import { user } from '@dafne/backend-database-auth';
 import { emailTemplate } from '@dafne/backend-database-notifications';
 import { InjectDrizzle } from '@nestjs/drizzle';
@@ -25,13 +24,8 @@ import {
   type ListEmailTemplatesQuery,
   msg,
 } from '@dafne/contracts';
-import {
-  CrudHooksRegistry,
-  type Actor,
-  type CrudHooks,
-  type CrudService,
-  type Executor,
-} from '@dafne/backend-crud';
+import { CrudHooksRegistry, type Actor, type CrudHooks, type CrudService } from '@dafne/backend-crud';
+import type { AnyDatabase, AnyExecutor } from '@dafne/backend-database';
 
 export const EMAIL_TEMPLATES_DEFAULT_PAGE_SIZE = 20;
 
@@ -85,7 +79,7 @@ export class EmailTemplatesService implements CrudService<
   >;
 
   constructor(
-    @InjectDrizzle() private readonly db: Database,
+    @InjectDrizzle() private readonly db: AnyDatabase,
     registry: CrudHooksRegistry,
   ) {
     this.hooks = registry.for('email-templates', {
@@ -148,7 +142,7 @@ export class EmailTemplatesService implements CrudService<
    * One email template that isn't deleted, with who created and last
    * updated it. Throws 404 otherwise.
    */
-  async get(id: number, db: Executor = this.db): Promise<EmailTemplateDetail> {
+  async get(id: number, db: AnyExecutor = this.db): Promise<EmailTemplateDetail> {
     const [found] = await db
       .select({
         id: emailTemplate.id,

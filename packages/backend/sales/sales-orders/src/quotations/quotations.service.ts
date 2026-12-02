@@ -1,13 +1,3 @@
-import {
-  itemProduct,
-  salesOrderTypeDescription,
-  salesOrderTypeSummary,
-  schema,
-  uomSummary,
-  type Database,
-  seesCustomer,
-  visibleViaCustomer,
-} from '@dafne/backend-database';
 import { InjectDrizzle } from '@nestjs/drizzle';
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { and, asc, desc, eq, isNull, ilike, type Column, type SQL } from 'drizzle-orm';
@@ -24,19 +14,13 @@ import {
   msg,
 } from '@dafne/contracts';
 import { currentLocale, PostgresErrorCode, rethrowPostgresError } from '@dafne/backend-common';
-import {
-  CrudHooksRegistry,
-  type Actor,
-  type CrudHooks,
-  type CrudService,
-  type Executor,
-  type Transaction,
-} from '@dafne/backend-crud';
+import { CrudHooksRegistry, type Actor, type CrudHooks, type CrudService } from '@dafne/backend-crud';
 import { InjectStateMachine, StateMachine } from '@dafne/backend-fsm';
 import { priceItems, ProductsService, type PricedItem } from '@dafne/backend-products';
 import { ownDataUserId, type SessionUser } from '@dafne/backend-session';
 import { QUOTATIONS_RESOURCE } from './quotation.changelog.js';
 import { QUOTATION_STATE_MACHINE } from './quotation.transition.js';
+import { itemProduct, salesOrderTypeDescription, salesOrderTypeSummary, schema, uomSummary, type Database, seesCustomer, visibleViaCustomer, type Executor, type Transaction } from '@dafne/backend-database-sales';
 
 export const QUOTATIONS_DEFAULT_PAGE_SIZE = 20;
 

@@ -1,8 +1,8 @@
-import { schema } from '@dafne/backend-database';
 import type { TransitionContext, TransitionGuard, TransitionGuardResult } from '@dafne/backend-fsm';
 import { msg, type SalesOrderStatus, CUSTOMER_ADDRESS_TYPES } from '@dafne/contracts';
 import { Injectable } from '@nestjs/common';
 import { and, eq } from 'drizzle-orm';
+import { schema } from '@dafne/backend-database-sales';
 
 /** A sales order needs at least one item to leave draft. */
 @Injectable()

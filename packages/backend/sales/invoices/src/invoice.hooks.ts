@@ -6,6 +6,7 @@ import { ConflictException, Injectable, Logger, NotFoundException } from "@nestj
 import { ConfigService } from "@nestjs/config";
 import { INVOICE_DOCUMENT } from "./invoice.document.ts";
 import { randomUUID } from "node:crypto";
+import type { Transaction } from "@dafne/backend-database-sales";
 
 /**
  * The Resend template of a sent invoice when no email template is set
@@ -32,7 +33,9 @@ export class SendInvoicePdfToCustomer implements TransitionHook<InvoiceStatus, n
     private readonly config: ConfigService,
   ) {}
 
-  async run({ id, tx, user }: TransitionContext<InvoiceStatus, number>): Promise<TransitionHookResult> {
+  async run({ id, tx: write, user }: TransitionContext<InvoiceStatus, number>): Promise<TransitionHookResult> {
+    // The transition's transaction, with the sales tables' relational queries.
+    const tx = write as Transaction;
     // The PDF follows the user's rules (data scope): sending is a user's act.
     if (!user) {
       throw new Error(`Invoice ${id}: sending it needs a user.`);

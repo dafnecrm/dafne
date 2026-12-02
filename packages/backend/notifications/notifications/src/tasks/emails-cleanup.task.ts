@@ -1,4 +1,3 @@
-import type { Database } from '@dafne/backend-database';
 import { email as emailTable } from '@dafne/backend-database-notifications';
 import { Task, type TaskContext, type TaskHandler } from '@dafne/backend-tasks';
 import { InjectQueue } from '@nestjs/bullmq';
@@ -9,6 +8,7 @@ import type { Queue } from 'bullmq';
 import { and, eq, inArray, lt, ne } from 'drizzle-orm';
 import { emailJobId } from '../emails.client.js';
 import { EMAILS_QUEUE, LOST_AFTER_MS, type EmailJobData } from '../emails.constants.js';
+import type { AnyDatabase } from '@dafne/backend-database';
 
 /** Emails' rows are kept this many days, unless NOTIFICATIONS_RETENTION_DAYS says. */
 export const DEFAULT_RETENTION_DAYS = 90;
@@ -25,7 +25,7 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 @Injectable()
 export class EmailsCleanupTask implements TaskHandler<unknown, { lost: number; deleted: number }> {
   constructor(
-    @InjectDrizzle() private readonly db: Database,
+    @InjectDrizzle() private readonly db: AnyDatabase,
     @InjectQueue(EMAILS_QUEUE) private readonly queue: Queue<EmailJobData>,
     private readonly config: ConfigService,
   ) {}

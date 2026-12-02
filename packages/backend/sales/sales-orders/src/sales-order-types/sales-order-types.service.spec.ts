@@ -1,11 +1,3 @@
-import {
-  collated,
-  matchesInAnyLanguage,
-  SALES_ORDER_TYPE_TRANSLATIONS,
-  schema,
-  translatedText,
-  translationJoin,
-} from '@dafne/backend-database';
 import { withLocale } from '@dafne/backend-common';
 import { getDrizzleToken } from '@nestjs/drizzle';
 import { ConflictException, NotFoundException } from '@nestjs/common';
@@ -17,6 +9,7 @@ import {
 } from '@dafne/contracts';
 import { SalesOrderTypesService } from './sales-order-types.service.js';
 import { CrudHooksRegistry, type Actor } from '@dafne/backend-crud';
+import { collated, matchesInAnyLanguage, SALES_ORDER_TYPE_TRANSLATIONS, schema, translatedText, translationJoin } from '@dafne/backend-database-sales';
 
 /** A signed-in user, as the services get it; only the id matters here. */
 const actor = (id: string) => ({ id }) as Actor;

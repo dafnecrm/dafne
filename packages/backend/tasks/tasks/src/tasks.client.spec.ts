@@ -1,13 +1,13 @@
-import type { Database } from '@dafne/backend-database';
 import { ConflictException, NotFoundException } from '@nestjs/common';
 import type { Queue } from 'bullmq';
 import type { TaskRuns } from './task-runs.js';
 import { TasksClient } from './tasks.client.js';
 import type { TaskJobData } from './tasks.constants.js';
+import type { AnyDatabase } from '@dafne/backend-database';
 
 function client({ settings = [{ enabled: true }], skipped = false, add = vi.fn().mockResolvedValue({}) } = {}) {
   const query = { from: () => query, where: () => Promise.resolve(settings) };
-  const db = { select: () => query } as unknown as Database;
+  const db = { select: () => query } as unknown as AnyDatabase;
   const queue = { on: vi.fn(), add } as unknown as Queue<TaskJobData>;
   const runs = {
     claim: vi.fn().mockResolvedValue({ runId: 5, skipped }),

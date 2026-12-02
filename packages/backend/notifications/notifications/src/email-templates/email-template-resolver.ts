@@ -1,9 +1,9 @@
-import type { Database } from '@dafne/backend-database';
 import { emailTemplate } from '@dafne/backend-database-notifications';
 import { DEFAULT_LANGUAGE, type EmailTemplateEvent, type Language } from '@dafne/contracts';
 import { Injectable } from '@nestjs/common';
 import { InjectDrizzle } from '@nestjs/drizzle';
 import { and, eq, inArray, isNull, sql } from 'drizzle-orm';
+import type { AnyDatabase } from '@dafne/backend-database';
 
 /**
  * Which Resend template an event's email uses, from the email templates
@@ -12,7 +12,7 @@ import { and, eq, inArray, isNull, sql } from 'drizzle-orm';
  */
 @Injectable()
 export class EmailTemplateResolver {
-  constructor(@InjectDrizzle() private readonly db: Database) {}
+  constructor(@InjectDrizzle() private readonly db: AnyDatabase) {}
 
   /**
    * The Resend template id of `event`'s emails in `language`, else in the

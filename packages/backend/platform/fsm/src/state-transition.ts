@@ -1,4 +1,5 @@
-import type { Transaction, TransitionContext } from './fsm.types.js';
+import type { TransitionContext } from './fsm.types.js';
+import type { AnyTransaction } from '@dafne/backend-database';
 
 /**
  * The resource-specific part of a state machine: how to read a record's
@@ -11,7 +12,7 @@ export abstract class StateTransition<S extends string = string, Id = unknown> {
    * UPDATE`) so two transitions can't run on it at once; throw (e.g. a
    * 404) when the record doesn't exist.
    */
-  abstract currentStatus(id: Id, tx: Transaction): Promise<S>;
+  abstract currentStatus(id: Id, tx: AnyTransaction): Promise<S>;
 
   /** Moves the record from `context.from` to `context.to`, in `context.tx`. */
   abstract execute(context: TransitionContext<S, Id>): Promise<void>;

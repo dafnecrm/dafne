@@ -9,9 +9,6 @@
   "include": ["src"],
   "references": [
     {
-      "path": "../../auth/permissions"
-    },
-    {
       "path": "../../auth/session"
     },
     {
@@ -21,7 +18,10 @@
       "path": "../products"
     },
     {
-      "path": "../../sales/database-sales"
+      "path": "../../auth/permissions"
+    },
+    {
+      "path": "../database-core"
     },
     {
       "path": "../customers"

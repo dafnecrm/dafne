@@ -1,6 +1,6 @@
 import type { ChangeFields } from '@dafne/backend-database-changelog';
-import type { Database } from '@dafne/backend-database';
 import { ChangelogService, type ChangelogExecutor } from './changelog.service.js';
+import type { AnyDatabase } from '@dafne/backend-database';
 
 /** An executor whose select returns `history` (oldest first) and whose insert is recorded. */
 function executor(history: ChangeFields[]) {
@@ -14,7 +14,7 @@ function executor(history: ChangeFields[]) {
   return { db, values };
 }
 
-const service = new ChangelogService({} as Database);
+const service = new ChangelogService({} as AnyDatabase);
 const base = { resource: 'users', recordId: 'u1', actorId: 'admin' };
 
 describe('ChangelogService.recordSnapshot', () => {

@@ -1,13 +1,3 @@
-import {
-  itemProduct,
-  salesOrderTypeDescription,
-  salesOrderTypeSummary,
-  schema,
-  uomSummary,
-  type Database,
-  seesCustomer,
-  visibleViaCustomer,
-} from '@dafne/backend-database';
 import { InjectDrizzle } from '@nestjs/drizzle';
 import { BadRequestException, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { and, asc, desc, eq, exists, isNull, ilike, ne, notExists, sql, type Column, type SQL } from 'drizzle-orm';
@@ -30,14 +20,8 @@ import { ownDataUserId, type SessionUser } from '@dafne/backend-session';
 import type { SalesOrderStatus } from '@dafne/contracts';
 import { SALES_ORDER_STATE_MACHINE } from './sales-order.states.js';
 import { SALES_ORDERS_RESOURCE } from './sales-order.changelog.js';
-import {
-  CrudHooksRegistry,
-  type Actor,
-  type CrudHooks,
-  type CrudService,
-  type Executor,
-  type Transaction,
-} from '@dafne/backend-crud';
+import { CrudHooksRegistry, type Actor, type CrudHooks, type CrudService } from '@dafne/backend-crud';
+import { itemProduct, salesOrderTypeDescription, salesOrderTypeSummary, schema, uomSummary, type Database, seesCustomer, visibleViaCustomer, type Executor, type Transaction } from '@dafne/backend-database-sales';
 
 export const SALES_ORDERS_DEFAULT_PAGE_SIZE = 20;
 

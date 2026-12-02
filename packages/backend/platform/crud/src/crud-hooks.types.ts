@@ -1,12 +1,6 @@
-import type { Database } from '@dafne/backend-database';
 import type { Type } from '@nestjs/common';
 import type { Actor } from './crud.js';
-
-/** A database transaction: the write and its pre/post hooks go through it. */
-export type Transaction = Parameters<Parameters<Database['transaction']>[0]>[0];
-
-/** What a service reads with: the database, or a transaction. */
-export type Executor = Database | Transaction;
+import type { AnyTransaction } from '@dafne/backend-database';
 
 /** The writes that run hooks. */
 export type CrudOperation = 'create' | 'update' | 'delete';
@@ -19,7 +13,7 @@ export interface CrudHookContext<Id = unknown, Body = unknown, Detail = unknown>
   /** Who writes. */
   actor: Actor;
   /** The write's transaction: a throw rolls back everything in it. */
-  tx: Transaction;
+  tx: AnyTransaction;
   /** The record's id: given for update and delete, set after the insert for create. */
   id?: Id;
   /**

@@ -1,13 +1,13 @@
 import { defineRelationsPart } from 'drizzle-orm';
 import { index, timestamp, varchar, text, serial } from 'drizzle-orm/pg-core';
-import { salesSchema } from './sales.js';
+import { coreSchema } from './core.js';
 import { user } from '../auth.js';
 
 /**
  * A activity managed by the users. Deletion is logical: `deletedAt` is
  * set and the row is hidden from every query, but kept in the table.
  */
-export const activity = salesSchema.table(
+export const activity = coreSchema.table(
   'activity',
   {
     id: serial('id').primaryKey(),

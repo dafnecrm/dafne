@@ -1,22 +1,13 @@
-import {
-  collated,
-  matchesInAnyLanguage,
-  PRODUCT_TRANSLATIONS,
-  schema,
-  translatedText,
-  translationJoin,
-} from '@dafne/backend-database';
 import { withLocale } from '@dafne/backend-common';
 import { getDrizzleToken } from '@nestjs/drizzle';
-import { ForbiddenException, NotFoundException } from '@nestjs/common';
+import { NotFoundException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { and, asc, desc, eq, isNull } from 'drizzle-orm';
 import { productBodySchema, type ProductBodyInput } from '@dafne/contracts';
 import { UomConversionsService } from '@dafne/backend-uom';
 import { ProductsService } from './products.service.js';
 import { CrudHooksRegistry, type Actor } from '@dafne/backend-crud';
-import { ProductNotUsedHook } from './product-not-used.crud-hook.ts';
-import { PRODUCTS_RESOURCE } from './product.changelog.ts';
+import { collated, matchesInAnyLanguage, PRODUCT_TRANSLATIONS, schema, translatedText, translationJoin } from '@dafne/backend-database-core';
 
 /** A signed-in user, as the services get it; only the id matters here. */
 const actor = (id: string) => ({ id }) as Actor;
@@ -29,7 +20,6 @@ const notDeleted = isNull(product.deletedAt);
 
 describe('ProductsService', () => {
   let service: ProductsService;
-  let registry: CrudHooksRegistry;
 
   const rows = [{ id: 1, name: 'Acme' }];
   // Chainable stand-in for db.select().from().where().orderBy().limit().offset()
@@ -41,8 +31,6 @@ describe('ProductsService', () => {
     limit: vi.fn(),
     offset: vi.fn(),
   };
-
-  const salesOrderItemFindFirst = vi.fn()
 
   // Stand-ins for insert().values().returning() and update().set().where()
   const insert = { values: vi.fn(), returning: vi.fn() };
@@ -59,7 +47,6 @@ describe('ProductsService', () => {
     delete: vi.fn(),
     query: {
       product: { findFirst },
-      salesOrderItem: { findFirst: salesOrderItemFindFirst },
     },
   };
   const found = { id: 1, name: 'Acme', uomId: 'pc', units: [] };
@@ -97,7 +84,6 @@ describe('ProductsService', () => {
     }).compile();
 
     service = module.get(ProductsService);
-    registry = module.get(CrudHooksRegistry)
   });
 
   describe('list', () => {
@@ -320,46 +306,6 @@ describe('ProductsService', () => {
       await expect(service.delete(1, actor('u3'))).rejects.toBeInstanceOf(
         NotFoundException,
       );
-    });
-
-    it('should not delete a product used in a sales order item', async () => {
-      const hook = new ProductNotUsedHook()
-      registry.register(
-        PRODUCTS_RESOURCE,
-        { delete: { pre: [ProductNotUsedHook] } },
-        new Map([[ProductNotUsedHook, hook]])
-      );
-
-      salesOrderItemFindFirst.mockResolvedValue({ productId: 1 });
-
-      await expect(service.delete(1, actor('u3'))).rejects.toEqual(new ForbiddenException('products.used'));
-
-      expect(salesOrderItemFindFirst).toHaveBeenCalledWith({
-        columns: { productId: true },
-        where: { productId: 1 },
-      });
-
-      expect(update.set).not.toHaveBeenCalled(); // deletedAt never set
-    });
-    
-    it('should delete a product not used in a sales order item', async () => {
-      const hook = new ProductNotUsedHook()
-      registry.register(
-        PRODUCTS_RESOURCE,
-        { delete: { pre: [ProductNotUsedHook] } },
-        new Map([[ProductNotUsedHook, hook]])
-      );
-
-      salesOrderItemFindFirst.mockResolvedValue(null);
-
-      await service.delete(2, actor('u3'));
-
-      expect(salesOrderItemFindFirst).toHaveBeenCalledWith({
-        columns: { productId: true },
-        where: { productId: 2 },
-      });
-
-      expect(update.set).toHaveBeenCalled(); // deletedAt set
     });
   });
 });

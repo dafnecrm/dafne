@@ -3,13 +3,14 @@ import type { ConfigService } from '@nestjs/config';
 import type { DocumentsService } from '@dafne/backend-documents';
 import type { EmailTemplateResolver, EmailsClient } from '@dafne/backend-notifications';
 import type { CrudHookContext } from '@dafne/backend-crud';
-import type { Transaction, TransitionContext } from '@dafne/backend-fsm';
+import type { TransitionContext } from '@dafne/backend-fsm';
 import type { QuotationBody, QuotationDetail, QuotationStatus } from '@dafne/contracts';
 import type { SessionUser } from '@dafne/backend-session';
 import type { SalesOrdersService } from '../sales-orders.service.js';
 import { CreateSalesOrderFromQuotation, QuotationIsDraftHook, SendQuotationPdfToCustomer } from './quotation.hooks.js';
 import { QUOTATION_STATES } from './quotation.states.js';
 import { CustomerHasAddressGuard, QuotationHasItemsGuard } from './quotation.guards.js';
+import type { Transaction } from '@dafne/backend-database-sales';
 
 describe('CreateSalesOrderFromQuotation', () => {
   const user = { id: 'u1' } as SessionUser;

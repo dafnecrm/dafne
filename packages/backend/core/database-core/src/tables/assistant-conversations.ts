@@ -9,7 +9,7 @@ import {
   varchar,
 } from 'drizzle-orm/pg-core';
 import { user } from '../auth.js';
-import { salesSchema } from './sales.js';
+import { coreSchema } from './core.js';
 import { assistantAgent } from './assistant-agents.js';
 import { assistantModel } from './assistant-models.js';
 
@@ -17,7 +17,7 @@ import { assistantModel } from './assistant-models.js';
  * A user's conversation with an AI assistant agent (@dafne/backend-assistant).
  * Only its owner reads it; deleting it deletes its messages and actions.
  */
-export const assistantConversation = salesSchema.table(
+export const assistantConversation = coreSchema.table(
   'assistant_conversation',
   {
     id: serial('id').primaryKey(),
@@ -48,7 +48,7 @@ export const assistantConversation = salesSchema.table(
  * (`ModelMessage`): user, assistant (text and tool calls) and tool
  * (results). Append-only: a conversation is replayed as stored.
  */
-export const assistantMessage = salesSchema.table(
+export const assistantMessage = coreSchema.table(
   'assistant_message',
   {
     id: serial('id').primaryKey(),
@@ -77,7 +77,7 @@ export const assistantMessage = salesSchema.table(
  * A write the assistant proposed (a `propose_*` tool): it runs only when
  * the conversation's owner confirms it, as that user.
  */
-export const assistantAction = salesSchema.table(
+export const assistantAction = coreSchema.table(
   'assistant_action',
   {
     id: serial('id').primaryKey(),

@@ -1,15 +1,7 @@
-import type { Database } from '@dafne/backend-database';
 import { ForbiddenException, Injectable, Logger, type Type } from '@nestjs/common';
 import type { Actor } from './crud.js';
-import type {
-  CrudAfterCommitHook,
-  CrudHook,
-  CrudHookContext,
-  CrudHooksConfig,
-  CrudOperation,
-  CrudOperationHooks,
-  Transaction,
-} from './crud-hooks.types.js';
+import type { CrudAfterCommitHook, CrudHook, CrudHookContext, CrudHooksConfig, CrudOperation, CrudOperationHooks } from './crud-hooks.types.js';
+import type { AnyDatabase, AnyTransaction } from '@dafne/backend-database';
 
 /** What a write gets: the hook context, with the body (after the pre hooks) for create and update. */
 export type WriteContext<Id, Body, Detail> = CrudHookContext<Id, Body, Detail> & { body: Body };
@@ -27,15 +19,15 @@ interface Registration {
  * write is done, before the caller's transaction commits.
  */
 export interface WriteInput {
-  tx?: Transaction;
+  tx?: AnyTransaction;
 }
 
 /** What a service gives its runner. */
 export interface CrudHooksOptions<Id, Detail> {
   /** The database the runner opens the write's transaction on. */
-  db: Database;
+  db: AnyDatabase;
   /** Reads a record in the transaction: `previous` and `result`. Throws 404 if it's missing. */
-  load: (id: Id, tx: Transaction) => Promise<Detail>;
+  load: (id: Id, tx: AnyTransaction) => Promise<Detail>;
 }
 
 /**
@@ -124,7 +116,7 @@ export class CrudHooks<Id, Body, Detail> {
     const afterCommit = registry.hooks<CrudAfterCommitHook>(resource, operation, 'afterCommit');
     const hooked = pre.length + post.length + afterCommit.length > 0;
 
-    const inTransaction = <T>(run: (tx: Transaction) => Promise<T>) => (outer ? run(outer) : db.transaction(run));
+    const inTransaction = <T>(run: (tx: AnyTransaction) => Promise<T>) => (outer ? run(outer) : db.transaction(run));
     const context = await inTransaction(async (tx) => {
       const context: CrudHookContext<Id, Body, Detail> = { resource, operation, ...input, tx };
       if (hooked && operation !== 'create') {

@@ -60,7 +60,13 @@
       "path": "../../packages/backend/tasks/database-tasks"
     },
     {
+      "path": "../../packages/backend/sales/database-sales"
+    },
+    {
       "path": "../../packages/backend/notifications/database-notifications"
+    },
+    {
+      "path": "../../packages/backend/core/database-core"
     },
     {
       "path": "../../packages/backend/platform/database-changelog"
@@ -69,7 +75,7 @@
       "path": "../../packages/backend/auth/database-auth"
     },
     {
-      "path": "../../packages/backend/sales/database-sales"
+      "path": "../../packages/backend/platform/database"
     },
     {
       "path": "../../packages/backend/sales/dashboard"

@@ -9,6 +9,7 @@ import { QUOTATION_CHANGELOG } from './quotation.changelog.js';
 import { EmailsClient, EmailTemplateResolver } from '@dafne/backend-notifications';
 import { documentFilters, DocumentsService } from '@dafne/backend-documents';
 import { QUOTATION_DOCUMENT } from './quotation.document.js';
+import type { Transaction } from '@dafne/backend-database-sales';
 
 /**
  * Pre hook of update: a quotation that isn't a draft may change only its
@@ -32,7 +33,9 @@ export class CreateSalesOrderFromQuotation implements TransitionHook<QuotationSt
   // Not QuotationsService: it needs this machine, which needs its hooks.
   constructor(private readonly salesOrders: SalesOrdersService) { }
 
-  async run({ id, tx, user }: TransitionContext<QuotationStatus, number>): Promise<void> {
+  async run({ id, tx: write, user }: TransitionContext<QuotationStatus, number>): Promise<void> {
+    // The transition's transaction, with the sales tables' relational queries.
+    const tx = write as Transaction;
     // The order's creator: accepting a quotation is a user's act.
     if (!user) {
       throw new Error(`Quotation ${id}: accepting it needs a user, the sales order's creator.`);
@@ -88,7 +91,9 @@ export class SendQuotationPdfToCustomer implements TransitionHook<QuotationStatu
     private readonly config: ConfigService,
   ) {}
 
-  async run({ id, tx, user }: TransitionContext<QuotationStatus, number>): Promise<TransitionHookResult> {
+  async run({ id, tx: write, user }: TransitionContext<QuotationStatus, number>): Promise<TransitionHookResult> {
+    // The transition's transaction, with the sales tables' relational queries.
+    const tx = write as Transaction;
     // The PDF follows the user's rules (data scope): sending is a user's act.
     if (!user) {
       throw new Error(`Quotation ${id}: sending it needs a user.`);

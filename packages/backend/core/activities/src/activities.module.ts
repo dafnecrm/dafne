@@ -1,6 +1,5 @@
 import { ChangelogModule } from '@dafne/backend-changelog';
 import { CrudHooksModule } from '@dafne/backend-crud';
-import { DatabaseModule } from '@dafne/backend-database';
 import { FsmModule } from '@dafne/backend-fsm';
 import { PermissionsModule } from '@dafne/backend-permissions';
 import type { ActivityDetail, ActivityStatus } from '@dafne/contracts';
@@ -13,7 +12,6 @@ import { ActivityTransition } from './activity.transition.js';
 
 @Module({
   imports: [
-    DatabaseModule,
     // @Can() on the controller: AbilityGuard and the permissions.
     PermissionsModule,
     CrudHooksModule,

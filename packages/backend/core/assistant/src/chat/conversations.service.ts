@@ -1,4 +1,3 @@
-import { schema, type Database } from '@dafne/backend-database';
 import { InjectDrizzle } from '@nestjs/drizzle';
 import {
   BadRequestException,
@@ -31,6 +30,7 @@ import { PermissionsService } from '@dafne/backend-permissions';
 import { AssistantTools, errorText } from '../tools/assistant-tools.js';
 import { WRITE_TOOLS, type WriteToolName } from '../tools/write-tools.js';
 import type { ProviderConfig } from './model-factory.js';
+import { schema, type Database } from '@dafne/backend-database-core';
 
 const {
   assistantAgent,

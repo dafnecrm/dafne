@@ -1,4 +1,3 @@
-import { schema, type Database } from '@dafne/backend-database';
 import { InjectDrizzle } from '@nestjs/drizzle';
 import {
   BadRequestException,
@@ -32,16 +31,10 @@ import {
   type Language,
 } from '@dafne/contracts';
 import { DEFAULT_LOCALE } from '@dafne/backend-common';
-import {
-  CrudHooksRegistry,
-  type Actor,
-  type CrudHooks,
-  type CrudService,
-  type Executor,
-  type Transaction,
-} from '@dafne/backend-crud';
+import { CrudHooksRegistry, type Actor, type CrudHooks, type CrudService } from '@dafne/backend-crud';
 import { DocumentSources } from '../document-sources.js';
 import { fillDocx } from '../docx-renderer.js';
+import { schema, type Database, type Executor, type Transaction } from '@dafne/backend-database-core';
 
 export const DOCUMENT_TEMPLATES_DEFAULT_PAGE_SIZE = 20;
 

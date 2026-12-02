@@ -1,4 +1,3 @@
-import type { Database } from '@dafne/backend-database';
 import type { ConfigService } from '@nestjs/config';
 import type { Job } from 'bullmq';
 import type { StartedRun, TaskRuns } from './task-runs.js';
@@ -6,6 +5,7 @@ import type { TaskContext, TaskHandler } from './task.types.js';
 import type { TaskJobData } from './tasks.constants.js';
 import type { TasksRegistry } from './tasks.registry.js';
 import { TasksWorker } from './tasks.worker.js';
+import type { AnyDatabase } from '@dafne/backend-database';
 
 const started: StartedRun = {
   taskKey: 'a.b',
@@ -18,7 +18,7 @@ const started: StartedRun = {
 
 function worker(handler?: TaskHandler, { run = started as StartedRun | null, settings = [{ enabled: true }], skipped = false } = {}) {
   const query = { from: () => query, where: () => Promise.resolve(settings) };
-  const db = { select: () => query } as unknown as Database;
+  const db = { select: () => query } as unknown as AnyDatabase;
   const runs = {
     claim: vi.fn().mockResolvedValue({ runId: 9, skipped }),
     start: vi.fn().mockResolvedValue(run ?? undefined),

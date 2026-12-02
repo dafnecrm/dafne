@@ -1,4 +1,3 @@
-import { schema, uomName, uomSummary, type Database } from '@dafne/backend-database';
 import { currentLocale, PostgresErrorCode, rethrowPostgresError } from '@dafne/backend-common';
 import { InjectDrizzle } from '@nestjs/drizzle';
 import {
@@ -16,14 +15,8 @@ import {
   type ListUomConversionsQuery,
   msg,
 } from '@dafne/contracts';
-import {
-  CrudHooksRegistry,
-  type Actor,
-  type CrudHooks,
-  type CrudService,
-  type Executor,
-  type Transaction,
-} from '@dafne/backend-crud';
+import { CrudHooksRegistry, type Actor, type CrudHooks, type CrudService } from '@dafne/backend-crud';
+import { schema, uomName, uomSummary, type Database, type Executor, type Transaction } from '@dafne/backend-database-core';
 
 export const UOM_CONVERSIONS_DEFAULT_PAGE_SIZE = 20;
 

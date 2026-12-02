@@ -1,7 +1,7 @@
-import type { Transaction } from '@dafne/backend-crud';
 import { msg, multiplyDecimal, type ProductSaleUnit, type SalesOrderItemBody } from '@dafne/contracts';
 import type { ProductsService } from './products.service.js';
 import { BadRequestException, NotFoundException } from '@nestjs/common';
+import type { Transaction } from '@dafne/backend-database-core';
 
 /*
  * The items of documents with products (sales orders, quotations, invoices): the same

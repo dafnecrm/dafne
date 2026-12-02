@@ -1,4 +1,3 @@
-import type { Database } from '@dafne/backend-database';
 import { task } from '@dafne/backend-database-tasks';
 import { msg } from '@dafne/contracts';
 import { InjectQueue } from '@nestjs/bullmq';
@@ -8,6 +7,7 @@ import type { Queue } from 'bullmq';
 import { eq } from 'drizzle-orm';
 import { type Claim, TaskRuns } from './task-runs.js';
 import { TASKS_QUEUE, type TaskJobData } from './tasks.constants.js';
+import type { AnyDatabase } from '@dafne/backend-database';
 
 /** How a run is started. */
 export interface TriggerOptions {
@@ -36,7 +36,7 @@ export class TasksClient {
   private readonly logger = new Logger(TasksClient.name);
 
   constructor(
-    @InjectDrizzle() private readonly db: Database,
+    @InjectDrizzle() private readonly db: AnyDatabase,
     @InjectQueue(TASKS_QUEUE) private readonly queue: Queue<TaskJobData>,
     private readonly runs: TaskRuns,
   ) {

@@ -1,15 +1,14 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectDrizzle } from '@nestjs/drizzle';
 import { and, asc, eq, isNull } from 'drizzle-orm';
-import { schema, type Database } from '@dafne/backend-database';
 import {
   msg,
   type GroupPermissions,
   type GroupPermissionsBody,
   type Permission,
 } from '@dafne/contracts';
-import type { Executor } from '@dafne/backend-crud';
 import { PermissionsService } from './permissions.service.js';
+import { schema, type Database, type Executor } from '@dafne/backend-database-sales';
 
 const { userGroup, userGroupPermission } = schema;
 

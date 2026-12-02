@@ -1,5 +1,4 @@
 import { ChangelogModule } from '@dafne/backend-changelog';
-import { DatabaseModule } from '@dafne/backend-database';
 import { FsmModule } from '@dafne/backend-fsm';
 import type { QuotationStatus } from '@dafne/contracts';
 import { Module } from '@nestjs/common';
@@ -16,7 +15,6 @@ import { QUOTATION_EXPIRY_STATE_MACHINE, QuotationsExpiryTask } from './quotatio
  */
 @Module({
   imports: [
-    DatabaseModule,
     ChangelogModule,
     FsmModule.forFeature<QuotationStatus, number>({
       name: QUOTATION_EXPIRY_STATE_MACHINE,

@@ -10,13 +10,13 @@ import {
   text,
 } from 'drizzle-orm/pg-core';
 import { user } from '../auth.js';
-import { salesSchema } from './sales.js';
+import { coreSchema } from './core.js';
 
 /**
  * A payment term managed by the users. Deletion is logical: `deletedAt` is
  * set and the row is hidden from every query, but kept in the table.
  */
-export const paymentTerm = salesSchema.table(
+export const paymentTerm = coreSchema.table(
   'payment_term',
   {
     id: varchar('id', { length: 5 }).primaryKey(),
@@ -49,7 +49,7 @@ export const paymentTerm = salesSchema.table(
  * (the payment term's own column). Replaced with the payment term; a language
  * without a row shows the default one.
  */
-export const paymentTermTranslation = salesSchema.table(
+export const paymentTermTranslation = coreSchema.table(
   'payment_term_translation',
   {
     paymentTermId: varchar('payment_term_id', { length: 5 })

@@ -8,13 +8,13 @@ import {
   boolean,
 } from 'drizzle-orm/pg-core';
 import { user } from '../auth.js';
-import { salesSchema } from './sales.js';
+import { coreSchema } from './core.js';
 
 /**
  * An assistant provider managed by the users. Deletion is logical: `deletedAt` is
  * set and the row is hidden from every query, but kept in the table.
  */
-export const assistantProvider = salesSchema.table(
+export const assistantProvider = coreSchema.table(
   'assistant_provider',
   {
     id: serial('id').primaryKey(),

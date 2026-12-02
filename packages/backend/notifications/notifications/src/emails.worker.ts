@@ -1,4 +1,3 @@
-import type { Database } from '@dafne/backend-database';
 import { email as emailTable } from '@dafne/backend-database-notifications';
 import { OnWorkerEvent, Processor, WorkerHost } from '@nestjs/bullmq';
 import { Logger } from '@nestjs/common';
@@ -7,6 +6,7 @@ import { type Job, UnrecoverableError } from 'bullmq';
 import { eq } from 'drizzle-orm';
 import { EMAILS_PER_SECOND, EMAILS_QUEUE, type EmailJobData } from './emails.constants.js';
 import { EmailSendError, EmailsService } from './emails.service.js';
+import type { AnyDatabase } from '@dafne/backend-database';
 
 /** The email's row isn't there (yet): its transaction hasn't committed, or rolled back. */
 export class EmailNotCommittedError extends Error {
@@ -29,7 +29,7 @@ export class EmailsWorker extends WorkerHost {
   private readonly logger = new Logger(EmailsWorker.name);
 
   constructor(
-    @InjectDrizzle() private readonly db: Database,
+    @InjectDrizzle() private readonly db: AnyDatabase,
     private readonly emails: EmailsService,
   ) {
     super();

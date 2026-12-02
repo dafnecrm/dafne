@@ -17,7 +17,7 @@
     "@dafne/backend-common": "workspace:*",
     "@dafne/backend-crud": "workspace:*",
     "@dafne/backend-customers": "workspace:*",
-    "@dafne/backend-database": "workspace:*",
+    "@dafne/backend-database-sales": "workspace:*",
     "@dafne/backend-documents": "workspace:*",
     "@dafne/backend-fsm": "workspace:*",
     "@dafne/backend-invoices": "workspace:*",

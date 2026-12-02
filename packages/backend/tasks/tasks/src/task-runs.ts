@@ -1,5 +1,4 @@
 import { postgresError, PostgresErrorCode } from '@dafne/backend-common';
-import type { Database } from '@dafne/backend-database';
 import { user } from '@dafne/backend-database-auth';
 import { task, taskRun, taskRunLog } from '@dafne/backend-database-tasks';
 import {
@@ -15,6 +14,7 @@ import {
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectDrizzle } from '@nestjs/drizzle';
 import { and, asc, count, desc, eq, inArray, lt, notInArray, type SQL } from 'drizzle-orm';
+import type { AnyDatabase } from '@dafne/backend-database';
 
 export const TASK_RUNS_DEFAULT_PAGE_SIZE = 20;
 
@@ -110,7 +110,7 @@ function toRun({ triggeredById, triggeredByName, ...row }: RunRow): TaskRun {
  */
 @Injectable()
 export class TaskRuns {
-  constructor(@InjectDrizzle() private readonly db: Database) {}
+  constructor(@InjectDrizzle() private readonly db: AnyDatabase) {}
 
   /**
    * Records a trigger: a queued run, or a skipped one when the task has

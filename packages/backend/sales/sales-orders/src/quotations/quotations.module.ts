@@ -2,7 +2,6 @@ import { ChangelogModule } from '@dafne/backend-changelog';
 import { CrudHooksModule } from '@dafne/backend-crud';
 import { CustomersModule } from '@dafne/backend-customers';
 import { DocumentsModule } from '@dafne/backend-documents';
-import { DatabaseModule } from '@dafne/backend-database';
 import { EmailsClientModule } from '@dafne/backend-notifications';
 import { FsmModule } from '@dafne/backend-fsm';
 import { PermissionsModule } from '@dafne/backend-permissions';
@@ -25,7 +24,6 @@ import { QuotationDocumentSource } from './quotation.document.js';
  */
 @Module({
   imports: [
-    DatabaseModule,
     // @Can() on the controller: AbilityGuard and the permissions.
     PermissionsModule,
     // ProductsService: the units an item's product is sold in.

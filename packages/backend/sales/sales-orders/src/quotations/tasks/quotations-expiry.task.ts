@@ -1,10 +1,10 @@
-import { schema, type Database } from '@dafne/backend-database';
 import { InjectStateMachine, type StateMachine } from '@dafne/backend-fsm';
 import { Task, type TaskContext, type TaskHandler } from '@dafne/backend-tasks';
 import type { QuotationStatus } from '@dafne/contracts';
 import { Injectable } from '@nestjs/common';
 import { InjectDrizzle } from '@nestjs/drizzle';
 import { and, eq, isNull, lt, sql } from 'drizzle-orm';
+import { schema, type Database } from '@dafne/backend-database-sales';
 
 /** The state machine of the expiry: only sent → expired (QuotationsTasksModule). */
 export const QUOTATION_EXPIRY_STATE_MACHINE = 'quotation.expiry';

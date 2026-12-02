@@ -1,13 +1,3 @@
-import {
-  itemProduct,
-  salesOrderTypeDescription,
-  salesOrderTypeSummary,
-  schema,
-  uomSummary,
-  type Database,
-  seesCustomer,
-  visibleViaCustomer,
-} from '@dafne/backend-database';
 import { InjectDrizzle } from '@nestjs/drizzle';
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 
@@ -35,18 +25,12 @@ import {
 } from '@dafne/contracts';
 import { currentLocale, PostgresErrorCode, rethrowPostgresError } from '@dafne/backend-common';
 import { priceItems, ProductsService, type PricedItem } from '@dafne/backend-products';
-import {
-  CrudHooksRegistry,
-  type Actor,
-  type CrudHooks,
-  type CrudService,
-  type Executor,
-  type Transaction,
-} from '@dafne/backend-crud';
+import { CrudHooksRegistry, type Actor, type CrudHooks, type CrudService } from '@dafne/backend-crud';
 import { INVOICES_RESOURCE } from './invoice.changelog.js';
 import { InjectStateMachine, type StateMachine } from '@dafne/backend-fsm';
 import { ownDataUserId, type SessionUser } from '@dafne/backend-session';
 import { INVOICE_STATE_MACHINE } from './invoice.transition.js';
+import { itemProduct, salesOrderTypeDescription, salesOrderTypeSummary, schema, uomSummary, type Database, seesCustomer, visibleViaCustomer, type Executor, type Transaction } from '@dafne/backend-database-sales';
 
 export const INVOICES_DEFAULT_PAGE_SIZE = 20;
 

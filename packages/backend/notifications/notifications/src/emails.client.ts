@@ -1,4 +1,3 @@
-import type { Database } from '@dafne/backend-database';
 import { email as emailTable } from '@dafne/backend-database-notifications';
 import { InjectQueue } from '@nestjs/bullmq';
 import { Injectable } from '@nestjs/common';
@@ -6,9 +5,10 @@ import { InjectDrizzle } from '@nestjs/drizzle';
 import type { JobState, Queue } from 'bullmq';
 import { and, eq, ne } from 'drizzle-orm';
 import { COMMIT_DELAY_MS, EMAILS_QUEUE, type EmailJobData } from './emails.constants.js';
+import type { AnyDatabase } from '@dafne/backend-database';
 
 /** Where the email's row is written: the database, or a caller's transaction. */
-export type EmailsExecutor = Pick<Database, 'insert'>;
+export type EmailsExecutor = Pick<AnyDatabase, 'insert'>;
 
 export interface EnqueueOptions {
   /**
@@ -27,7 +27,7 @@ export interface EnqueueOptions {
 @Injectable()
 export class EmailsClient {
   constructor(
-    @InjectDrizzle() private readonly db: Database,
+    @InjectDrizzle() private readonly db: AnyDatabase,
     @InjectQueue(EMAILS_QUEUE) private readonly queue: Queue<EmailJobData>,
   ) {}
 

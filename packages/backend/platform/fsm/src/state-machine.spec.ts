@@ -1,8 +1,8 @@
-import type { Database } from '@dafne/backend-database';
 import { BadRequestException, ForbiddenException, type Type } from '@nestjs/common';
-import type { Transaction, TransitionContext, TransitionGuard, TransitionGuardResult, TransitionHook, TransitionHookResult } from './fsm.types.js';
+import type { TransitionContext, TransitionGuard, TransitionGuardResult, TransitionHook, TransitionHookResult } from './fsm.types.js';
 import { StateMachine } from './state-machine.js';
 import { StateTransition } from './state-transition.js';
+import type { AnyDatabase, AnyTransaction } from '@dafne/backend-database';
 
 type Status = 'draft' | 'open' | 'done';
 
@@ -16,12 +16,12 @@ class Post implements TransitionHook<Status, number> {
   run = vi.fn<(context: TransitionContext<Status, number>) => Promise<TransitionHookResult>>();
 }
 class Transition extends StateTransition<Status, number> {
-  currentStatus = vi.fn<(id: number, tx: Transaction) => Promise<Status>>();
+  currentStatus = vi.fn<(id: number, tx: AnyTransaction) => Promise<Status>>();
   execute = vi.fn<(context: TransitionContext<Status, number>) => Promise<void>>();
 }
 
 describe('StateMachine', () => {
-  const tx = { tx: true } as unknown as Transaction;
+  const tx = { tx: true } as unknown as AnyTransaction;
   // Runs the callback with `tx`, and rejects as a rollback would when it throws.
   const db = { transaction: vi.fn() };
   let guard: Guard;
@@ -34,7 +34,7 @@ describe('StateMachine', () => {
 
   beforeEach(() => {
     vi.resetAllMocks();
-    db.transaction.mockImplementation((callback: (tx: Transaction) => unknown) => callback(tx));
+    db.transaction.mockImplementation((callback: (tx: AnyTransaction) => unknown) => callback(tx));
     guard = new Guard();
     pre = new Pre();
     post = new Post();
@@ -47,7 +47,7 @@ describe('StateMachine', () => {
     transition.execute.mockImplementation(async () => void calls.push('execute'));
     machine = new StateMachine<Status, number>(
       'test',
-      db as unknown as Database,
+      db as unknown as AnyDatabase,
       transition,
       { draft: { open: { guards: [Guard], pre: [Pre], post: [Post] } }, open: { done: {} } },
       new Map<Type, unknown>([
@@ -133,7 +133,7 @@ describe('StateMachine', () => {
   });
 
   it("runs in the caller's transaction when given one", async () => {
-    const own = { own: true } as unknown as Transaction;
+    const own = { own: true } as unknown as AnyTransaction;
     transition.currentStatus.mockResolvedValue('open');
     await machine.transition(1, 'done', { tx: own });
     expect(db.transaction).not.toHaveBeenCalled();

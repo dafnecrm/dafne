@@ -1,13 +1,3 @@
-import {
-  collated,
-  matchesInAnyLanguage,
-  PRODUCT_TRANSLATIONS,
-  schema,
-  translatedText,
-  translationJoin,
-  uomSummary,
-  type Database,
-} from '@dafne/backend-database';
 import { InjectDrizzle } from '@nestjs/drizzle';
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { currentLocale, PostgresErrorCode, rethrowPostgresError } from '@dafne/backend-common';
@@ -35,15 +25,9 @@ import {
   msg,
   multiplyDecimal,
 } from '@dafne/contracts';
-import {
-  CrudHooksRegistry,
-  type Actor,
-  type CrudHooks,
-  type CrudService,
-  type Executor,
-  type Transaction,
-} from '@dafne/backend-crud';
+import { CrudHooksRegistry, type Actor, type CrudHooks, type CrudService } from '@dafne/backend-crud';
 import { PRODUCTS_RESOURCE } from './product.changelog.js';
+import { collated, matchesInAnyLanguage, PRODUCT_TRANSLATIONS, schema, translatedText, translationJoin, uomSummary, type Database, type Executor, type Transaction } from '@dafne/backend-database-core';
 
 export const PRODUCTS_DEFAULT_PAGE_SIZE = 20;
 

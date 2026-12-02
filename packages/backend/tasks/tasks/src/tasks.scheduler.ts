@@ -1,4 +1,3 @@
-import type { Database } from '@dafne/backend-database';
 import { task } from '@dafne/backend-database-tasks';
 import { msg } from '@dafne/contracts';
 import { InjectQueue } from '@nestjs/bullmq';
@@ -9,6 +8,7 @@ import { eq } from 'drizzle-orm';
 import { TaskRuns } from './task-runs.js';
 import { DEFAULT_TIMEZONE, LOST_AFTER_MS, schedulerId, TASKS_QUEUE, type TaskJobData } from './tasks.constants.js';
 import { TasksRegistry } from './tasks.registry.js';
+import type { AnyDatabase } from '@dafne/backend-database';
 
 /** States of a job that's no longer running a run. */
 const OVER = new Set(['completed', 'failed', 'unknown']);
@@ -27,7 +27,7 @@ export class TasksScheduler implements OnApplicationBootstrap {
   private readonly logger = new Logger(TasksScheduler.name);
 
   constructor(
-    @InjectDrizzle() private readonly db: Database,
+    @InjectDrizzle() private readonly db: AnyDatabase,
     @InjectQueue(TASKS_QUEUE) private readonly queue: Queue<TaskJobData>,
     private readonly registry: TasksRegistry,
     private readonly runs: TaskRuns,

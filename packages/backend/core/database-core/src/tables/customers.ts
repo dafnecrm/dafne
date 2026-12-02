@@ -9,7 +9,7 @@ import {
   text,
   serial,
 } from 'drizzle-orm/pg-core';
-import { salesSchema } from './sales.js';
+import { coreSchema } from './core.js';
 import { user } from '../auth.js';
 import { country } from './countries.js';
 import { paymentTerm } from './payment-terms.js';
@@ -18,7 +18,7 @@ import { paymentTerm } from './payment-terms.js';
  * A customer managed by the users. Deletion is logical: `deletedAt` is set
  * and the row is hidden from every query, but kept in the table.
  */
-export const customer = salesSchema.table(
+export const customer = coreSchema.table(
   'customer',
   {
     id: serial('id').primaryKey(),
@@ -88,7 +88,7 @@ export const customer = salesSchema.table(
  * One of a customer's addresses. The list is replaced as a whole when the
  * customer is saved; `position` keeps the order it was entered in.
  */
-export const customerAddress = salesSchema.table(
+export const customerAddress = coreSchema.table(
   'customer_address',
   {
     id: serial('id').primaryKey(),

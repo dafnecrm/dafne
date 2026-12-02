@@ -9,7 +9,7 @@ import {
   serial,
 } from 'drizzle-orm/pg-core';
 import { user } from '../auth.js';
-import { salesSchema } from './sales.js';
+import { coreSchema } from './core.js';
 import { uom } from './uoms.js';
 
 /**
@@ -19,7 +19,7 @@ import { uom } from './uoms.js';
  * unit converts to directly. Deletion is logical: `deletedAt` is set and the
  * row is hidden from every query, but kept in the table.
  */
-export const uomConversion = salesSchema.table(
+export const uomConversion = coreSchema.table(
   'uom_conversion',
   {
     id: serial('id').primaryKey(),

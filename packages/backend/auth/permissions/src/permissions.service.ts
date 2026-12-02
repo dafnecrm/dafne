@@ -3,10 +3,10 @@ import { Inject, Injectable } from '@nestjs/common';
 import { PermissionsVersion } from '@dafne/backend-user-groups/version';
 import { InjectDrizzle } from '@nestjs/drizzle';
 import { and, eq, inArray, isNull, or, sql } from 'drizzle-orm';
-import { schema, type Database } from '@dafne/backend-database';
 import type { SessionUser } from '@dafne/backend-session';
 import { isGlobalAdmin, PERMISSION_KEYS, type MyPermissions, type Permission } from '@dafne/contracts';
 import { abilityFor, type AppAbility } from '@dafne/permissions';
+import { schema, type Database } from '@dafne/backend-database-sales';
 
 const { userGroup, userGroupMember, userGroupPermission } = schema;
 

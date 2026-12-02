@@ -1,4 +1,3 @@
-import { schema } from '@dafne/backend-database';
 import { getDrizzleToken } from '@nestjs/drizzle';
 import { BadRequestException, ConflictException, NotFoundException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
@@ -6,6 +5,7 @@ import { and, eq, isNull } from 'drizzle-orm';
 import { uomConversionBodySchema, type UomConversionBodyInput } from '@dafne/contracts';
 import { CrudHooksRegistry, type Actor } from '@dafne/backend-crud';
 import { UomConversionsService } from './uom-conversions.service.js';
+import { schema } from '@dafne/backend-database-core';
 
 /** A signed-in user, as the services get it; only the id matters here. */
 const actor = (id: string) => ({ id }) as Actor;

@@ -2,7 +2,7 @@ import { TRANSLATION_LANGUAGES } from '@dafne/contracts';
 import { defineRelationsPart } from 'drizzle-orm';
 import { index, primaryKey, timestamp, varchar, text } from 'drizzle-orm/pg-core';
 import { user } from '../auth.js';
-import { salesSchema } from './sales.js';
+import { coreSchema } from './core.js';
 
 /**
  * A unit of measure (g, kg, l, pc…) managed by the users; the id is its
@@ -10,7 +10,7 @@ import { salesSchema } from './sales.js';
  * `deletedAt` is set and the row is hidden from every query, but kept in the
  * table.
  */
-export const uom = salesSchema.table(
+export const uom = coreSchema.table(
   'uom',
   {
     // The symbol the users pick (no default): in the contract's body.
@@ -46,7 +46,7 @@ export const uom = salesSchema.table(
  * (the unit's own columns). Replaced with the unit; a language without a row
  * shows the default one.
  */
-export const uomTranslation = salesSchema.table(
+export const uomTranslation = coreSchema.table(
   'uom_translation',
   {
     uomId: varchar('uom_id', { length: 10 })

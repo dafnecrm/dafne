@@ -1,4 +1,3 @@
-import type { Database } from '@dafne/backend-database';
 import { user } from '@dafne/backend-database-auth';
 import { task } from '@dafne/backend-database-tasks';
 import {
@@ -19,12 +18,13 @@ import { TaskRuns } from './task-runs.js';
 import { TasksClient } from './tasks.client.js';
 import { TasksRegistry } from './tasks.registry.js';
 import { TasksScheduler } from './tasks.scheduler.js';
+import type { AnyDatabase } from '@dafne/backend-database';
 
 /** The tasks as admins see them (TasksController): settings, runs, starting them. */
 @Injectable()
 export class TasksService {
   constructor(
-    @InjectDrizzle() private readonly db: Database,
+    @InjectDrizzle() private readonly db: AnyDatabase,
     private readonly registry: TasksRegistry,
     private readonly scheduler: TasksScheduler,
     private readonly runs: TaskRuns,

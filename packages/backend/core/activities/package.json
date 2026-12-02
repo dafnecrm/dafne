@@ -16,7 +16,7 @@
     "@dafne/backend-changelog": "workspace:*",
     "@dafne/backend-common": "workspace:*",
     "@dafne/backend-crud": "workspace:*",
-    "@dafne/backend-database": "workspace:*",
+    "@dafne/backend-database-core": "workspace:*",
     "@dafne/backend-fsm": "workspace:*",
     "@dafne/backend-notifications": "workspace:*",
     "@dafne/backend-permissions": "workspace:*",

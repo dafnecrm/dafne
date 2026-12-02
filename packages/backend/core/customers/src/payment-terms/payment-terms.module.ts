@@ -1,5 +1,4 @@
 import { CrudHooksModule } from '@dafne/backend-crud';
-import { DatabaseModule } from '@dafne/backend-database';
 import { Module } from '@nestjs/common';
 import { PaymentTermsService } from './payment-terms.service.js';
 import { PaymentTermsController } from './payment-terms.controller.js';
@@ -12,7 +11,6 @@ import {
 
 @Module({
   imports: [
-    DatabaseModule,
     CrudHooksModule,
     ChangelogModule,
     ChangelogModule.forFeature<PaymentTermDetail>(

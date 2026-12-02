@@ -1,7 +1,6 @@
 import { ActivitiesModule } from '@dafne/backend-activities';
 import { CrudHooksModule } from '@dafne/backend-crud';
 import { CustomersModule } from '@dafne/backend-customers';
-import { DatabaseModule } from '@dafne/backend-database';
 import { ProductsModule } from '@dafne/backend-products';
 import { QuotationsModule, SalesOrdersModule, SalesOrderTypesModule } from '@dafne/backend-sales-orders';
 import { PermissionsModule } from '@dafne/backend-permissions';
@@ -19,7 +18,6 @@ import { AssistantTools } from './tools/assistant-tools.js';
  */
 @Module({
   imports: [
-    DatabaseModule,
     CrudHooksModule,
     CustomersModule,
     ActivitiesModule,

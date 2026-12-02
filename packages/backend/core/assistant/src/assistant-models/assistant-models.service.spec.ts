@@ -1,4 +1,3 @@
-import { schema } from '@dafne/backend-database';
 import { getDrizzleToken } from '@nestjs/drizzle';
 import { NotFoundException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
@@ -9,6 +8,7 @@ import {
 } from '@dafne/contracts';
 import { CrudHooksRegistry, type Actor } from '@dafne/backend-crud';
 import { AssistantModelsService } from './assistant-models.service.js';
+import { schema } from '@dafne/backend-database-core';
 
 /** A signed-in user, as the services get it; only the id matters here. */
 const actor = (id: string) => ({ id }) as Actor;

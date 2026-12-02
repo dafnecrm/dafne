@@ -1,18 +1,9 @@
-import type { Database } from '@dafne/backend-database';
 import { msg } from '@dafne/contracts';
 import { BadRequestException, ForbiddenException, type Type } from '@nestjs/common';
 import type { SessionUser } from '@dafne/backend-session';
-import type {
-  EveryTransitionHooks,
-  StatesConfig,
-  Transaction,
-  TransitionConfig,
-  TransitionContext,
-  TransitionGuard,
-  TransitionHook,
-  TransitionOptions,
-} from './fsm.types.js';
+import type { EveryTransitionHooks, StatesConfig, TransitionConfig, TransitionContext, TransitionGuard, TransitionHook, TransitionOptions } from './fsm.types.js';
 import type { StateTransition } from './state-transition.js';
+import type { AnyDatabase, AnyTransaction } from '@dafne/backend-database';
 
 /**
  * Moves records from a status to another, as `states` allows. Callers get
@@ -21,7 +12,7 @@ import type { StateTransition } from './state-transition.js';
 export class StateMachine<S extends string = string, Id = unknown> {
   constructor(
     readonly name: string,
-    private readonly db: Database,
+    private readonly db: AnyDatabase,
     private readonly stateTransition: StateTransition<S, Id>,
     private readonly states: StatesConfig<S, Id>,
     /** The instances of the guards and hooks in `states` and `every`, by class. */
@@ -52,7 +43,7 @@ export class StateMachine<S extends string = string, Id = unknown> {
     return this.db.transaction((tx) => this.run(id, to, tx, user));
   }
 
-  private async run(id: Id, to: S, tx: Transaction, user?: SessionUser) {
+  private async run(id: Id, to: S, tx: AnyTransaction, user?: SessionUser) {
     const from = await this.stateTransition.currentStatus(id, tx);
     // Already there (e.g. a form saved with the same status): nothing to do.
     if (from === to) {

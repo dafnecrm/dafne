@@ -1,5 +1,4 @@
 import { msg, type TaskLogLevel } from '@dafne/contracts';
-import type { Database } from '@dafne/backend-database';
 import { task } from '@dafne/backend-database-tasks';
 import { OnWorkerEvent, Processor, WorkerHost } from '@nestjs/bullmq';
 import { Logger, type OnApplicationBootstrap } from '@nestjs/common';
@@ -11,6 +10,7 @@ import { TaskRuns, type StartedRun } from './task-runs.js';
 import type { TaskContext, TaskLogger } from './task.types.js';
 import { TASKS_QUEUE, type TaskJobData } from './tasks.constants.js';
 import { TasksRegistry } from './tasks.registry.js';
+import type { AnyDatabase } from '@dafne/backend-database';
 
 /** How many runs (of different tasks) one worker makes at once, unless TASKS_CONCURRENCY says. */
 export const DEFAULT_CONCURRENCY = 4;
@@ -31,7 +31,7 @@ export class TasksWorker extends WorkerHost implements OnApplicationBootstrap {
   private readonly logger = new Logger(TasksWorker.name);
 
   constructor(
-    @InjectDrizzle() private readonly db: Database,
+    @InjectDrizzle() private readonly db: AnyDatabase,
     private readonly runs: TaskRuns,
     private readonly registry: TasksRegistry,
     private readonly config: ConfigService,

@@ -1,4 +1,3 @@
-import { schema, type Database } from '@dafne/backend-database';
 import { InjectDrizzle } from '@nestjs/drizzle';
 import { Injectable, NotFoundException } from '@nestjs/common';
 
@@ -21,13 +20,8 @@ import {
   type ListAssistantModelsQuery,
   msg,
 } from '@dafne/contracts';
-import {
-  CrudHooksRegistry,
-  type Actor,
-  type CrudHooks,
-  type CrudService,
-  type Executor,
-} from '@dafne/backend-crud';
+import { CrudHooksRegistry, type Actor, type CrudHooks, type CrudService } from '@dafne/backend-crud';
+import { schema, type Database, type Executor } from '@dafne/backend-database-core';
 
 export const ASSISTANT_MODELS_DEFAULT_PAGE_SIZE = 20;
 
