@@ -1,0 +1,47 @@
+{
+  "name": "@dafne/backend-assistant-sales",
+  "version": "0.0.1",
+  "description": "The assistant's sales tools (sales orders, quotations): a toolkit of @dafne/backend-assistant",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "lint": "oxlint -c ../../.oxlintrc.json --type-aware src",
+    "test": "vitest run --passWithNoTests",
+    "eval": "vitest run -c vitest.eval.config.ts"
+  },
+  "dependencies": {
+    "@dafne/backend-assistant": "workspace:*",
+    "@dafne/backend-crud": "workspace:*",
+    "@dafne/backend-customers": "workspace:*",
+    "@dafne/backend-products": "workspace:*",
+    "@dafne/backend-sales-order-types": "workspace:*",
+    "@dafne/backend-sales-orders": "workspace:*",
+    "@dafne/contracts": "workspace:*",
+    "@dafne/permissions": "workspace:*",
+    "@nestjs/common": "catalog:",
+    "@nestjs/config": "catalog:",
+    "ai": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@nestjs/testing": "catalog:",
+    "@swc/core": "catalog:",
+    "@types/express": "catalog:",
+    "@types/node": "catalog:",
+    "oxlint": "catalog:",
+    "oxlint-tsgolint": "catalog:",
+    "typescript": "catalog:",
+    "unplugin-swc": "catalog:",
+    "vitest": "catalog:"
+  },
+  "nx": {
+    "tags": [
+      "scope:backend",
+      "area:sales"
+    ]
+  }
+}

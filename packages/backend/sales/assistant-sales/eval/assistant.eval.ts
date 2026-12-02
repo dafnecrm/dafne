@@ -9,9 +9,14 @@ import {
   type AssistantStreamEvent,
 } from '@dafne/contracts';
 import { abilityFor } from '@dafne/permissions';
-import { ChatService } from '../src/chat/chat.service.js';
-import { ModelFactory } from '../src/chat/model-factory.js';
-import { AssistantTools } from '../src/tools/assistant-tools.js';
+import {
+  AssistantTools,
+  AssistantToolsRegistry,
+  ChatService,
+  CoreAssistantToolkit,
+  ModelFactory,
+} from '@dafne/backend-assistant';
+import { SalesAssistantToolkit } from '../src/sales-toolkit.js';
 
 /*
  * Compares models on fixed CRM requests: each case checks the tools the
@@ -122,13 +127,20 @@ interface Run {
 
 async function ask(text: string): Promise<Run> {
   const fake = crm();
-  const tools = new AssistantTools(
-    fake.customers as never,
-    fake.salesOrders as never,
-    fake.activities as never,
-    fake.products as never,
-    fake.salesOrderTypes as never,
+  // The toolkits of the sales app, on the fake CRM.
+  const registry = new AssistantToolsRegistry();
+  registry.add(new CoreAssistantToolkit(fake.customers as never, fake.activities as never, fake.products as never));
+  registry.add(
+    new SalesAssistantToolkit(
+      fake.customers as never,
+      fake.products as never,
+      fake.salesOrders as never,
+      fake.salesOrderTypes as never,
+      // The fake CRM has no quotations: the eval asks none.
+      undefined as never,
+    ),
   );
+  const tools = new AssistantTools(registry);
   const history: ModelMessage[] = [];
   const proposals: Run['proposals'] = [];
   const conversations = {

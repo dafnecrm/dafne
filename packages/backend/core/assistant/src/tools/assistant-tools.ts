@@ -1,62 +1,75 @@
 import { HttpException, Injectable } from '@nestjs/common';
-import type { Tool, ToolSet } from 'ai';
-import { ActivitiesService } from '@dafne/backend-activities';
+import { tool, type Tool, type ToolSet } from 'ai';
+import type { z } from 'zod';
 import { translate } from '@dafne/backend-common';
-import { CustomersService } from '@dafne/backend-customers';
-import { ProductsService } from '@dafne/backend-products';
-import { QuotationsService, SalesOrdersService, SalesOrderTypesService } from '@dafne/backend-sales-orders';
-import type { AssistantToolName, ContractLocale } from '@dafne/contracts';
-import { readTools } from './read-tools.js';
-import type { ToolContext, ToolDeps } from './tool-deps.js';
-import { WRITE_TOOLS, writeTools, type WriteToolName } from './write-tools.js';
+import type { AssistantAction, AssistantToolName, ContractLocale } from '@dafne/contracts';
+import { AssistantToolsRegistry } from './assistant-tools.module.js';
+import type { ToolContext, WriteTool, WriteToolName } from './toolkit.js';
 
 /**
- * Builds the toolset of a conversation: the agent's tools only, bound to
- * the CRM services and to the conversation (for proposed writes).
- *
- * The services are called directly, as the controllers do: a tool must
- * never reach what a controller keeps from the sales app's users (e.g.
- * `@Roles(...)` routes), since every user who can chat can call it.
+ * Builds the toolset of a conversation: the agent's tools only, from the
+ * app's toolkits (AssistantToolsModule.forFeature), bound to the
+ * conversation (for proposed writes).
  */
 @Injectable()
 export class AssistantTools {
-  private readonly deps: ToolDeps;
-
-  constructor(
-    customers: CustomersService,
-    salesOrders: SalesOrdersService,
-    activities: ActivitiesService,
-    products: ProductsService,
-    salesOrderTypes: SalesOrderTypesService,
-    quotations: QuotationsService
-  ) {
-    this.deps = { customers, salesOrders, activities, products, salesOrderTypes, quotations };
-  }
+  constructor(private readonly registry: AssistantToolsRegistry) {}
 
   build(names: readonly AssistantToolName[], context: ToolContext): ToolSet {
-    const all: Record<AssistantToolName, Tool> = {
-      ...readTools(this.deps),
-      ...writeTools(this.deps, context),
+    const writes = this.registry.writeTools();
+    const all: Partial<Record<AssistantToolName, Tool>> = {
+      ...this.registry.readTools(),
+      ...proposals(writes, context),
     };
     const tools: ToolSet = {};
     for (const name of names) {
-      const write = WRITE_TOOLS[name as WriteToolName];
+      const write = writes[name as WriteToolName];
       // The model can't propose what the user may not do.
       if (write && !context.ability.can(write.needs.action, write.needs.subject)) {
         continue;
       }
-      // Names of tools since removed are skipped.
-      if (all[name]) {
-        tools[name] = withReadableErrors(all[name], context.locale);
+      // Tools since removed, or of a toolkit this app hasn't, are skipped.
+      const definition = all[name];
+      if (definition) {
+        tools[name] = withReadableErrors(definition, context.locale);
       }
     }
     return tools;
   }
 
-  /** The services, for running confirmed actions. */
-  get services(): ToolDeps {
-    return this.deps;
+  /** The write tool of a pending action's kind, to run it once confirmed. */
+  writeTool(kind: string): WriteTool<unknown> | undefined {
+    return this.registry.writeTools()[kind as WriteToolName];
   }
+}
+
+/** What the model reads after proposing. */
+const proposed = (action: AssistantAction) => ({
+  proposed: true,
+  actionId: action.id,
+  note: 'Saved as a proposal: the user must confirm it in the app. Tell them briefly what you proposed; do not propose it again.',
+});
+
+/** The write tools as the model calls them: they save a proposal, never write. */
+function proposals(
+  writes: Partial<Record<WriteToolName, WriteTool<unknown>>>,
+  context: ToolContext,
+): Partial<Record<WriteToolName, Tool>> {
+  const tools: Partial<Record<WriteToolName, Tool>> = {};
+  for (const [name, definition] of Object.entries(writes) as [WriteToolName, WriteTool<unknown>][]) {
+    tools[name] = tool({
+      description: definition.description,
+      inputSchema: definition.inputSchema as z.ZodType<Record<string, unknown>>,
+      execute: async (input, { toolCallId }) => {
+        const payload = await definition.prepare(input, context.locale);
+        if (typeof payload === 'string') {
+          return { proposed: false, error: payload };
+        }
+        return proposed(await context.propose(name, toolCallId, payload));
+      },
+    });
+  }
+  return tools;
 }
 
 /**

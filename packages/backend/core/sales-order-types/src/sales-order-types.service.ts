@@ -28,7 +28,7 @@ import {
 } from '@dafne/contracts';
 import { CrudHooksRegistry, type Actor, type CrudHooks, type CrudService } from '@dafne/backend-crud';
 import { SALES_ORDER_TYPES_RESOURCE } from './sales-order-type.changelog.js';
-import { collated, matchesInAnyLanguage, SALES_ORDER_TYPE_TRANSLATIONS, schema, translatedText, translationJoin, type Database, type Executor, type Transaction } from '@dafne/backend-database-sales';
+import { collated, matchesInAnyLanguage, SALES_ORDER_TYPE_TRANSLATIONS, schema, translatedText, translationJoin, type Database, type Executor, type Transaction } from '@dafne/backend-database-core';
 
 export const SALES_ORDER_TYPES_DEFAULT_PAGE_SIZE = 20;
 

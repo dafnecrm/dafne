@@ -2,6 +2,9 @@ import { BadRequestException, ConflictException, ForbiddenException } from '@nes
 import type { Actor } from '@dafne/backend-crud';
 import { abilityFor } from '@dafne/permissions';
 import { canUse, chatMessages, ConversationsService } from './conversations.service.js';
+import { AssistantTools } from '../tools/assistant-tools.js';
+import { AssistantToolsRegistry } from '../tools/assistant-tools.module.js';
+import { CoreAssistantToolkit } from '../tools/core-toolkit.js';
 
 const row = (id: number, content: unknown, note = false) =>
   ({ id, conversationId: 1, role: (content as { role: string }).role, content, note, modelId: null, createdAt: new Date(0) }) as never;
@@ -32,9 +35,11 @@ describe('ConversationsService actions', () => {
 
   function setup() {
     const create = vi.fn();
-    const tools = { services: { customers: { create } } };
+    const registry = new AssistantToolsRegistry();
+    registry.add(new CoreAssistantToolkit({ create } as never, {} as never, {} as never));
+    const tools = new AssistantTools(registry);
     const permissions = { abilityFor: vi.fn(async () => abilityFor({ admin: true, permissions: [] })) };
-    const service = new ConversationsService({} as never, tools as never, permissions as never);
+    const service = new ConversationsService({} as never, tools, permissions as never);
     const internals = service as unknown as Record<string, ReturnType<typeof vi.fn>>;
     internals.pending = vi.fn(async () => pendingAction);
     internals.decide = vi.fn(async (id: number, status: string, result: unknown) => ({ ...pendingAction, status, result }));

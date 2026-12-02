@@ -17,8 +17,10 @@ import { ActivitiesModule } from '@dafne/backend-activities';
 import { GeoModule } from '@dafne/backend-geo';
 import { ProductsModule } from '@dafne/backend-products';
 import { CurrentUserInterceptor, SessionModule } from '@dafne/backend-session';
-import { SalesOrdersModule, SalesOrderTypesModule, QuotationsModule } from '@dafne/backend-sales-orders';
+import { SalesOrdersModule, QuotationsModule } from '@dafne/backend-sales-orders';
+import { SalesOrderTypesModule } from '@dafne/backend-sales-order-types';
 import { AssistantModule, AssistantProvidersModule, AssistantModelsModule, AssistantAgentsModule } from '@dafne/backend-assistant';
+import { AssistantSalesModule } from '@dafne/backend-assistant-sales';
 import { UomsModule, UomConversionsModule } from '@dafne/backend-uom';
 import { PermissionsModule } from '@dafne/backend-permissions';
 import { DocumentsModule } from '@dafne/backend-documents';
@@ -62,6 +64,8 @@ import { EmailTemplatesModule } from '@dafne/backend-notifications';
     SalesOrdersModule,
     SalesOrderTypesModule,
     AssistantModule,
+    // The assistant's sales tools (orders, quotations).
+    AssistantSalesModule,
     AssistantProvidersModule,
     AssistantModelsModule,
     AssistantAgentsModule,

@@ -1,0 +1,42 @@
+{
+  "name": "@dafne/backend-sales-order-types",
+  "version": "0.0.1",
+  "description": "Sales order types (core.sales_order_type): what kind of order or quotation a document is, shared by every scenario",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "lint": "oxlint -c ../../.oxlintrc.json --type-aware src",
+    "test": "vitest run --passWithNoTests"
+  },
+  "dependencies": {
+    "@dafne/backend-changelog": "workspace:*",
+    "@dafne/backend-common": "workspace:*",
+    "@dafne/backend-crud": "workspace:*",
+    "@dafne/backend-database-core": "workspace:*",
+    "@dafne/backend-session": "workspace:*",
+    "@dafne/contracts": "workspace:*",
+    "@nestjs/common": "catalog:",
+    "@nestjs/drizzle": "catalog:",
+    "drizzle-orm": "catalog:"
+  },
+  "devDependencies": {
+    "@nestjs/testing": "catalog:",
+    "@swc/core": "catalog:",
+    "@types/node": "catalog:",
+    "oxlint": "catalog:",
+    "oxlint-tsgolint": "catalog:",
+    "typescript": "catalog:",
+    "unplugin-swc": "catalog:",
+    "vitest": "catalog:"
+  },
+  "nx": {
+    "tags": [
+      "scope:backend",
+      "area:core"
+    ]
+  }
+}

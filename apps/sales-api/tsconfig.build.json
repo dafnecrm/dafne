@@ -36,6 +36,9 @@
       "path": "../../packages/backend/sales/sales-orders"
     },
     {
+      "path": "../../packages/backend/core/sales-order-types"
+    },
+    {
       "path": "../../packages/backend/core/products"
     },
     {
@@ -97,6 +100,9 @@
     },
     {
       "path": "../../packages/backend/platform/changelog"
+    },
+    {
+      "path": "../../packages/backend/sales/assistant-sales"
     },
     {
       "path": "../../packages/backend/core/assistant"

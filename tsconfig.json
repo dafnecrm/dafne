@@ -178,6 +178,12 @@
     },
     {
       "path": "./packages/backend/platform/database"
+    },
+    {
+      "path": "./packages/backend/core/sales-order-types"
+    },
+    {
+      "path": "./packages/backend/sales/assistant-sales"
     }
   ]
 }

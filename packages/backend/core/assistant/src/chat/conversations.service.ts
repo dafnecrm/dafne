@@ -28,7 +28,6 @@ import {
 } from '@dafne/contracts';
 import { PermissionsService } from '@dafne/backend-permissions';
 import { AssistantTools, errorText } from '../tools/assistant-tools.js';
-import { WRITE_TOOLS, type WriteToolName } from '../tools/write-tools.js';
 import type { ProviderConfig } from './model-factory.js';
 import { schema, type Database } from '@dafne/backend-database-core';
 
@@ -373,17 +372,18 @@ export class ConversationsService {
     const pending = await this.pending(id, actor);
     // Only while the agent is still open to the user.
     await this.agent((await this.owned(pending.conversationId, actor)).agentId, actor);
-    const tool = WRITE_TOOLS[pending.kind as WriteToolName];
+    // Undefined if no toolkit of this app has it (any more).
+    const tool = this.tools.writeTool(pending.kind);
     let status: 'confirmed' | 'failed' = 'confirmed';
     let result: AssistantAction['result'];
     try {
       // The same permission the API's route asks for (@Can): the services
       // the tools call don't check it.
       const ability = await this.permissions.abilityFor(actor);
-      if (!ability.can(tool.needs.action, tool.needs.subject)) {
+      if (!tool || !ability.can(tool.needs.action, tool.needs.subject)) {
         throw new ForbiddenException(msg('permissions.forbidden'));
       }
-      result = await tool.run(pending.payload, this.tools.services, actor);
+      result = await tool.run(pending.payload, actor);
     } catch (error) {
       if (!(error instanceof HttpException)) {
         throw error;

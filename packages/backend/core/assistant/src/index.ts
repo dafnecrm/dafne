@@ -7,3 +7,8 @@ export * from './assistant-agents/assistant-agents.module.js';
 export * from './assistant-agents/assistant-agents.service.js';
 export * from './chat/conversations.service.js';
 export * from './chat/model-factory.js';
+export * from './chat/chat.service.js';
+export * from './tools/toolkit.js';
+export * from './tools/assistant-tools.js';
+export * from './tools/assistant-tools.module.js';
+export * from './tools/core-toolkit.js';

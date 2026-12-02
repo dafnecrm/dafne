@@ -9,10 +9,13 @@
   "include": ["src"],
   "references": [
     {
-      "path": "../../auth/session"
+      "path": "../../../permissions"
     },
     {
-      "path": "../../sales/sales-orders"
+      "path": "../../../contracts"
+    },
+    {
+      "path": "../../auth/session"
     },
     {
       "path": "../products"
@@ -27,19 +30,13 @@
       "path": "../customers"
     },
     {
+      "path": "../../platform/crud"
+    },
+    {
       "path": "../../platform/common"
     },
     {
       "path": "../activities"
-    },
-    {
-      "path": "../../../permissions"
-    },
-    {
-      "path": "../../../contracts"
-    },
-    {
-      "path": "../../platform/crud"
     }
   ]
 }
