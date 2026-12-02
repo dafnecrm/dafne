@@ -1,0 +1,45 @@
+{
+  "extends": "../../../../tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": "src",
+    "outDir": "out-tsc",
+    "tsBuildInfoFile": "out-tsc/tsconfig.tsbuildinfo",
+    "types": ["node", "vitest/globals"]
+  },
+  "include": ["src"],
+  "references": [
+    {
+      "path": "../../auth/permissions"
+    },
+    {
+      "path": "../../auth/session"
+    },
+    {
+      "path": "../../sales/sales-orders"
+    },
+    {
+      "path": "../products"
+    },
+    {
+      "path": "../../sales/database-sales"
+    },
+    {
+      "path": "../customers"
+    },
+    {
+      "path": "../../platform/common"
+    },
+    {
+      "path": "../activities"
+    },
+    {
+      "path": "../../../permissions"
+    },
+    {
+      "path": "../../../contracts"
+    },
+    {
+      "path": "../../platform/crud"
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 packages:
   - apps/*
   - packages/*
-  - packages/backend/*
+  - packages/backend/*/*
   - packages/frontend/*
 
 # Dependencies allowed to run their install scripts (pnpm skips the others).

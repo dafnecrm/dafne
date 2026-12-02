@@ -59,7 +59,7 @@ another language than the user's reads its record again in it
 | `GET /document-templates/:id/file`, `/preview` | signed-in users             | The `.docx`; the PDF filled with sample data.                |
 
 The `DocumentTemplate.*` permissions aren't seeded into the all-users
-group (`NOT_SEEDED` in `packages/backend/database/src/permission-seed.spec.ts`):
+group (`NOT_SEEDED` in `packages/backend/sales/database-sales/src/permission-seed.spec.ts`):
 only admins, or a group given them on purpose, manage templates. Each
 resource has at most one default template per language: marking one as
 default clears the others of its language.
@@ -81,7 +81,7 @@ bodies of at most 1 MB.
 In the resource's lib, add a provider that implements `DocumentSource` and
 mark it with `@DocumentSourceFor('<resource>')`. Then add the provider to
 the resource's module, and add `DocumentsModule` to the module's imports
-(see `packages/backend/sales-orders/src/quotations/quotation.document.ts`):
+(see `packages/backend/sales/sales-orders/src/quotations/quotation.document.ts`):
 
 - `load(id, { actor, locale })` gives the record's data, the PDF's file
   name and, when the record has one, its `language` (e.g. its customer's),

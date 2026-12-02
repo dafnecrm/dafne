@@ -121,7 +121,7 @@ database replays the history as it happened (e.g. a table created in
 - One run at a time (`pg_advisory_lock`).
 - It needs **`MIGRATIONS_DATABASE_URL`**: the database URL, with the user
   that owns it (and so creates and alters its schemas). Set it in the
-  environment or in `packages/backend/migrator/.env`.
+  environment or in `packages/backend/platform/migrator/.env`.
 
 ## Creating the database
 

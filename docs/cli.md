@@ -95,7 +95,7 @@ It creates, following the patterns of the `customers` resource:
   the module and the service, the lib gets the dependencies a new
   lib would have, and the app imports the module from `@dafne/backend-<lib>`;
 - `packages/contracts/src/<plural>.ts` and its spec;
-- `packages/backend/database/src/tables/<plural>.ts`.
+- `packages/backend/sales/database-sales/src/tables/<plural>.ts`.
 
 And wires them: the lib into the app (`package.json`, app module, project
 references), the table into `schema.ts`, the contract into the contracts'
@@ -372,7 +372,7 @@ dafne sync contract sales-orders --no-service  # only the contract and its spec
 ```
 
 Brings `packages/contracts/src/<plural>.ts` in line with
-`packages/backend/database/src/tables/<plural>.ts`: the body schema, the
+`packages/backend/sales/database-sales/src/tables/<plural>.ts`: the body schema, the
 sort and filter fields, the list query and the response types (child
 tables, e.g. customer addresses, too). New columns are added, columns gone
 from the API are removed, hand-written validation and members that aren't

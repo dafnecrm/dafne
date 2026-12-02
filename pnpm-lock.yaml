@@ -417,31 +417,31 @@ importers:
         version: link:../../packages/auth-options
       '@dafne/backend-auth':
         specifier: workspace:*
-        version: link:../../packages/backend/auth
+        version: link:../../packages/backend/auth/auth
       '@dafne/backend-changelog':
         specifier: workspace:*
-        version: link:../../packages/backend/changelog
+        version: link:../../packages/backend/platform/changelog
       '@dafne/backend-common':
         specifier: workspace:*
-        version: link:../../packages/backend/common
+        version: link:../../packages/backend/platform/common
       '@dafne/backend-database-auth':
         specifier: workspace:*
-        version: link:../../packages/backend/database-auth
+        version: link:../../packages/backend/auth/database-auth
       '@dafne/backend-logger':
         specifier: workspace:*
-        version: link:../../packages/backend/logger
+        version: link:../../packages/backend/platform/logger
       '@dafne/backend-migrator':
         specifier: workspace:*
-        version: link:../../packages/backend/migrator
+        version: link:../../packages/backend/platform/migrator
       '@dafne/backend-telemetry':
         specifier: workspace:*
-        version: link:../../packages/backend/telemetry
+        version: link:../../packages/backend/platform/telemetry
       '@dafne/backend-user-groups':
         specifier: workspace:*
-        version: link:../../packages/backend/user-groups
+        version: link:../../packages/backend/auth/user-groups
       '@dafne/backend-users':
         specifier: workspace:*
-        version: link:../../packages/backend/users
+        version: link:../../packages/backend/auth/users
       '@dafne/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
@@ -583,85 +583,85 @@ importers:
         version: 7.1.3
       '@dafne/backend-activities':
         specifier: workspace:*
-        version: link:../../packages/backend/activities
+        version: link:../../packages/backend/core/activities
       '@dafne/backend-assistant':
         specifier: workspace:*
-        version: link:../../packages/backend/assistant
+        version: link:../../packages/backend/core/assistant
       '@dafne/backend-changelog':
         specifier: workspace:*
-        version: link:../../packages/backend/changelog
+        version: link:../../packages/backend/platform/changelog
       '@dafne/backend-common':
         specifier: workspace:*
-        version: link:../../packages/backend/common
+        version: link:../../packages/backend/platform/common
       '@dafne/backend-crud':
         specifier: workspace:*
-        version: link:../../packages/backend/crud
+        version: link:../../packages/backend/platform/crud
       '@dafne/backend-customers':
         specifier: workspace:*
-        version: link:../../packages/backend/customers
+        version: link:../../packages/backend/core/customers
       '@dafne/backend-dashboard':
         specifier: workspace:*
-        version: link:../../packages/backend/dashboard
+        version: link:../../packages/backend/sales/dashboard
       '@dafne/backend-database':
         specifier: workspace:*
-        version: link:../../packages/backend/database
+        version: link:../../packages/backend/sales/database-sales
       '@dafne/backend-database-auth':
         specifier: workspace:*
-        version: link:../../packages/backend/database-auth
+        version: link:../../packages/backend/auth/database-auth
       '@dafne/backend-database-changelog':
         specifier: workspace:*
-        version: link:../../packages/backend/database-changelog
+        version: link:../../packages/backend/platform/database-changelog
       '@dafne/backend-database-notifications':
         specifier: workspace:*
-        version: link:../../packages/backend/database-notifications
+        version: link:../../packages/backend/notifications/database-notifications
       '@dafne/backend-database-tasks':
         specifier: workspace:*
-        version: link:../../packages/backend/database-tasks
+        version: link:../../packages/backend/tasks/database-tasks
       '@dafne/backend-documents':
         specifier: workspace:*
-        version: link:../../packages/backend/documents
+        version: link:../../packages/backend/core/documents
       '@dafne/backend-fsm':
         specifier: workspace:*
-        version: link:../../packages/backend/fsm
+        version: link:../../packages/backend/platform/fsm
       '@dafne/backend-geo':
         specifier: workspace:*
-        version: link:../../packages/backend/geo
+        version: link:../../packages/backend/core/geo
       '@dafne/backend-invoices':
         specifier: workspace:*
-        version: link:../../packages/backend/invoices
+        version: link:../../packages/backend/sales/invoices
       '@dafne/backend-logger':
         specifier: workspace:*
-        version: link:../../packages/backend/logger
+        version: link:../../packages/backend/platform/logger
       '@dafne/backend-migrator':
         specifier: workspace:*
-        version: link:../../packages/backend/migrator
+        version: link:../../packages/backend/platform/migrator
       '@dafne/backend-notifications':
         specifier: workspace:*
-        version: link:../../packages/backend/notifications
+        version: link:../../packages/backend/notifications/notifications
       '@dafne/backend-permissions':
         specifier: workspace:*
-        version: link:../../packages/backend/permissions
+        version: link:../../packages/backend/auth/permissions
       '@dafne/backend-products':
         specifier: workspace:*
-        version: link:../../packages/backend/products
+        version: link:../../packages/backend/core/products
       '@dafne/backend-sales-orders':
         specifier: workspace:*
-        version: link:../../packages/backend/sales-orders
+        version: link:../../packages/backend/sales/sales-orders
       '@dafne/backend-session':
         specifier: workspace:*
-        version: link:../../packages/backend/session
+        version: link:../../packages/backend/auth/session
       '@dafne/backend-tasks':
         specifier: workspace:*
-        version: link:../../packages/backend/tasks
+        version: link:../../packages/backend/tasks/tasks
       '@dafne/backend-telemetry':
         specifier: workspace:*
-        version: link:../../packages/backend/telemetry
+        version: link:../../packages/backend/platform/telemetry
       '@dafne/backend-uom':
         specifier: workspace:*
-        version: link:../../packages/backend/uom
+        version: link:../../packages/backend/core/uom
       '@dafne/backend-user-groups':
         specifier: workspace:*
-        version: link:../../packages/backend/user-groups
+        version: link:../../packages/backend/auth/user-groups
       '@dafne/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
@@ -839,55 +839,55 @@ importers:
     dependencies:
       '@dafne/backend-activities':
         specifier: workspace:*
-        version: link:../../packages/backend/activities
+        version: link:../../packages/backend/core/activities
       '@dafne/backend-changelog':
         specifier: workspace:*
-        version: link:../../packages/backend/changelog
+        version: link:../../packages/backend/platform/changelog
       '@dafne/backend-common':
         specifier: workspace:*
-        version: link:../../packages/backend/common
+        version: link:../../packages/backend/platform/common
       '@dafne/backend-crud':
         specifier: workspace:*
-        version: link:../../packages/backend/crud
+        version: link:../../packages/backend/platform/crud
       '@dafne/backend-database':
         specifier: workspace:*
-        version: link:../../packages/backend/database
+        version: link:../../packages/backend/sales/database-sales
       '@dafne/backend-database-auth':
         specifier: workspace:*
-        version: link:../../packages/backend/database-auth
+        version: link:../../packages/backend/auth/database-auth
       '@dafne/backend-database-changelog':
         specifier: workspace:*
-        version: link:../../packages/backend/database-changelog
+        version: link:../../packages/backend/platform/database-changelog
       '@dafne/backend-database-notifications':
         specifier: workspace:*
-        version: link:../../packages/backend/database-notifications
+        version: link:../../packages/backend/notifications/database-notifications
       '@dafne/backend-database-tasks':
         specifier: workspace:*
-        version: link:../../packages/backend/database-tasks
+        version: link:../../packages/backend/tasks/database-tasks
       '@dafne/backend-fsm':
         specifier: workspace:*
-        version: link:../../packages/backend/fsm
+        version: link:../../packages/backend/platform/fsm
       '@dafne/backend-logger':
         specifier: workspace:*
-        version: link:../../packages/backend/logger
+        version: link:../../packages/backend/platform/logger
       '@dafne/backend-migrator':
         specifier: workspace:*
-        version: link:../../packages/backend/migrator
+        version: link:../../packages/backend/platform/migrator
       '@dafne/backend-notifications':
         specifier: workspace:*
-        version: link:../../packages/backend/notifications
+        version: link:../../packages/backend/notifications/notifications
       '@dafne/backend-sales-orders':
         specifier: workspace:*
-        version: link:../../packages/backend/sales-orders
+        version: link:../../packages/backend/sales/sales-orders
       '@dafne/backend-session':
         specifier: workspace:*
-        version: link:../../packages/backend/session
+        version: link:../../packages/backend/auth/session
       '@dafne/backend-tasks':
         specifier: workspace:*
-        version: link:../../packages/backend/tasks
+        version: link:../../packages/backend/tasks/tasks
       '@dafne/backend-telemetry':
         specifier: workspace:*
-        version: link:../../packages/backend/telemetry
+        version: link:../../packages/backend/platform/telemetry
       '@dafne/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
@@ -1159,190 +1159,26 @@ importers:
         specifier: 'catalog:'
         version: 4.1.12(@opentelemetry/api@1.10.0)(@types/node@26.6.6)(@vitest/coverage-v8@4.1.12)(vite@8.3.5(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.0))
 
-  packages/backend/activities:
-    dependencies:
-      '@dafne/backend-changelog':
-        specifier: workspace:*
-        version: link:../changelog
-      '@dafne/backend-common':
-        specifier: workspace:*
-        version: link:../common
-      '@dafne/backend-crud':
-        specifier: workspace:*
-        version: link:../crud
-      '@dafne/backend-database':
-        specifier: workspace:*
-        version: link:../database
-      '@dafne/backend-fsm':
-        specifier: workspace:*
-        version: link:../fsm
-      '@dafne/backend-notifications':
-        specifier: workspace:*
-        version: link:../notifications
-      '@dafne/backend-permissions':
-        specifier: workspace:*
-        version: link:../permissions
-      '@dafne/backend-session':
-        specifier: workspace:*
-        version: link:../session
-      '@dafne/backend-tasks':
-        specifier: workspace:*
-        version: link:../tasks
-      '@dafne/contracts':
-        specifier: workspace:*
-        version: link:../../contracts
-      '@nestjs/common':
-        specifier: 'catalog:'
-        version: 12.3.2(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0)
-      '@nestjs/config':
-        specifier: 'catalog:'
-        version: 12.0.1(@nestjs/common@12.3.2(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0))(rxjs@7.8.2)
-      '@nestjs/drizzle':
-        specifier: 'catalog:'
-        version: 0.0.2(@nestjs/common@12.3.2(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0))(@nestjs/core@12.3.2)(drizzle-orm@1.0.0-rc.5(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(mysql2@3.24.6(@types/node@24.19.2))(pg@8.23.1)(zod@4.6.7))(reflect-metadata@0.2.2)
-      drizzle-orm:
-        specifier: 'catalog:'
-        version: 1.0.0-rc.5(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(mysql2@3.24.6(@types/node@24.19.2))(pg@8.23.1)(zod@4.6.7)
-    devDependencies:
-      '@nestjs/testing':
-        specifier: 'catalog:'
-        version: 12.3.3(@nestjs/common@12.3.2(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0))(@nestjs/core@12.3.2)(@nestjs/platform-express@12.3.2)
-      '@swc/core':
-        specifier: 'catalog:'
-        version: 1.16.21(@swc/helpers@0.5.23)
-      '@types/node':
-        specifier: 'catalog:'
-        version: 24.19.2
-      oxlint:
-        specifier: 'catalog:'
-        version: 1.91.0(oxlint-tsgolint@7.0.2005)
-      oxlint-tsgolint:
-        specifier: 'catalog:'
-        version: 7.0.2005
-      typescript:
-        specifier: 'catalog:'
-        version: 6.0.3
-      unplugin-swc:
-        specifier: 'catalog:'
-        version: 2.0.0(@rspack/core@2.3.1(@swc/helpers@0.5.23))(@swc/core@1.16.21(@swc/helpers@0.5.23))(esbuild@0.28.2)(rolldown@1.2.16)(rollup@4.67.5)(vite@8.3.5(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.0))
-      vitest:
-        specifier: 'catalog:'
-        version: 4.1.12(@opentelemetry/api@1.10.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.12)(vite@8.3.5(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.0))
-
-  packages/backend/assistant:
-    dependencies:
-      '@ai-sdk/anthropic':
-        specifier: 'catalog:'
-        version: 4.0.106(zod@4.6.7)
-      '@ai-sdk/openai':
-        specifier: 'catalog:'
-        version: 4.0.121(zod@4.6.7)
-      '@ai-sdk/openai-compatible':
-        specifier: 'catalog:'
-        version: 3.0.93(zod@4.6.7)
-      '@dafne/backend-activities':
-        specifier: workspace:*
-        version: link:../activities
-      '@dafne/backend-common':
-        specifier: workspace:*
-        version: link:../common
-      '@dafne/backend-crud':
-        specifier: workspace:*
-        version: link:../crud
-      '@dafne/backend-customers':
-        specifier: workspace:*
-        version: link:../customers
-      '@dafne/backend-database':
-        specifier: workspace:*
-        version: link:../database
-      '@dafne/backend-permissions':
-        specifier: workspace:*
-        version: link:../permissions
-      '@dafne/backend-products':
-        specifier: workspace:*
-        version: link:../products
-      '@dafne/backend-sales-orders':
-        specifier: workspace:*
-        version: link:../sales-orders
-      '@dafne/backend-session':
-        specifier: workspace:*
-        version: link:../session
-      '@dafne/contracts':
-        specifier: workspace:*
-        version: link:../../contracts
-      '@dafne/permissions':
-        specifier: workspace:*
-        version: link:../../permissions
-      '@nestjs/cache-manager':
-        specifier: 'catalog:'
-        version: 12.0.2(@nestjs/common@12.3.2(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0))(@nestjs/core@12.3.2)(cache-manager@7.2.9)(keyv@6.1.0)(rxjs@7.8.2)
-      '@nestjs/common':
-        specifier: 'catalog:'
-        version: 12.3.2(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0)
-      '@nestjs/config':
-        specifier: 'catalog:'
-        version: 12.0.1(@nestjs/common@12.3.2(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0))(rxjs@7.8.2)
-      '@nestjs/drizzle':
-        specifier: 'catalog:'
-        version: 0.0.2(@nestjs/common@12.3.2(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0))(@nestjs/core@12.3.2)(drizzle-orm@1.0.0-rc.5(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(mysql2@3.24.6(@types/node@24.19.2))(pg@8.23.1)(zod@4.6.7))(reflect-metadata@0.2.2)
-      ai:
-        specifier: 'catalog:'
-        version: 7.0.176(zod@4.6.7)
-      drizzle-orm:
-        specifier: 'catalog:'
-        version: 1.0.0-rc.5(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(mysql2@3.24.6(@types/node@24.19.2))(pg@8.23.1)(zod@4.6.7)
-      zod:
-        specifier: 'catalog:'
-        version: 4.6.7
-    devDependencies:
-      '@nestjs/testing':
-        specifier: 'catalog:'
-        version: 12.3.3(@nestjs/common@12.3.2(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0))(@nestjs/core@12.3.2)(@nestjs/platform-express@12.3.2)
-      '@swc/core':
-        specifier: 'catalog:'
-        version: 1.16.21(@swc/helpers@0.5.23)
-      '@types/express':
-        specifier: 'catalog:'
-        version: 5.0.6
-      '@types/node':
-        specifier: 'catalog:'
-        version: 24.19.2
-      oxlint:
-        specifier: 'catalog:'
-        version: 1.91.0(oxlint-tsgolint@7.0.2005)
-      oxlint-tsgolint:
-        specifier: 'catalog:'
-        version: 7.0.2005
-      typescript:
-        specifier: 'catalog:'
-        version: 6.0.3
-      unplugin-swc:
-        specifier: 'catalog:'
-        version: 2.0.0(@rspack/core@2.3.1(@swc/helpers@0.5.23))(@swc/core@1.16.21(@swc/helpers@0.5.23))(esbuild@0.28.2)(rolldown@1.2.16)(rollup@4.67.5)(vite@8.3.5(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.0))
-      vitest:
-        specifier: 'catalog:'
-        version: 4.1.12(@opentelemetry/api@1.10.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.12)(vite@8.3.5(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.0))
-
-  packages/backend/auth:
+  packages/backend/auth/auth:
     dependencies:
       '@better-auth/drizzle-adapter':
         specifier: 'catalog:'
         version: 1.7.12(@better-auth/core@1.7.12(@better-auth/utils@0.5.0)(@better-fetch/fetch@1.3.2)(@opentelemetry/api@1.10.0)(better-call@1.4.4(zod@4.6.7))(jose@6.2.15)(kysely@0.29.8)(nanostores@1.5.5))(@better-auth/utils@0.5.0)(drizzle-orm@1.0.0-rc.5(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(mysql2@3.24.6(@types/node@24.19.2))(pg@8.23.1)(zod@4.6.7))
       '@dafne/auth-options':
         specifier: workspace:*
-        version: link:../../auth-options
+        version: link:../../../auth-options
       '@dafne/backend-changelog':
         specifier: workspace:*
-        version: link:../changelog
+        version: link:../../platform/changelog
       '@dafne/backend-common':
         specifier: workspace:*
-        version: link:../common
+        version: link:../../platform/common
       '@dafne/backend-database-auth':
         specifier: workspace:*
         version: link:../database-auth
       '@dafne/contracts':
         specifier: workspace:*
-        version: link:../../contracts
+        version: link:../../../contracts
       '@nestjs/common':
         specifier: 'catalog:'
         version: 12.3.2(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0)
@@ -1393,29 +1229,84 @@ importers:
         specifier: 'catalog:'
         version: 4.1.12(@opentelemetry/api@1.10.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.12)(vite@8.3.5(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.0))
 
-  packages/backend/changelog:
+  packages/backend/auth/database-auth:
     dependencies:
-      '@dafne/backend-crud':
-        specifier: workspace:*
-        version: link:../crud
-      '@dafne/backend-database':
-        specifier: workspace:*
-        version: link:../database
-      '@dafne/backend-database-auth':
-        specifier: workspace:*
-        version: link:../database-auth
-      '@dafne/backend-database-changelog':
-        specifier: workspace:*
-        version: link:../database-changelog
-      '@dafne/backend-fsm':
-        specifier: workspace:*
-        version: link:../fsm
-      '@dafne/contracts':
-        specifier: workspace:*
-        version: link:../../contracts
       '@nestjs/common':
         specifier: 'catalog:'
         version: 12.3.2(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0)
+      '@nestjs/config':
+        specifier: 'catalog:'
+        version: 12.0.1(@nestjs/common@12.3.2(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0))(rxjs@7.8.2)
+      '@nestjs/drizzle':
+        specifier: 'catalog:'
+        version: 0.0.2(@nestjs/common@12.3.2(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0))(@nestjs/core@12.3.2)(drizzle-orm@1.0.0-rc.5(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(mysql2@3.24.6(@types/node@24.19.2))(pg@8.23.1)(zod@4.6.7))(reflect-metadata@0.2.2)
+      drizzle-orm:
+        specifier: 'catalog:'
+        version: 1.0.0-rc.5(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(mysql2@3.24.6(@types/node@24.19.2))(pg@8.23.1)(zod@4.6.7)
+      pg:
+        specifier: 'catalog:'
+        version: 8.23.1
+    devDependencies:
+      '@dafne/backend-migrator':
+        specifier: workspace:*
+        version: link:../../platform/migrator
+      '@swc/core':
+        specifier: 'catalog:'
+        version: 1.16.21(@swc/helpers@0.5.23)
+      '@types/node':
+        specifier: 'catalog:'
+        version: 24.19.2
+      '@types/pg':
+        specifier: 'catalog:'
+        version: 8.23.1
+      oxlint:
+        specifier: 'catalog:'
+        version: 1.91.0(oxlint-tsgolint@7.0.2005)
+      oxlint-tsgolint:
+        specifier: 'catalog:'
+        version: 7.0.2005
+      typescript:
+        specifier: 'catalog:'
+        version: 6.0.3
+      unplugin-swc:
+        specifier: 'catalog:'
+        version: 2.0.0(@rspack/core@2.3.1(@swc/helpers@0.5.23))(@swc/core@1.16.21(@swc/helpers@0.5.23))(esbuild@0.28.2)(rolldown@1.2.16)(rollup@4.67.5)(vite@8.3.5(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.0))
+      vitest:
+        specifier: 'catalog:'
+        version: 4.1.12(@opentelemetry/api@1.10.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.12)(vite@8.3.5(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.0))
+
+  packages/backend/auth/permissions:
+    dependencies:
+      '@dafne/backend-common':
+        specifier: workspace:*
+        version: link:../../platform/common
+      '@dafne/backend-crud':
+        specifier: workspace:*
+        version: link:../../platform/crud
+      '@dafne/backend-database':
+        specifier: workspace:*
+        version: link:../../sales/database-sales
+      '@dafne/backend-session':
+        specifier: workspace:*
+        version: link:../session
+      '@dafne/backend-user-groups':
+        specifier: workspace:*
+        version: link:../user-groups
+      '@dafne/contracts':
+        specifier: workspace:*
+        version: link:../../../contracts
+      '@dafne/permissions':
+        specifier: workspace:*
+        version: link:../../../permissions
+      '@nestjs/cache-manager':
+        specifier: 'catalog:'
+        version: 12.0.2(@nestjs/common@12.3.2(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0))(@nestjs/core@12.3.2)(cache-manager@7.2.9)(keyv@6.1.0)(rxjs@7.8.2)
+      '@nestjs/common':
+        specifier: 'catalog:'
+        version: 12.3.2(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0)
+      '@nestjs/core':
+        specifier: 'catalog:'
+        version: 12.3.2(@nestjs/common@12.3.2(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0))(@nestjs/platform-express@12.3.2)(reflect-metadata@0.2.2)(rxjs@7.8.2)
       '@nestjs/drizzle':
         specifier: 'catalog:'
         version: 0.0.2(@nestjs/common@12.3.2(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0))(@nestjs/core@12.3.2)(drizzle-orm@1.0.0-rc.5(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(mysql2@3.24.6(@types/node@24.19.2))(pg@8.23.1)(zod@4.6.7))(reflect-metadata@0.2.2)
@@ -1448,24 +1339,304 @@ importers:
         specifier: 'catalog:'
         version: 4.1.12(@opentelemetry/api@1.10.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.12)(vite@8.3.5(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.0))
 
-  packages/backend/common:
+  packages/backend/auth/session:
     dependencies:
       '@dafne/contracts':
         specifier: workspace:*
-        version: link:../../contracts
+        version: link:../../../contracts
       '@nestjs/common':
         specifier: 'catalog:'
         version: 12.3.2(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0)
+      '@nestjs/config':
+        specifier: 'catalog:'
+        version: 12.0.1(@nestjs/common@12.3.2(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0))(rxjs@7.8.2)
       '@nestjs/core':
         specifier: 'catalog:'
         version: 12.3.2(@nestjs/common@12.3.2(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0))(@nestjs/platform-express@12.3.2)(reflect-metadata@0.2.2)(rxjs@7.8.2)
       rxjs:
         specifier: ^7.8.1
         version: 7.8.2
+    devDependencies:
+      '@nestjs/testing':
+        specifier: 'catalog:'
+        version: 12.3.3(@nestjs/common@12.3.2(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0))(@nestjs/core@12.3.2)(@nestjs/platform-express@12.3.2)
+      '@swc/core':
+        specifier: 'catalog:'
+        version: 1.16.21(@swc/helpers@0.5.23)
+      '@types/node':
+        specifier: 'catalog:'
+        version: 24.19.2
+      oxlint:
+        specifier: 'catalog:'
+        version: 1.91.0(oxlint-tsgolint@7.0.2005)
+      oxlint-tsgolint:
+        specifier: 'catalog:'
+        version: 7.0.2005
+      typescript:
+        specifier: 'catalog:'
+        version: 6.0.3
+      unplugin-swc:
+        specifier: 'catalog:'
+        version: 2.0.0(@rspack/core@2.3.1(@swc/helpers@0.5.23))(@swc/core@1.16.21(@swc/helpers@0.5.23))(esbuild@0.28.2)(rolldown@1.2.16)(rollup@4.67.5)(vite@8.3.5(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.0))
+      vitest:
+        specifier: 'catalog:'
+        version: 4.1.12(@opentelemetry/api@1.10.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.12)(vite@8.3.5(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.0))
+
+  packages/backend/auth/user-groups:
+    dependencies:
+      '@dafne/backend-common':
+        specifier: workspace:*
+        version: link:../../platform/common
+      '@dafne/backend-crud':
+        specifier: workspace:*
+        version: link:../../platform/crud
+      '@dafne/backend-database-auth':
+        specifier: workspace:*
+        version: link:../database-auth
+      '@dafne/contracts':
+        specifier: workspace:*
+        version: link:../../../contracts
+      '@nestjs/cache-manager':
+        specifier: 'catalog:'
+        version: 12.0.2(@nestjs/common@12.3.2(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0))(@nestjs/core@12.3.2)(cache-manager@7.2.9)(keyv@6.1.0)(rxjs@7.8.2)
+      '@nestjs/common':
+        specifier: 'catalog:'
+        version: 12.3.2(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0)
+      '@nestjs/drizzle':
+        specifier: 'catalog:'
+        version: 0.0.2(@nestjs/common@12.3.2(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0))(@nestjs/core@12.3.2)(drizzle-orm@1.0.0-rc.5(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(mysql2@3.24.6(@types/node@24.19.2))(pg@8.23.1)(zod@4.6.7))(reflect-metadata@0.2.2)
+      '@thallesp/nestjs-better-auth':
+        specifier: 'catalog:'
+        version: 2.8.0(@nestjs/common@12.3.2(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0))(@nestjs/core@12.3.2)(better-auth@1.7.12(@opentelemetry/api@1.10.0)(drizzle-kit@1.0.0-rc.5(drizzle-orm@1.0.0-rc.5(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(mysql2@3.24.6(@types/node@24.19.2))(pg@8.23.1)(zod@4.6.7)))(drizzle-orm@1.0.0-rc.5(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(mysql2@3.24.6(@types/node@24.19.2))(pg@8.23.1)(zod@4.6.7))(mysql2@3.24.6(@types/node@24.19.2))(next@16.4.6(@babel/core@7.29.7(supports-color@7.2.0))(@opentelemetry/api@1.10.0)(@types/node@24.19.2)(babel-plugin-macros@3.1.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(pg@8.23.1)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(vitest@4.1.12))(express@5.3.0(supports-color@7.2.0))(qs@6.17.1)(typescript@6.0.3)
+      drizzle-orm:
+        specifier: 'catalog:'
+        version: 1.0.0-rc.5(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(mysql2@3.24.6(@types/node@24.19.2))(pg@8.23.1)(zod@4.6.7)
+    devDependencies:
+      '@nestjs/testing':
+        specifier: 'catalog:'
+        version: 12.3.3(@nestjs/common@12.3.2(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0))(@nestjs/core@12.3.2)(@nestjs/platform-express@12.3.2)
+      '@swc/core':
+        specifier: 'catalog:'
+        version: 1.16.21(@swc/helpers@0.5.23)
+      '@types/node':
+        specifier: 'catalog:'
+        version: 24.19.2
+      oxlint:
+        specifier: 'catalog:'
+        version: 1.91.0(oxlint-tsgolint@7.0.2005)
+      oxlint-tsgolint:
+        specifier: 'catalog:'
+        version: 7.0.2005
+      typescript:
+        specifier: 'catalog:'
+        version: 6.0.3
+      unplugin-swc:
+        specifier: 'catalog:'
+        version: 2.0.0(@rspack/core@2.3.1(@swc/helpers@0.5.23))(@swc/core@1.16.21(@swc/helpers@0.5.23))(esbuild@0.28.2)(rolldown@1.2.16)(rollup@4.67.5)(vite@8.3.5(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.0))
+      vitest:
+        specifier: 'catalog:'
+        version: 4.1.12(@opentelemetry/api@1.10.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.12)(vite@8.3.5(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.0))
+
+  packages/backend/auth/users:
+    dependencies:
+      '@dafne/backend-auth':
+        specifier: workspace:*
+        version: link:../auth
+      '@dafne/backend-changelog':
+        specifier: workspace:*
+        version: link:../../platform/changelog
+      '@dafne/backend-common':
+        specifier: workspace:*
+        version: link:../../platform/common
+      '@dafne/backend-crud':
+        specifier: workspace:*
+        version: link:../../platform/crud
+      '@dafne/backend-database-auth':
+        specifier: workspace:*
+        version: link:../database-auth
+      '@dafne/contracts':
+        specifier: workspace:*
+        version: link:../../../contracts
+      '@nestjs/common':
+        specifier: 'catalog:'
+        version: 12.3.2(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0)
+      '@nestjs/drizzle':
+        specifier: 'catalog:'
+        version: 0.0.2(@nestjs/common@12.3.2(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0))(@nestjs/core@12.3.2)(drizzle-orm@1.0.0-rc.5(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(mysql2@3.24.6(@types/node@24.19.2))(pg@8.23.1)(zod@4.6.7))(reflect-metadata@0.2.2)
+      '@thallesp/nestjs-better-auth':
+        specifier: 'catalog:'
+        version: 2.8.0(@nestjs/common@12.3.2(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0))(@nestjs/core@12.3.2)(better-auth@1.7.12(@opentelemetry/api@1.10.0)(drizzle-kit@1.0.0-rc.5(drizzle-orm@1.0.0-rc.5(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(mysql2@3.24.6(@types/node@24.19.2))(pg@8.23.1)(zod@4.6.7)))(drizzle-orm@1.0.0-rc.5(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(mysql2@3.24.6(@types/node@24.19.2))(pg@8.23.1)(zod@4.6.7))(mysql2@3.24.6(@types/node@24.19.2))(next@16.4.6(@babel/core@7.29.7(supports-color@7.2.0))(@opentelemetry/api@1.10.0)(@types/node@24.19.2)(babel-plugin-macros@3.1.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(pg@8.23.1)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(vitest@4.1.12))(express@5.3.0(supports-color@7.2.0))(qs@6.17.1)(typescript@6.0.3)
+      better-auth:
+        specifier: 'catalog:'
+        version: 1.7.12(@opentelemetry/api@1.10.0)(drizzle-kit@1.0.0-rc.5(drizzle-orm@1.0.0-rc.5(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(mysql2@3.24.6(@types/node@24.19.2))(pg@8.23.1)(zod@4.6.7)))(drizzle-orm@1.0.0-rc.5(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(mysql2@3.24.6(@types/node@24.19.2))(pg@8.23.1)(zod@4.6.7))(mysql2@3.24.6(@types/node@24.19.2))(next@16.4.6(@babel/core@7.29.7(supports-color@7.2.0))(@opentelemetry/api@1.10.0)(@types/node@24.19.2)(babel-plugin-macros@3.1.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(pg@8.23.1)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(vitest@4.1.12)
+      drizzle-orm:
+        specifier: 'catalog:'
+        version: 1.0.0-rc.5(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(mysql2@3.24.6(@types/node@24.19.2))(pg@8.23.1)(zod@4.6.7)
+    devDependencies:
+      '@nestjs/testing':
+        specifier: 'catalog:'
+        version: 12.3.3(@nestjs/common@12.3.2(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0))(@nestjs/core@12.3.2)(@nestjs/platform-express@12.3.2)
+      '@swc/core':
+        specifier: 'catalog:'
+        version: 1.16.21(@swc/helpers@0.5.23)
+      '@types/node':
+        specifier: 'catalog:'
+        version: 24.19.2
+      oxlint:
+        specifier: 'catalog:'
+        version: 1.91.0(oxlint-tsgolint@7.0.2005)
+      oxlint-tsgolint:
+        specifier: 'catalog:'
+        version: 7.0.2005
+      typescript:
+        specifier: 'catalog:'
+        version: 6.0.3
+      unplugin-swc:
+        specifier: 'catalog:'
+        version: 2.0.0(@rspack/core@2.3.1(@swc/helpers@0.5.23))(@swc/core@1.16.21(@swc/helpers@0.5.23))(esbuild@0.28.2)(rolldown@1.2.16)(rollup@4.67.5)(vite@8.3.5(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.0))
+      vitest:
+        specifier: 'catalog:'
+        version: 4.1.12(@opentelemetry/api@1.10.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.12)(vite@8.3.5(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.0))
+
+  packages/backend/core/activities:
+    dependencies:
+      '@dafne/backend-changelog':
+        specifier: workspace:*
+        version: link:../../platform/changelog
+      '@dafne/backend-common':
+        specifier: workspace:*
+        version: link:../../platform/common
+      '@dafne/backend-crud':
+        specifier: workspace:*
+        version: link:../../platform/crud
+      '@dafne/backend-database':
+        specifier: workspace:*
+        version: link:../../sales/database-sales
+      '@dafne/backend-fsm':
+        specifier: workspace:*
+        version: link:../../platform/fsm
+      '@dafne/backend-notifications':
+        specifier: workspace:*
+        version: link:../../notifications/notifications
+      '@dafne/backend-permissions':
+        specifier: workspace:*
+        version: link:../../auth/permissions
+      '@dafne/backend-session':
+        specifier: workspace:*
+        version: link:../../auth/session
+      '@dafne/backend-tasks':
+        specifier: workspace:*
+        version: link:../../tasks/tasks
+      '@dafne/contracts':
+        specifier: workspace:*
+        version: link:../../../contracts
+      '@nestjs/common':
+        specifier: 'catalog:'
+        version: 12.3.2(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0)
+      '@nestjs/config':
+        specifier: 'catalog:'
+        version: 12.0.1(@nestjs/common@12.3.2(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0))(rxjs@7.8.2)
+      '@nestjs/drizzle':
+        specifier: 'catalog:'
+        version: 0.0.2(@nestjs/common@12.3.2(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0))(@nestjs/core@12.3.2)(drizzle-orm@1.0.0-rc.5(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(mysql2@3.24.6(@types/node@24.19.2))(pg@8.23.1)(zod@4.6.7))(reflect-metadata@0.2.2)
+      drizzle-orm:
+        specifier: 'catalog:'
+        version: 1.0.0-rc.5(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(mysql2@3.24.6(@types/node@24.19.2))(pg@8.23.1)(zod@4.6.7)
+    devDependencies:
+      '@nestjs/testing':
+        specifier: 'catalog:'
+        version: 12.3.3(@nestjs/common@12.3.2(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0))(@nestjs/core@12.3.2)(@nestjs/platform-express@12.3.2)
+      '@swc/core':
+        specifier: 'catalog:'
+        version: 1.16.21(@swc/helpers@0.5.23)
+      '@types/node':
+        specifier: 'catalog:'
+        version: 24.19.2
+      oxlint:
+        specifier: 'catalog:'
+        version: 1.91.0(oxlint-tsgolint@7.0.2005)
+      oxlint-tsgolint:
+        specifier: 'catalog:'
+        version: 7.0.2005
+      typescript:
+        specifier: 'catalog:'
+        version: 6.0.3
+      unplugin-swc:
+        specifier: 'catalog:'
+        version: 2.0.0(@rspack/core@2.3.1(@swc/helpers@0.5.23))(@swc/core@1.16.21(@swc/helpers@0.5.23))(esbuild@0.28.2)(rolldown@1.2.16)(rollup@4.67.5)(vite@8.3.5(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.0))
+      vitest:
+        specifier: 'catalog:'
+        version: 4.1.12(@opentelemetry/api@1.10.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.12)(vite@8.3.5(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.0))
+
+  packages/backend/core/assistant:
+    dependencies:
+      '@ai-sdk/anthropic':
+        specifier: 'catalog:'
+        version: 4.0.106(zod@4.6.7)
+      '@ai-sdk/openai':
+        specifier: 'catalog:'
+        version: 4.0.121(zod@4.6.7)
+      '@ai-sdk/openai-compatible':
+        specifier: 'catalog:'
+        version: 3.0.93(zod@4.6.7)
+      '@dafne/backend-activities':
+        specifier: workspace:*
+        version: link:../activities
+      '@dafne/backend-common':
+        specifier: workspace:*
+        version: link:../../platform/common
+      '@dafne/backend-crud':
+        specifier: workspace:*
+        version: link:../../platform/crud
+      '@dafne/backend-customers':
+        specifier: workspace:*
+        version: link:../customers
+      '@dafne/backend-database':
+        specifier: workspace:*
+        version: link:../../sales/database-sales
+      '@dafne/backend-permissions':
+        specifier: workspace:*
+        version: link:../../auth/permissions
+      '@dafne/backend-products':
+        specifier: workspace:*
+        version: link:../products
+      '@dafne/backend-sales-orders':
+        specifier: workspace:*
+        version: link:../../sales/sales-orders
+      '@dafne/backend-session':
+        specifier: workspace:*
+        version: link:../../auth/session
+      '@dafne/contracts':
+        specifier: workspace:*
+        version: link:../../../contracts
+      '@dafne/permissions':
+        specifier: workspace:*
+        version: link:../../../permissions
+      '@nestjs/cache-manager':
+        specifier: 'catalog:'
+        version: 12.0.2(@nestjs/common@12.3.2(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0))(@nestjs/core@12.3.2)(cache-manager@7.2.9)(keyv@6.1.0)(rxjs@7.8.2)
+      '@nestjs/common':
+        specifier: 'catalog:'
+        version: 12.3.2(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0)
+      '@nestjs/config':
+        specifier: 'catalog:'
+        version: 12.0.1(@nestjs/common@12.3.2(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0))(rxjs@7.8.2)
+      '@nestjs/drizzle':
+        specifier: 'catalog:'
+        version: 0.0.2(@nestjs/common@12.3.2(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0))(@nestjs/core@12.3.2)(drizzle-orm@1.0.0-rc.5(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(mysql2@3.24.6(@types/node@24.19.2))(pg@8.23.1)(zod@4.6.7))(reflect-metadata@0.2.2)
+      ai:
+        specifier: 'catalog:'
+        version: 7.0.176(zod@4.6.7)
+      drizzle-orm:
+        specifier: 'catalog:'
+        version: 1.0.0-rc.5(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(mysql2@3.24.6(@types/node@24.19.2))(pg@8.23.1)(zod@4.6.7)
       zod:
         specifier: 'catalog:'
         version: 4.6.7
     devDependencies:
+      '@nestjs/testing':
+        specifier: 'catalog:'
+        version: 12.3.3(@nestjs/common@12.3.2(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0))(@nestjs/core@12.3.2)(@nestjs/platform-express@12.3.2)
       '@swc/core':
         specifier: 'catalog:'
         version: 1.16.21(@swc/helpers@0.5.23)
@@ -1491,66 +1662,29 @@ importers:
         specifier: 'catalog:'
         version: 4.1.12(@opentelemetry/api@1.10.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.12)(vite@8.3.5(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.0))
 
-  packages/backend/crud:
-    dependencies:
-      '@dafne/backend-database':
-        specifier: workspace:*
-        version: link:../database
-      '@dafne/backend-session':
-        specifier: workspace:*
-        version: link:../session
-      '@nestjs/common':
-        specifier: 'catalog:'
-        version: 12.3.2(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0)
-    devDependencies:
-      '@nestjs/testing':
-        specifier: 'catalog:'
-        version: 12.3.3(@nestjs/common@12.3.2(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0))(@nestjs/core@12.3.2)(@nestjs/platform-express@12.3.2)
-      '@swc/core':
-        specifier: 'catalog:'
-        version: 1.16.21(@swc/helpers@0.5.23)
-      '@types/node':
-        specifier: 'catalog:'
-        version: 24.19.2
-      oxlint:
-        specifier: 'catalog:'
-        version: 1.91.0(oxlint-tsgolint@7.0.2005)
-      oxlint-tsgolint:
-        specifier: 'catalog:'
-        version: 7.0.2005
-      typescript:
-        specifier: 'catalog:'
-        version: 6.0.3
-      unplugin-swc:
-        specifier: 'catalog:'
-        version: 2.0.0(@rspack/core@2.3.1(@swc/helpers@0.5.23))(@swc/core@1.16.21(@swc/helpers@0.5.23))(esbuild@0.28.2)(rolldown@1.2.16)(rollup@4.67.5)(vite@8.3.5(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.0))
-      vitest:
-        specifier: 'catalog:'
-        version: 4.1.12(@opentelemetry/api@1.10.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.12)(vite@8.3.5(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.0))
-
-  packages/backend/customers:
+  packages/backend/core/customers:
     dependencies:
       '@dafne/backend-changelog':
         specifier: workspace:*
-        version: link:../changelog
+        version: link:../../platform/changelog
       '@dafne/backend-common':
         specifier: workspace:*
-        version: link:../common
+        version: link:../../platform/common
       '@dafne/backend-crud':
         specifier: workspace:*
-        version: link:../crud
+        version: link:../../platform/crud
       '@dafne/backend-database':
         specifier: workspace:*
-        version: link:../database
+        version: link:../../sales/database-sales
       '@dafne/backend-permissions':
         specifier: workspace:*
-        version: link:../permissions
+        version: link:../../auth/permissions
       '@dafne/backend-session':
         specifier: workspace:*
-        version: link:../session
+        version: link:../../auth/session
       '@dafne/contracts':
         specifier: workspace:*
-        version: link:../../contracts
+        version: link:../../../contracts
       '@nestjs/common':
         specifier: 'catalog:'
         version: 12.3.2(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0)
@@ -1586,293 +1720,26 @@ importers:
         specifier: 'catalog:'
         version: 4.1.12(@opentelemetry/api@1.10.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.12)(vite@8.3.5(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.0))
 
-  packages/backend/dashboard:
+  packages/backend/core/documents:
     dependencies:
       '@dafne/backend-common':
         specifier: workspace:*
-        version: link:../common
-      '@dafne/backend-database':
-        specifier: workspace:*
-        version: link:../database
-      '@dafne/backend-session':
-        specifier: workspace:*
-        version: link:../session
-      '@dafne/contracts':
-        specifier: workspace:*
-        version: link:../../contracts
-      '@nestjs/common':
-        specifier: 'catalog:'
-        version: 12.3.2(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0)
-      '@nestjs/drizzle':
-        specifier: 'catalog:'
-        version: 0.0.2(@nestjs/common@12.3.2(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0))(@nestjs/core@12.3.2)(drizzle-orm@1.0.0-rc.5(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(mysql2@3.24.6(@types/node@24.19.2))(pg@8.23.1)(zod@4.6.7))(reflect-metadata@0.2.2)
-      drizzle-orm:
-        specifier: 'catalog:'
-        version: 1.0.0-rc.5(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(mysql2@3.24.6(@types/node@24.19.2))(pg@8.23.1)(zod@4.6.7)
-    devDependencies:
-      '@nestjs/testing':
-        specifier: 'catalog:'
-        version: 12.3.3(@nestjs/common@12.3.2(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0))(@nestjs/core@12.3.2)(@nestjs/platform-express@12.3.2)
-      '@swc/core':
-        specifier: 'catalog:'
-        version: 1.16.21(@swc/helpers@0.5.23)
-      '@types/node':
-        specifier: 'catalog:'
-        version: 24.19.2
-      oxlint:
-        specifier: 'catalog:'
-        version: 1.91.0(oxlint-tsgolint@7.0.2005)
-      oxlint-tsgolint:
-        specifier: 'catalog:'
-        version: 7.0.2005
-      typescript:
-        specifier: 'catalog:'
-        version: 6.0.3
-      unplugin-swc:
-        specifier: 'catalog:'
-        version: 2.0.0(@rspack/core@2.3.1(@swc/helpers@0.5.23))(@swc/core@1.16.21(@swc/helpers@0.5.23))(esbuild@0.28.2)(rolldown@1.2.16)(rollup@4.67.5)(vite@8.3.5(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.0))
-      vitest:
-        specifier: 'catalog:'
-        version: 4.1.12(@opentelemetry/api@1.10.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.12)(vite@8.3.5(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.0))
-
-  packages/backend/database:
-    dependencies:
-      '@dafne/backend-database-auth':
-        specifier: workspace:*
-        version: link:../database-auth
-      '@dafne/contracts':
-        specifier: workspace:*
-        version: link:../../contracts
-      '@nestjs/common':
-        specifier: 'catalog:'
-        version: 12.3.2(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0)
-      '@nestjs/config':
-        specifier: 'catalog:'
-        version: 12.0.1(@nestjs/common@12.3.2(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0))(rxjs@7.8.2)
-      '@nestjs/drizzle':
-        specifier: 'catalog:'
-        version: 0.0.2(@nestjs/common@12.3.2(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0))(@nestjs/core@12.3.2)(drizzle-orm@1.0.0-rc.5(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(mysql2@3.24.6(@types/node@24.19.2))(pg@8.23.1)(zod@4.6.7))(reflect-metadata@0.2.2)
-      drizzle-kit:
-        specifier: 'catalog:'
-        version: 1.0.0-rc.5(drizzle-orm@1.0.0-rc.5(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(mysql2@3.24.6(@types/node@24.19.2))(pg@8.23.1)(zod@4.6.7))
-      drizzle-orm:
-        specifier: 'catalog:'
-        version: 1.0.0-rc.5(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(mysql2@3.24.6(@types/node@24.19.2))(pg@8.23.1)(zod@4.6.7)
-      pg:
-        specifier: 'catalog:'
-        version: 8.23.1
-    devDependencies:
-      '@dafne/backend-migrator':
-        specifier: workspace:*
-        version: link:../migrator
-      '@swc/core':
-        specifier: 'catalog:'
-        version: 1.16.21(@swc/helpers@0.5.23)
-      '@types/node':
-        specifier: 'catalog:'
-        version: 24.19.2
-      '@types/pg':
-        specifier: 'catalog:'
-        version: 8.23.1
-      oxlint:
-        specifier: 'catalog:'
-        version: 1.91.0(oxlint-tsgolint@7.0.2005)
-      oxlint-tsgolint:
-        specifier: 'catalog:'
-        version: 7.0.2005
-      typescript:
-        specifier: 'catalog:'
-        version: 6.0.3
-      unplugin-swc:
-        specifier: 'catalog:'
-        version: 2.0.0(@rspack/core@2.3.1(@swc/helpers@0.5.23))(@swc/core@1.16.21(@swc/helpers@0.5.23))(esbuild@0.28.2)(rolldown@1.2.16)(rollup@4.67.5)(vite@8.3.5(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.0))
-      vitest:
-        specifier: 'catalog:'
-        version: 4.1.12(@opentelemetry/api@1.10.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.12)(vite@8.3.5(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.0))
-
-  packages/backend/database-auth:
-    dependencies:
-      '@nestjs/common':
-        specifier: 'catalog:'
-        version: 12.3.2(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0)
-      '@nestjs/config':
-        specifier: 'catalog:'
-        version: 12.0.1(@nestjs/common@12.3.2(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0))(rxjs@7.8.2)
-      '@nestjs/drizzle':
-        specifier: 'catalog:'
-        version: 0.0.2(@nestjs/common@12.3.2(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0))(@nestjs/core@12.3.2)(drizzle-orm@1.0.0-rc.5(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(mysql2@3.24.6(@types/node@24.19.2))(pg@8.23.1)(zod@4.6.7))(reflect-metadata@0.2.2)
-      drizzle-orm:
-        specifier: 'catalog:'
-        version: 1.0.0-rc.5(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(mysql2@3.24.6(@types/node@24.19.2))(pg@8.23.1)(zod@4.6.7)
-      pg:
-        specifier: 'catalog:'
-        version: 8.23.1
-    devDependencies:
-      '@dafne/backend-migrator':
-        specifier: workspace:*
-        version: link:../migrator
-      '@swc/core':
-        specifier: 'catalog:'
-        version: 1.16.21(@swc/helpers@0.5.23)
-      '@types/node':
-        specifier: 'catalog:'
-        version: 24.19.2
-      '@types/pg':
-        specifier: 'catalog:'
-        version: 8.23.1
-      oxlint:
-        specifier: 'catalog:'
-        version: 1.91.0(oxlint-tsgolint@7.0.2005)
-      oxlint-tsgolint:
-        specifier: 'catalog:'
-        version: 7.0.2005
-      typescript:
-        specifier: 'catalog:'
-        version: 6.0.3
-      unplugin-swc:
-        specifier: 'catalog:'
-        version: 2.0.0(@rspack/core@2.3.1(@swc/helpers@0.5.23))(@swc/core@1.16.21(@swc/helpers@0.5.23))(esbuild@0.28.2)(rolldown@1.2.16)(rollup@4.67.5)(vite@8.3.5(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.0))
-      vitest:
-        specifier: 'catalog:'
-        version: 4.1.12(@opentelemetry/api@1.10.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.12)(vite@8.3.5(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.0))
-
-  packages/backend/database-changelog:
-    dependencies:
-      '@dafne/backend-database-auth':
-        specifier: workspace:*
-        version: link:../database-auth
-      '@dafne/contracts':
-        specifier: workspace:*
-        version: link:../../contracts
-      drizzle-orm:
-        specifier: 'catalog:'
-        version: 1.0.0-rc.5(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(mysql2@3.24.6(@types/node@24.19.2))(pg@8.23.1)(zod@4.6.7)
-    devDependencies:
-      '@dafne/backend-migrator':
-        specifier: workspace:*
-        version: link:../migrator
-      '@swc/core':
-        specifier: 'catalog:'
-        version: 1.16.21(@swc/helpers@0.5.23)
-      '@types/node':
-        specifier: 'catalog:'
-        version: 24.19.2
-      oxlint:
-        specifier: 'catalog:'
-        version: 1.91.0(oxlint-tsgolint@7.0.2005)
-      oxlint-tsgolint:
-        specifier: 'catalog:'
-        version: 7.0.2005
-      typescript:
-        specifier: 'catalog:'
-        version: 6.0.3
-      unplugin-swc:
-        specifier: 'catalog:'
-        version: 2.0.0(@rspack/core@2.3.1(@swc/helpers@0.5.23))(@swc/core@1.16.21(@swc/helpers@0.5.23))(esbuild@0.28.2)(rolldown@1.2.16)(rollup@4.67.5)(vite@8.3.5(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.0))
-      vitest:
-        specifier: 'catalog:'
-        version: 4.1.12(@opentelemetry/api@1.10.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.12)(vite@8.3.5(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.0))
-
-  packages/backend/database-notifications:
-    dependencies:
-      '@dafne/backend-database-auth':
-        specifier: workspace:*
-        version: link:../database-auth
-      '@dafne/contracts':
-        specifier: workspace:*
-        version: link:../../contracts
-      drizzle-orm:
-        specifier: 'catalog:'
-        version: 1.0.0-rc.5(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(mysql2@3.24.6(@types/node@24.19.2))(pg@8.23.1)(zod@4.6.7)
-    devDependencies:
-      '@dafne/backend-migrator':
-        specifier: workspace:*
-        version: link:../migrator
-      '@swc/core':
-        specifier: 'catalog:'
-        version: 1.16.21(@swc/helpers@0.5.23)
-      '@types/node':
-        specifier: 'catalog:'
-        version: 24.19.2
-      drizzle-kit:
-        specifier: 'catalog:'
-        version: 1.0.0-rc.5(drizzle-orm@1.0.0-rc.5(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(mysql2@3.24.6(@types/node@24.19.2))(pg@8.23.1)(zod@4.6.7))
-      oxlint:
-        specifier: 'catalog:'
-        version: 1.91.0(oxlint-tsgolint@7.0.2005)
-      oxlint-tsgolint:
-        specifier: 'catalog:'
-        version: 7.0.2005
-      typescript:
-        specifier: 'catalog:'
-        version: 6.0.3
-      unplugin-swc:
-        specifier: 'catalog:'
-        version: 2.0.0(@rspack/core@2.3.1(@swc/helpers@0.5.23))(@swc/core@1.16.21(@swc/helpers@0.5.23))(esbuild@0.28.2)(rolldown@1.2.16)(rollup@4.67.5)(vite@8.3.5(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.0))
-      vitest:
-        specifier: 'catalog:'
-        version: 4.1.12(@opentelemetry/api@1.10.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.12)(vite@8.3.5(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.0))
-
-  packages/backend/database-tasks:
-    dependencies:
-      '@dafne/backend-database-auth':
-        specifier: workspace:*
-        version: link:../database-auth
-      '@dafne/contracts':
-        specifier: workspace:*
-        version: link:../../contracts
-      drizzle-orm:
-        specifier: 'catalog:'
-        version: 1.0.0-rc.5(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(mysql2@3.24.6(@types/node@24.19.2))(pg@8.23.1)(zod@4.6.7)
-    devDependencies:
-      '@dafne/backend-migrator':
-        specifier: workspace:*
-        version: link:../migrator
-      '@swc/core':
-        specifier: 'catalog:'
-        version: 1.16.21(@swc/helpers@0.5.23)
-      '@types/node':
-        specifier: 'catalog:'
-        version: 24.19.2
-      drizzle-kit:
-        specifier: 'catalog:'
-        version: 1.0.0-rc.5(drizzle-orm@1.0.0-rc.5(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(mysql2@3.24.6(@types/node@24.19.2))(pg@8.23.1)(zod@4.6.7))
-      oxlint:
-        specifier: 'catalog:'
-        version: 1.91.0(oxlint-tsgolint@7.0.2005)
-      oxlint-tsgolint:
-        specifier: 'catalog:'
-        version: 7.0.2005
-      typescript:
-        specifier: 'catalog:'
-        version: 6.0.3
-      unplugin-swc:
-        specifier: 'catalog:'
-        version: 2.0.0(@rspack/core@2.3.1(@swc/helpers@0.5.23))(@swc/core@1.16.21(@swc/helpers@0.5.23))(esbuild@0.28.2)(rolldown@1.2.16)(rollup@4.67.5)(vite@8.3.5(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.0))
-      vitest:
-        specifier: 'catalog:'
-        version: 4.1.12(@opentelemetry/api@1.10.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.12)(vite@8.3.5(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.0))
-
-  packages/backend/documents:
-    dependencies:
-      '@dafne/backend-common':
-        specifier: workspace:*
-        version: link:../common
+        version: link:../../platform/common
       '@dafne/backend-crud':
         specifier: workspace:*
-        version: link:../crud
+        version: link:../../platform/crud
       '@dafne/backend-database':
         specifier: workspace:*
-        version: link:../database
+        version: link:../../sales/database-sales
       '@dafne/backend-permissions':
         specifier: workspace:*
-        version: link:../permissions
+        version: link:../../auth/permissions
       '@dafne/backend-session':
         specifier: workspace:*
-        version: link:../session
+        version: link:../../auth/session
       '@dafne/contracts':
         specifier: workspace:*
-        version: link:../../contracts
+        version: link:../../../contracts
       '@nestjs/common':
         specifier: 'catalog:'
         version: 12.3.2(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0)
@@ -1926,66 +1793,17 @@ importers:
         specifier: 'catalog:'
         version: 4.1.12(@opentelemetry/api@1.10.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.12)(vite@8.3.5(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.0))
 
-  packages/backend/fsm:
+  packages/backend/core/geo:
     dependencies:
       '@dafne/backend-common':
         specifier: workspace:*
-        version: link:../common
+        version: link:../../platform/common
       '@dafne/backend-database':
         specifier: workspace:*
-        version: link:../database
-      '@dafne/backend-session':
-        specifier: workspace:*
-        version: link:../session
+        version: link:../../sales/database-sales
       '@dafne/contracts':
         specifier: workspace:*
-        version: link:../../contracts
-      '@nestjs/common':
-        specifier: 'catalog:'
-        version: 12.3.2(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0)
-      '@nestjs/drizzle':
-        specifier: 'catalog:'
-        version: 0.0.2(@nestjs/common@12.3.2(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0))(@nestjs/core@12.3.2)(drizzle-orm@1.0.0-rc.5(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(mysql2@3.24.6(@types/node@24.19.2))(pg@8.23.1)(zod@4.6.7))(reflect-metadata@0.2.2)
-      drizzle-orm:
-        specifier: 'catalog:'
-        version: 1.0.0-rc.5(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(mysql2@3.24.6(@types/node@24.19.2))(pg@8.23.1)(zod@4.6.7)
-    devDependencies:
-      '@nestjs/testing':
-        specifier: 'catalog:'
-        version: 12.3.3(@nestjs/common@12.3.2(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0))(@nestjs/core@12.3.2)(@nestjs/platform-express@12.3.2)
-      '@swc/core':
-        specifier: 'catalog:'
-        version: 1.16.21(@swc/helpers@0.5.23)
-      '@types/node':
-        specifier: 'catalog:'
-        version: 24.19.2
-      oxlint:
-        specifier: 'catalog:'
-        version: 1.91.0(oxlint-tsgolint@7.0.2005)
-      oxlint-tsgolint:
-        specifier: 'catalog:'
-        version: 7.0.2005
-      typescript:
-        specifier: 'catalog:'
-        version: 6.0.3
-      unplugin-swc:
-        specifier: 'catalog:'
-        version: 2.0.0(@rspack/core@2.3.1(@swc/helpers@0.5.23))(@swc/core@1.16.21(@swc/helpers@0.5.23))(esbuild@0.28.2)(rolldown@1.2.16)(rollup@4.67.5)(vite@8.3.5(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.0))
-      vitest:
-        specifier: 'catalog:'
-        version: 4.1.12(@opentelemetry/api@1.10.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.12)(vite@8.3.5(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.0))
-
-  packages/backend/geo:
-    dependencies:
-      '@dafne/backend-common':
-        specifier: workspace:*
-        version: link:../common
-      '@dafne/backend-database':
-        specifier: workspace:*
-        version: link:../database
-      '@dafne/contracts':
-        specifier: workspace:*
-        version: link:../../contracts
+        version: link:../../../contracts
       '@nestjs/cache-manager':
         specifier: 'catalog:'
         version: 12.0.2(@nestjs/common@12.3.2(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0))(@nestjs/core@12.3.2)(cache-manager@7.2.9)(keyv@6.1.0)(rxjs@7.8.2)
@@ -2027,47 +1845,35 @@ importers:
         specifier: 'catalog:'
         version: 4.1.12(@opentelemetry/api@1.10.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.12)(vite@8.3.5(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.0))
 
-  packages/backend/invoices:
+  packages/backend/core/products:
     dependencies:
       '@dafne/backend-changelog':
         specifier: workspace:*
-        version: link:../changelog
+        version: link:../../platform/changelog
       '@dafne/backend-common':
         specifier: workspace:*
-        version: link:../common
+        version: link:../../platform/common
       '@dafne/backend-crud':
         specifier: workspace:*
-        version: link:../crud
-      '@dafne/backend-customers':
-        specifier: workspace:*
-        version: link:../customers
+        version: link:../../platform/crud
       '@dafne/backend-database':
         specifier: workspace:*
-        version: link:../database
-      '@dafne/backend-documents':
+        version: link:../../sales/database-sales
+      '@dafne/backend-permissions':
         specifier: workspace:*
-        version: link:../documents
-      '@dafne/backend-fsm':
-        specifier: workspace:*
-        version: link:../fsm
-      '@dafne/backend-notifications':
-        specifier: workspace:*
-        version: link:../notifications
-      '@dafne/backend-products':
-        specifier: workspace:*
-        version: link:../products
+        version: link:../../auth/permissions
       '@dafne/backend-session':
         specifier: workspace:*
-        version: link:../session
+        version: link:../../auth/session
+      '@dafne/backend-uom':
+        specifier: workspace:*
+        version: link:../uom
       '@dafne/contracts':
         specifier: workspace:*
-        version: link:../../contracts
+        version: link:../../../contracts
       '@nestjs/common':
         specifier: 'catalog:'
         version: 12.3.2(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0)
-      '@nestjs/config':
-        specifier: 'catalog:'
-        version: 12.0.1(@nestjs/common@12.3.2(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0))(rxjs@7.8.2)
       '@nestjs/drizzle':
         specifier: 'catalog:'
         version: 0.0.2(@nestjs/common@12.3.2(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0))(@nestjs/core@12.3.2)(drizzle-orm@1.0.0-rc.5(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(mysql2@3.24.6(@types/node@24.19.2))(pg@8.23.1)(zod@4.6.7))(reflect-metadata@0.2.2)
@@ -2100,26 +1906,35 @@ importers:
         specifier: 'catalog:'
         version: 4.1.12(@opentelemetry/api@1.10.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.12)(vite@8.3.5(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.0))
 
-  packages/backend/logger:
+  packages/backend/core/uom:
     dependencies:
+      '@dafne/backend-common':
+        specifier: workspace:*
+        version: link:../../platform/common
+      '@dafne/backend-crud':
+        specifier: workspace:*
+        version: link:../../platform/crud
+      '@dafne/backend-database':
+        specifier: workspace:*
+        version: link:../../sales/database-sales
+      '@dafne/backend-permissions':
+        specifier: workspace:*
+        version: link:../../auth/permissions
+      '@dafne/backend-session':
+        specifier: workspace:*
+        version: link:../../auth/session
+      '@dafne/contracts':
+        specifier: workspace:*
+        version: link:../../../contracts
       '@nestjs/common':
         specifier: 'catalog:'
         version: 12.3.2(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0)
-      nestjs-pino:
+      '@nestjs/drizzle':
         specifier: 'catalog:'
-        version: 5.3.2(@nestjs/common@12.3.2(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0))(@nestjs/core@12.3.2)(pino-http@11.0.0)(pino@10.4.0)(rxjs@7.8.2)
-      pino:
+        version: 0.0.2(@nestjs/common@12.3.2(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0))(@nestjs/core@12.3.2)(drizzle-orm@1.0.0-rc.5(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(mysql2@3.24.6(@types/node@24.19.2))(pg@8.23.1)(zod@4.6.7))(reflect-metadata@0.2.2)
+      drizzle-orm:
         specifier: 'catalog:'
-        version: 10.4.0
-      pino-http:
-        specifier: 'catalog:'
-        version: 11.0.0
-      pino-pretty:
-        specifier: 'catalog:'
-        version: 13.2.0
-      pino-roll:
-        specifier: 'catalog:'
-        version: 4.0.0
+        version: 1.0.0-rc.5(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(mysql2@3.24.6(@types/node@24.19.2))(pg@8.23.1)(zod@4.6.7)
     devDependencies:
       '@nestjs/testing':
         specifier: 'catalog:'
@@ -2146,24 +1961,30 @@ importers:
         specifier: 'catalog:'
         version: 4.1.12(@opentelemetry/api@1.10.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.12)(vite@8.3.5(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.0))
 
-  packages/backend/migrator:
+  packages/backend/notifications/database-notifications:
     dependencies:
-      drizzle-kit:
-        specifier: 'catalog:'
-        version: 1.0.0-rc.5(drizzle-orm@1.0.0-rc.5(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(mysql2@3.24.6(@types/node@24.19.2))(pg@8.23.1)(zod@4.6.7))
+      '@dafne/backend-database-auth':
+        specifier: workspace:*
+        version: link:../../auth/database-auth
+      '@dafne/contracts':
+        specifier: workspace:*
+        version: link:../../../contracts
       drizzle-orm:
         specifier: 'catalog:'
         version: 1.0.0-rc.5(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(mysql2@3.24.6(@types/node@24.19.2))(pg@8.23.1)(zod@4.6.7)
-      pg:
-        specifier: 'catalog:'
-        version: 8.23.1
     devDependencies:
+      '@dafne/backend-migrator':
+        specifier: workspace:*
+        version: link:../../platform/migrator
+      '@swc/core':
+        specifier: 'catalog:'
+        version: 1.16.21(@swc/helpers@0.5.23)
       '@types/node':
         specifier: 'catalog:'
         version: 24.19.2
-      '@types/pg':
+      drizzle-kit:
         specifier: 'catalog:'
-        version: 8.23.1
+        version: 1.0.0-rc.5(drizzle-orm@1.0.0-rc.5(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(mysql2@3.24.6(@types/node@24.19.2))(pg@8.23.1)(zod@4.6.7))
       oxlint:
         specifier: 'catalog:'
         version: 1.91.0(oxlint-tsgolint@7.0.2005)
@@ -2173,39 +1994,42 @@ importers:
       typescript:
         specifier: 'catalog:'
         version: 6.0.3
+      unplugin-swc:
+        specifier: 'catalog:'
+        version: 2.0.0(@rspack/core@2.3.1(@swc/helpers@0.5.23))(@swc/core@1.16.21(@swc/helpers@0.5.23))(esbuild@0.28.2)(rolldown@1.2.16)(rollup@4.67.5)(vite@8.3.5(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.0))
       vitest:
         specifier: 'catalog:'
         version: 4.1.12(@opentelemetry/api@1.10.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.12)(vite@8.3.5(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.0))
 
-  packages/backend/notifications:
+  packages/backend/notifications/notifications:
     dependencies:
       '@dafne/backend-common':
         specifier: workspace:*
-        version: link:../common
+        version: link:../../platform/common
       '@dafne/backend-crud':
         specifier: workspace:*
-        version: link:../crud
+        version: link:../../platform/crud
       '@dafne/backend-database':
         specifier: workspace:*
-        version: link:../database
+        version: link:../../sales/database-sales
       '@dafne/backend-database-auth':
         specifier: workspace:*
-        version: link:../database-auth
+        version: link:../../auth/database-auth
       '@dafne/backend-database-notifications':
         specifier: workspace:*
         version: link:../database-notifications
       '@dafne/backend-permissions':
         specifier: workspace:*
-        version: link:../permissions
+        version: link:../../auth/permissions
       '@dafne/backend-session':
         specifier: workspace:*
-        version: link:../session
+        version: link:../../auth/session
       '@dafne/backend-tasks':
         specifier: workspace:*
-        version: link:../tasks
+        version: link:../../tasks/tasks
       '@dafne/contracts':
         specifier: workspace:*
-        version: link:../../contracts
+        version: link:../../../contracts
       '@nestjs/bullmq':
         specifier: 'catalog:'
         version: 12.0.2(@nestjs/common@12.3.2(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0))(@nestjs/core@12.3.2)(bullmq@6.7.10(ioredis@5.11.1(supports-color@7.2.0))(pg@8.23.1))
@@ -2256,181 +2080,29 @@ importers:
         specifier: 'catalog:'
         version: 4.1.12(@opentelemetry/api@1.10.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.12)(vite@8.3.5(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.0))
 
-  packages/backend/permissions:
+  packages/backend/platform/changelog:
     dependencies:
-      '@dafne/backend-common':
-        specifier: workspace:*
-        version: link:../common
       '@dafne/backend-crud':
         specifier: workspace:*
         version: link:../crud
       '@dafne/backend-database':
         specifier: workspace:*
-        version: link:../database
-      '@dafne/backend-session':
+        version: link:../../sales/database-sales
+      '@dafne/backend-database-auth':
         specifier: workspace:*
-        version: link:../session
-      '@dafne/backend-user-groups':
+        version: link:../../auth/database-auth
+      '@dafne/backend-database-changelog':
         specifier: workspace:*
-        version: link:../user-groups
-      '@dafne/contracts':
-        specifier: workspace:*
-        version: link:../../contracts
-      '@dafne/permissions':
-        specifier: workspace:*
-        version: link:../../permissions
-      '@nestjs/cache-manager':
-        specifier: 'catalog:'
-        version: 12.0.2(@nestjs/common@12.3.2(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0))(@nestjs/core@12.3.2)(cache-manager@7.2.9)(keyv@6.1.0)(rxjs@7.8.2)
-      '@nestjs/common':
-        specifier: 'catalog:'
-        version: 12.3.2(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0)
-      '@nestjs/core':
-        specifier: 'catalog:'
-        version: 12.3.2(@nestjs/common@12.3.2(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0))(@nestjs/platform-express@12.3.2)(reflect-metadata@0.2.2)(rxjs@7.8.2)
-      '@nestjs/drizzle':
-        specifier: 'catalog:'
-        version: 0.0.2(@nestjs/common@12.3.2(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0))(@nestjs/core@12.3.2)(drizzle-orm@1.0.0-rc.5(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(mysql2@3.24.6(@types/node@24.19.2))(pg@8.23.1)(zod@4.6.7))(reflect-metadata@0.2.2)
-      drizzle-orm:
-        specifier: 'catalog:'
-        version: 1.0.0-rc.5(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(mysql2@3.24.6(@types/node@24.19.2))(pg@8.23.1)(zod@4.6.7)
-    devDependencies:
-      '@nestjs/testing':
-        specifier: 'catalog:'
-        version: 12.3.3(@nestjs/common@12.3.2(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0))(@nestjs/core@12.3.2)(@nestjs/platform-express@12.3.2)
-      '@swc/core':
-        specifier: 'catalog:'
-        version: 1.16.21(@swc/helpers@0.5.23)
-      '@types/node':
-        specifier: 'catalog:'
-        version: 24.19.2
-      oxlint:
-        specifier: 'catalog:'
-        version: 1.91.0(oxlint-tsgolint@7.0.2005)
-      oxlint-tsgolint:
-        specifier: 'catalog:'
-        version: 7.0.2005
-      typescript:
-        specifier: 'catalog:'
-        version: 6.0.3
-      unplugin-swc:
-        specifier: 'catalog:'
-        version: 2.0.0(@rspack/core@2.3.1(@swc/helpers@0.5.23))(@swc/core@1.16.21(@swc/helpers@0.5.23))(esbuild@0.28.2)(rolldown@1.2.16)(rollup@4.67.5)(vite@8.3.5(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.0))
-      vitest:
-        specifier: 'catalog:'
-        version: 4.1.12(@opentelemetry/api@1.10.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.12)(vite@8.3.5(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.0))
-
-  packages/backend/products:
-    dependencies:
-      '@dafne/backend-changelog':
-        specifier: workspace:*
-        version: link:../changelog
-      '@dafne/backend-common':
-        specifier: workspace:*
-        version: link:../common
-      '@dafne/backend-crud':
-        specifier: workspace:*
-        version: link:../crud
-      '@dafne/backend-database':
-        specifier: workspace:*
-        version: link:../database
-      '@dafne/backend-permissions':
-        specifier: workspace:*
-        version: link:../permissions
-      '@dafne/backend-session':
-        specifier: workspace:*
-        version: link:../session
-      '@dafne/backend-uom':
-        specifier: workspace:*
-        version: link:../uom
-      '@dafne/contracts':
-        specifier: workspace:*
-        version: link:../../contracts
-      '@nestjs/common':
-        specifier: 'catalog:'
-        version: 12.3.2(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0)
-      '@nestjs/drizzle':
-        specifier: 'catalog:'
-        version: 0.0.2(@nestjs/common@12.3.2(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0))(@nestjs/core@12.3.2)(drizzle-orm@1.0.0-rc.5(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(mysql2@3.24.6(@types/node@24.19.2))(pg@8.23.1)(zod@4.6.7))(reflect-metadata@0.2.2)
-      drizzle-orm:
-        specifier: 'catalog:'
-        version: 1.0.0-rc.5(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(mysql2@3.24.6(@types/node@24.19.2))(pg@8.23.1)(zod@4.6.7)
-    devDependencies:
-      '@nestjs/testing':
-        specifier: 'catalog:'
-        version: 12.3.3(@nestjs/common@12.3.2(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0))(@nestjs/core@12.3.2)(@nestjs/platform-express@12.3.2)
-      '@swc/core':
-        specifier: 'catalog:'
-        version: 1.16.21(@swc/helpers@0.5.23)
-      '@types/node':
-        specifier: 'catalog:'
-        version: 24.19.2
-      oxlint:
-        specifier: 'catalog:'
-        version: 1.91.0(oxlint-tsgolint@7.0.2005)
-      oxlint-tsgolint:
-        specifier: 'catalog:'
-        version: 7.0.2005
-      typescript:
-        specifier: 'catalog:'
-        version: 6.0.3
-      unplugin-swc:
-        specifier: 'catalog:'
-        version: 2.0.0(@rspack/core@2.3.1(@swc/helpers@0.5.23))(@swc/core@1.16.21(@swc/helpers@0.5.23))(esbuild@0.28.2)(rolldown@1.2.16)(rollup@4.67.5)(vite@8.3.5(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.0))
-      vitest:
-        specifier: 'catalog:'
-        version: 4.1.12(@opentelemetry/api@1.10.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.12)(vite@8.3.5(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.0))
-
-  packages/backend/sales-orders:
-    dependencies:
-      '@dafne/backend-changelog':
-        specifier: workspace:*
-        version: link:../changelog
-      '@dafne/backend-common':
-        specifier: workspace:*
-        version: link:../common
-      '@dafne/backend-crud':
-        specifier: workspace:*
-        version: link:../crud
-      '@dafne/backend-customers':
-        specifier: workspace:*
-        version: link:../customers
-      '@dafne/backend-database':
-        specifier: workspace:*
-        version: link:../database
-      '@dafne/backend-documents':
-        specifier: workspace:*
-        version: link:../documents
+        version: link:../database-changelog
       '@dafne/backend-fsm':
         specifier: workspace:*
         version: link:../fsm
-      '@dafne/backend-invoices':
-        specifier: workspace:*
-        version: link:../invoices
-      '@dafne/backend-notifications':
-        specifier: workspace:*
-        version: link:../notifications
-      '@dafne/backend-permissions':
-        specifier: workspace:*
-        version: link:../permissions
-      '@dafne/backend-products':
-        specifier: workspace:*
-        version: link:../products
-      '@dafne/backend-session':
-        specifier: workspace:*
-        version: link:../session
-      '@dafne/backend-tasks':
-        specifier: workspace:*
-        version: link:../tasks
       '@dafne/contracts':
         specifier: workspace:*
-        version: link:../../contracts
+        version: link:../../../contracts
       '@nestjs/common':
         specifier: 'catalog:'
         version: 12.3.2(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0)
-      '@nestjs/config':
-        specifier: 'catalog:'
-        version: 12.0.1(@nestjs/common@12.3.2(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0))(rxjs@7.8.2)
       '@nestjs/drizzle':
         specifier: 'catalog:'
         version: 0.0.2(@nestjs/common@12.3.2(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0))(@nestjs/core@12.3.2)(drizzle-orm@1.0.0-rc.5(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(mysql2@3.24.6(@types/node@24.19.2))(pg@8.23.1)(zod@4.6.7))(reflect-metadata@0.2.2)
@@ -2438,9 +2110,6 @@ importers:
         specifier: 'catalog:'
         version: 1.0.0-rc.5(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(mysql2@3.24.6(@types/node@24.19.2))(pg@8.23.1)(zod@4.6.7)
     devDependencies:
-      '@dafne/permissions':
-        specifier: workspace:*
-        version: link:../../permissions
       '@nestjs/testing':
         specifier: 'catalog:'
         version: 12.3.3(@nestjs/common@12.3.2(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0))(@nestjs/core@12.3.2)(@nestjs/platform-express@12.3.2)
@@ -2466,23 +2135,60 @@ importers:
         specifier: 'catalog:'
         version: 4.1.12(@opentelemetry/api@1.10.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.12)(vite@8.3.5(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.0))
 
-  packages/backend/session:
+  packages/backend/platform/common:
     dependencies:
       '@dafne/contracts':
         specifier: workspace:*
-        version: link:../../contracts
+        version: link:../../../contracts
       '@nestjs/common':
         specifier: 'catalog:'
         version: 12.3.2(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0)
-      '@nestjs/config':
-        specifier: 'catalog:'
-        version: 12.0.1(@nestjs/common@12.3.2(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0))(rxjs@7.8.2)
       '@nestjs/core':
         specifier: 'catalog:'
         version: 12.3.2(@nestjs/common@12.3.2(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0))(@nestjs/platform-express@12.3.2)(reflect-metadata@0.2.2)(rxjs@7.8.2)
       rxjs:
         specifier: ^7.8.1
         version: 7.8.2
+      zod:
+        specifier: 'catalog:'
+        version: 4.6.7
+    devDependencies:
+      '@swc/core':
+        specifier: 'catalog:'
+        version: 1.16.21(@swc/helpers@0.5.23)
+      '@types/express':
+        specifier: 'catalog:'
+        version: 5.0.6
+      '@types/node':
+        specifier: 'catalog:'
+        version: 24.19.2
+      oxlint:
+        specifier: 'catalog:'
+        version: 1.91.0(oxlint-tsgolint@7.0.2005)
+      oxlint-tsgolint:
+        specifier: 'catalog:'
+        version: 7.0.2005
+      typescript:
+        specifier: 'catalog:'
+        version: 6.0.3
+      unplugin-swc:
+        specifier: 'catalog:'
+        version: 2.0.0(@rspack/core@2.3.1(@swc/helpers@0.5.23))(@swc/core@1.16.21(@swc/helpers@0.5.23))(esbuild@0.28.2)(rolldown@1.2.16)(rollup@4.67.5)(vite@8.3.5(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.0))
+      vitest:
+        specifier: 'catalog:'
+        version: 4.1.12(@opentelemetry/api@1.10.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.12)(vite@8.3.5(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.0))
+
+  packages/backend/platform/crud:
+    dependencies:
+      '@dafne/backend-database':
+        specifier: workspace:*
+        version: link:../../sales/database-sales
+      '@dafne/backend-session':
+        specifier: workspace:*
+        version: link:../../auth/session
+      '@nestjs/common':
+        specifier: 'catalog:'
+        version: 12.3.2(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0)
     devDependencies:
       '@nestjs/testing':
         specifier: 'catalog:'
@@ -2509,53 +2215,66 @@ importers:
         specifier: 'catalog:'
         version: 4.1.12(@opentelemetry/api@1.10.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.12)(vite@8.3.5(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.0))
 
-  packages/backend/tasks:
+  packages/backend/platform/database-changelog:
+    dependencies:
+      '@dafne/backend-database-auth':
+        specifier: workspace:*
+        version: link:../../auth/database-auth
+      '@dafne/contracts':
+        specifier: workspace:*
+        version: link:../../../contracts
+      drizzle-orm:
+        specifier: 'catalog:'
+        version: 1.0.0-rc.5(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(mysql2@3.24.6(@types/node@24.19.2))(pg@8.23.1)(zod@4.6.7)
+    devDependencies:
+      '@dafne/backend-migrator':
+        specifier: workspace:*
+        version: link:../migrator
+      '@swc/core':
+        specifier: 'catalog:'
+        version: 1.16.21(@swc/helpers@0.5.23)
+      '@types/node':
+        specifier: 'catalog:'
+        version: 24.19.2
+      oxlint:
+        specifier: 'catalog:'
+        version: 1.91.0(oxlint-tsgolint@7.0.2005)
+      oxlint-tsgolint:
+        specifier: 'catalog:'
+        version: 7.0.2005
+      typescript:
+        specifier: 'catalog:'
+        version: 6.0.3
+      unplugin-swc:
+        specifier: 'catalog:'
+        version: 2.0.0(@rspack/core@2.3.1(@swc/helpers@0.5.23))(@swc/core@1.16.21(@swc/helpers@0.5.23))(esbuild@0.28.2)(rolldown@1.2.16)(rollup@4.67.5)(vite@8.3.5(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.0))
+      vitest:
+        specifier: 'catalog:'
+        version: 4.1.12(@opentelemetry/api@1.10.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.12)(vite@8.3.5(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.0))
+
+  packages/backend/platform/fsm:
     dependencies:
       '@dafne/backend-common':
         specifier: workspace:*
         version: link:../common
       '@dafne/backend-database':
         specifier: workspace:*
-        version: link:../database
-      '@dafne/backend-database-auth':
-        specifier: workspace:*
-        version: link:../database-auth
-      '@dafne/backend-database-tasks':
-        specifier: workspace:*
-        version: link:../database-tasks
+        version: link:../../sales/database-sales
       '@dafne/backend-session':
         specifier: workspace:*
-        version: link:../session
+        version: link:../../auth/session
       '@dafne/contracts':
         specifier: workspace:*
-        version: link:../../contracts
-      '@nestjs/bullmq':
-        specifier: 'catalog:'
-        version: 12.0.2(@nestjs/common@12.3.2(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0))(@nestjs/core@12.3.2)(bullmq@6.7.10(ioredis@5.11.1(supports-color@7.2.0))(pg@8.23.1))
+        version: link:../../../contracts
       '@nestjs/common':
         specifier: 'catalog:'
         version: 12.3.2(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0)
-      '@nestjs/config':
-        specifier: 'catalog:'
-        version: 12.0.1(@nestjs/common@12.3.2(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0))(rxjs@7.8.2)
-      '@nestjs/core':
-        specifier: 'catalog:'
-        version: 12.3.2(@nestjs/common@12.3.2(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0))(@nestjs/platform-express@12.3.2)(reflect-metadata@0.2.2)(rxjs@7.8.2)
       '@nestjs/drizzle':
         specifier: 'catalog:'
         version: 0.0.2(@nestjs/common@12.3.2(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0))(@nestjs/core@12.3.2)(drizzle-orm@1.0.0-rc.5(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(mysql2@3.24.6(@types/node@24.19.2))(pg@8.23.1)(zod@4.6.7))(reflect-metadata@0.2.2)
-      bullmq:
-        specifier: 'catalog:'
-        version: 6.7.10(ioredis@5.11.1(supports-color@7.2.0))(pg@8.23.1)
-      cron-parser:
-        specifier: 'catalog:'
-        version: 5.10.6
       drizzle-orm:
         specifier: 'catalog:'
         version: 1.0.0-rc.5(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(mysql2@3.24.6(@types/node@24.19.2))(pg@8.23.1)(zod@4.6.7)
-      ioredis:
-        specifier: 'catalog:'
-        version: 5.11.1(supports-color@7.2.0)
     devDependencies:
       '@nestjs/testing':
         specifier: 'catalog:'
@@ -2582,7 +2301,84 @@ importers:
         specifier: 'catalog:'
         version: 4.1.12(@opentelemetry/api@1.10.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.12)(vite@8.3.5(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.0))
 
-  packages/backend/telemetry:
+  packages/backend/platform/logger:
+    dependencies:
+      '@nestjs/common':
+        specifier: 'catalog:'
+        version: 12.3.2(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0)
+      nestjs-pino:
+        specifier: 'catalog:'
+        version: 5.3.2(@nestjs/common@12.3.2(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0))(@nestjs/core@12.3.2)(pino-http@11.0.0)(pino@10.4.0)(rxjs@7.8.2)
+      pino:
+        specifier: 'catalog:'
+        version: 10.4.0
+      pino-http:
+        specifier: 'catalog:'
+        version: 11.0.0
+      pino-pretty:
+        specifier: 'catalog:'
+        version: 13.2.0
+      pino-roll:
+        specifier: 'catalog:'
+        version: 4.0.0
+    devDependencies:
+      '@nestjs/testing':
+        specifier: 'catalog:'
+        version: 12.3.3(@nestjs/common@12.3.2(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0))(@nestjs/core@12.3.2)(@nestjs/platform-express@12.3.2)
+      '@swc/core':
+        specifier: 'catalog:'
+        version: 1.16.21(@swc/helpers@0.5.23)
+      '@types/node':
+        specifier: 'catalog:'
+        version: 24.19.2
+      oxlint:
+        specifier: 'catalog:'
+        version: 1.91.0(oxlint-tsgolint@7.0.2005)
+      oxlint-tsgolint:
+        specifier: 'catalog:'
+        version: 7.0.2005
+      typescript:
+        specifier: 'catalog:'
+        version: 6.0.3
+      unplugin-swc:
+        specifier: 'catalog:'
+        version: 2.0.0(@rspack/core@2.3.1(@swc/helpers@0.5.23))(@swc/core@1.16.21(@swc/helpers@0.5.23))(esbuild@0.28.2)(rolldown@1.2.16)(rollup@4.67.5)(vite@8.3.5(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.0))
+      vitest:
+        specifier: 'catalog:'
+        version: 4.1.12(@opentelemetry/api@1.10.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.12)(vite@8.3.5(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.0))
+
+  packages/backend/platform/migrator:
+    dependencies:
+      drizzle-kit:
+        specifier: 'catalog:'
+        version: 1.0.0-rc.5(drizzle-orm@1.0.0-rc.5(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(mysql2@3.24.6(@types/node@24.19.2))(pg@8.23.1)(zod@4.6.7))
+      drizzle-orm:
+        specifier: 'catalog:'
+        version: 1.0.0-rc.5(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(mysql2@3.24.6(@types/node@24.19.2))(pg@8.23.1)(zod@4.6.7)
+      pg:
+        specifier: 'catalog:'
+        version: 8.23.1
+    devDependencies:
+      '@types/node':
+        specifier: 'catalog:'
+        version: 24.19.2
+      '@types/pg':
+        specifier: 'catalog:'
+        version: 8.23.1
+      oxlint:
+        specifier: 'catalog:'
+        version: 1.91.0(oxlint-tsgolint@7.0.2005)
+      oxlint-tsgolint:
+        specifier: 'catalog:'
+        version: 7.0.2005
+      typescript:
+        specifier: 'catalog:'
+        version: 6.0.3
+      vitest:
+        specifier: 'catalog:'
+        version: 4.1.12(@opentelemetry/api@1.10.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.12)(vite@8.3.5(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.0))
+
+  packages/backend/platform/telemetry:
     dependencies:
       '@opentelemetry/api':
         specifier: 'catalog:'
@@ -2622,26 +2418,20 @@ importers:
         specifier: 'catalog:'
         version: 4.1.12(@opentelemetry/api@1.10.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.12)(vite@8.3.5(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.0))
 
-  packages/backend/uom:
+  packages/backend/sales/dashboard:
     dependencies:
       '@dafne/backend-common':
         specifier: workspace:*
-        version: link:../common
-      '@dafne/backend-crud':
-        specifier: workspace:*
-        version: link:../crud
+        version: link:../../platform/common
       '@dafne/backend-database':
         specifier: workspace:*
-        version: link:../database
-      '@dafne/backend-permissions':
-        specifier: workspace:*
-        version: link:../permissions
+        version: link:../database-sales
       '@dafne/backend-session':
         specifier: workspace:*
-        version: link:../session
+        version: link:../../auth/session
       '@dafne/contracts':
         specifier: workspace:*
-        version: link:../../contracts
+        version: link:../../../contracts
       '@nestjs/common':
         specifier: 'catalog:'
         version: 12.3.2(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0)
@@ -2677,45 +2467,45 @@ importers:
         specifier: 'catalog:'
         version: 4.1.12(@opentelemetry/api@1.10.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.12)(vite@8.3.5(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.0))
 
-  packages/backend/user-groups:
+  packages/backend/sales/database-sales:
     dependencies:
-      '@dafne/backend-common':
-        specifier: workspace:*
-        version: link:../common
-      '@dafne/backend-crud':
-        specifier: workspace:*
-        version: link:../crud
       '@dafne/backend-database-auth':
         specifier: workspace:*
-        version: link:../database-auth
+        version: link:../../auth/database-auth
       '@dafne/contracts':
         specifier: workspace:*
-        version: link:../../contracts
-      '@nestjs/cache-manager':
-        specifier: 'catalog:'
-        version: 12.0.2(@nestjs/common@12.3.2(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0))(@nestjs/core@12.3.2)(cache-manager@7.2.9)(keyv@6.1.0)(rxjs@7.8.2)
+        version: link:../../../contracts
       '@nestjs/common':
         specifier: 'catalog:'
         version: 12.3.2(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0)
+      '@nestjs/config':
+        specifier: 'catalog:'
+        version: 12.0.1(@nestjs/common@12.3.2(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0))(rxjs@7.8.2)
       '@nestjs/drizzle':
         specifier: 'catalog:'
         version: 0.0.2(@nestjs/common@12.3.2(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0))(@nestjs/core@12.3.2)(drizzle-orm@1.0.0-rc.5(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(mysql2@3.24.6(@types/node@24.19.2))(pg@8.23.1)(zod@4.6.7))(reflect-metadata@0.2.2)
-      '@thallesp/nestjs-better-auth':
+      drizzle-kit:
         specifier: 'catalog:'
-        version: 2.8.0(@nestjs/common@12.3.2(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0))(@nestjs/core@12.3.2)(better-auth@1.7.12(@opentelemetry/api@1.10.0)(drizzle-kit@1.0.0-rc.5(drizzle-orm@1.0.0-rc.5(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(mysql2@3.24.6(@types/node@24.19.2))(pg@8.23.1)(zod@4.6.7)))(drizzle-orm@1.0.0-rc.5(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(mysql2@3.24.6(@types/node@24.19.2))(pg@8.23.1)(zod@4.6.7))(mysql2@3.24.6(@types/node@24.19.2))(next@16.4.6(@babel/core@7.29.7(supports-color@7.2.0))(@opentelemetry/api@1.10.0)(@types/node@24.19.2)(babel-plugin-macros@3.1.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(pg@8.23.1)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(vitest@4.1.12))(express@5.3.0(supports-color@7.2.0))(qs@6.17.1)(typescript@6.0.3)
+        version: 1.0.0-rc.5(drizzle-orm@1.0.0-rc.5(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(mysql2@3.24.6(@types/node@24.19.2))(pg@8.23.1)(zod@4.6.7))
       drizzle-orm:
         specifier: 'catalog:'
         version: 1.0.0-rc.5(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(mysql2@3.24.6(@types/node@24.19.2))(pg@8.23.1)(zod@4.6.7)
-    devDependencies:
-      '@nestjs/testing':
+      pg:
         specifier: 'catalog:'
-        version: 12.3.3(@nestjs/common@12.3.2(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0))(@nestjs/core@12.3.2)(@nestjs/platform-express@12.3.2)
+        version: 8.23.1
+    devDependencies:
+      '@dafne/backend-migrator':
+        specifier: workspace:*
+        version: link:../../platform/migrator
       '@swc/core':
         specifier: 'catalog:'
         version: 1.16.21(@swc/helpers@0.5.23)
       '@types/node':
         specifier: 'catalog:'
         version: 24.19.2
+      '@types/pg':
+        specifier: 'catalog:'
+        version: 8.23.1
       oxlint:
         specifier: 'catalog:'
         version: 1.91.0(oxlint-tsgolint@7.0.2005)
@@ -2732,41 +2522,251 @@ importers:
         specifier: 'catalog:'
         version: 4.1.12(@opentelemetry/api@1.10.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.12)(vite@8.3.5(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.0))
 
-  packages/backend/users:
+  packages/backend/sales/invoices:
     dependencies:
-      '@dafne/backend-auth':
-        specifier: workspace:*
-        version: link:../auth
       '@dafne/backend-changelog':
         specifier: workspace:*
-        version: link:../changelog
+        version: link:../../platform/changelog
       '@dafne/backend-common':
         specifier: workspace:*
-        version: link:../common
+        version: link:../../platform/common
       '@dafne/backend-crud':
         specifier: workspace:*
-        version: link:../crud
-      '@dafne/backend-database-auth':
+        version: link:../../platform/crud
+      '@dafne/backend-customers':
         specifier: workspace:*
-        version: link:../database-auth
+        version: link:../../core/customers
+      '@dafne/backend-database':
+        specifier: workspace:*
+        version: link:../database-sales
+      '@dafne/backend-documents':
+        specifier: workspace:*
+        version: link:../../core/documents
+      '@dafne/backend-fsm':
+        specifier: workspace:*
+        version: link:../../platform/fsm
+      '@dafne/backend-notifications':
+        specifier: workspace:*
+        version: link:../../notifications/notifications
+      '@dafne/backend-products':
+        specifier: workspace:*
+        version: link:../../core/products
+      '@dafne/backend-session':
+        specifier: workspace:*
+        version: link:../../auth/session
       '@dafne/contracts':
         specifier: workspace:*
-        version: link:../../contracts
+        version: link:../../../contracts
       '@nestjs/common':
         specifier: 'catalog:'
         version: 12.3.2(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0)
+      '@nestjs/config':
+        specifier: 'catalog:'
+        version: 12.0.1(@nestjs/common@12.3.2(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0))(rxjs@7.8.2)
       '@nestjs/drizzle':
         specifier: 'catalog:'
         version: 0.0.2(@nestjs/common@12.3.2(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0))(@nestjs/core@12.3.2)(drizzle-orm@1.0.0-rc.5(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(mysql2@3.24.6(@types/node@24.19.2))(pg@8.23.1)(zod@4.6.7))(reflect-metadata@0.2.2)
-      '@thallesp/nestjs-better-auth':
-        specifier: 'catalog:'
-        version: 2.8.0(@nestjs/common@12.3.2(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0))(@nestjs/core@12.3.2)(better-auth@1.7.12(@opentelemetry/api@1.10.0)(drizzle-kit@1.0.0-rc.5(drizzle-orm@1.0.0-rc.5(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(mysql2@3.24.6(@types/node@24.19.2))(pg@8.23.1)(zod@4.6.7)))(drizzle-orm@1.0.0-rc.5(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(mysql2@3.24.6(@types/node@24.19.2))(pg@8.23.1)(zod@4.6.7))(mysql2@3.24.6(@types/node@24.19.2))(next@16.4.6(@babel/core@7.29.7(supports-color@7.2.0))(@opentelemetry/api@1.10.0)(@types/node@24.19.2)(babel-plugin-macros@3.1.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(pg@8.23.1)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(vitest@4.1.12))(express@5.3.0(supports-color@7.2.0))(qs@6.17.1)(typescript@6.0.3)
-      better-auth:
-        specifier: 'catalog:'
-        version: 1.7.12(@opentelemetry/api@1.10.0)(drizzle-kit@1.0.0-rc.5(drizzle-orm@1.0.0-rc.5(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(mysql2@3.24.6(@types/node@24.19.2))(pg@8.23.1)(zod@4.6.7)))(drizzle-orm@1.0.0-rc.5(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(mysql2@3.24.6(@types/node@24.19.2))(pg@8.23.1)(zod@4.6.7))(mysql2@3.24.6(@types/node@24.19.2))(next@16.4.6(@babel/core@7.29.7(supports-color@7.2.0))(@opentelemetry/api@1.10.0)(@types/node@24.19.2)(babel-plugin-macros@3.1.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(pg@8.23.1)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(vitest@4.1.12)
       drizzle-orm:
         specifier: 'catalog:'
         version: 1.0.0-rc.5(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(mysql2@3.24.6(@types/node@24.19.2))(pg@8.23.1)(zod@4.6.7)
+    devDependencies:
+      '@nestjs/testing':
+        specifier: 'catalog:'
+        version: 12.3.3(@nestjs/common@12.3.2(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0))(@nestjs/core@12.3.2)(@nestjs/platform-express@12.3.2)
+      '@swc/core':
+        specifier: 'catalog:'
+        version: 1.16.21(@swc/helpers@0.5.23)
+      '@types/node':
+        specifier: 'catalog:'
+        version: 24.19.2
+      oxlint:
+        specifier: 'catalog:'
+        version: 1.91.0(oxlint-tsgolint@7.0.2005)
+      oxlint-tsgolint:
+        specifier: 'catalog:'
+        version: 7.0.2005
+      typescript:
+        specifier: 'catalog:'
+        version: 6.0.3
+      unplugin-swc:
+        specifier: 'catalog:'
+        version: 2.0.0(@rspack/core@2.3.1(@swc/helpers@0.5.23))(@swc/core@1.16.21(@swc/helpers@0.5.23))(esbuild@0.28.2)(rolldown@1.2.16)(rollup@4.67.5)(vite@8.3.5(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.0))
+      vitest:
+        specifier: 'catalog:'
+        version: 4.1.12(@opentelemetry/api@1.10.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.12)(vite@8.3.5(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.0))
+
+  packages/backend/sales/sales-orders:
+    dependencies:
+      '@dafne/backend-changelog':
+        specifier: workspace:*
+        version: link:../../platform/changelog
+      '@dafne/backend-common':
+        specifier: workspace:*
+        version: link:../../platform/common
+      '@dafne/backend-crud':
+        specifier: workspace:*
+        version: link:../../platform/crud
+      '@dafne/backend-customers':
+        specifier: workspace:*
+        version: link:../../core/customers
+      '@dafne/backend-database':
+        specifier: workspace:*
+        version: link:../database-sales
+      '@dafne/backend-documents':
+        specifier: workspace:*
+        version: link:../../core/documents
+      '@dafne/backend-fsm':
+        specifier: workspace:*
+        version: link:../../platform/fsm
+      '@dafne/backend-invoices':
+        specifier: workspace:*
+        version: link:../invoices
+      '@dafne/backend-notifications':
+        specifier: workspace:*
+        version: link:../../notifications/notifications
+      '@dafne/backend-permissions':
+        specifier: workspace:*
+        version: link:../../auth/permissions
+      '@dafne/backend-products':
+        specifier: workspace:*
+        version: link:../../core/products
+      '@dafne/backend-session':
+        specifier: workspace:*
+        version: link:../../auth/session
+      '@dafne/backend-tasks':
+        specifier: workspace:*
+        version: link:../../tasks/tasks
+      '@dafne/contracts':
+        specifier: workspace:*
+        version: link:../../../contracts
+      '@nestjs/common':
+        specifier: 'catalog:'
+        version: 12.3.2(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0)
+      '@nestjs/config':
+        specifier: 'catalog:'
+        version: 12.0.1(@nestjs/common@12.3.2(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0))(rxjs@7.8.2)
+      '@nestjs/drizzle':
+        specifier: 'catalog:'
+        version: 0.0.2(@nestjs/common@12.3.2(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0))(@nestjs/core@12.3.2)(drizzle-orm@1.0.0-rc.5(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(mysql2@3.24.6(@types/node@24.19.2))(pg@8.23.1)(zod@4.6.7))(reflect-metadata@0.2.2)
+      drizzle-orm:
+        specifier: 'catalog:'
+        version: 1.0.0-rc.5(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(mysql2@3.24.6(@types/node@24.19.2))(pg@8.23.1)(zod@4.6.7)
+    devDependencies:
+      '@dafne/permissions':
+        specifier: workspace:*
+        version: link:../../../permissions
+      '@nestjs/testing':
+        specifier: 'catalog:'
+        version: 12.3.3(@nestjs/common@12.3.2(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0))(@nestjs/core@12.3.2)(@nestjs/platform-express@12.3.2)
+      '@swc/core':
+        specifier: 'catalog:'
+        version: 1.16.21(@swc/helpers@0.5.23)
+      '@types/node':
+        specifier: 'catalog:'
+        version: 24.19.2
+      oxlint:
+        specifier: 'catalog:'
+        version: 1.91.0(oxlint-tsgolint@7.0.2005)
+      oxlint-tsgolint:
+        specifier: 'catalog:'
+        version: 7.0.2005
+      typescript:
+        specifier: 'catalog:'
+        version: 6.0.3
+      unplugin-swc:
+        specifier: 'catalog:'
+        version: 2.0.0(@rspack/core@2.3.1(@swc/helpers@0.5.23))(@swc/core@1.16.21(@swc/helpers@0.5.23))(esbuild@0.28.2)(rolldown@1.2.16)(rollup@4.67.5)(vite@8.3.5(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.0))
+      vitest:
+        specifier: 'catalog:'
+        version: 4.1.12(@opentelemetry/api@1.10.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.12)(vite@8.3.5(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.0))
+
+  packages/backend/tasks/database-tasks:
+    dependencies:
+      '@dafne/backend-database-auth':
+        specifier: workspace:*
+        version: link:../../auth/database-auth
+      '@dafne/contracts':
+        specifier: workspace:*
+        version: link:../../../contracts
+      drizzle-orm:
+        specifier: 'catalog:'
+        version: 1.0.0-rc.5(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(mysql2@3.24.6(@types/node@24.19.2))(pg@8.23.1)(zod@4.6.7)
+    devDependencies:
+      '@dafne/backend-migrator':
+        specifier: workspace:*
+        version: link:../../platform/migrator
+      '@swc/core':
+        specifier: 'catalog:'
+        version: 1.16.21(@swc/helpers@0.5.23)
+      '@types/node':
+        specifier: 'catalog:'
+        version: 24.19.2
+      drizzle-kit:
+        specifier: 'catalog:'
+        version: 1.0.0-rc.5(drizzle-orm@1.0.0-rc.5(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(mysql2@3.24.6(@types/node@24.19.2))(pg@8.23.1)(zod@4.6.7))
+      oxlint:
+        specifier: 'catalog:'
+        version: 1.91.0(oxlint-tsgolint@7.0.2005)
+      oxlint-tsgolint:
+        specifier: 'catalog:'
+        version: 7.0.2005
+      typescript:
+        specifier: 'catalog:'
+        version: 6.0.3
+      unplugin-swc:
+        specifier: 'catalog:'
+        version: 2.0.0(@rspack/core@2.3.1(@swc/helpers@0.5.23))(@swc/core@1.16.21(@swc/helpers@0.5.23))(esbuild@0.28.2)(rolldown@1.2.16)(rollup@4.67.5)(vite@8.3.5(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.0))
+      vitest:
+        specifier: 'catalog:'
+        version: 4.1.12(@opentelemetry/api@1.10.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.12)(vite@8.3.5(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.0))
+
+  packages/backend/tasks/tasks:
+    dependencies:
+      '@dafne/backend-common':
+        specifier: workspace:*
+        version: link:../../platform/common
+      '@dafne/backend-database':
+        specifier: workspace:*
+        version: link:../../sales/database-sales
+      '@dafne/backend-database-auth':
+        specifier: workspace:*
+        version: link:../../auth/database-auth
+      '@dafne/backend-database-tasks':
+        specifier: workspace:*
+        version: link:../database-tasks
+      '@dafne/backend-session':
+        specifier: workspace:*
+        version: link:../../auth/session
+      '@dafne/contracts':
+        specifier: workspace:*
+        version: link:../../../contracts
+      '@nestjs/bullmq':
+        specifier: 'catalog:'
+        version: 12.0.2(@nestjs/common@12.3.2(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0))(@nestjs/core@12.3.2)(bullmq@6.7.10(ioredis@5.11.1(supports-color@7.2.0))(pg@8.23.1))
+      '@nestjs/common':
+        specifier: 'catalog:'
+        version: 12.3.2(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0)
+      '@nestjs/config':
+        specifier: 'catalog:'
+        version: 12.0.1(@nestjs/common@12.3.2(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0))(rxjs@7.8.2)
+      '@nestjs/core':
+        specifier: 'catalog:'
+        version: 12.3.2(@nestjs/common@12.3.2(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0))(@nestjs/platform-express@12.3.2)(reflect-metadata@0.2.2)(rxjs@7.8.2)
+      '@nestjs/drizzle':
+        specifier: 'catalog:'
+        version: 0.0.2(@nestjs/common@12.3.2(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0))(@nestjs/core@12.3.2)(drizzle-orm@1.0.0-rc.5(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(mysql2@3.24.6(@types/node@24.19.2))(pg@8.23.1)(zod@4.6.7))(reflect-metadata@0.2.2)
+      bullmq:
+        specifier: 'catalog:'
+        version: 6.7.10(ioredis@5.11.1(supports-color@7.2.0))(pg@8.23.1)
+      cron-parser:
+        specifier: 'catalog:'
+        version: 5.10.6
+      drizzle-orm:
+        specifier: 'catalog:'
+        version: 1.0.0-rc.5(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(mysql2@3.24.6(@types/node@24.19.2))(pg@8.23.1)(zod@4.6.7)
+      ioredis:
+        specifier: 'catalog:'
+        version: 5.11.1(supports-color@7.2.0)
     devDependencies:
       '@nestjs/testing':
         specifier: 'catalog:'
@@ -15678,7 +15678,7 @@ snapshots:
 
   '@types/pg-pool@2.0.7':
     dependencies:
-      '@types/pg': 8.15.6
+      '@types/pg': 8.23.1
 
   '@types/pg@8.15.6':
     dependencies:

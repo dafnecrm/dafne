@@ -1,0 +1,47 @@
+{
+  "name": "@dafne/backend-auth",
+  "version": "0.0.1",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "lint": "oxlint -c ../../.oxlintrc.json --type-aware src",
+    "test": "vitest run --passWithNoTests",
+    "auth:schema:generate": "pnpm dlx auth@latest generate --config src/auth.cli.ts --output ../database-auth/src/better-auth.ts --yes && pnpm --filter @dafne/backend-database-auth tables:schema"
+  },
+  "dependencies": {
+    "@better-auth/drizzle-adapter": "catalog:",
+    "@dafne/auth-options": "workspace:*",
+    "@dafne/backend-changelog": "workspace:*",
+    "@dafne/backend-common": "workspace:*",
+    "@dafne/backend-database-auth": "workspace:*",
+    "@dafne/contracts": "workspace:*",
+    "@nestjs/common": "catalog:",
+    "@nestjs/config": "catalog:",
+    "@nestjs/drizzle": "catalog:",
+    "@thallesp/nestjs-better-auth": "catalog:",
+    "better-auth": "catalog:",
+    "drizzle-orm": "catalog:",
+    "resend": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@nestjs/testing": "catalog:",
+    "@swc/core": "catalog:",
+    "@types/node": "catalog:",
+    "oxlint": "catalog:",
+    "oxlint-tsgolint": "catalog:",
+    "typescript": "catalog:",
+    "unplugin-swc": "catalog:",
+    "vitest": "catalog:"
+  },
+  "nx": {
+    "tags": [
+      "scope:backend",
+      "area:auth"
+    ]
+  }
+}

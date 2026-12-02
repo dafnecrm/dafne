@@ -6,31 +6,31 @@
   "files": [],
   "references": [
     {
-      "path": "./packages/backend/notifications"
+      "path": "./packages/backend/notifications/notifications"
     },
     {
-      "path": "./packages/backend/activities"
+      "path": "./packages/backend/core/activities"
     },
     {
-      "path": "./packages/backend/customers"
+      "path": "./packages/backend/core/customers"
     },
     {
-      "path": "./packages/backend/database"
+      "path": "./packages/backend/sales/database-sales"
     },
     {
-      "path": "./packages/backend/products"
+      "path": "./packages/backend/core/products"
     },
     {
-      "path": "./packages/backend/common"
+      "path": "./packages/backend/platform/common"
     },
     {
-      "path": "./packages/backend/users"
+      "path": "./packages/backend/auth/users"
     },
     {
-      "path": "./packages/backend/auth"
+      "path": "./packages/backend/auth/auth"
     },
     {
-      "path": "./packages/backend/geo"
+      "path": "./packages/backend/core/geo"
     },
     {
       "path": "./packages/contracts"
@@ -60,19 +60,19 @@
       "path": "./packages/permissions"
     },
     {
-      "path": "./packages/backend/migrator"
+      "path": "./packages/backend/platform/migrator"
     },
     {
-      "path": "./packages/backend/database-auth"
+      "path": "./packages/backend/auth/database-auth"
     },
     {
-      "path": "./packages/backend/session"
+      "path": "./packages/backend/auth/session"
     },
     {
       "path": "./apps/auth"
     },
     {
-      "path": "./packages/backend/sales-orders"
+      "path": "./packages/backend/sales/sales-orders"
     },
     {
       "path": "./packages/frontend/customers"
@@ -90,28 +90,28 @@
       "path": "./packages/frontend/sales-orders"
     },
     {
-      "path": "./packages/backend/fsm"
+      "path": "./packages/backend/platform/fsm"
     },
     {
-      "path": "./packages/backend/crud"
+      "path": "./packages/backend/platform/crud"
     },
     {
-      "path": "./packages/backend/changelog"
+      "path": "./packages/backend/platform/changelog"
     },
     {
-      "path": "./packages/backend/database-changelog"
+      "path": "./packages/backend/platform/database-changelog"
     },
     {
       "path": "./packages/frontend/changelog"
     },
     {
-      "path": "./packages/backend/assistant"
+      "path": "./packages/backend/core/assistant"
     },
     {
       "path": "./packages/frontend/assistant"
     },
     {
-      "path": "./packages/backend/user-groups"
+      "path": "./packages/backend/auth/user-groups"
     },
     {
       "path": "./packages/frontend/user-groups"
@@ -120,25 +120,25 @@
       "path": "./packages/frontend/permissions"
     },
     {
-      "path": "./packages/backend/uom"
+      "path": "./packages/backend/core/uom"
     },
     {
-      "path": "./packages/backend/permissions"
+      "path": "./packages/backend/auth/permissions"
     },
     {
       "path": "./packages/frontend/users"
     },
     {
-      "path": "./packages/backend/documents"
+      "path": "./packages/backend/core/documents"
     },
     {
       "path": "./packages/frontend/documents"
     },
     {
-      "path": "./packages/backend/logger"
+      "path": "./packages/backend/platform/logger"
     },
     {
-      "path": "./packages/backend/telemetry"
+      "path": "./packages/backend/platform/telemetry"
     },
     {
       "path": "./packages/frontend/logger"
@@ -147,28 +147,28 @@
       "path": "./apps/sales-tasks"
     },
     {
-      "path": "./packages/backend/database-tasks"
+      "path": "./packages/backend/tasks/database-tasks"
     },
     {
-      "path": "./packages/backend/tasks"
+      "path": "./packages/backend/tasks/tasks"
     },
     {
       "path": "./packages/frontend/tasks"
     },
     {
-      "path": "./packages/backend/invoices"
+      "path": "./packages/backend/sales/invoices"
     },
     {
       "path": "./packages/frontend/invoices"
     },
     {
-      "path": "./packages/backend/dashboard"
+      "path": "./packages/backend/sales/dashboard"
     },
     {
       "path": "./packages/frontend/payment-terms"
     },
     {
-      "path": "./packages/backend/database-notifications"
+      "path": "./packages/backend/notifications/database-notifications"
     },
     {
       "path": "./packages/frontend/notifications"

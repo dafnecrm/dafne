@@ -30,3 +30,25 @@ export const DEP_CONSTRAINTS = [
 
 /** The scopes a project must have exactly one of. */
 export const SCOPES = DEP_CONSTRAINTS.map((c) => c.sourceTag);
+
+/**
+ * Which backend areas (packages/backend/<area>, tag `area:<area>`) may
+ * depend on which. `platform` (crud, fsm, changelog…) and `auth` (users,
+ * groups, sessions) are the foundation every other area builds on; they
+ * use each other (crud checks sessions, users keep a change log). Then
+ * tasks, notifications (which schedule tasks), core (data every scenario
+ * shares: customers, products…) and the scenarios (sales). Projects
+ * without an area tag (apps, shared packages) aren't checked here.
+ */
+const FOUNDATION = ["area:platform", "area:auth"];
+export const AREA_CONSTRAINTS = [
+  { sourceTag: "area:platform", onlyDependOnLibsWithTags: FOUNDATION },
+  { sourceTag: "area:auth", onlyDependOnLibsWithTags: FOUNDATION },
+  { sourceTag: "area:tasks", onlyDependOnLibsWithTags: [...FOUNDATION, "area:tasks"] },
+  { sourceTag: "area:notifications", onlyDependOnLibsWithTags: [...FOUNDATION, "area:tasks", "area:notifications"] },
+  { sourceTag: "area:core", onlyDependOnLibsWithTags: [...FOUNDATION, "area:tasks", "area:notifications", "area:core"] },
+  { sourceTag: "area:sales", onlyDependOnLibsWithTags: [...FOUNDATION, "area:tasks", "area:notifications", "area:core", "area:sales"] },
+];
+
+/** The areas a backend lib must have exactly one of. */
+export const AREAS = AREA_CONSTRAINTS.map((c) => c.sourceTag);

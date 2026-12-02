@@ -84,7 +84,7 @@
         "inputs": [
           "production",
           "^production",
-          "{workspaceRoot}/packages/backend/*/migrations/*/migration.sql"
+          "{workspaceRoot}/packages/backend/*/*/migrations/*/migration.sql"
         ]
       },
       "dev": {
