@@ -6,7 +6,6 @@
 export {
   customer,
   product,
-  salesOrderType,
   uom,
   paymentTerm,
 } from '@dafne/backend-database-core';

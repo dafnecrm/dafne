@@ -12,8 +12,8 @@ drizzle-kit.
 | Schema   | Owner                                         | What                                                  |
 | -------- | --------------------------------------------- | ----------------------------------------------------- |
 | `auth`   | `@dafne/backend-database-auth` (`apps/auth`)  | Users, sessions, accounts, verification, `app_access`, user groups, their members and their permissions (by app) |
-| `core`   | `@dafne/backend-database-core`                | The data every scenario shares: customers and their addresses, products, units and their conversions, countries, payment terms, sales order types, document templates, activities, the assistant's settings and chats |
-| `sales`  | `@dafne/backend-database-sales` (`apps/sales-api`) | The sales scenario: quotations, sales orders, invoices, with their items |
+| `core`   | `@dafne/backend-database-core`                | The data every scenario shares: customers and their addresses, products, units and their conversions, countries, payment terms, document templates, activities, the assistant's settings and chats |
+| `sales`  | `@dafne/backend-database-sales` (`apps/sales-api`) | The sales scenario: sales order types, quotations, sales orders, invoices, with their items |
 | `<app>`  | the app's schema package                      | One per new scenario                                  |
 | `changelog` | `@dafne/backend-database-changelog`        | The change log of the CRUD resources ([below](#the-change-log)) |
 | `tasks`  | `@dafne/backend-database-tasks` (`apps/sales-tasks`) | The scheduled tasks' settings, runs and logs ([Scheduled tasks](tasks.md)) |
@@ -143,8 +143,8 @@ database replays the history as it happened (e.g. a table created in
 Each schema starts from **one `init` migration**: the history up to
 2026-12-02 squashed into its tables and its seed data (the "Tutti gli
 utenti" group and its permissions in `auth`; countries, units and their
-conversions, the default sales order type, the assistant's providers,
-models and agent in `core`). The inits run in the order of the foreign
+conversions, the assistant's providers, models and agent in `core`; the
+default sales order type in `sales`). The inits run in the order of the foreign
 keys: auth, changelog, tasks, notifications, core, sales. A database
 migrated before the squash has the old names in `public._migrations`:
 drop it and recreate it (`DROP DATABASE`, then `pnpm dafne db create`

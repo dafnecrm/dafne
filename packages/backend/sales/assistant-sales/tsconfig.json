@@ -12,7 +12,7 @@
       "path": "../sales-orders"
     },
     {
-      "path": "../../core/sales-order-types"
+      "path": "../sales-order-types"
     },
     {
       "path": "../../core/products"

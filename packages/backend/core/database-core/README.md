@@ -3,7 +3,7 @@
 The **`core`** schema (area `core`): the data every scenario shares, with
 [Drizzle](https://orm.drizzle.team). Customers and their addresses,
 products, units of measure and their conversions, countries, payment
-terms, sales order types, document templates, activities, and the AI
+terms, document templates, activities, and the AI
 assistant's providers, models, agents and chats. Written only by the core
 feature libs (`@dafne/backend-customers`…); the scenarios' tables point to
 them.
@@ -25,7 +25,7 @@ them.
   re-exported from `@dafne/backend-database`.
 - `migrations/`: the migrations of the core schema, from `init` (its
   tables and seed data: countries, units and their conversions, the
-  default sales order type, the assistant's providers, models and agent).
+  assistant's providers, models and agent).
 
 ## Migrations
 

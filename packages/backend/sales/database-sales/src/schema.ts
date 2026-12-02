@@ -1,10 +1,12 @@
 import { defineRelations } from 'drizzle-orm';
 import { mergeRelations, type DatabaseOf, type TransactionOf } from '@dafne/backend-database';
 import { coreRelationParts, schema as coreSchema } from '@dafne/backend-database-core';
+import * as salesOrderTypes from './tables/sales-order-types.js';
 import * as salesOrders from './tables/sales-orders.js';
 import * as quotations from './tables/quotations.js';
 import * as invoices from './tables/invoices.js';
 
+const { salesOrderTypeRelations, ...salesOrderTypeTables } = salesOrderTypes;
 const { salesOrderRelations, salesOrderItemRelations, ...salesOrderTables } = salesOrders;
 const { quotationRelations, quotationItemRelations, ...quotationTables } = quotations;
 const { invoiceRelations, ...invoiceTables } = invoices;
@@ -12,6 +14,7 @@ const { invoiceRelations, ...invoiceTables } = invoices;
 /** The sales tables, and the core and auth ones they point to. */
 export const schema = {
   ...coreSchema,
+  ...salesOrderTypeTables,
   ...salesOrderTables,
   ...quotationTables,
   ...invoiceTables,
@@ -21,6 +24,7 @@ export const schema = {
 export const relations = mergeRelations(
   defineRelations(schema),
   ...coreRelationParts,
+  salesOrderTypeRelations,
   salesOrderRelations,
   salesOrderItemRelations,
   quotationRelations,

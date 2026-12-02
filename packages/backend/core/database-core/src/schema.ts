@@ -8,7 +8,6 @@ import * as customers from './tables/customers.js';
 import * as activities from './tables/activities.js';
 import * as countries from './tables/countries.js';
 import * as products from './tables/products.js';
-import * as salesOrderTypes from './tables/sales-order-types.js';
 import * as assistantProviders from './tables/assistant-providers.js';
 import * as assistantModels from './tables/assistant-models.js';
 import * as assistantAgents from './tables/assistant-agents.js';
@@ -22,7 +21,6 @@ const { customerRelations, ...customerTables } = customers;
 const { activityRelations, ...activityTables } = activities;
 const { countryRelations, ...countryTables } = countries;
 const { productRelations, ...productTables } = products;
-const { salesOrderTypeRelations, ...salesOrderTypeTables } = salesOrderTypes;
 const { assistantProviderRelations, ...assistantProviderTables } = assistantProviders;
 const { assistantModelRelations, ...assistantModelTables } = assistantModels;
 const { assistantAgentRelations, ...assistantAgentTables } = assistantAgents;
@@ -38,7 +36,6 @@ export const schema = {
   ...activityTables,
   ...countryTables,
   ...productTables,
-  ...salesOrderTypeTables,
   ...assistantProviderTables,
   ...assistantModelTables,
   ...assistantAgentTables,
@@ -55,7 +52,6 @@ export const coreRelationParts = [
   activityRelations,
   countryRelations,
   productRelations,
-  salesOrderTypeRelations,
   assistantProviderRelations,
   assistantModelRelations,
   assistantAgentRelations,

@@ -2,13 +2,13 @@ import { TRANSLATION_LANGUAGES } from '@dafne/contracts';
 import { defineRelationsPart } from 'drizzle-orm';
 import { boolean, index, primaryKey, text, timestamp, varchar } from 'drizzle-orm/pg-core';
 import { user } from '../auth.js';
-import { coreSchema } from './core.js';
+import { salesSchema } from './sales.js';
 
 /**
  * A sales order type managed by the users. Deletion is logical: `deletedAt` is
  * set and the row is hidden from every query, but kept in the table.
  */
-export const salesOrderType = coreSchema.table(
+export const salesOrderType = salesSchema.table(
   'sales_order_type',
   {
     // A code the users pick (no default): in the contract's body.
@@ -41,7 +41,7 @@ export const salesOrderType = coreSchema.table(
  * one (the type's own column). Replaced with the type; a language without a
  * row shows the default one.
  */
-export const salesOrderTypeTranslation = coreSchema.table(
+export const salesOrderTypeTranslation = salesSchema.table(
   'sales_order_type_translation',
   {
     salesOrderTypeId: varchar('sales_order_type_id', { length: 5 })

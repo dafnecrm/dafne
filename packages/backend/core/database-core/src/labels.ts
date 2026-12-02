@@ -2,7 +2,6 @@ import type { AnyPgColumn } from 'drizzle-orm/pg-core';
 import { localized, type Translations } from '@dafne/backend-database';
 import { paymentTermTranslation } from './tables/payment-terms.js';
 import { productTranslation } from './tables/products.js';
-import { salesOrderTypeTranslation } from './tables/sales-order-types.js';
 import { uomTranslation } from './tables/uoms.js';
 
 
@@ -22,12 +21,6 @@ export const PAYMENT_TERM_TRANSLATIONS = {
   table: paymentTermTranslation,
   key: paymentTermTranslation.paymentTermId,
   language: paymentTermTranslation.language,
-} satisfies Translations;
-
-export const SALES_ORDER_TYPE_TRANSLATIONS = {
-  table: salesOrderTypeTranslation,
-  key: salesOrderTypeTranslation.salesOrderTypeId,
-  language: salesOrderTypeTranslation.language,
 } satisfies Translations;
 
 /*
@@ -54,9 +47,6 @@ export const uomDescription = (locale: string) => (t: Described) =>
 export const paymentTermDescription = (locale: string) => (t: Described) =>
   localized(t.id, t.description, PAYMENT_TERM_TRANSLATIONS, paymentTermTranslation.description, locale);
 
-export const salesOrderTypeDescription = (locale: string) => (t: Described) =>
-  localized(t.id, t.description, SALES_ORDER_TYPE_TRANSLATIONS, salesOrderTypeTranslation.description, locale);
-
 /** A unit as other records show it (UomSummary), its name in `locale`. */
 export const uomSummary = (locale: string) =>
   ({ columns: { id: true }, extras: { name: uomName(locale) } }) as const;
@@ -64,10 +54,6 @@ export const uomSummary = (locale: string) =>
 /** A payment term as other records show it, its description in `locale`. */
 export const paymentTermSummary = (locale: string) =>
   ({ columns: { id: true }, extras: { description: paymentTermDescription(locale) } }) as const;
-
-/** A sales order type as other records show it, its description in `locale`. */
-export const salesOrderTypeSummary = (locale: string) =>
-  ({ columns: { id: true }, extras: { description: salesOrderTypeDescription(locale) } }) as const;
 
 /**
  * The product of a document's item (order, quotation, invoice), its name

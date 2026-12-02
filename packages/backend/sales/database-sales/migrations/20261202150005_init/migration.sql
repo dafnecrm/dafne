@@ -52,6 +52,24 @@ CREATE TABLE "sales"."quotation_item" (
 	CONSTRAINT "quotation_item_pkey" PRIMARY KEY("quotation_id","position")
 );
 --> statement-breakpoint
+CREATE TABLE "sales"."sales_order_type" (
+	"id" varchar(5) PRIMARY KEY,
+	"description" varchar(255) NOT NULL,
+	"active" boolean DEFAULT true,
+	"created_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
+	"updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
+	"deleted_at" timestamp(3) with time zone,
+	"created_by_id" varchar(36),
+	"updated_by_id" varchar(36)
+);
+--> statement-breakpoint
+CREATE TABLE "sales"."sales_order_type_translation" (
+	"sales_order_type_id" varchar(5),
+	"language" text,
+	"description" varchar(255) NOT NULL,
+	CONSTRAINT "sales_order_type_translation_pkey" PRIMARY KEY("sales_order_type_id","language")
+);
+--> statement-breakpoint
 CREATE TABLE "sales"."sales_order" (
 	"id" serial PRIMARY KEY,
 	"status" text DEFAULT 'draft' NOT NULL,
@@ -88,6 +106,7 @@ CREATE INDEX "quotation_customerId_idx" ON "sales"."quotation" ("customer_id");-
 CREATE INDEX "quotation_typeId_idx" ON "sales"."quotation" ("type_id");--> statement-breakpoint
 CREATE INDEX "quotation_item_productId_idx" ON "sales"."quotation_item" ("product_id");--> statement-breakpoint
 CREATE INDEX "quotation_item_uomId_idx" ON "sales"."quotation_item" ("uom_id");--> statement-breakpoint
+CREATE INDEX "sales_order_type_deletedAt_idx" ON "sales"."sales_order_type" ("deleted_at");--> statement-breakpoint
 CREATE INDEX "sales_order_deletedAt_idx" ON "sales"."sales_order" ("deleted_at");--> statement-breakpoint
 CREATE INDEX "sales_order_customerId_idx" ON "sales"."sales_order" ("customer_id");--> statement-breakpoint
 CREATE UNIQUE INDEX "sales_order_quotationId_idx" ON "sales"."sales_order" ("quotation_id");--> statement-breakpoint
@@ -102,17 +121,23 @@ ALTER TABLE "sales"."invoice_item" ADD CONSTRAINT "invoice_item_invoice_id_invoi
 ALTER TABLE "sales"."invoice_item" ADD CONSTRAINT "invoice_item_product_id_product_id_fkey" FOREIGN KEY ("product_id") REFERENCES "core"."product"("id") ON DELETE RESTRICT;--> statement-breakpoint
 ALTER TABLE "sales"."invoice_item" ADD CONSTRAINT "invoice_item_uom_id_uom_id_fkey" FOREIGN KEY ("uom_id") REFERENCES "core"."uom"("id") ON DELETE RESTRICT;--> statement-breakpoint
 ALTER TABLE "sales"."quotation" ADD CONSTRAINT "quotation_customer_id_customer_id_fkey" FOREIGN KEY ("customer_id") REFERENCES "core"."customer"("id") ON DELETE RESTRICT;--> statement-breakpoint
-ALTER TABLE "sales"."quotation" ADD CONSTRAINT "quotation_type_id_sales_order_type_id_fkey" FOREIGN KEY ("type_id") REFERENCES "core"."sales_order_type"("id") ON DELETE RESTRICT;--> statement-breakpoint
+ALTER TABLE "sales"."quotation" ADD CONSTRAINT "quotation_type_id_sales_order_type_id_fkey" FOREIGN KEY ("type_id") REFERENCES "sales"."sales_order_type"("id") ON DELETE RESTRICT;--> statement-breakpoint
 ALTER TABLE "sales"."quotation" ADD CONSTRAINT "quotation_created_by_id_user_id_fkey" FOREIGN KEY ("created_by_id") REFERENCES "auth"."user"("id") ON DELETE SET NULL;--> statement-breakpoint
 ALTER TABLE "sales"."quotation" ADD CONSTRAINT "quotation_updated_by_id_user_id_fkey" FOREIGN KEY ("updated_by_id") REFERENCES "auth"."user"("id") ON DELETE SET NULL;--> statement-breakpoint
 ALTER TABLE "sales"."quotation_item" ADD CONSTRAINT "quotation_item_quotation_id_quotation_id_fkey" FOREIGN KEY ("quotation_id") REFERENCES "sales"."quotation"("id") ON DELETE CASCADE;--> statement-breakpoint
 ALTER TABLE "sales"."quotation_item" ADD CONSTRAINT "quotation_item_product_id_product_id_fkey" FOREIGN KEY ("product_id") REFERENCES "core"."product"("id") ON DELETE CASCADE;--> statement-breakpoint
 ALTER TABLE "sales"."quotation_item" ADD CONSTRAINT "quotation_item_uom_id_uom_id_fkey" FOREIGN KEY ("uom_id") REFERENCES "core"."uom"("id") ON DELETE RESTRICT;--> statement-breakpoint
+ALTER TABLE "sales"."sales_order_type" ADD CONSTRAINT "sales_order_type_created_by_id_user_id_fkey" FOREIGN KEY ("created_by_id") REFERENCES "auth"."user"("id") ON DELETE SET NULL;--> statement-breakpoint
+ALTER TABLE "sales"."sales_order_type" ADD CONSTRAINT "sales_order_type_updated_by_id_user_id_fkey" FOREIGN KEY ("updated_by_id") REFERENCES "auth"."user"("id") ON DELETE SET NULL;--> statement-breakpoint
+ALTER TABLE "sales"."sales_order_type_translation" ADD CONSTRAINT "sales_order_type_translation_ch5k8L6cTUY6_fkey" FOREIGN KEY ("sales_order_type_id") REFERENCES "sales"."sales_order_type"("id") ON DELETE CASCADE;--> statement-breakpoint
 ALTER TABLE "sales"."sales_order" ADD CONSTRAINT "sales_order_customer_id_customer_id_fkey" FOREIGN KEY ("customer_id") REFERENCES "core"."customer"("id") ON DELETE RESTRICT;--> statement-breakpoint
-ALTER TABLE "sales"."sales_order" ADD CONSTRAINT "sales_order_typeId_sales_order_type_id_fkey" FOREIGN KEY ("typeId") REFERENCES "core"."sales_order_type"("id") ON DELETE RESTRICT;--> statement-breakpoint
+ALTER TABLE "sales"."sales_order" ADD CONSTRAINT "sales_order_typeId_sales_order_type_id_fkey" FOREIGN KEY ("typeId") REFERENCES "sales"."sales_order_type"("id") ON DELETE RESTRICT;--> statement-breakpoint
 ALTER TABLE "sales"."sales_order" ADD CONSTRAINT "sales_order_quotation_id_quotation_id_fkey" FOREIGN KEY ("quotation_id") REFERENCES "sales"."quotation"("id") ON DELETE RESTRICT;--> statement-breakpoint
 ALTER TABLE "sales"."sales_order" ADD CONSTRAINT "sales_order_created_by_id_user_id_fkey" FOREIGN KEY ("created_by_id") REFERENCES "auth"."user"("id") ON DELETE SET NULL;--> statement-breakpoint
 ALTER TABLE "sales"."sales_order" ADD CONSTRAINT "sales_order_updated_by_id_user_id_fkey" FOREIGN KEY ("updated_by_id") REFERENCES "auth"."user"("id") ON DELETE SET NULL;--> statement-breakpoint
 ALTER TABLE "sales"."sales_order_item" ADD CONSTRAINT "sales_order_item_order_id_sales_order_id_fkey" FOREIGN KEY ("order_id") REFERENCES "sales"."sales_order"("id") ON DELETE CASCADE;--> statement-breakpoint
 ALTER TABLE "sales"."sales_order_item" ADD CONSTRAINT "sales_order_item_product_id_product_id_fkey" FOREIGN KEY ("product_id") REFERENCES "core"."product"("id") ON DELETE CASCADE;--> statement-breakpoint
-ALTER TABLE "sales"."sales_order_item" ADD CONSTRAINT "sales_order_item_uom_id_uom_id_fkey" FOREIGN KEY ("uom_id") REFERENCES "core"."uom"("id") ON DELETE RESTRICT;
+ALTER TABLE "sales"."sales_order_item" ADD CONSTRAINT "sales_order_item_uom_id_uom_id_fkey" FOREIGN KEY ("uom_id") REFERENCES "core"."uom"("id") ON DELETE RESTRICT;--> statement-breakpoint
+-- Seed: the default sales order type.
+INSERT INTO sales.sales_order_type (id, description, active) VALUES
+  ('00001', 'Default sales order type', true);

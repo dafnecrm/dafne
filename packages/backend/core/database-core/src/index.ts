@@ -1,6 +1,6 @@
 /*
  * The core schema: the data every scenario shares (customers, products,
- * units, countries, payment terms, sales order types, document templates,
+ * units, countries, payment terms, document templates,
  * activities, the assistant's settings). Written only by the core feature
  * libs; the scenarios' tables point to them.
  */
@@ -14,7 +14,6 @@ export { uom, uomTranslation } from './tables/uoms.js';
 export { uomConversion } from './tables/uom-conversions.js';
 export { country } from './tables/countries.js';
 export { paymentTerm, paymentTermTranslation } from './tables/payment-terms.js';
-export { salesOrderType, salesOrderTypeTranslation } from './tables/sales-order-types.js';
 export { documentTemplate } from './tables/document-templates.js';
 export { activity } from './tables/activities.js';
 // The helpers of translated labels, for the libs that import their tables from here.

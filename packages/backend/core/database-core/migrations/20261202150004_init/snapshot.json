@@ -2,7 +2,7 @@
   "type": "base",
   "version": "9",
   "dialect": "postgres",
-  "id": "6e1ed342-bb5a-4895-bf48-5d8e3bac14d9",
+  "id": "f7cc4671-a96d-4385-83d0-44cef5ad7bf3",
   "prevIds": [
     "00000000-0000-0000-0000-000000000000"
   ],
@@ -339,44 +339,6 @@
         "n|rel|core.product_uom",
         "n|type|core.product_uom",
         "n|rel|core.product_uom_pkey"
-      ],
-      "reads": [
-        "n|sch|core"
-      ]
-    },
-    {
-      "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "core",
-        "sales_order_type"
-      ],
-      "writes": [
-        "s|tbl|core.sales_order_type",
-        "n|tbl|core.sales_order_type",
-        "e|tbl|core.sales_order_type",
-        "n|rel|core.sales_order_type",
-        "n|type|core.sales_order_type",
-        "n|rel|core.sales_order_type_pkey"
-      ],
-      "reads": [
-        "n|sch|core"
-      ]
-    },
-    {
-      "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "core",
-        "sales_order_type_translation"
-      ],
-      "writes": [
-        "s|tbl|core.sales_order_type_translation",
-        "n|tbl|core.sales_order_type_translation",
-        "e|tbl|core.sales_order_type_translation",
-        "n|rel|core.sales_order_type_translation",
-        "n|type|core.sales_order_type_translation",
-        "n|rel|core.sales_order_type_translation_pkey"
       ],
       "reads": [
         "n|sch|core"
@@ -1022,26 +984,6 @@
         "n|tbl|core.product_uom",
         "n|sch|core",
         "n|col|core.product_uom.uom_id"
-      ]
-    },
-    {
-      "statementType": "create_index",
-      "statementTarget": [
-        "index",
-        "core",
-        "sales_order_type",
-        "sales_order_type_deletedAt_idx"
-      ],
-      "writes": [
-        "s|idx|core.sales_order_type_deletedAt_idx",
-        "n|idx|core.sales_order_type_deletedAt_idx",
-        "e|idx|core.sales_order_type_deletedAt_idx",
-        "n|rel|core.sales_order_type_deletedAt_idx"
-      ],
-      "reads": [
-        "n|tbl|core.sales_order_type",
-        "n|sch|core",
-        "n|col|core.sales_order_type.deleted_at"
       ]
     },
     {
@@ -2045,75 +1987,6 @@
       "statementTarget": [
         "table",
         "core",
-        "sales_order_type"
-      ],
-      "writes": [
-        "s|fk|core.sales_order_type.sales_order_type_created_by_id_user_id_fkey",
-        "n|fk|core.sales_order_type.sales_order_type_created_by_id_user_id_fkey",
-        "e|fk|core.sales_order_type.sales_order_type_created_by_id_user_id_fkey",
-        "n|con|core.sales_order_type.sales_order_type_created_by_id_user_id_fkey"
-      ],
-      "reads": [
-        "n|tbl|core.sales_order_type",
-        "n|sch|core",
-        "n|tbl|auth.user",
-        "n|sch|auth",
-        "n|col|core.sales_order_type.created_by_id",
-        "n|col|auth.user.id",
-        "e|uniqueness|auth.user.id"
-      ]
-    },
-    {
-      "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "core",
-        "sales_order_type"
-      ],
-      "writes": [
-        "s|fk|core.sales_order_type.sales_order_type_updated_by_id_user_id_fkey",
-        "n|fk|core.sales_order_type.sales_order_type_updated_by_id_user_id_fkey",
-        "e|fk|core.sales_order_type.sales_order_type_updated_by_id_user_id_fkey",
-        "n|con|core.sales_order_type.sales_order_type_updated_by_id_user_id_fkey"
-      ],
-      "reads": [
-        "n|tbl|core.sales_order_type",
-        "n|sch|core",
-        "n|tbl|auth.user",
-        "n|sch|auth",
-        "n|col|core.sales_order_type.updated_by_id",
-        "n|col|auth.user.id",
-        "e|uniqueness|auth.user.id"
-      ]
-    },
-    {
-      "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "core",
-        "sales_order_type_translation"
-      ],
-      "writes": [
-        "s|fk|core.sales_order_type_translation.sales_order_type_translation_ch5k8L6cTUY6_fkey",
-        "n|fk|core.sales_order_type_translation.sales_order_type_translation_ch5k8L6cTUY6_fkey",
-        "e|fk|core.sales_order_type_translation.sales_order_type_translation_ch5k8L6cTUY6_fkey",
-        "n|con|core.sales_order_type_translation.sales_order_type_translation_ch5k8L6cTUY6_fkey"
-      ],
-      "reads": [
-        "n|tbl|core.sales_order_type_translation",
-        "n|sch|core",
-        "n|tbl|core.sales_order_type",
-        "n|sch|core",
-        "n|col|core.sales_order_type_translation.sales_order_type_id",
-        "n|col|core.sales_order_type.id",
-        "e|uniqueness|core.sales_order_type.id"
-      ]
-    },
-    {
-      "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "core",
         "uom_conversion"
       ],
       "writes": [
@@ -2375,18 +2248,6 @@
     {
       "schema": "core",
       "name": "product_uom",
-      "isRlsEnabled": false,
-      "entityType": "tables"
-    },
-    {
-      "schema": "core",
-      "name": "sales_order_type",
-      "isRlsEnabled": false,
-      "entityType": "tables"
-    },
-    {
-      "schema": "core",
-      "name": "sales_order_type_translation",
       "isRlsEnabled": false,
       "entityType": "tables"
     },
@@ -4360,149 +4221,6 @@
     },
     {
       "schema": "core",
-      "table": "sales_order_type",
-      "name": "id",
-      "type": "varchar(5)",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "entityType": "columns"
-    },
-    {
-      "schema": "core",
-      "table": "sales_order_type",
-      "name": "description",
-      "type": "varchar(255)",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "entityType": "columns"
-    },
-    {
-      "schema": "core",
-      "table": "sales_order_type",
-      "name": "active",
-      "type": "boolean",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": "true",
-      "generated": null,
-      "identity": null,
-      "entityType": "columns"
-    },
-    {
-      "schema": "core",
-      "table": "sales_order_type",
-      "name": "created_at",
-      "type": "timestamp(3) with time zone",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": "now()",
-      "generated": null,
-      "identity": null,
-      "entityType": "columns"
-    },
-    {
-      "schema": "core",
-      "table": "sales_order_type",
-      "name": "updated_at",
-      "type": "timestamp(3) with time zone",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": "now()",
-      "generated": null,
-      "identity": null,
-      "entityType": "columns"
-    },
-    {
-      "schema": "core",
-      "table": "sales_order_type",
-      "name": "deleted_at",
-      "type": "timestamp(3) with time zone",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "entityType": "columns"
-    },
-    {
-      "schema": "core",
-      "table": "sales_order_type",
-      "name": "created_by_id",
-      "type": "varchar(36)",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "entityType": "columns"
-    },
-    {
-      "schema": "core",
-      "table": "sales_order_type",
-      "name": "updated_by_id",
-      "type": "varchar(36)",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "entityType": "columns"
-    },
-    {
-      "schema": "core",
-      "table": "sales_order_type_translation",
-      "name": "sales_order_type_id",
-      "type": "varchar(5)",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "entityType": "columns"
-    },
-    {
-      "schema": "core",
-      "table": "sales_order_type_translation",
-      "name": "language",
-      "type": "text",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "entityType": "columns"
-    },
-    {
-      "schema": "core",
-      "table": "sales_order_type_translation",
-      "name": "description",
-      "type": "varchar(255)",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "entityType": "columns"
-    },
-    {
-      "schema": "core",
       "table": "uom_conversion",
       "name": "id",
       "type": "serial",
@@ -5433,27 +5151,6 @@
     },
     {
       "schema": "core",
-      "table": "sales_order_type",
-      "name": "sales_order_type_deletedAt_idx",
-      "nameExplicit": true,
-      "columns": [
-        {
-          "value": "deleted_at",
-          "isExpression": false,
-          "asc": true,
-          "nullsFirst": false,
-          "opclass": null
-        }
-      ],
-      "isUnique": false,
-      "where": null,
-      "with": "",
-      "method": "btree",
-      "concurrently": false,
-      "entityType": "indexes"
-    },
-    {
-      "schema": "core",
       "table": "uom_conversion",
       "name": "uom_conversion_deletedAt_idx",
       "nameExplicit": true,
@@ -6229,57 +5926,6 @@
     },
     {
       "schema": "core",
-      "table": "sales_order_type",
-      "name": "sales_order_type_created_by_id_user_id_fkey",
-      "nameExplicit": false,
-      "columns": [
-        "created_by_id"
-      ],
-      "schemaTo": "auth",
-      "tableTo": "user",
-      "columnsTo": [
-        "id"
-      ],
-      "onUpdate": "NO ACTION",
-      "onDelete": "SET NULL",
-      "entityType": "fks"
-    },
-    {
-      "schema": "core",
-      "table": "sales_order_type",
-      "name": "sales_order_type_updated_by_id_user_id_fkey",
-      "nameExplicit": false,
-      "columns": [
-        "updated_by_id"
-      ],
-      "schemaTo": "auth",
-      "tableTo": "user",
-      "columnsTo": [
-        "id"
-      ],
-      "onUpdate": "NO ACTION",
-      "onDelete": "SET NULL",
-      "entityType": "fks"
-    },
-    {
-      "schema": "core",
-      "table": "sales_order_type_translation",
-      "name": "sales_order_type_translation_ch5k8L6cTUY6_fkey",
-      "nameExplicit": false,
-      "columns": [
-        "sales_order_type_id"
-      ],
-      "schemaTo": "core",
-      "tableTo": "sales_order_type",
-      "columnsTo": [
-        "id"
-      ],
-      "onUpdate": "NO ACTION",
-      "onDelete": "CASCADE",
-      "entityType": "fks"
-    },
-    {
-      "schema": "core",
       "table": "uom_conversion",
       "name": "uom_conversion_from_uom_id_uom_id_fkey",
       "nameExplicit": false,
@@ -6443,17 +6089,6 @@
     },
     {
       "schema": "core",
-      "table": "sales_order_type_translation",
-      "name": "sales_order_type_translation_pkey",
-      "columns": [
-        "sales_order_type_id",
-        "language"
-      ],
-      "nameExplicit": false,
-      "entityType": "pks"
-    },
-    {
-      "schema": "core",
       "table": "uom_translation",
       "name": "uom_translation_pkey",
       "columns": [
@@ -6587,16 +6222,6 @@
       "schema": "core",
       "table": "product",
       "name": "product_pkey",
-      "columns": [
-        "id"
-      ],
-      "nameExplicit": false,
-      "entityType": "pks"
-    },
-    {
-      "schema": "core",
-      "table": "sales_order_type",
-      "name": "sales_order_type_pkey",
       "columns": [
         "id"
       ],

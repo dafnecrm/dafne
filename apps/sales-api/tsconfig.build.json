@@ -36,7 +36,7 @@
       "path": "../../packages/backend/sales/sales-orders"
     },
     {
-      "path": "../../packages/backend/core/sales-order-types"
+      "path": "../../packages/backend/sales/sales-order-types"
     },
     {
       "path": "../../packages/backend/core/products"

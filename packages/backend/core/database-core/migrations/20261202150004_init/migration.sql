@@ -205,24 +205,6 @@ CREATE TABLE "core"."product_uom" (
 	CONSTRAINT "product_uom_pkey" PRIMARY KEY("product_id","uom_id")
 );
 --> statement-breakpoint
-CREATE TABLE "core"."sales_order_type" (
-	"id" varchar(5) PRIMARY KEY,
-	"description" varchar(255) NOT NULL,
-	"active" boolean DEFAULT true,
-	"created_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
-	"updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
-	"deleted_at" timestamp(3) with time zone,
-	"created_by_id" varchar(36),
-	"updated_by_id" varchar(36)
-);
---> statement-breakpoint
-CREATE TABLE "core"."sales_order_type_translation" (
-	"sales_order_type_id" varchar(5),
-	"language" text,
-	"description" varchar(255) NOT NULL,
-	CONSTRAINT "sales_order_type_translation_pkey" PRIMARY KEY("sales_order_type_id","language")
-);
---> statement-breakpoint
 CREATE TABLE "core"."uom_conversion" (
 	"id" serial PRIMARY KEY,
 	"from_uom_id" varchar(10) NOT NULL,
@@ -286,7 +268,6 @@ CREATE INDEX "product_deletedAt_idx" ON "core"."product" ("deleted_at");--> stat
 CREATE INDEX "product_name_idx" ON "core"."product" ("name");--> statement-breakpoint
 CREATE INDEX "product_uomId_idx" ON "core"."product" ("uom_id");--> statement-breakpoint
 CREATE INDEX "product_uom_uomId_idx" ON "core"."product_uom" ("uom_id");--> statement-breakpoint
-CREATE INDEX "sales_order_type_deletedAt_idx" ON "core"."sales_order_type" ("deleted_at");--> statement-breakpoint
 CREATE INDEX "uom_conversion_deletedAt_idx" ON "core"."uom_conversion" ("deleted_at");--> statement-breakpoint
 CREATE INDEX "uom_conversion_fromUomId_idx" ON "core"."uom_conversion" ("from_uom_id");--> statement-breakpoint
 CREATE INDEX "uom_conversion_toUomId_idx" ON "core"."uom_conversion" ("to_uom_id");--> statement-breakpoint
@@ -331,9 +312,6 @@ ALTER TABLE "core"."product" ADD CONSTRAINT "product_updated_by_id_user_id_fkey"
 ALTER TABLE "core"."product_translation" ADD CONSTRAINT "product_translation_product_id_product_id_fkey" FOREIGN KEY ("product_id") REFERENCES "core"."product"("id") ON DELETE CASCADE;--> statement-breakpoint
 ALTER TABLE "core"."product_uom" ADD CONSTRAINT "product_uom_product_id_product_id_fkey" FOREIGN KEY ("product_id") REFERENCES "core"."product"("id") ON DELETE CASCADE;--> statement-breakpoint
 ALTER TABLE "core"."product_uom" ADD CONSTRAINT "product_uom_uom_id_uom_id_fkey" FOREIGN KEY ("uom_id") REFERENCES "core"."uom"("id") ON DELETE RESTRICT;--> statement-breakpoint
-ALTER TABLE "core"."sales_order_type" ADD CONSTRAINT "sales_order_type_created_by_id_user_id_fkey" FOREIGN KEY ("created_by_id") REFERENCES "auth"."user"("id") ON DELETE SET NULL;--> statement-breakpoint
-ALTER TABLE "core"."sales_order_type" ADD CONSTRAINT "sales_order_type_updated_by_id_user_id_fkey" FOREIGN KEY ("updated_by_id") REFERENCES "auth"."user"("id") ON DELETE SET NULL;--> statement-breakpoint
-ALTER TABLE "core"."sales_order_type_translation" ADD CONSTRAINT "sales_order_type_translation_ch5k8L6cTUY6_fkey" FOREIGN KEY ("sales_order_type_id") REFERENCES "core"."sales_order_type"("id") ON DELETE CASCADE;--> statement-breakpoint
 ALTER TABLE "core"."uom_conversion" ADD CONSTRAINT "uom_conversion_from_uom_id_uom_id_fkey" FOREIGN KEY ("from_uom_id") REFERENCES "core"."uom"("id") ON DELETE RESTRICT;--> statement-breakpoint
 ALTER TABLE "core"."uom_conversion" ADD CONSTRAINT "uom_conversion_to_uom_id_uom_id_fkey" FOREIGN KEY ("to_uom_id") REFERENCES "core"."uom"("id") ON DELETE RESTRICT;--> statement-breakpoint
 ALTER TABLE "core"."uom_conversion" ADD CONSTRAINT "uom_conversion_created_by_id_user_id_fkey" FOREIGN KEY ("created_by_id") REFERENCES "auth"."user"("id") ON DELETE SET NULL;--> statement-breakpoint
@@ -341,8 +319,8 @@ ALTER TABLE "core"."uom_conversion" ADD CONSTRAINT "uom_conversion_updated_by_id
 ALTER TABLE "core"."uom" ADD CONSTRAINT "uom_created_by_id_user_id_fkey" FOREIGN KEY ("created_by_id") REFERENCES "auth"."user"("id") ON DELETE SET NULL;--> statement-breakpoint
 ALTER TABLE "core"."uom" ADD CONSTRAINT "uom_updated_by_id_user_id_fkey" FOREIGN KEY ("updated_by_id") REFERENCES "auth"."user"("id") ON DELETE SET NULL;--> statement-breakpoint
 ALTER TABLE "core"."uom_translation" ADD CONSTRAINT "uom_translation_uom_id_uom_id_fkey" FOREIGN KEY ("uom_id") REFERENCES "core"."uom"("id") ON DELETE CASCADE;--> statement-breakpoint
--- Seed: countries, the default sales order type, units and their conversions,
--- the assistant's providers, models and agent.
+-- Seed: countries, units and their conversions, the assistant's providers,
+-- models and agent.
 INSERT INTO core.country (id, name) VALUES
   ('AD', 'Andorra'),
   ('AE', 'United Arab Emirates'),
@@ -593,9 +571,6 @@ INSERT INTO core.country (id, name) VALUES
   ('ZA', 'South Africa'),
   ('ZM', 'Zambia'),
   ('ZW', 'Zimbabwe');
---> statement-breakpoint
-INSERT INTO core.sales_order_type (id, description, active) VALUES
-  ('00001', 'Default sales order type', true);
 --> statement-breakpoint
 INSERT INTO core.uom (id, name, description, kind) VALUES
   ('mg', 'milligram', NULL, 'weight'),

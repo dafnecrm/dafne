@@ -1,7 +1,7 @@
 {
   "name": "@dafne/backend-sales-order-types",
   "version": "0.0.1",
-  "description": "Sales order types (core.sales_order_type): what kind of order or quotation a document is, shared by every scenario",
+  "description": "Sales order types (sales.sales_order_type): what kind of order or quotation a document is",
   "private": true,
   "license": "AGPL-3.0-only",
   "type": "module",
@@ -16,7 +16,7 @@
     "@dafne/backend-changelog": "workspace:*",
     "@dafne/backend-common": "workspace:*",
     "@dafne/backend-crud": "workspace:*",
-    "@dafne/backend-database-core": "workspace:*",
+    "@dafne/backend-database-sales": "workspace:*",
     "@dafne/backend-session": "workspace:*",
     "@dafne/contracts": "workspace:*",
     "@nestjs/common": "catalog:",
@@ -36,7 +36,7 @@
   "nx": {
     "tags": [
       "scope:backend",
-      "area:core"
+      "area:sales"
     ]
   }
 }

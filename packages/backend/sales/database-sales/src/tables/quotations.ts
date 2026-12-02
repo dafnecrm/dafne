@@ -11,7 +11,8 @@ import {
   primaryKey,
 } from 'drizzle-orm/pg-core';
 import { user } from '../auth.js';
-import { customer, salesOrderType, product, uom } from '../core.js';
+import { customer, product, uom } from '../core.js';
+import { salesOrderType } from './sales-order-types.js';
 import { salesSchema } from './sales.js';
 
 /**

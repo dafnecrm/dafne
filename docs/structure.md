@@ -96,8 +96,8 @@ with its tables, their relations, its migrations and its `Database` type.
 
 | Package                        | Role                                                                                                |
 | ------------------------------ | --------------------------------------------------------------------------------------------------- |
-| `@dafne/backend-database-core` | The `core` schema: customers, products, units, countries, payment terms, sales order types, document templates, activities, the assistant's settings; `scope.ts` (data scope), the labels' helpers |
-| `@dafne/backend-customers`, `-products`, `-uom`, `-sales-order-types`, `-activities` | Feature libs (module, controller, service) |
+| `@dafne/backend-database-core` | The `core` schema: customers, products, units, countries, payment terms, document templates, activities, the assistant's settings; `scope.ts` (data scope), the labels' helpers |
+| `@dafne/backend-customers`, `-products`, `-uom`, `-activities` | Feature libs (module, controller, service) |
 | `@dafne/backend-geo`           | Place search and countries                                                                          |
 | `@dafne/backend-documents`     | PDFs from the Word templates admins upload (docxtemplater, Gotenberg): see [Documents](documents.md) |
 | `@dafne/backend-assistant`     | The AI assistant: providers, models, agents, chats; its tools come from toolkits (`AssistantToolsModule.forFeature`): see [Assistant](assistant.md) |
@@ -106,7 +106,8 @@ with its tables, their relations, its migrations and its `Database` type.
 
 | Package                        | Role                                                                                                |
 | ------------------------------ | --------------------------------------------------------------------------------------------------- |
-| `@dafne/backend-database-sales` | The `sales` schema: quotations, sales orders, invoices; re-exports the core package, and its `relations` hold the core and auth tables too |
+| `@dafne/backend-database-sales` | The `sales` schema: sales order types, quotations, sales orders, invoices; re-exports the core package, and its `relations` hold the core and auth tables too |
+| `@dafne/backend-sales-order-types` | Sales order types (translated descriptions)                                                     |
 | `@dafne/backend-sales-orders`  | Quotations and sales orders                                                                         |
 | `@dafne/backend-invoices`      | Invoices                                                                                            |
 | `@dafne/backend-dashboard`     | The dashboard's figures                                                                             |
