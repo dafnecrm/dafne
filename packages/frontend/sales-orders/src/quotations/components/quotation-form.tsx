@@ -25,7 +25,7 @@ import {
   EDITABLE_STATUSES,
 } from "../schema.ts";
 import type { QuotationDetail } from "../types.ts";
-import type { QuotationStatus } from "@dafne/contracts";
+import type { QuotationStatus, UserRole } from "@dafne/contracts";
 import { useMemo } from "react";
 
 /**
@@ -40,10 +40,12 @@ import { useMemo } from "react";
 export function QuotationForm({
   quotation,
   path,
+  user,
   nextStatuses,
 }: {
   quotation?: QuotationDetail;
   path: string;
+  user: { id: string; role: UserRole };
   /** For a new quotation: the statuses a draft can move to. */
   nextStatuses?: QuotationStatus[];
 }) {
@@ -57,8 +59,9 @@ export function QuotationForm({
     return STATUS_OPTIONS.filter((option) => allowed.has(option.value));
   }, [currentStatus, next]);
   const statusOptions = useOptionLabels(allowedOptions);
+
   const form = useAppForm({
-    ...quotationFormOpts(quotation, {
+    ...quotationFormOpts(user, quotation, {
       customerId: searchParams.get("customerId"),
     }),
     // Validate on submit, then on every change.
@@ -81,8 +84,7 @@ export function QuotationForm({
   });
   // The page stays mounted (hidden) after leaving it: start fresh next time.
   useResetOnLeave(form);
-  const readOnly =
-    !!quotation && !EDITABLE_STATUSES.has(quotation.status);
+  const readOnly = !!quotation && !EDITABLE_STATUSES.has(quotation.status);
   const cancelHref = quotation
     ? `${path}/${encodeURIComponent(quotation.id)}`
     : path;
@@ -141,6 +143,14 @@ export function QuotationForm({
                     </Can>
                   );
                 }}
+              </form.AppField>
+              <form.AppField name="assignedToId">
+                {(field) => (
+                  <field.UserSelectField
+                    label={t("quotations.fields.assignedToId")}
+                    roles={["backoffice", "salesrep"]}
+                  />
+                )}
               </form.AppField>
               <form.AppField name="validUntil">
                 {(field) => (

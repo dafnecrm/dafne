@@ -200,6 +200,7 @@ export class SalesOrdersService
           customerId: salesOrder.customerId,
           typeId: salesOrder.typeId,
           completedAt: salesOrder.completedAt,
+          openAt: salesOrder.openAt,
           createdAt: salesOrder.createdAt,
           updatedAt: salesOrder.updatedAt,
           customer: {

@@ -19,6 +19,7 @@ export const it: InvoicesMessages = {
   deleteDescription: "Il documento di fatturazione non sarà più elencato o modificabile.",
   notFound: "Questo documento di fatturazione non esiste più.",
   sections: {
+    dates: "Date",
     details: "Dettagli",
     items: "Linee"
   },
@@ -33,6 +34,9 @@ export const it: InvoicesMessages = {
     dueAt: "Scadenza",
     notes: "Note",
     paymentTermId: "Termine di pagamento",
+    sentAt: "Sent at",
+    paidAt: "Paid at",
+    cancelledAt: "Cancelled at",
   },
   sent: {
     action: "Segna come inviato",

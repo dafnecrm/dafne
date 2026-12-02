@@ -18,7 +18,7 @@ import {
 import type { SalesOrderDetail } from "../types.ts";
 import type { SalesOrderStatus } from "@dafne/contracts";
 import { DetailSection } from "@dafne/frontend-ui/components/detail";
-import { TagIcon } from "lucide-react";
+import { TagIcon, LinkIcon } from "lucide-react";
 import {
   DocumentItemsSection,
   hasOutdatedPrices,

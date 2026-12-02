@@ -1,0 +1,65 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "919d05d5-555b-4477-95f2-b7d989735430",
+  "prevIds": [
+    "fd6a0f6b-2d6d-401e-86ce-5b8960c4b462"
+  ],
+  "footprints": [
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "sales",
+        "sales_order",
+        "completed_at"
+      ],
+      "writes": [
+        "s|colprop|sales.sales_order.completed_at.type",
+        "s|colprop|sales.sales_order.completed_at.default"
+      ],
+      "reads": [
+        "n|tbl|sales.sales_order",
+        "n|sch|sales",
+        "n|col|sales.sales_order.completed_at"
+      ],
+      "sqlHash": "27a88ed96e8026cf"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "sales",
+        "sales_order",
+        "open_at"
+      ],
+      "writes": [
+        "s|colprop|sales.sales_order.open_at.type",
+        "s|colprop|sales.sales_order.open_at.default"
+      ],
+      "reads": [
+        "n|tbl|sales.sales_order",
+        "n|sch|sales",
+        "n|col|sales.sales_order.open_at"
+      ],
+      "sqlHash": "2f1783d1a425b658"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"sales\",\"sales_order\",\"completed_at\"]",
+      "set": {
+        "type": "timestamp(3) with time zone"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"sales\",\"sales_order\",\"open_at\"]",
+      "set": {
+        "type": "timestamp(3) with time zone"
+      }
+    }
+  ]
+}

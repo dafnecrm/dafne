@@ -15,6 +15,7 @@ describe('salesOrderBodySchema', () => {
       notes: null,
       items: [],
       typeId: 'T1',
+      assignedToId: null,
     });
   });
 

@@ -5,10 +5,13 @@ import {
   ContactIcon,
   EuroIcon,
   FingerprintIcon,
-  HistoryIcon, TagIcon,
+  HistoryIcon,
+  TagIcon,
   TextIcon,
   UserPenIcon,
-  UserPlusIcon, PackageIcon
+  UserPlusIcon,
+  PackageIcon,
+  LinkIcon,
 } from "lucide-react";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
@@ -62,6 +65,13 @@ export function QuotationDetails({
         <Detail icon={TagIcon} label={t("quotations.fields.status")}>
           <QuotationStatusBadge status={quotation.status} />
         </Detail>
+        <Detail icon={LinkIcon} label={t("quotations.fields.assignedToId")}>
+          {quotation.assignedToId ? (
+            quotation.assignedTo?.name
+          ) : (
+            "—"
+          )}
+        </Detail>
         <Detail icon={EuroIcon} label={t("quotations.fields.total")}>
           {formatCurrency(
             quotation.items.reduce((total, item) => total + item.price, 0),
@@ -87,10 +97,15 @@ export function QuotationDetails({
             "—"
           )}
         </Detail>
+        
       </DetailSection>
 
       <DetailSection title={t("quotations.sections.dates")} groupVariant="grid">
-        <Detail icon={CalendarIcon} label={t("quotations.fields.validUntil")} wide>
+        <Detail
+          icon={CalendarIcon}
+          label={t("quotations.fields.validUntil")}
+          wide
+        >
           {quotation.validUntil ? (
             <LocalDate value={quotation.validUntil} format="longDate" />
           ) : (
@@ -124,7 +139,11 @@ export function QuotationDetails({
           productsPath={productsPath}
         />
       </DetailSection>
-      <DetailSection title={t("common.record.title")} defaultOpen={false} groupVariant="grid">
+      <DetailSection
+        title={t("common.record.title")}
+        defaultOpen={false}
+        groupVariant="grid"
+      >
         <Detail icon={FingerprintIcon} label={t("quotations.fields.id")}>
           <div className="flex items-center gap-2">
             <code className="truncate font-sans text-xs">{quotation.id}</code>

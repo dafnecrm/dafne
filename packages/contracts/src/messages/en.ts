@@ -169,6 +169,7 @@ export const en = {
       notFound: 'Choose a type from the list',
       required: 'Enter the quotation type',
     },
+    assignedToId: { required: 'Enter the assigned to id' },
   },
   salesOrderTypes: {
     description: {
@@ -212,7 +213,8 @@ export const en = {
     typeId: {
       notFound: 'Choose a type from the list',
       required: 'Enter the sales order type',
-    }
+    },
+    assignedToId: { required: 'Enter the assigned to id' }
   },
   tasks: {
     alreadyRunning: 'This task is already running: try again when it ends',

@@ -39,7 +39,7 @@ import type { User } from "@/lib/session";
 
 type NavUserProps = Pick<
   User,
-  "name" | "firstname" | "lastname" | "email" | "image"
+  "name" | "firstname" | "lastname" | "email" | "image" | "role"
 >;
 
 function UserAvatar({ user }: { user: NavUserProps }) {
@@ -53,13 +53,17 @@ function UserAvatar({ user }: { user: NavUserProps }) {
   );
 }
 
-function UserText({ user }: { user: NavUserProps }) {
+function UserText({ user, hide }: { user: NavUserProps, hide?: "email" | "role" }) {
+  const t = useTranslations()
   return (
     <div className="grid flex-1 text-left text-sm leading-tight">
       <span className="truncate font-medium">{user.name}</span>
-      <span className="truncate text-xs text-muted-foreground">
+      {hide !== "email" && <span className="truncate text-xs text-muted-foreground">
         {user.email}
-      </span>
+      </span>}
+      {hide !== "role" && <span className="truncate text-xs text-muted-foreground">
+        {user.role ? t(`users.role.${user.role}` as never) : ""}
+      </span>}
     </div>
   );
 }
@@ -106,7 +110,7 @@ export function NavUser({ user }: { user: NavUserProps }) {
             render={<SidebarMenuButton size="lg" aria-label={t("label")} />}
           >
             <UserAvatar user={user} />
-            <UserText user={user} />
+            <UserText user={user} hide="email" />
             <ChevronsUpDownIcon className="ml-auto" />
           </DropdownMenuTrigger>
           <DropdownMenuContent
@@ -118,7 +122,7 @@ export function NavUser({ user }: { user: NavUserProps }) {
             <DropdownMenuGroup>
               <DropdownMenuLabel className="flex items-center gap-2 p-1.5 text-foreground">
                 <UserAvatar user={user} />
-                <UserText user={user} />
+                <UserText user={user} hide="role" />
               </DropdownMenuLabel>
             </DropdownMenuGroup>
             <DropdownMenuSeparator />

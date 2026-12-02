@@ -41,8 +41,8 @@ export class SendInvoicePdfToCustomer implements TransitionHook<InvoiceStatus, n
       throw new Error(`Invoice ${id}: sending it needs a user.`);
     }
     const invoice = await tx.query.invoice.findFirst({
+      columns: { id: true, salesOrderId: true },
       where: { id, deletedAt: { isNull: true } },
-      columns: { id: true, },
       with: {
         customer: { columns: { email: true, name: true, language: true } },
         items: { columns: { price: true } },
@@ -78,6 +78,7 @@ export class SendInvoicePdfToCustomer implements TransitionHook<InvoiceStatus, n
             customerName: invoice.customer.name,
             total: String(format.currency(total)),
             senderName: user.name,
+            salesOrderId: String(invoice.salesOrderId)
           },
           attachments: [{ filename: fileName, content: Buffer.from(pdf).toString('base64') }],
         },

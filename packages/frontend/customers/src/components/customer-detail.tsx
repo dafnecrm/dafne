@@ -84,22 +84,20 @@ export function CustomerDetails({
           {t(`customers.language.${customer.language ?? "none"}`)}
         </Detail>
 
+        <Detail icon={LinkIcon} label={t("customers.fields.paymentTermId")}>
+          {customer.paymentTerm?.description ?? "-"}
+        </Detail>
+        
+        <Detail icon={UserRoundIcon} label={t("customers.fields.salesRepId")}>
+          {customer.salesRep?.name ?? "—"}
+        </Detail>
+
         <Detail icon={TextIcon} label={t("customers.fields.notes")} wide>
           {customer.notes ? (
             <TextEditorContent html={customer.notes} className="font-normal" />
           ) : (
             "—"
           )}
-        </Detail>
-        <Detail icon={LinkIcon} label={t("customers.fields.paymentTermId")}>
-          {customer.paymentTermId ? (
-            <code className="font-sans text-xs">{customer.paymentTermId}</code>
-          ) : (
-            "—"
-          )}
-        </Detail>
-        <Detail icon={UserRoundIcon} label={t("customers.fields.salesRepId")}>
-          {customer.salesRep?.name ?? "—"}
         </Detail>
       </DetailSection>
 

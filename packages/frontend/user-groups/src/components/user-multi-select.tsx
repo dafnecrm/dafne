@@ -36,7 +36,7 @@ export function UserMultiSelect({
   onBlur?: () => void;
   "aria-invalid"?: boolean;
 }) {
-  const t = useTranslations("userGroups.members");
+  const t = useTranslations();
   const anchor = useComboboxAnchor();
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<UserOption[]>([]);
@@ -94,20 +94,23 @@ export function UserMultiSelect({
         </ComboboxValue>
         <ComboboxChipsInput
           id={id}
-          placeholder={value.length ? undefined : t("search")}
+          placeholder={value.length ? undefined : t("userGroups.members.search")}
           aria-invalid={ariaInvalid}
           onBlur={onBlur}
         />
       </ComboboxChips>
       <ComboboxContent anchor={anchor}>
-        <ComboboxEmpty>{searching ? "…" : t("empty")}</ComboboxEmpty>
+        <ComboboxEmpty>{searching ? "…" : t("userGroups.members.empty")}</ComboboxEmpty>
         <ComboboxList>
           {(user: UserOption) => (
             <ComboboxItem key={user.id} value={user}>
-              <span className="grid">
-                <span>{user.name}</span>
-                <span className="text-xs text-muted-foreground">{user.email}</span>
-              </span>
+              <div className="flex items-center justify-between w-full">
+                <span className="grid">
+                  <span>{user.name}</span>
+                  <span className="text-xs text-muted-foreground">{user.email}</span>
+                </span>
+                <span className="text-xs text-muted-foreground">{t(`users.role.${user.role}`)}</span>
+              </div>
             </ComboboxItem>
           )}
         </ComboboxList>

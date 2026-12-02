@@ -62,6 +62,10 @@ export function defineQuotationsTable({
         field: "typeId" satisfies QuotationFilterField,
         label: "quotations.fields.typeId" satisfies QuotationsMessageKey,
       },
+      {
+        field: "assignedToId" satisfies QuotationFilterField,
+        label: "quotations.fields.assignedToId" satisfies QuotationsMessageKey,
+      },
     ],
   });
   return { ...config, path };

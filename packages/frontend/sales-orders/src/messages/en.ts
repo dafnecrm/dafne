@@ -47,7 +47,8 @@ export const en = {
     status: 'Status',
     type: "Type",
     typeId: 'Type id',
-    completedAt: 'Completed at'
+    completedAt: 'Completed at',
+    openAt: 'Open at'
   },
   items: {
     add: "Add",
@@ -92,6 +93,7 @@ export const en = {
   placeholder: "Choose a sales order",
   saveChangesAndUpdatePrices: "Save changes and update prices",
   sections: {
+    dates: "Dates",
     details: "Details",
     items: "Items",
   },

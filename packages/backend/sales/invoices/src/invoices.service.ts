@@ -10,7 +10,7 @@ import {
   ilike,
   ne,
   type Column,
-  type SQL,
+  type SQL
 } from 'drizzle-orm';
 import {
   INVOICE_FILTER_FIELDS,
@@ -30,7 +30,7 @@ import { INVOICES_RESOURCE } from './invoice.changelog.js';
 import { InjectStateMachine, type StateMachine } from '@dafne/backend-fsm';
 import { ownDataUserId, type SessionUser } from '@dafne/backend-session';
 import { INVOICE_STATE_MACHINE } from './invoice.transition.js';
-import { itemProduct, salesOrderTypeDescription, salesOrderTypeSummary, schema, uomSummary, type Database, seesCustomer, visibleViaCustomer, type Executor, type Transaction } from '@dafne/backend-database-sales';
+import { itemProduct, salesOrderTypeDescription, salesOrderTypeSummary, schema, uomSummary, type Database, seesCustomer, visibleViaCustomer, type Executor, type Transaction, paymentTermDescription } from '@dafne/backend-database-sales';
 
 export const INVOICES_DEFAULT_PAGE_SIZE = 20;
 
@@ -42,7 +42,7 @@ export interface CreateInvoiceOptions {
   prices?: PricedItem[];
 }
 
-const { invoice, invoiceItem, customer, salesOrder, salesOrderType, paymentTerm } = schema;
+const { invoice, invoiceItem, customer, salesOrder, salesOrderType, paymentTerm, paymentTermTranslation } = schema;
 
 /**
  * Turns the Postgres errors a body can cause into client errors (400): a
@@ -167,6 +167,7 @@ export class InvoicesService implements CrudService<
     });
     const where = and(notDeleted, scope(), ...filters) as SQL;
     const direction = sortDirection === 'asc' ? asc : desc;
+    const locale = currentLocale()
 
     const [rows, total] = await Promise.all([
       db
@@ -175,7 +176,6 @@ export class InvoicesService implements CrudService<
           customerId: invoice.customerId,
           customer: { id: customer.id, name: customer.name },
           salesOrderId: invoice.salesOrderId,
-          paymentTerm: { id: paymentTerm.id, days: paymentTerm.days },
           // One level of nesting only: the order's type goes under it below.
           salesOrderType: {
             id: salesOrderType.id,
@@ -191,7 +191,7 @@ export class InvoicesService implements CrudService<
         .innerJoin(customer, eq(customer.id, invoice.customerId))
         .innerJoin(salesOrder, eq(salesOrder.id, invoice.salesOrderId))
         .innerJoin(salesOrderType, eq(salesOrderType.id, salesOrder.typeId))
-        .innerJoin(paymentTerm, eq(paymentTerm.id, invoice.paymentTermId))
+        .leftJoin(paymentTerm, eq(paymentTerm.id, invoice.paymentTermId))
         .where(where)
         .orderBy(direction(invoice[sortBy]), asc(invoice.id))
         .limit(limit)
@@ -241,7 +241,8 @@ export class InvoicesService implements CrudService<
         createdBy: userSummary,
         updatedBy: userSummary,
         paymentTerm: {
-          columns: { id: true, days: true }
+          columns: { id: true,  days: true },
+          extras: { description: paymentTermDescription(locale) }
         },
         customer: {
           columns: { id: true, name: true }

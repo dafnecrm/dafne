@@ -12,6 +12,8 @@ import {
 import { CustomerForm } from "@dafne/frontend-customers/components/customer-form";
 import { customersTable } from "@/lib/customers-table";
 import { listPaymentTermOptions } from "@dafne/frontend-payment-terms/server";
+import { requireUser } from "@/lib/session";
+import { UserRole } from "@dafne/contracts";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("customers");
@@ -28,9 +30,10 @@ export default function NewCustomerPage() {
 
 /** Loads the payment terms the form offers. */
 async function NewCustomer() {
-  const [t, paymentTerms] = await Promise.all([
+  const [t, paymentTerms, user] = await Promise.all([
     getTranslations("customers"),
     listPaymentTermOptions(),
+    requireUser(),
   ]);
   return (
     <PageContent>
@@ -39,7 +42,11 @@ async function NewCustomer() {
         <PageContentDescription>{t("newDescription")}</PageContentDescription>
       </PageContentHeader>
       <PageContentBody>
-        <CustomerForm path={customersTable.path} paymentTerms={paymentTerms} />
+        <CustomerForm
+          path={customersTable.path}
+          paymentTerms={paymentTerms}
+          user={{ id: user.id, role: user.role as UserRole }}
+        />
       </PageContentBody>
     </PageContent>
   );

@@ -49,8 +49,10 @@ export const salesOrder = salesSchema.table(
     quotationId: integer('quotation_id').references(() => quotation.id, {
       onDelete: 'restrict',
     }),
-    /** @api readonly */
-    completedAt: date('completed_at', { mode: 'date' }),
+    /** @api readonly, detail */
+    completedAt: timestamp('completed_at', { precision: 3, withTimezone: true }),
+    /** @api readonly, detail */
+    openAt: timestamp('open_at', { precision: 3, withTimezone: true }),
     createdAt: timestamp('created_at', { precision: 3, withTimezone: true })
       .defaultNow()
       .notNull(),

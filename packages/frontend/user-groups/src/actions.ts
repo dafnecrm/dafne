@@ -123,6 +123,7 @@ export interface UserOption {
   id: string;
   name: string;
   email: string;
+  role: string;
 }
 
 /**
@@ -131,7 +132,7 @@ export interface UserOption {
  */
 export async function searchUsers(search: string, limit = 20): Promise<UserOption[]> {
   const query = search.trim();
-  const page = async (filter: "name" | "email" | null) => {
+  const page = async (filter: "name" | "email" | "role" | null) => {
     const params = new URLSearchParams({ limit: String(Math.min(Math.max(limit, 1), 100)), sortBy: "name", sortDirection: "asc" });
     if (filter && query) {
       params.set(filter, query);
@@ -139,7 +140,7 @@ export async function searchUsers(search: string, limit = 20): Promise<UserOptio
     const res = await authFetch(`/users?${params}`);
     return ((await res.json()) as { items: UserOption[] }).items;
   };
-  const lists = query ? await Promise.all([page("name"), page("email")]) : [await page(null)];
-  const byId = new Map(lists.flat().map(({ id, name, email }) => [id, { id, name, email }]));
+  const lists = query ? await Promise.all([page("name"), page("email"), page("role")]) : [await page(null)];
+  const byId = new Map(lists.flat().map(({ id, name, email, role }) => [id, { id, name, email, role }]));
   return [...byId.values()].slice(0, limit);
 }

@@ -12,6 +12,7 @@ import {
   BoxDashedIcon,
   CalendarIcon,
   HashIcon,
+  LinkIcon,
 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { Detail, DetailSection } from "@dafne/frontend-ui/components/detail";
@@ -30,6 +31,8 @@ import { SalesOrderStatusBadge } from "./sales-order-status-badge.tsx";
  * The customer links to `<customersPath>/<id>`, the app's customer page,
  * the items' products to `<productsPath>/<id>`, the quotation it was made
  * from (if any) to `<quotationsPath>/<id>`.
+ *
+ * @dafne-ignore: itemsCount
  */
 export function SalesOrderDetails({
   salesOrder,
@@ -97,15 +100,21 @@ export function SalesOrderDetails({
             "—"
           )}
         </Detail>
-        <Detail icon={CalendarIcon} label={t("salesOrders.fields.completedAt")}>
-          {salesOrder.completedAt ? (
-            <LocalDate value={salesOrder.completedAt} format="longDate" />
+      </DetailSection>
+      <DetailSection title={t("salesOrders.sections.dates")} groupVariant="grid">
+        <Detail icon={CalendarIcon} label={t("salesOrders.fields.openAt")}>
+          {salesOrder.openAt ? (
+            <LocalDate value={salesOrder.openAt} format="dateTime" />
           ) : (
             "—"
           )}
         </Detail>
-        <Detail icon={HashIcon} label={t("salesOrders.fields.itemsCount")}>
-          {salesOrder.items.length}
+        <Detail icon={CalendarIcon} label={t("salesOrders.fields.completedAt")}>
+          {salesOrder.completedAt ? (
+            <LocalDate value={salesOrder.completedAt} format="dateTime" />
+          ) : (
+            "—"
+          )}
         </Detail>
       </DetailSection>
       <DetailSection title={t("salesOrders.sections.items")}>

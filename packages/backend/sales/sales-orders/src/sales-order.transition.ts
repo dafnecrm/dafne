@@ -29,6 +29,7 @@ export class SalesOrderTransition extends StateTransition<SalesOrderStatus, numb
       .set({ 
         status: to,
         completedAt: to === 'completed' ? new Date() : undefined,
+        openAt: to === 'open' ? new Date() : undefined,
         updatedAt: new Date(), 
         ...(user && { updatedById: user.id }) 
       })

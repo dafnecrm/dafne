@@ -43,10 +43,15 @@ export const quotation = salesSchema.table(
       .notNull()
       .references(() => salesOrderType.id, { onDelete: 'restrict' }),
     validUntil: date('valid_until', { mode: 'date' }).notNull(),
+    assignedToId: varchar('assigned_to_id', { length: 36 }).references(() => user.id, {
+      onDelete: 'set null'
+    }),
     /** @api readonly, detail */
-    acceptedAt: date('accepted_at', { mode: 'date' }),
+    sentAt: timestamp('sent_at', { precision: 3, withTimezone: true }),
     /** @api readonly, detail */
-    rejectedAt: date('rejected_at', { mode: 'date' }),
+    acceptedAt: timestamp('accepted_at', { precision: 3, withTimezone: true }),
+    /** @api readonly, detail */
+    rejectedAt: timestamp('rejected_at', { precision: 3, withTimezone: true }),
     createdAt: timestamp('created_at', { precision: 3, withTimezone: true })
       .defaultNow()
       .notNull(),
@@ -97,6 +102,11 @@ export const quotationRelations = defineRelationsPart(
         to: r.salesOrderType.id,
         optional: false,
         alias: 'quotationType',
+      }),
+      assignedTo: r.one.user({
+        from: r.quotation.assignedToId,
+        to: r.user.id,
+        alias: 'quotationAssignedTo',
       }),
     },
     customer: {

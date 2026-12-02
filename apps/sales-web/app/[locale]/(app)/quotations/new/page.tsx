@@ -13,6 +13,8 @@ import { Skeleton } from "@dafne/frontend-ui/components/skeleton";
 import { QuotationForm } from "@dafne/frontend-sales-orders/quotations/components/quotation-form";
 import { getQuotationNextStatuses } from "@dafne/frontend-sales-orders/quotations/server";
 import { quotationsTable } from "@/lib/quotations-table";
+import { requireUser } from "@/lib/session";
+import { UserRole } from "@dafne/contracts";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations();
@@ -42,7 +44,13 @@ export default function NewQuotationPage() {
 /** Loads the statuses a draft can move to (the status select's options), then the form. */
 async function NewQuotationForm() {
   const nextStatuses = await getQuotationNextStatuses("draft");
+  const user = await requireUser();
+
   return (
-    <QuotationForm path={quotationsTable.path} nextStatuses={nextStatuses} />
+    <QuotationForm
+      path={quotationsTable.path}
+      nextStatuses={nextStatuses}
+      user={{ id: user.id, role: user.role as UserRole }}
+    />
   );
 }

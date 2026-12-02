@@ -8,6 +8,7 @@ import {
 } from "@dafne/frontend-data-table";
 import type { SalesOrdersMessageKey } from "./messages";
 import { STATUS_OPTIONS } from "./schema.ts";
+import { type SalesOrdersMessageKey } from "./messages/index.ts";
 
 /** Sort of the list without `?sort=`. */
 export const SALES_ORDERS_DEFAULT_SORT = { id: "id", desc: true };
@@ -44,6 +45,7 @@ export function defineSalesOrdersTable({
       "id",
       "status",
       "completedAt",
+      "openAt",
       "createdAt",
       "updatedAt",
     ] satisfies SalesOrderSortField[],

@@ -10,7 +10,14 @@ import {
 import { formSchema } from "@dafne/frontend-forms";
 import type { SalesOrderDetail } from "./types.ts";
 import { type SalesOrdersMessageKey } from "./messages/index.ts";
-import { BanIcon, CircleCheckIcon, CircleIcon, CircleOffIcon, LoaderCircleIcon, type LucideIcon } from "lucide-react";
+import {
+  BanIcon,
+  CircleCheckIcon,
+  CircleIcon,
+  CircleOffIcon,
+  LoaderCircleIcon,
+  type LucideIcon,
+} from "lucide-react";
 
 /**
  * Form values: every field is text, "" when blank (an item's `uomId`: its
@@ -64,14 +71,20 @@ export const STATUS_ICONS: Record<SalesOrderStatus, LucideIcon> = {
 };
 
 /** Statuses a sales order can be edited from. */
-export const EDITABLE_STATUSES: ReadonlySet<SalesOrderStatus> = new Set<SalesOrderStatus>(["draft", "open"]);
+export const EDITABLE_STATUSES: ReadonlySet<SalesOrderStatus> =
+  new Set<SalesOrderStatus>(["draft", "open"]);
 
 /** Form values for a new sales order, or for editing `salesOrder`. */
-export function salesOrderFormOpts(salesOrder?: SalesOrderDetail, defaults?: { customerId?: string | null }) {
+export function salesOrderFormOpts(
+  salesOrder?: SalesOrderDetail,
+  defaults?: { customerId?: string | null },
+) {
   return formOptions({
     defaultValues: {
       notes: salesOrder?.notes ?? "",
-      customerId: salesOrder ? String(salesOrder.customerId) : defaults?.customerId ?? "",
+      customerId: salesOrder
+        ? String(salesOrder.customerId)
+        : (defaults?.customerId ?? ""),
       typeId: String(salesOrder?.typeId) ?? "",
       items:
         salesOrder?.items.map((item) => ({

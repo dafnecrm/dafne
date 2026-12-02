@@ -49,7 +49,7 @@ const detailGroupVariants = cva("w-full gap-6", {
     groupVariant: {
       default: "flex flex-col",
       horizontal: "flex flex-col @2xl:flex-row @2xl:flex-wrap",
-      grid: "grid grid-cols-1 @2xl:grid-cols-2",
+      grid: "grid grid-cols-1 @xl:grid-cols-2 @2xl:grid-cols-3",
     },
   },
   defaultVariants: {

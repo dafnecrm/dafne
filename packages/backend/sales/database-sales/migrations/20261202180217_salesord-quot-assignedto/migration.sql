@@ -1,0 +1,2 @@
+ALTER TABLE "sales"."quotation" ALTER COLUMN "assigned_to_id" SET DATA TYPE varchar(36) USING "assigned_to_id"::varchar(36);--> statement-breakpoint
+ALTER TABLE "sales"."sales_order" ALTER COLUMN "assigned_to_id" SET DATA TYPE varchar(36) USING "assigned_to_id"::varchar(36);

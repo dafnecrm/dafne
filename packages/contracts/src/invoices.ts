@@ -113,6 +113,7 @@ export interface InvoiceSalesOrder {
 export interface InvoicePaymentTerm {
   id: string;
   days: number | null;
+  description: string | null;
 }
 
 /** An invoice in GET /invoices. */
@@ -122,7 +123,6 @@ export interface ListedInvoice {
   customer: InvoiceCustomer;
   salesOrderId: number;
   salesOrder: InvoiceSalesOrder;
-  paymentTerm: InvoicePaymentTerm | null;
   status: InvoiceStatus;
   dueAt: Date;
   notes: string | null;
@@ -151,6 +151,10 @@ export interface InvoiceDetail extends ListedInvoice {
   createdBy: InvoiceUser | null;
   updatedBy: InvoiceUser | null;
   paymentTermId: string | null;
+  sentAt: Date | null;
+  paidAt: Date | null;
+  cancelledAt: Date | null;
+  paymentTerm: InvoicePaymentTerm | null;
   /** Always null: deleted invoices aren't returned. */
   deletedAt: Date | null;
   /**

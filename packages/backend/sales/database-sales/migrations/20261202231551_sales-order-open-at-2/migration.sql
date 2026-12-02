@@ -1,0 +1,2 @@
+ALTER TABLE "sales"."sales_order" ALTER COLUMN "completed_at" SET DATA TYPE timestamp(3) with time zone USING "completed_at"::timestamp(3) with time zone;--> statement-breakpoint
+ALTER TABLE "sales"."sales_order" ALTER COLUMN "open_at" SET DATA TYPE timestamp(3) with time zone USING "open_at"::timestamp(3) with time zone;
