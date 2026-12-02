@@ -8,7 +8,7 @@
       "path": "../../packages/contracts"
     },
     {
-      "path": "../../packages/backend/database"
+      "path": "../../packages/backend/sales/database-sales"
     }
   ]
 }

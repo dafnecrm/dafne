@@ -9,10 +9,15 @@ export interface Ctx {
   app: string;
   /**
    * Backend pieces: the lib the resource's module goes into
-   * (packages/backend/<lib>, in src/<plural>); unset or the resource's
-   * own name: a lib of its own.
+   * (packages/backend/<area>/<lib>, in src/<plural>); unset or the
+   * resource's own name: a lib of its own.
    */
   lib?: string;
+  /**
+   * Backend pieces: the area of a new lib and of the table's schema package
+   * (database-<area>), e.g. core or sales; default DEFAULT_AREA.
+   */
+  area?: string;
   /** The primary key of a new backend resource; serial when unset. */
   id?: IdSpec;
 }

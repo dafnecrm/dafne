@@ -1,0 +1,16 @@
+{
+  "name": "@dafne/backend-database-sales",
+  "version": "0.0.1",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dafne": {
+    "schema": "sales"
+  },
+  "nx": {
+    "tags": ["scope:backend", "area:sales"]
+  }
+}

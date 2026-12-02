@@ -26,6 +26,10 @@
       "type": "number",
       "description": "Length of a varchar id (default 36): from 36 it holds a uuid, below a shorter random hex id."
     },
+    "area": {
+      "type": "string",
+      "description": "Area of a new lib and of the table (packages/backend/<area>/<lib>, the table in database-<area>): core (shared by every app) or sales. Default: the lib's area with lib, else sales. `dafne g backend-resource` asks for it."
+    },
     "app": {
       "type": "string",
       "description": "Backend app the lib is registered in (apps/<app>).",
@@ -33,7 +37,7 @@
     },
     "lib": {
       "type": "string",
-      "description": "Existing backend lib the module goes into (packages/backend/<lib>/src/<plural>, e.g. sales-order-types in sales-orders). Default: a lib of its own, packages/backend/<plural>. `dafne g backend-resource` asks for it."
+      "description": "Existing backend lib the module goes into (packages/backend/<area>/<lib>/src/<plural>, e.g. sales-order-types in sales-orders). Default: a lib of its own, packages/backend/<area>/<plural>. `dafne g backend-resource` asks for it."
     },
     "changelog": {
       "type": "boolean",

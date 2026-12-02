@@ -6,6 +6,7 @@
   "dependencies": {
     "@dafne/backend-auth": "workspace:*",
     "@dafne/backend-database": "workspace:*",
+    "@dafne/backend-database-sales": "workspace:*",
     "@dafne/contracts": "workspace:*",
     "@nestjs/common": "catalog:"
   }

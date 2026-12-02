@@ -87,7 +87,7 @@ Examples:
   dafne sync contract orders
   dafne sync contract --all --dry-run
 
-The table is packages/backend/database/src/tables/<plural>.ts. Columns go
+The table is packages/backend/<area>/database-<area>/src/tables/<plural>.ts. Columns go
 in the body, the responses, the filters and the sort fields by default.
 Change that with a comment above the column in the table:
 

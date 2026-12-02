@@ -3,7 +3,8 @@ import { SyntaxKind, type SourceFile } from 'ts-morph';
 import type { Changes } from '../core/changes.ts';
 import { closest, resourceNames, words, type ResourceNames } from '../core/names.ts';
 import { render } from '../core/templates.ts';
-import { backendApp, backendLib, backendPackage, DEFAULT_APP } from '../core/workspace.ts';
+import { posix } from 'node:path';
+import { backendApp, backendLib, backendPackage, DEFAULT_APP, libPath, PLATFORM_AREA } from '../core/workspace.ts';
 import { contractFile, serviceFile } from '../pieces/backend.ts';
 import { listResources } from '../fields/operations.ts';
 import { readBody } from '../sync/body.ts';
@@ -16,7 +17,9 @@ import { wireStatusChangelog } from './fsm.ts';
 export const CHANGELOG_LIB = 'changelog';
 export const CHANGELOG_DB_LIB = 'database-changelog';
 const CHANGELOG_PACKAGE = backendPackage(CHANGELOG_LIB);
-export const CHANGELOG_MIGRATIONS = `${backendLib(CHANGELOG_DB_LIB)}/migrations`;
+const CHANGELOG_DIR = backendLib(CHANGELOG_LIB, PLATFORM_AREA);
+const CHANGELOG_DB_DIR = backendLib(CHANGELOG_DB_LIB, PLATFORM_AREA);
+export const CHANGELOG_MIGRATIONS = `${CHANGELOG_DB_DIR}/migrations`;
 
 /** The resources a change log can be turned on for: a table and a CRUD service (by plural name). */
 export function crudResources(changes: Changes): string[] {
@@ -53,8 +56,9 @@ export function resourceDir(changes: Changes, names: ResourceNames, input: strin
     throw new Error(unknownResourceMessage(input, crudResources(changes)));
   }
   const dir = service.slice(0, service.lastIndexOf('/'));
-  const lib = dir.split('/')[2];
-  return { dir, lib, nested: dir !== `${backendLib(lib)}/src` };
+  // packages/backend/<area>/<lib>/src…
+  const lib = dir.split('/')[3]!;
+  return { dir, lib, nested: dir !== `${libPath(changes, lib)}/src` };
 }
 
 /** The constants of `<singular>.changelog.ts`. */
@@ -104,7 +108,7 @@ export function addChangelog(
   }
   wireController(changes, `${dir}/${p.kebab}.controller.ts`, names);
 
-  const src = `${backendLib(lib)}/src`;
+  const src = `${libPath(changes, lib)}/src`;
   changes.update(`${src}/index.ts`, (source) =>
     ensureExportStar(source, nested ? `./${p.kebab}/${c.file}.js` : `./${c.file}.js`),
   );
@@ -290,10 +294,10 @@ function wireController(changes: Changes, path: string, names: ResourceNames) {
  * database package, whose migrations its build carries.
  */
 function wireChangelogLib(changes: Changes, lib: string, app: string) {
-  const libDir = backendLib(lib);
+  const libDir = libPath(changes, lib);
   ensureDependency(changes, `${libDir}/package.json`, CHANGELOG_PACKAGE, 'workspace:*');
   if (changes.exists(`${libDir}/tsconfig.json`)) {
-    ensureReference(changes, `${libDir}/tsconfig.json`, `../${CHANGELOG_LIB}`);
+    ensureReference(changes, `${libDir}/tsconfig.json`, posix.relative(libDir, CHANGELOG_DIR));
   }
 
   const appDir = backendApp(app);
@@ -301,20 +305,20 @@ function wireChangelogLib(changes: Changes, lib: string, app: string) {
     changes.warn(`${appDir}/package.json not found: add ${CHANGELOG_PACKAGE} to the app by hand.`);
     return;
   }
-  const changelogJson = changes.read(`${backendLib(CHANGELOG_LIB)}/package.json`);
+  const changelogJson = changes.read(`${CHANGELOG_DIR}/package.json`);
   const deps = changelogJson ? ((JSON.parse(changelogJson) as { dependencies?: Record<string, string> }).dependencies ?? {}) : {};
   for (const [dep, version] of Object.entries({ [CHANGELOG_PACKAGE]: 'workspace:*', ...deps })) {
     ensureDependency(changes, `${appDir}/package.json`, dep, version);
   }
   for (const tsconfig of ['tsconfig.json', 'tsconfig.build.json']) {
     if (changes.exists(`${appDir}/${tsconfig}`)) {
-      for (const ref of [CHANGELOG_LIB, CHANGELOG_DB_LIB]) {
-        ensureReference(changes, `${appDir}/${tsconfig}`, `../../${backendLib(ref)}`);
+      for (const ref of [CHANGELOG_DIR, CHANGELOG_DB_DIR]) {
+        ensureReference(changes, `${appDir}/${tsconfig}`, `../../${ref}`);
       }
     }
   }
-  for (const ref of [CHANGELOG_LIB, CHANGELOG_DB_LIB]) {
-    ensureReference(changes, 'tsconfig.json', `./${backendLib(ref)}`);
+  for (const ref of [CHANGELOG_DIR, CHANGELOG_DB_DIR]) {
+    ensureReference(changes, 'tsconfig.json', `./${ref}`);
   }
 }
 
@@ -376,8 +380,8 @@ function addPartition(changes: Changes, names: ResourceNames, moveRows: boolean)
     return undefined;
   }
   const folders = changes.list(CHANGELOG_MIGRATIONS).filter((m) => /^\d{14}_/.test(m)).sort();
-  if (!changes.exists(`${backendLib(CHANGELOG_DB_LIB)}/package.json`)) {
-    throw new Error(`${backendLib(CHANGELOG_DB_LIB)} not found: no changelog schema to partition.`);
+  if (!changes.exists(`${CHANGELOG_DB_DIR}/package.json`)) {
+    throw new Error(`${CHANGELOG_DB_DIR} not found: no changelog schema to partition.`);
   }
   const last = folders[folders.length - 1];
   const lastSnapshot = last ? changes.read(`${CHANGELOG_MIGRATIONS}/${last}/snapshot.json`) : undefined;

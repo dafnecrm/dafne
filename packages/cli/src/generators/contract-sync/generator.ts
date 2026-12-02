@@ -1,7 +1,7 @@
 import { logger, type Tree } from '@nx/devkit';
 import type { Changes } from '../../core/changes.ts';
 import { resourceNames } from '../../core/names.ts';
-import { backendLib } from '../../core/workspace.ts';
+import { tableFiles } from '../../core/workspace.ts';
 import { contractFile } from '../../pieces/backend.ts';
 import { syncOne } from '../../sync/resource.ts';
 import { syncMessages } from '../../wiring/messages.ts';
@@ -16,12 +16,10 @@ export interface ContractSyncSchema {
   service?: boolean;
 }
 
-const TABLES = `${backendLib('database')}/src/tables`;
-
-/** Resources with both a table file (tables/<plural>.ts) and a contract. */
+/** Resources with both a table file (database-<area>/src/tables/<plural>.ts) and a contract. */
 export function syncableContracts(changes: Changes): string[] {
-  return changes
-    .list(TABLES)
+  return tableFiles(changes)
+    .map(({ path }) => path.slice(path.lastIndexOf('/') + 1))
     .filter((file) => /^[a-z0-9-]+\.ts$/.test(file))
     .map((file) => file.replace(/\.ts$/, ''))
     .filter((name) => changes.exists(contractFile(resourceNames(name))));

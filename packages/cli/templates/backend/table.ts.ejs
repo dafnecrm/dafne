@@ -2,13 +2,13 @@
 <% } %>import { defineRelationsPart } from 'drizzle-orm';
 import { index, timestamp, varchar<%= id.builder === 'varchar' ? '' : ', ' + id.builder %> } from 'drizzle-orm/pg-core';
 import { user } from '../auth.js';
-import { salesSchema } from './sales.js';
+import { <%= area %>Schema } from './<%= area %>.js';
 
 /**
  * <%= s.A %> managed by the users. Deletion is logical: `deletedAt` is
  * set and the row is hidden from every query, but kept in the table.
  */
-export const <%= s.camel %> = salesSchema.table(
+export const <%= s.camel %> = <%= area %>Schema.table(
   '<%= s.snake %>',
   {
     id: <%= id.column %>,

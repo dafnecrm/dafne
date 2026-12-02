@@ -112,14 +112,14 @@ const SERVER_MANAGED = new Set([
   'autoincrement',
 ]);
 
-/** Reads the columns of the resource's table (`<singular> = salesSchema.table(...)`). */
+/** Reads the columns of the resource's table (`<singular> = <area>Schema.table(...)`). */
 export function readTable(path: string, source: string, { s }: ResourceNames): TableInfo {
   let info: TableInfo | undefined;
   editSource(path, source, (file) => {
     const declaration = file.getVariableDeclaration(s.camel);
     const call = declaration?.getInitializerIfKind(SyntaxKind.CallExpression);
     if (!call || !isTableCall(call.getExpression().getText())) {
-      throw new Error(`No "export const ${s.camel} = salesSchema.table(...)" found in ${path}.`);
+      throw new Error(`No "export const ${s.camel} = <area>Schema.table(...)" found in ${path}.`);
     }
     const columnsArg = call.getArguments()[1];
     if (!columnsArg || !Node.isObjectLiteralExpression(columnsArg)) {
@@ -317,7 +317,7 @@ export function foreignRelations(path: string, source: string, table: string): R
   return found;
 }
 
-/** The tables a file declares: `export const <name> = salesSchema.table(...)`. */
+/** The tables a file declares: `export const <name> = <area>Schema.table(...)`. */
 export function tablesIn(path: string, source: string): string[] {
   const names: string[] = [];
   editSource(path, source, (file) => {

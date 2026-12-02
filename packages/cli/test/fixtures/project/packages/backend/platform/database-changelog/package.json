@@ -11,7 +11,7 @@
     ".": "./src/index.ts"
   },
   "scripts": {
-    "lint": "oxlint -c ../.oxlintrc.json --type-aware src",
+    "lint": "oxlint -c ../../.oxlintrc.json --type-aware src",
     "test": "vitest run --passWithNoTests",
     "migration:generate": "node ../migrator/src/generate.ts"
   },

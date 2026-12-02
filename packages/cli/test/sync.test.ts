@@ -97,7 +97,7 @@ describe('rolesOf', () => {
 
 describe('syncContract', () => {
   it('leaves an up-to-date contract alone (customers, with its addresses)', () => {
-    const table = fixture('database/src/tables/customers.ts');
+    const table = fixture('core/database-core/src/tables/customers.ts');
     const contract = fixture('../contracts/src/customers.ts');
     const names = resourceNames('customer');
     const info = readTable('customers.ts', table, names);

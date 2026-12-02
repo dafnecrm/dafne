@@ -2,7 +2,6 @@ import { applyEdits, modify, parse } from 'jsonc-parser';
 import type { Changes } from '../core/changes.ts';
 import type { ResourceNames } from '../core/names.ts';
 import type { SourceFile } from 'ts-morph';
-import { render } from '../core/templates.ts';
 import {
   appendToList,
   arrayProperty,
@@ -16,10 +15,11 @@ import {
 } from './ast.ts';
 import { Node } from 'ts-morph';
 
-import { appModule, backendApp, backendLib, backendPackage, CONTRACTS_SRC, DEFAULT_APP } from '../core/workspace.ts';
+import { appModule, backendApp, backendLib, backendPackage, CONTRACTS_SRC, databaseLib, databasePackage, DEFAULT_APP, libPath, PLATFORM_AREA, TABLE_AREAS } from '../core/workspace.ts';
 
 export { CONTRACTS_SRC };
-export const DB_SCHEMA = `${backendLib('database')}/src/schema.ts`;
+/** An area's schema.ts: its tables and relations, e.g. packages/backend/sales/database-sales/src/schema.ts. */
+export const dbSchema = (area: string) => `${databaseLib(area)}/src/schema.ts`;
 /** The API contracts package, shared by the backend and the frontend. */
 export const CONTRACTS_PACKAGE = '@dafne/contracts';
 export const CONTRACTS_INDEX = `${CONTRACTS_SRC}/index.ts`;
@@ -73,17 +73,18 @@ export function wireLib(changes: Changes, { p }: ResourceNames, app = DEFAULT_AP
   ensureDependency(changes, `${dir}/package.json`, name, 'workspace:*');
   // rspack bundles the lib's sources, but its npm packages are loaded from
   // the app's node_modules: the app lists them too.
-  const libJson = changes.read(`${backendLib(lib)}/package.json`);
+  const libDir = libPath(changes, lib);
+  const libJson = changes.read(`${libDir}/package.json`);
   const libDeps = libJson ? ((JSON.parse(libJson) as { dependencies?: Record<string, string> }).dependencies ?? {}) : {};
   for (const [dep, version] of Object.entries(libDeps)) {
     ensureDependency(changes, `${dir}/package.json`, dep, version);
   }
   for (const tsconfig of ['tsconfig.json', 'tsconfig.build.json']) {
     if (changes.exists(`${dir}/${tsconfig}`)) {
-      ensureReference(changes, `${dir}/${tsconfig}`, `../../${backendLib(lib)}`);
+      ensureReference(changes, `${dir}/${tsconfig}`, `../../${libDir}`);
     }
   }
-  ensureReference(changes, 'tsconfig.json', `./${backendLib(lib)}`);
+  ensureReference(changes, 'tsconfig.json', `./${libDir}`);
 
   const moduleClass = `${p.pascal}Module`;
   const modulePath = appModule(app);
@@ -94,6 +95,46 @@ export function wireLib(changes: Changes, { p }: ResourceNames, app = DEFAULT_AP
       ensureArrayElement(file, arrayProperty(file, options, 'imports'), moduleClass);
     }),
   );
+  ensureAppDatabase(changes, app, Object.keys(libDeps));
+}
+
+/** The generic database package (DatabaseModule), in platform/database. */
+const DATABASE_PACKAGE = backendPackage('database');
+
+/**
+ * The app's Drizzle connection: a lib that reads a schema package
+ * (database-core, database-sales) needs `DatabaseModule.forRoot({ relations })`
+ * in the app, once, with those relations (sales' include core's and auth's).
+ * Added when the app has none; an app that has one keeps it.
+ */
+function ensureAppDatabase(changes: Changes, app: string, libDeps: string[]) {
+  const area = [...TABLE_AREAS].reverse().find((candidate) => libDeps.includes(databasePackage(candidate)));
+  const modulePath = appModule(app);
+  const source = changes.read(modulePath);
+  if (!area || source === undefined || source.includes('DatabaseModule.forRoot')) {
+    return;
+  }
+  changes.update(modulePath, (text) =>
+    editSource(modulePath, text, (file) => {
+      ensureNamedImport(file, DATABASE_PACKAGE, 'DatabaseModule');
+      ensureNamedImport(file, databasePackage(area), 'relations');
+      const options = () => decoratorObject(file, 'Module');
+      ensureArrayElement(file, arrayProperty(file, options, 'imports'), 'DatabaseModule.forRoot({ relations })');
+    }),
+  );
+  const dir = backendApp(app);
+  for (const [pkg, libDir] of [
+    [DATABASE_PACKAGE, backendLib('database', PLATFORM_AREA)],
+    [databasePackage(area), databaseLib(area)],
+  ] as const) {
+    ensureDependency(changes, `${dir}/package.json`, pkg, 'workspace:*');
+    for (const tsconfig of ['tsconfig.json', 'tsconfig.build.json']) {
+      if (changes.exists(`${dir}/${tsconfig}`)) {
+        ensureReference(changes, `${dir}/${tsconfig}`, `../../${libDir}`);
+      }
+    }
+  }
+  changes.warn(`${modulePath}: DatabaseModule.forRoot({ relations }) added (the ${area} tables): the app needs DATABASE_URL.`);
 }
 
 /**
@@ -107,7 +148,7 @@ export function wireIntoLib(
   lib = p.kebab,
 ) {
   const nested = lib !== p.kebab;
-  const src = `${backendLib(lib)}/src`;
+  const src = `${libPath(changes, lib)}/src`;
   const dir = nested ? `${src}/${p.kebab}` : src;
   const modulePath = `${dir}/${p.kebab}.module.ts`;
   const className = `${p.pascal}${kind === 'controller' ? 'Controller' : 'Service'}`;
@@ -133,7 +174,7 @@ export function wireIntoLib(
 
 /** Exports a module in src/<plural> of another lib from that lib's index. */
 export function exportNestedModule(changes: Changes, { p }: ResourceNames, lib: string) {
-  changes.update(`${backendLib(lib)}/src/index.ts`, (source) => ensureExportStar(source, `./${p.kebab}/${p.kebab}.module.js`));
+  changes.update(`${libPath(changes, lib)}/src/index.ts`, (source) => ensureExportStar(source, `./${p.kebab}/${p.kebab}.module.js`));
 }
 
 /** Exports the contract file from the contracts package (with .ts, see its index). */
@@ -141,8 +182,13 @@ export function wireContract(changes: Changes, { p }: ResourceNames) {
   changes.update(CONTRACTS_INDEX, (source) => ensureExportStar(source, `./${p.kebab}.ts`));
 }
 
-/** Adds the table file's tables and relations to the database schema. */
-export function wireTable(changes: Changes, { s, p }: ResourceNames) {
+/**
+ * Adds the table file's tables and relations to its area's schema.ts. In
+ * core, the relations go into `coreRelationParts`, which the scenarios'
+ * schemas merge too.
+ */
+export function wireTable(changes: Changes, { s, p }: ResourceNames, area: string) {
+  const DB_SCHEMA = dbSchema(area);
   const namespace = p.camel;
   const relations = `${s.camel}Relations`;
   const tables = `${s.camel}Tables`;
@@ -162,15 +208,26 @@ export function wireTable(changes: Changes, { s, p }: ResourceNames) {
           );
         const last = destructures[destructures.length - 1];
         const line = `const { ${relations}, ...${tables} } = ${namespace};`;
-        if (!last) {
-          throw new Error(`No "const { xRelations, ...xTables } = x;" found in ${DB_SCHEMA}.`);
+        if (last) {
+          file.insertText(last.getEnd(), `\n${line}`);
+        } else {
+          // The area's first table: after the imports.
+          const imports = file.getImportDeclarations();
+          if (!imports.length) {
+            throw new Error(`No imports in ${DB_SCHEMA}: is it a schema.ts?`);
+          }
+          file.insertText(imports[imports.length - 1].getEnd(), `\n\n${line}`);
         }
-        file.insertText(last.getEnd(), `\n${line}`);
       }
 
       ensureSpread(file, variableObject(file, 'schema'), tables);
+      const parts = relationPartsArray(file, area);
       const merged = mergeRelationsCall(file);
-      if (merged) {
+      if (parts) {
+        if (!parts.getElements().some((e) => e.getText() === relations)) {
+          appendToList(file, parts, parts.getElements(), relations);
+        }
+      } else if (merged) {
         if (!merged.getArguments().some((a) => a.getText() === relations)) {
           appendToList(file, merged, merged.getArguments(), relations);
         }
@@ -181,7 +238,14 @@ export function wireTable(changes: Changes, { s, p }: ResourceNames) {
   );
 }
 
-export const MERGE_RELATIONS = `${backendLib('database')}/src/merge-relations.ts`;
+/** The `<area>RelationParts` array (core's), if schema.ts has one. */
+function relationPartsArray(file: SourceFile, area: string) {
+  let init = file.getVariableDeclaration(`${area}RelationParts`)?.getInitializer();
+  if (init && Node.isAsExpression(init)) {
+    init = init.getExpression();
+  }
+  return init && Node.isArrayLiteralExpression(init) ? init : undefined;
+}
 
 /** The `mergeRelations(...)` call that builds `relations`, if schema.ts uses it. */
 function mergeRelationsCall(file: SourceFile) {
@@ -192,17 +256,15 @@ function mergeRelationsCall(file: SourceFile) {
 }
 
 /**
- * Switches schema.ts from `{ ...defineRelations(schema), ...xRelations }`
- * to `mergeRelations(defineRelations(schema), xRelations)`, so a part can
- * add relations to another part's table (see merge-relations.ts).
+ * Switches an area's schema.ts from `{ ...defineRelations(schema), ...xRelations }`
+ * to `mergeRelations(defineRelations(schema), xRelations)` (@dafne/backend-database),
+ * so a part can add relations to another part's table.
  */
-export function ensureMergedRelations(changes: Changes) {
-  if (!changes.exists(MERGE_RELATIONS)) {
-    changes.create(MERGE_RELATIONS, render('backend/merge-relations.ts', {}));
-  }
+export function ensureMergedRelations(changes: Changes, area: string) {
+  const DB_SCHEMA = dbSchema(area);
   changes.update(DB_SCHEMA, (source) =>
     editSource(DB_SCHEMA, source, (file) => {
-      if (mergeRelationsCall(file)) {
+      if (mergeRelationsCall(file) || relationPartsArray(file, area)) {
         return;
       }
       const object = variableObject(file, 'relations');
@@ -217,9 +279,7 @@ export function ensureMergedRelations(changes: Changes) {
         [object.getStart(), object.getEnd()],
         `mergeRelations(\n${parts.map((p) => `${indent}${p},`).join('\n')}\n)`,
       );
-      if (!file.getImportDeclaration((d) => d.getModuleSpecifierValue() === './merge-relations.js')) {
-        insertImportLine(file, '{ mergeRelations }', './merge-relations.js');
-      }
+      ensureNamedImport(file, '@dafne/backend-database', 'mergeRelations');
     }),
   );
 }

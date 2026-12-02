@@ -3,6 +3,7 @@ import { Command } from 'commander';
 import { FsTree } from 'nx/src/generators/tree.js';
 import { Changes } from '../core/changes.ts';
 import { resourceNames } from '../core/names.ts';
+import { databasePackage, DEFAULT_AREA, tableAreaOf } from '../core/workspace.ts';
 import { findWorkspaceRoot, runNx } from '../core/nx.ts';
 import { listFields, listResources } from '../fields/operations.ts';
 import { migrationName } from '../generators/remove-backend-db-column/generator.ts';
@@ -132,10 +133,12 @@ then: dafne db generate --name drop-<table>-<columns>`,
       }
 
       const name = migrationName(resourceNames(table).s.kebab, columns);
+      // The schema package of the table (database-core, database-sales).
+      const pkg = databasePackage(tableAreaOf(changes, resourceNames(table).p.kebab) ?? DEFAULT_AREA);
       if (interactive(options)) {
-        p.log.step(`dafne db generate --name ${name}`);
+        p.log.step(`dafne db generate ${pkg} --name ${name}`);
       }
-      process.exitCode = await generateMigration(root, undefined, { name });
+      process.exitCode = await generateMigration(root, pkg, { name });
     });
 
   return remove;

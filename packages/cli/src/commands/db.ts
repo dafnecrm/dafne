@@ -8,7 +8,7 @@ import { findWorkspaceRoot, runNx } from "../core/nx.ts";
  */
 
 const MIGRATOR = "@dafne/backend-migrator";
-const DEFAULT_DATABASE_PACKAGE = "@dafne/backend-database";
+const DEFAULT_DATABASE_PACKAGE = "@dafne/backend-database-sales";
 
 /** Runs drizzle-kit generate for a schema package (`dafne db generate`). */
 export function generateMigration(

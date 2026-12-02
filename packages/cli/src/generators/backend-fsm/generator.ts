@@ -1,6 +1,6 @@
 import type { Tree } from '@nx/devkit';
 import { resourceNames } from '../../core/names.ts';
-import { DEFAULT_APP } from '../../core/workspace.ts';
+import { databasePackage, DEFAULT_APP, DEFAULT_AREA, tableAreaOf } from '../../core/workspace.ts';
 import { addStateMachine, fsmNames } from '../../wiring/fsm.ts';
 import { resourceMessages, syncMessages } from '../../wiring/messages.ts';
 import { runGenerator } from '../run.ts';
@@ -41,7 +41,7 @@ export default async function backendFsmGenerator(tree: Tree, options: BackendFs
       next: [
         'pnpm install   # links @dafne/backend-fsm',
         'pnpm nx sync   # TypeScript project references',
-        ...(columnAdded ? [`pnpm dafne db generate --name ${names.s.kebab}-status   # the status column`] : []),
+        ...(columnAdded ? [`pnpm dafne db generate ${databasePackage(tableAreaOf(changes, names.p.kebab) ?? DEFAULT_AREA)} --name ${names.s.kebab}-status   # the status column`] : []),
         `Edit ${f.states}.ts: which status moves to which, with their guards and hooks`,
         `Who may change the status: a changeStatus permission (packages/contracts/src/permissions.ts) and @Can on POST :id/status`,
         `pnpm dafne sync frontend-resource ${names.s.kebab}   # the status in the pages`,
