@@ -10,7 +10,9 @@ vi.mock('resend', () => ({
 const { EmailSendError, EmailsService } = await import('./emails.service.js');
 
 describe('EmailsService', () => {
-  const service = new EmailsService({ getOrThrow: () => 'key' } as unknown as ConfigService);
+  const config = (env: Record<string, string> = {}) =>
+    ({ getOrThrow: () => 'key', get: (name: string) => env[name] }) as unknown as ConfigService;
+  const service = new EmailsService(config());
 
   beforeEach(() => {
     send.mockReset();
@@ -23,6 +25,17 @@ describe('EmailsService', () => {
     expect(send).toHaveBeenCalledWith(
       { to: 'a@b.c', template: { id: 't', variables: { x: '1' } }, attachments: undefined },
       { idempotencyKey: 'k' },
+    );
+  });
+
+  it('sends from EMAIL_FROM when set, over the template\'s sender', async () => {
+    send.mockResolvedValue({ data: { id: 're_1' }, error: null });
+    const withFrom = new EmailsService(config({ EMAIL_FROM: 'Dafne <noreply@example.com>' }));
+
+    await withFrom.sendEmailWithTemplate('a@b.c', 't', {});
+    expect(send).toHaveBeenCalledWith(
+      { from: 'Dafne <noreply@example.com>', to: 'a@b.c', template: { id: 't', variables: {} }, attachments: undefined },
+      undefined,
     );
   });
 

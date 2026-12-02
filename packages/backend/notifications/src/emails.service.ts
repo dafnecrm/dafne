@@ -22,14 +22,18 @@ export class EmailSendError extends Error {
 
 /**
  * Resend's client (RESEND_API_KEY). Sends at once: features enqueue
- * emails with EmailsClient instead, and EmailsWorker sends them.
+ * emails with EmailsClient instead, and EmailsWorker sends them. The
+ * sender is EMAIL_FROM (e.g. `Dafne <noreply@example.com>`, a domain
+ * verified in Resend) when set, else the template's own.
  */
 @Injectable()
 export class EmailsService {
   private readonly resend: Resend;
+  private readonly from: string | undefined;
 
   constructor(config: ConfigService) {
     this.resend = new Resend(config.getOrThrow('RESEND_API_KEY'));
+    this.from = config.get<string>('EMAIL_FROM') || undefined;
   }
 
   /**
@@ -45,7 +49,7 @@ export class EmailsService {
     idempotencyKey?: string,
   ): Promise<string | undefined> {
     const { data, error } = await this.resend.emails.send(
-      { to, template: { id: templateId, variables }, attachments },
+      { ...(this.from ? { from: this.from } : {}), to, template: { id: templateId, variables }, attachments },
       idempotencyKey ? { idempotencyKey } : undefined,
     );
     if (error) {

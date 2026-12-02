@@ -9,7 +9,7 @@ import { CrudHooksRegistry, type Actor } from '@dafne/backend-crud';
 import { InvoicesService } from './invoices.service.js';
 import { getStateMachineToken } from '@dafne/backend-fsm';
 import { ProductsService } from '@dafne/backend-products';
-import { INVOICE_STATE_MACHINE } from './invoice.states.js';
+import { INVOICE_STATE_MACHINE } from './invoice.transition.js';
 
 /** A signed-in user, as the services get it; only the id matters here. */
 const actor = (id: string) => ({ id }) as Actor;

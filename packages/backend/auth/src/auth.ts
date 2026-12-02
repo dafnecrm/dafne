@@ -167,8 +167,8 @@ export function createAuth(db: AuthDatabase, options: CreateAuthOptions) {
         if (!resend) {
           throw new Error('RESEND_API_KEY is not set');
         }
-        // Not awaited, so response time doesn't reveal whether the email exists.
-        console.log("Sending email verification to " + user.email)
+        // Not awaited, so response time doesn't reveal whether the email
+        // exists. Log ids, never addresses.
         void resend.emails
           .send({
             from: 'Dafne <noreply@dafne.redpike.eu>',
@@ -178,7 +178,7 @@ export function createAuth(db: AuthDatabase, options: CreateAuthOptions) {
           })
           .then(({ error }) => {
             if (error) {
-              console.error('Verification email failed:', error);
+              console.error(`Verification email to user ${user.id} failed:`, error.message);
             }
           });
       },

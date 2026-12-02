@@ -130,6 +130,13 @@ in the default one (`en`), else null, and then falls back to its env var
 new event goes in `EMAIL_TEMPLATE_EVENTS` (`@dafne/contracts`, with the
 variables it sends) and in the frontend's event labels.
 
+**Variables** are strings the template shows as they are: the sender
+formats dates and amounts in the recipient's language (`documentFilters`
+of `@dafne/backend-documents`, as the PDFs), so a Resend template needs no
+formatting. Each event's list is in `EMAIL_TEMPLATE_EVENTS`' comment.
+**Sender**: `EMAIL_FROM` (sales-tasks, e.g. `Dafne <noreply@example.com>`,
+its domain verified in Resend) when set, else the template's own.
+
 The `key` names the email for good: `enqueue` records it in
 `notifications.email` first (unique), so a key already sent, or whose job
 is still waiting or running, is skipped (`enqueue` returns `false`) and a

@@ -10,6 +10,9 @@ import { and, eq, isNull } from 'drizzle-orm';
 
 const { invoice } = schema;
 
+/** The invoices' state machine, to inject with @InjectStateMachine. */
+export const INVOICE_STATE_MACHINE = 'invoice';
+
 /** Reads and writes the status of invoices that aren't deleted. */
 @Injectable()
 export class InvoiceTransition extends StateTransition<InvoiceStatus, number> {

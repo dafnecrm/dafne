@@ -14,14 +14,19 @@ import { msg } from "./messages/index.ts";
 
 /**
  * The events that send an email, each through a Resend template (subject
- * and body are written in Resend) filled with these variables:
+ * and body are written in Resend) filled with these variables, all strings
+ * already formatted for the email (the template shows them as they are):
  * - `quotation.sent`: the quotation's PDF to its customer, in the customer's
- *   language; `quotationId`, `customerName`.
- * - `activity.reminder`: an activity due tomorrow, to its assignee; `name`,
- *   `activity`, `type`, `dueDate` (ISO).
+ *   language; `quotationId` (`42`), `customerName`, `validUntil` (the
+ *   customer's language: `31 dic 2026`), `total` (`12.500,00 €`),
+ *   `senderName` (the user who sent it).
+ * - `activity.reminder`: an activity due in two days, to its assignee; `name`
+ *   (the assignee's), `activity`, `type`, `dueDate` (in `en`, Europe/Rome:
+ *   `Dec 4, 2026, 9:30 AM`), `loginUrl` (the activity, through sign-in).
  */
 export const EMAIL_TEMPLATE_EVENTS = [
   "quotation.sent",
+  "invoice.sent",
   "activity.reminder",
 ] as const;
 export type EmailTemplateEvent = (typeof EMAIL_TEMPLATE_EVENTS)[number];

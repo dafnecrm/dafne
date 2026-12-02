@@ -46,7 +46,7 @@ import {
 import { INVOICES_RESOURCE } from './invoice.changelog.js';
 import { InjectStateMachine, type StateMachine } from '@dafne/backend-fsm';
 import { ownDataUserId, type SessionUser } from '@dafne/backend-session';
-import { INVOICE_STATE_MACHINE } from './invoice.states.js';
+import { INVOICE_STATE_MACHINE } from './invoice.transition.js';
 
 export const INVOICES_DEFAULT_PAGE_SIZE = 20;
 

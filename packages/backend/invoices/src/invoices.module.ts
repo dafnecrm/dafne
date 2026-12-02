@@ -13,6 +13,7 @@ import { ProductsModule } from '@dafne/backend-products';
 import { DocumentsModule } from '@dafne/backend-documents';
 import { InvoiceDocumentSource } from './invoice.document.ts';
 import { CustomersModule } from '@dafne/backend-customers';
+import { EmailsClientModule } from '@dafne/backend-notifications';
 
 @Module({
   imports: [
@@ -26,7 +27,8 @@ import { CustomersModule } from '@dafne/backend-customers';
       name: INVOICE_STATE_MACHINE,
       transition: InvoiceTransition,
       states: INVOICE_STATES,
-      imports: [ChangelogModule],
+      // SendInvoicePdfToCustomer: the PDF and its email.
+      imports: [ChangelogModule, EmailsClientModule, DocumentsModule],
       post: [InvoiceStatusChangelog],
     }),
     DocumentsModule,

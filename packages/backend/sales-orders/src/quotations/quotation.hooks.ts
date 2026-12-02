@@ -7,7 +7,7 @@ import { draftOnlyHook } from '../items/document-hooks.js';
 import { SalesOrdersService } from '../sales-orders.service.js';
 import { QUOTATION_CHANGELOG } from './quotation.changelog.js';
 import { EmailsClient, EmailTemplateResolver } from '@dafne/backend-notifications';
-import { DocumentsService } from '@dafne/backend-documents';
+import { documentFilters, DocumentsService } from '@dafne/backend-documents';
 import { QUOTATION_DOCUMENT } from './quotation.document.js';
 
 /**
@@ -95,8 +95,11 @@ export class SendQuotationPdfToCustomer implements TransitionHook<QuotationStatu
     }
     const quotation = await tx.query.quotation.findFirst({
       where: { id, deletedAt: { isNull: true } },
-      columns: { id: true },
-      with: { customer: { columns: { email: true, name: true, language: true } } },
+      columns: { id: true, validUntil: true },
+      with: {
+        customer: { columns: { email: true, name: true, language: true } },
+        items: { columns: { price: true } },
+      },
     });
     if (!quotation) {
       throw new NotFoundException(msg('quotations.notFound'));
@@ -108,6 +111,10 @@ export class SendQuotationPdfToCustomer implements TransitionHook<QuotationStatu
       actor: user,
       locale: language,
     });
+    // Formatted as in the PDF (same filters, same language): the
+    // template shows them as they are.
+    const format = documentFilters(language);
+    const total = Math.round(quotation.items.reduce((sum, item) => sum + item.price, 0) * 100) / 100;
     const templateId =
       (await this.templates.templateIdFor('quotation.sent', language)) ||
       this.config.get<string>('EMAIL_TEMPLATE_QUOTATION_SENT') ||
@@ -119,7 +126,13 @@ export class SendQuotationPdfToCustomer implements TransitionHook<QuotationStatu
           key: `quotations.sent/${id}/${randomUUID()}`,
           to: quotation.customer.email,
           templateId,
-          variables: { quotationId: String(id), customerName: quotation.customer.name },
+          variables: {
+            quotationId: String(id),
+            customerName: quotation.customer.name,
+            validUntil: String(format.date(quotation.validUntil)),
+            total: String(format.currency(total)),
+            senderName: user.name,
+          },
           attachments: [{ filename: fileName, content: Buffer.from(pdf).toString('base64') }],
         },
         { tx },
