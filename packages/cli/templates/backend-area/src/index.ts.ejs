@@ -1,0 +1,9 @@
+/*
+ * The <%= area %> schema. Re-exports the core schema package (its tables,
+ * labels and data scope), so the <%= area %> libs import from here only;
+ * `schema`, `relations` and `Database` are the <%= area %> ones, which hold
+ * the core and auth tables too.
+ */
+export * from '@dafne/backend-database-core';
+export { schema, relations, type Database, type Transaction, type Executor } from './schema.js';
+export { <%= area %>Schema } from './tables/<%= area %>.js';

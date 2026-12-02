@@ -15,7 +15,7 @@ import {
 } from './ast.ts';
 import { Node } from 'ts-morph';
 
-import { appModule, backendApp, backendLib, backendPackage, CONTRACTS_SRC, databaseLib, databasePackage, DEFAULT_APP, libPath, PLATFORM_AREA, TABLE_AREAS } from '../core/workspace.ts';
+import { appModule, backendApp, backendLib, backendPackage, CONTRACTS_SRC, databaseLib, databasePackage, DEFAULT_APP, libPath, PLATFORM_AREA, areaRules, tableAreas } from '../core/workspace.ts';
 
 export { CONTRACTS_SRC };
 /** An area's schema.ts: its tables and relations, e.g. packages/backend/sales/database-sales/src/schema.ts. */
@@ -103,15 +103,23 @@ const DATABASE_PACKAGE = backendPackage('database');
 
 /**
  * The app's Drizzle connection: a lib that reads a schema package
- * (database-core, database-sales) needs `DatabaseModule.forRoot({ relations })`
+ * (database-core, database-sales…) needs `DatabaseModule.forRoot({ relations })`
  * in the app, once, with those relations (sales' include core's and auth's).
  * Added when the app has none; an app that has one keeps it.
  */
 function ensureAppDatabase(changes: Changes, app: string, libDeps: string[]) {
-  const area = [...TABLE_AREAS].reverse().find((candidate) => libDeps.includes(databasePackage(candidate)));
+  const area = tableAreas(changes).reverse().find((candidate) => libDeps.includes(databasePackage(candidate)));
   const modulePath = appModule(app);
   const source = changes.read(modulePath);
-  if (!area || source === undefined || source.includes('DatabaseModule.forRoot')) {
+  if (!area || source === undefined) {
+    return;
+  }
+  if (source.includes('DatabaseModule.forRoot')) {
+    // Its relations must hold the lib's tables: its area's, or an area it uses (core's are in sales').
+    const appArea = tableAreas(changes).find((candidate) => new RegExp(`from ['"]${databasePackage(candidate)}['"]`).test(source));
+    if (appArea && appArea !== area && !(areaRules(changes).get(appArea) ?? []).includes(area)) {
+      changes.warn(`${modulePath}: its database has the ${appArea} tables, not the ${area} ones the lib reads: put the ${area} libs in an app of their own (dafne g backend-app, then --app).`);
+    }
     return;
   }
   changes.update(modulePath, (text) =>

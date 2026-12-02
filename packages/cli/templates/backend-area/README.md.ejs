@@ -1,0 +1,47 @@
+# @dafne/backend-database-<%= area %>
+
+The **`<%= area %>`** schema (area `<%= area %>`): the tables of the
+`<%= area %>` libs, in the Postgres database, with
+[Drizzle](https://orm.drizzle.team). Made by `dafne g backend-area <%= area %>`.
+
+## Contents
+
+- `src/tables/*.ts`: the tables, declared in the schema
+  (`<%= area %>Schema.table`, from `src/tables/<%= area %>.ts`).
+- `src/auth.ts` (and `src/core.ts`, once a table points to a core one):
+  re-export the tables of other schemas the `<%= area %>` tables point to.
+  They're outside `tables/` on purpose: drizzle-kit writes every table its
+  schema files export into this package's migrations.
+- `src/schema.ts`: `schema` (the `<%= area %>` tables plus the core and
+  auth ones), `relations` (merged with `coreRelationParts`) and the types
+  `Database`, `Transaction`, `Executor`.
+- `src/index.ts` re-exports `@dafne/backend-database-core`, with this
+  package's `schema`, `relations` and types: the `<%= area %>` libs import
+  from here only.
+- `migrations/`: the migrations of the `<%= area %>` schema (drizzle-kit);
+  the first one creates the schema. The package declares it in
+  `package.json` (`"dafne": { "schema": "<%= area %>" }`), so
+  `@dafne/backend-migrator` finds them.
+
+The `<%= area %>` libs may use platform, auth, tasks, notifications and
+core (`tools/boundaries.mjs`); their tables point to core's and auth's.
+An app using them calls `DatabaseModule.forRoot({ relations })`
+(`@dafne/backend-database`) with this package's `relations`.
+
+## Migrations
+
+```sh
+pnpm dafne db generate @dafne/backend-database-<%= area %> --name x
+pnpm dafne db migrate                  # apply (every schema)
+```
+
+New tables come from the CLI (`pnpm dafne g backend-resource <name> --area
+<%= area %>`). See `docs/databases.md`.
+
+## Tasks
+
+```sh
+pnpm nx test @dafne/backend-database-<%= area %>
+pnpm nx lint @dafne/backend-database-<%= area %>
+pnpm nx typecheck @dafne/backend-database-<%= area %>
+```

@@ -57,7 +57,7 @@ keep it in line when these rules change. Each project has its own
   and inputs, the `nx` field of a `package.json` its outputs.
 - **New backend libs, apps, resources, contracts, frontend apps, libs and
   pages come from the `dafne` CLI** (`dafne g <kind> <name>`, the kind being
-  the generator's name: `backend-resource|backend-changelog|backend-fsm|backend-lib|backend-app`,
+  the generator's name: `backend-resource|backend-changelog|backend-fsm|backend-lib|backend-area|backend-app`,
   `contract`, `frontend-resource` and its parts
   `frontend-list|detail|form|actions|data|nav`, `frontend-app`,
   `frontend-lib`), which runs this workspace's own Nx generators

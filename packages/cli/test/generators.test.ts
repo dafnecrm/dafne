@@ -4,6 +4,7 @@ import { mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { flushChanges } from 'nx/src/generators/tree.js';
 import backendAppGenerator from '../src/generators/backend-app/generator.ts';
+import backendAreaGenerator from '../src/generators/backend-area/generator.ts';
 import backendChangelogGenerator from '../src/generators/backend-changelog/generator.ts';
 import backendFsmGenerator from '../src/generators/backend-fsm/generator.ts';
 import backendLibGenerator from '../src/generators/backend-lib/generator.ts';
@@ -19,7 +20,9 @@ import frontendNavGenerator from '../src/generators/frontend-nav/generator.ts';
 import frontendResourceGenerator from '../src/generators/frontend-resource/generator.ts';
 import frontendResourceSyncGenerator from '../src/generators/frontend-resource-sync/generator.ts';
 import removeBackendDbColumnGenerator from '../src/generators/remove-backend-db-column/generator.ts';
-import { diskTree, fixtureCopy, reader } from './helpers.ts';
+import { addField } from '../src/fields/operations.ts';
+import { parseFieldSpec } from '../src/fields/parse.ts';
+import { diskChanges, diskTree, fixtureCopy, reader } from './helpers.ts';
 
 let root: string;
 let read: (path: string) => string;
@@ -70,7 +73,11 @@ describe('backend-resource', () => {
   });
 
   it('puts a resource of another area in its lib folder and its schema package', async () => {
+    const warn = vi.spyOn(logger, 'warn').mockImplementation(() => {});
     await generate(backendResourceGenerator, { name: 'warehouse', area: 'core' });
+    // A core lib reads core tables, which sales-api's database has too.
+    expect(warn.mock.calls.flat().join('\n')).not.toMatch(/not the core ones/);
+    warn.mockRestore();
     const table = read('packages/backend/core/database-core/src/tables/warehouses.ts');
     expect(table).toContain("import { coreSchema } from './core.js';");
     expect(table).toContain('export const warehouse = coreSchema.table(');
@@ -384,6 +391,74 @@ describe('backend-lib', () => {
     expect(read('packages/backend/sales/geo-data/src/geo-data.module.ts')).toContain('export class GeoDataModule {}');
     expect(read('apps/sales-api/src/sales-api.module.ts')).toContain("import { GeoDataModule } from '@dafne/backend-geo-data';");
     expect(read('apps/sales-api/tsconfig.json')).toContain('../../packages/backend/sales/geo-data');
+  });
+});
+
+describe('backend-area', () => {
+  const db = 'packages/backend/service/database-service';
+
+  it('adds the area to the boundaries and creates its schema package', async () => {
+    const changes = await generate(backendAreaGenerator, { name: 'service' });
+    expect(changes).toEqual(
+      expect.arrayContaining([
+        'UPDATE tools/boundaries.mjs',
+        `CREATE ${db}/package.json`,
+        `CREATE ${db}/src/schema.ts`,
+        `CREATE ${db}/src/tables/service.ts`,
+        'UPDATE tsconfig.json',
+      ]),
+    );
+    expect(read('tools/boundaries.mjs')).toContain('service: ["platform", "auth", "tasks", "notifications", "core"],');
+    const { AREA_CONSTRAINTS } = (await import(join(root, 'tools/boundaries.mjs'))) as { AREA_CONSTRAINTS: { sourceTag: string; onlyDependOnLibsWithTags: string[] }[] };
+    expect(AREA_CONSTRAINTS.find((c) => c.sourceTag === 'area:service')?.onlyDependOnLibsWithTags).toEqual(['area:service', 'area:platform', 'area:auth', 'area:tasks', 'area:notifications', 'area:core']);
+    const pkg = JSON.parse(read(`${db}/package.json`));
+    expect(pkg.name).toBe('@dafne/backend-database-service');
+    expect(pkg.dafne).toEqual({ schema: 'service' });
+    expect(pkg.nx.tags).toEqual(['scope:backend', 'area:service']);
+    expect(read(`${db}/src/tables/service.ts`)).toContain("export const serviceSchema = pgSchema('service');");
+    expect(read(`${db}/drizzle.config.ts`)).toContain("schemaFilter: ['service']");
+    expect(read('tsconfig.json')).toContain(`./${db}`);
+  });
+
+  it('then takes resources, whose tables point to core and auth, never the other way', async () => {
+    await generate(backendAreaGenerator, { name: 'service' });
+    const warn = vi.spyOn(logger, 'warn').mockImplementation(() => {});
+    await generate(backendResourceGenerator, { name: 'visit', area: 'service', fields: ['customer:ref:to=customers'] });
+    // sales-api's database has the sales tables: a service lib belongs in an app of its own.
+    expect(warn.mock.calls.flat().join('\n')).toMatch(/has the sales tables, not the service ones/);
+    warn.mockRestore();
+    const table = read(`${db}/src/tables/visits.ts`);
+    expect(table).toContain("import { serviceSchema } from './service.js';");
+    expect(table).toContain("import { customer } from '../core.js';");
+    expect(read(`${db}/src/core.ts`)).toContain("export { customer } from '@dafne/backend-database-core';");
+    const schema = read(`${db}/src/schema.ts`);
+    expect(schema).toContain('...visitTables');
+    expect(schema).toMatch(/mergeRelations\([\s\S]*visitRelations/);
+    const pkg = JSON.parse(read('packages/backend/service/visits/package.json'));
+    expect(pkg.dependencies['@dafne/backend-database-service']).toBe('workspace:*');
+    expect(pkg.nx.tags).toEqual(['scope:backend', 'area:service']);
+    expect(read('packages/backend/service/visits/src/visits.service.ts')).toContain("from '@dafne/backend-database-service';");
+    // Core doesn't use the service area.
+    expect(() => addField(diskChanges(root), 'customers', parseFieldSpec('visit:ref:to=visits'))).toThrow(/core only uses platform, auth, tasks, notifications/);
+    // Nor does sales.
+    await generate(backendResourceGenerator, { name: 'invoice' });
+    expect(() => addField(diskChanges(root), 'invoices', parseFieldSpec('visit:ref:to=visits'))).toThrow(/can't point to visit \(service\)/);
+  });
+
+  it('without tables: only the boundaries, and its libs have no schema package', async () => {
+    const changes = await generate(backendAreaGenerator, { name: 'reporting', tables: false });
+    expect(changes).toEqual(['UPDATE tools/boundaries.mjs']);
+    await generate(backendLibGenerator, { name: 'exports', area: 'reporting' });
+    const pkg = JSON.parse(read('packages/backend/reporting/exports/package.json'));
+    expect(Object.keys(pkg.dependencies).filter((dep: string) => dep.startsWith('@dafne/backend-database'))).toEqual([]);
+    expect(pkg.nx.tags).toEqual(['scope:backend', 'area:reporting']);
+    expect(read('packages/backend/reporting/exports/tsconfig.json')).not.toContain('database');
+    await expect(generate(backendResourceGenerator, { name: 'report', area: 'reporting' })).rejects.toThrow(/has no tables/);
+  });
+
+  it('refuses an area that exists, or a name of more than one word', async () => {
+    await expect(generate(backendAreaGenerator, { name: 'sales' })).rejects.toThrow(/exists already/);
+    await expect(generate(backendAreaGenerator, { name: 'field-service' })).rejects.toThrow(/one lowercase word/);
   });
 });
 

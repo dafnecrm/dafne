@@ -2,7 +2,7 @@ import type { Tree } from '@nx/devkit';
 import { libName } from '../../core/frontend-target.ts';
 import { idSpec } from '../../core/id.ts';
 import { resourceNames } from '../../core/names.ts';
-import { areaOf, databasePackage, DEFAULT_APP, DEFAULT_AREA, TABLE_AREAS } from '../../core/workspace.ts';
+import { areaOf, databasePackage, DEFAULT_APP, DEFAULT_AREA, tableAreas } from '../../core/workspace.ts';
 import { addField } from '../../fields/operations.ts';
 import { parseFieldSpec } from '../../fields/parse.ts';
 import { BACKEND_RESOURCE, backendPieces, tableFile } from '../../pieces/backend.ts';
@@ -50,8 +50,9 @@ export default async function backendResourceGenerator(tree: Tree, options: Back
     const id = idSpec(options.idType, options.idLength);
     const lib = options.lib ? libName(options.lib) : names.p.kebab;
     const area = options.area ?? areaOf(changes, lib) ?? DEFAULT_AREA;
-    if (!TABLE_AREAS.includes(area)) {
-      throw new Error(`area "${area}" has no tables: a resource goes into ${TABLE_AREAS.join(' or ')}.`);
+    const areas = tableAreas(changes);
+    if (!areas.includes(area)) {
+      throw new Error(`area "${area}" has no tables: a resource goes into ${areas.join(', ')} (or a new area: dafne g backend-area).`);
     }
     if (changes.exists(tableFile(changes, names, area)) && !options.force) {
       throw new Error(`${tableFile(changes, names, area)} already exists: the resource "${names.p.kebab}" is there already.`);

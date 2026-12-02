@@ -47,10 +47,16 @@ core feature goes the other way, through a registry the scenario fills
 (`CrudHooksModule.forFeature`, `AssistantToolsModule.forFeature`). The
 apps have no area and may use any.
 
+A new scenario gets an area of its own with `dafne g backend-area <name>`
+([CLI](cli.md#g-backend-area)): like `sales`, it may use platform, auth,
+tasks, notifications and core, and no other area uses it. Its libs go into
+an app of their own.
+
 ## Where the rules are written
 
 In one place: **`tools/boundaries.mjs`** (`DEP_CONSTRAINTS`, and
-`AREA_CONSTRAINTS` for the backend areas). Two checks
+`BACKEND_AREAS` for the backend areas: each area and the areas it may
+use, from which `AREA_CONSTRAINTS` is built). Two checks
 read it:
 
 | Check                                   | What it covers                                                                                   |

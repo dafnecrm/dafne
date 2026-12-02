@@ -6,7 +6,7 @@ import { findFrontendTarget, frontendLibs, libName } from '../core/frontend-targ
 import { DEFAULT_ID_LENGTH, ID_TYPES, idSpec, type IdSpec, type IdType } from '../core/id.ts';
 import { closest, resourceNames, words } from '../core/names.ts';
 import { findWorkspaceRoot, runNx } from '../core/nx.ts';
-import { backendAreas, DEFAULT_APP, DEFAULT_AREA, libPath, tableAreas, DEFAULT_FRONTEND_APP, frontendApp, frontendLib } from '../core/workspace.ts';
+import { knownAreas, DEFAULT_APP, DEFAULT_AREA, libPath, tableAreas, DEFAULT_FRONTEND_APP, frontendApp, frontendLib } from '../core/workspace.ts';
 import { FIELD_SPEC_HELP, formatFieldSpec, parseFieldSpec } from '../fields/parse.ts';
 import { backendLibs, tableFile } from '../pieces/backend.ts';
 import { crudResources, findPartition, partitionTable, unknownResourceMessage } from '../wiring/changelog.ts';
@@ -21,7 +21,8 @@ const KINDS = {
   'backend-resource': { hint: 'contract + table + lib with service and controller', placeholder: 'invoice' },
   'backend-changelog': { hint: "a resource's change log: its writes, GET :id/changes, optionally its own partition", placeholder: 'invoice' },
   'backend-fsm': { hint: "a resource's state machine: status column, states, transition, POST :id/status", placeholder: 'invoice' },
-  'backend-lib': { hint: 'an empty Nest lib in packages/backend', placeholder: 'reports' },
+  'backend-lib': { hint: 'an empty Nest lib in packages/backend/<area>', placeholder: 'reports' },
+  'backend-area': { hint: 'a backend area: packages/backend/<name>, its boundaries and its schema package', placeholder: 'service' },
   'backend-app': { hint: 'a NestJS app in apps/', placeholder: 'worker' },
   contract: { hint: 'Zod schemas and response types in packages/contracts', placeholder: 'invoice' },
   'frontend-resource': { hint: 'the pages of a resource: list, detail, form, actions, data, sidebar link', placeholder: 'invoice' },
@@ -56,6 +57,7 @@ interface GenerateOptions {
   idLength?: string;
   changelog?: boolean;
   partition?: boolean;
+  tables?: boolean;
   port?: string;
   backendUrl?: string;
   icon?: string;
@@ -87,7 +89,7 @@ const AREA_HINTS: Record<string, string> = {
  */
 async function backendArea(root: string, options: GenerateOptions, tables: boolean): Promise<string | undefined> {
   const changes = new Changes(new FsTree(root, false));
-  const areas = tables ? tableAreas(changes) : backendAreas(changes);
+  const areas = tables ? tableAreas(changes) : knownAreas(changes);
   if (options.area) {
     if (!areas.includes(options.area)) {
       throw new Error(`--area must be one of: ${areas.join(', ')}.`);
@@ -102,6 +104,22 @@ async function backendArea(root: string, options: GenerateOptions, tables: boole
       message: 'Which area?',
       initialValue: DEFAULT_AREA,
       options: areas.map((area) => ({ value: area, label: area, hint: AREA_HINTS[area] ?? `packages/backend/${area}` })),
+    }),
+  );
+}
+
+/** Whether a new area has tables of its own: --tables / --no-tables, or asked (unless -y: yes). */
+async function areaTables(options: GenerateOptions): Promise<boolean> {
+  if (options.tables !== undefined) {
+    return options.tables;
+  }
+  if (!interactive(options)) {
+    return true;
+  }
+  return cancelled<boolean>(
+    await p.confirm({
+      message: 'Does it have tables of its own (a schema package, @dafne/backend-database-<area>)?',
+      initialValue: true,
     }),
   );
 }
@@ -399,7 +417,7 @@ export function generateCommand() {
       '--app <name>',
       `the app to generate into (apps/<name>): backend-lib, backend-resource (default ${DEFAULT_APP}); frontend-resource and its parts, frontend-lib (default ${DEFAULT_FRONTEND_APP})`,
     )
-    .option('--area <area>', 'backend-resource, backend-lib: area of the new lib, packages/backend/<area> (core, sales…; asked when interactive, default sales)')
+    .option('--area <area>', 'backend-resource, backend-lib: area of the new lib, packages/backend/<area> (core, sales…, an area of tools/boundaries.mjs; asked when interactive, default sales)')
     .option(
       '--lib <name>',
       'frontend-resource and its parts but nav: the frontend lib (packages/frontend/<name>, created if missing) for the data, actions, components and texts; the pages stay in the app (default: where the resource is, else asked, else the app). backend-resource: an existing backend lib for the module (packages/backend/<area>/<name>/src/<plural>; default: asked, else a new lib)',
@@ -414,6 +432,8 @@ export function generateCommand() {
     .option('--no-changelog', 'backend-resource: no change log')
     .option('--partition', 'backend-changelog, backend-resource with a change log: a partition of changelog.change of its own (asked when interactive)')
     .option('--no-partition', 'backend-changelog, backend-resource: no partition of its own (its rows go to change_default)')
+    .option('--tables', 'backend-area: a schema package for its tables (the default; asked when interactive)')
+    .option('--no-tables', 'backend-area: no tables, so no schema package (libs only)')
     .option('--statuses <list>', 'backend-fsm: the statuses, comma-separated, in order (asked when the table has no status column)')
     .option('--initial <status>', 'backend-fsm: the status a new record is born in (default the first)')
     .option('--port <port>', 'backend-app, frontend-app: default port')
@@ -441,6 +461,8 @@ Examples:
   dafne g backend-changelog customer --partition   # on a logged resource: only the partition
   dafne g backend-fsm invoice --statuses draft,sent,paid   # then edit invoice.states.ts
   dafne g backend-lib reports
+  dafne g backend-area service            # packages/backend/service, schema "service"
+  dafne g backend-lib reports --area service
   dafne g backend-app worker --port 3002
   dafne g frontend-app billing-web --port 4001
   dafne g frontend-lib charts --app billing-web
@@ -471,6 +493,7 @@ Same as: nx g @dafne/cli:<kind> <name> ...`,
       only('--app', [...BACKEND_APP_KINDS, ...FRONTEND_APP_KINDS], options.app);
       only('--lib', [...LIB_KINDS, 'backend-resource'], options.lib);
       only('--area', ['backend-resource', 'backend-lib'], options.area);
+      only('--tables', ['backend-area'], options.tables);
       only('--statuses', ['backend-fsm'], options.statuses);
       only('--initial', ['backend-fsm'], options.initial);
       only('--port', ['backend-app', 'frontend-app'], options.port);
@@ -514,6 +537,9 @@ Same as: nx g @dafne/cli:<kind> <name> ...`,
         if (area) {
           args.push(`--area=${area}`);
         }
+      }
+      if (kind === 'backend-area' && !(await areaTables(options))) {
+        args.push('--tables=false');
       }
       if (kind === 'backend-changelog' && (await changelogPartition(root, name, options))) {
         args.push('--partition');

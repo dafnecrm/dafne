@@ -32,23 +32,31 @@ export const DEP_CONSTRAINTS = [
 export const SCOPES = DEP_CONSTRAINTS.map((c) => c.sourceTag);
 
 /**
- * Which backend areas (packages/backend/<area>, tag `area:<area>`) may
- * depend on which. `platform` (crud, fsm, changelog…) and `auth` (users,
- * groups, sessions) are the foundation every other area builds on; they
- * use each other (crud checks sessions, users keep a change log). Then
- * tasks, notifications (which schedule tasks), core (data every scenario
- * shares: customers, products…) and the scenarios (sales). Projects
- * without an area tag (apps, shared packages) aren't checked here.
+ * The backend areas (packages/backend/<area>, tag `area:<area>`), in order,
+ * each with the areas it may depend on besides itself. `platform` (crud,
+ * fsm, changelog…) and `auth` (users, groups, sessions) are the foundation
+ * every other area builds on; they use each other (crud checks sessions,
+ * users keep a change log). Then tasks, notifications (which schedule
+ * tasks), core (data every scenario shares: customers, products…) and the
+ * scenarios (sales), which never use each other. Projects without an area
+ * tag (apps, shared packages) aren't checked here.
+ *
+ * Plain data on purpose: `dafne g backend-area <name>` adds an area here,
+ * and the CLI reads it (which tables a table may point to).
  */
-const FOUNDATION = ["area:platform", "area:auth"];
-export const AREA_CONSTRAINTS = [
-  { sourceTag: "area:platform", onlyDependOnLibsWithTags: FOUNDATION },
-  { sourceTag: "area:auth", onlyDependOnLibsWithTags: FOUNDATION },
-  { sourceTag: "area:tasks", onlyDependOnLibsWithTags: [...FOUNDATION, "area:tasks"] },
-  { sourceTag: "area:notifications", onlyDependOnLibsWithTags: [...FOUNDATION, "area:tasks", "area:notifications"] },
-  { sourceTag: "area:core", onlyDependOnLibsWithTags: [...FOUNDATION, "area:tasks", "area:notifications", "area:core"] },
-  { sourceTag: "area:sales", onlyDependOnLibsWithTags: [...FOUNDATION, "area:tasks", "area:notifications", "area:core", "area:sales"] },
-];
+export const BACKEND_AREAS = {
+  platform: ["auth"],
+  auth: ["platform"],
+  tasks: ["platform", "auth"],
+  notifications: ["platform", "auth", "tasks"],
+  core: ["platform", "auth", "tasks", "notifications"],
+  sales: ["platform", "auth", "tasks", "notifications", "core"],
+};
+
+export const AREA_CONSTRAINTS = Object.entries(BACKEND_AREAS).map(([area, uses]) => ({
+  sourceTag: `area:${area}`,
+  onlyDependOnLibsWithTags: [area, ...uses].map((a) => `area:${a}`),
+}));
 
 /** The areas a backend lib must have exactly one of. */
 export const AREAS = AREA_CONSTRAINTS.map((c) => c.sourceTag);

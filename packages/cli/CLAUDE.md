@@ -20,8 +20,9 @@ erasable syntax (no enums, namespaces or constructor parameter properties;
     `packages/backend/<area>/<lib>/src/<plural>` of an existing one:
     `Ctx.lib`, `resourceSrc`; `serviceFile` finds the service either way
     for the syncs). `area` (`Ctx.area`, `ctxArea`: an existing lib's own
-    area wins) is `core` or `sales`, the areas with a schema package
-    (`TABLE_AREAS`): the table goes to `database-<area>/src/tables`, the
+    area wins) is one of the areas with a schema package of tables
+    (`tableAreas`: `database-<area>` with `src/schema.ts` and
+    `src/tables/`; core, sales…): the table goes to `database-<area>/src/tables`, the
     templates import `@dafne/backend-database-<area>`; then the
     `fields` (`name:type[:option…]`) go into the table and the contract,
     service and specs are synced with them.
@@ -58,8 +59,17 @@ erasable syntax (no enums, namespaces or constructor parameter properties;
     template's gets warnings. Permissions and pages stay with the user
     (the next steps say so).
   - `backend-lib`: an empty lib, named as given (not pluralized), in
-    `packages/backend/<area>` (`area`, default `sales`; `platform` has no
-    schema package to depend on).
+    `packages/backend/<area>` (`area`, default `sales`); it depends on
+    the area's schema package when there is one (the templates'
+    `database`).
+  - `backend-area`: a new area (one lowercase word): `<area>: [what core
+    uses, core]` added to `BACKEND_AREAS` in `tools/boundaries.mjs`
+    (`core/areas.ts`: `parseBackendAreas`, `areasObject`), and unless
+    `tables` is false its schema package (`templates/backend-area`, a
+    copy of `database-sales` without tables: `schema.ts` with core's
+    tables and `coreRelationParts`, `src/auth.ts`, `src/tables/<area>.ts`)
+    and the root reference. No migration: the first `db generate` after
+    a table creates the schema.
   - `backend-app`: a Nest app in `apps/<name>` (`templates/app`), which
     migrates on startup with `MIGRATE_ON_START=true` (`@dafne/backend-migrator`),
     logs with pino (`@dafne/backend-logger`) and starts OpenTelemetry
@@ -161,8 +171,8 @@ erasable syntax (no enums, namespaces or constructor parameter properties;
   looks in every schema package (`tableFiles`); a key to another area's
   table (`tableImport`) is imported from `../<area>.js` of the package,
   which re-exports it from that area's package (both get the export), and
-  only from an earlier area (`AREA_ORDER`: core, then sales); the users'
-  table from `../auth.js`.
+  only from an area the table's area uses (`areaRules`, from
+  `tools/boundaries.mjs`); the users' table from `../auth.js`.
 - `src/sync/`: reads a Drizzle table (`table.ts`: the `@api` tags,
   `API_TAGS`, and `@form`, each documented in `../../docs/column-tags.md`:
   keep it in line when a tag changes), decides where each
@@ -262,7 +272,10 @@ Templates, names, wiring, relations, messages and formatting:
 - Fixed paths are in `core/workspace.ts` (`apps/<app>`, `packages/backend`,
   `packages/frontend`, `packages/contracts`). The default apps are
   `sales-api` (backend) and `sales-web` (frontend).
-- **Backend areas:** a lib is in `packages/backend/<area>/<lib>`. Find an
+- **Backend areas:** the areas and what each uses are read from
+  `tools/boundaries.mjs` (`areaRules`, `knownAreas`; the fixture has a
+  copy, and a tree without it gets this repo's areas), never listed in
+  the CLI. A lib is in `packages/backend/<area>/<lib>`. Find an
   existing one with `libPath` / `areaOf` (it scans the areas), never by
   building the path with an assumed area; a new one goes to the area asked
   (`DEFAULT_AREA`, `sales`). Platform libs (fsm, changelog,
@@ -271,7 +284,9 @@ Templates, names, wiring, relations, messages and formatting:
   is `databaseLib(area)`, its `schema.ts` `dbSchema(area)`; core's
   relations go into `coreRelationParts`. Generated packages get
   `area:<area>` next to `scope:backend`. A lib wired into an app that
-  has no `DatabaseModule.forRoot` gets it (`ensureAppDatabase`).
+  has no `DatabaseModule.forRoot` gets it (`ensureAppDatabase`), and one
+  whose tables the app's relations don't hold (another scenario's) is
+  warned about.
 
 ## Testing
 

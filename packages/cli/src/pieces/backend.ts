@@ -8,8 +8,10 @@ import {
   backendLib,
   BACKEND_LIBS,
   CONTRACTS_SRC,
+  databaseLib,
   DEFAULT_AREA,
   libPath,
+  PLATFORM_AREA,
   tableAreaOf,
   tablesDir,
   type WorkspaceFiles,
@@ -68,13 +70,16 @@ export function serviceFile(changes: Changes, { p }: ResourceNames): string {
 
 /**
  * Renders templates/backend/<template>.ejs for a resource (serial id unless
- * `id` says otherwise), in `area` (its schema package, database-<area>).
+ * `id` says otherwise), in `area` (its schema package, database-<area>;
+ * `database`: whether the area has one, which a new lib depends on).
  */
-export const renderBackend = (template: string, names: ResourceNames, id?: IdSpec, area = DEFAULT_AREA) =>
-  render(`backend/${template}`, { ...names, id: idTemplate(id), area });
+export const renderBackend = (template: string, names: ResourceNames, id?: IdSpec, area = DEFAULT_AREA, database = area !== PLATFORM_AREA) =>
+  render(`backend/${template}`, { ...names, id: idTemplate(id), area, database });
 
-const create = (ctx: Ctx, path: string, template: string) =>
-  ctx.changes.create(path, renderBackend(template, ctx.names, ctx.id, ctxArea(ctx)));
+const create = (ctx: Ctx, path: string, template: string) => {
+  const area = ctxArea(ctx);
+  ctx.changes.create(path, renderBackend(template, ctx.names, ctx.id, area, ctx.changes.exists(`${databaseLib(area)}/package.json`)));
+};
 
 /** The area of a resource's code: its lib's, when the lib exists, else the one asked. */
 export const ctxArea = (ctx: Ctx) => (ctx.lib ? areaOf(ctx.changes, ctx.lib) : undefined) ?? ctx.area ?? DEFAULT_AREA;

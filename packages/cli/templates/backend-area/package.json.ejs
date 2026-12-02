@@ -1,0 +1,44 @@
+{
+  "name": "@dafne/backend-database-<%= area %>",
+  "version": "0.0.1",
+  "description": "<%= area %>: the tables of the <%= area %> area, with their migrations",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "dafne": {
+    "schema": "<%= area %>"
+  },
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "lint": "oxlint -c ../../.oxlintrc.json --type-aware src",
+    "test": "vitest run --passWithNoTests",
+    "migration:generate": "node ../../platform/migrator/src/generate.ts",
+    "db:studio": "pnpm drizzle-kit studio"
+  },
+  "dependencies": {
+    "@dafne/backend-database": "workspace:*",
+    "@dafne/backend-database-auth": "workspace:*",
+    "@dafne/backend-database-core": "workspace:*",
+    "@dafne/contracts": "workspace:*",
+    "drizzle-kit": "catalog:",
+    "drizzle-orm": "catalog:"
+  },
+  "devDependencies": {
+    "@dafne/backend-migrator": "workspace:*",
+    "@swc/core": "catalog:",
+    "@types/node": "catalog:",
+    "oxlint": "catalog:",
+    "oxlint-tsgolint": "catalog:",
+    "typescript": "catalog:",
+    "unplugin-swc": "catalog:",
+    "vitest": "catalog:"
+  },
+  "nx": {
+    "tags": [
+      "scope:backend",
+      "area:<%= area %>"
+    ]
+  }
+}

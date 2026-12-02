@@ -1,6 +1,6 @@
 import type { Changes } from '../core/changes.ts';
 import { casings, resourceNames, words, type Casings, type ResourceNames } from '../core/names.ts';
-import { databaseLib, DEFAULT_AREA, databasePackage, schemaVariable, tableFiles } from '../core/workspace.ts';
+import { areaRules, databaseLib, DEFAULT_AREA, databasePackage, schemaVariable, tableFiles } from '../core/workspace.ts';
 import { editSource } from '../wiring/ast.ts';
 import { ensureMergedRelations } from '../wiring/backend.ts';
 import { apiComment, columnBuilder, type FieldSpec, type OnDelete } from './spec.ts';
@@ -15,8 +15,6 @@ import { PG_CORE, TableFile } from './table-file.ts';
 const AUTH = 'auth';
 /** The table AUTH re-exports. */
 const AUTH_TABLE = 'user';
-/** The order of the areas: a table may point to its own area's or an earlier one's. */
-const AREA_ORDER = ['core', 'sales'];
 
 export interface FieldResult {
   /** Resources whose table changed (for contract sync). */
@@ -140,9 +138,9 @@ function foreignKeyColumn(tables: Tables, target: Table, sqlName: string): { cod
 
 /**
  * Where `from`'s file imports `to` from: its folder (same schema package),
- * src/auth.ts (AUTH), or src/<area>.ts for an earlier area's table (a
- * sales table pointing to a core one), which re-exports it from that
- * area's package: both get the export here.
+ * src/auth.ts (AUTH), or src/<area>.ts for the table of an area it may
+ * use (tools/boundaries.mjs: a sales table pointing to a core one), which
+ * re-exports it from that area's package: both get the export here.
  */
 function tableImport(changes: Changes, from: Table, to: Table): string {
   if (to.path === AUTH) {
@@ -152,8 +150,9 @@ function tableImport(changes: Changes, from: Table, to: Table): string {
   if (to.area === from.area) {
     return file;
   }
-  if (AREA_ORDER.indexOf(to.area!) > AREA_ORDER.indexOf(from.area!)) {
-    throw new Error(`${from.variable} (${from.area}) can't point to ${to.variable} (${to.area}): an area only points to its own tables and an earlier one's (${AREA_ORDER.join(' → ')}).`);
+  const uses = areaRules(changes).get(from.area!) ?? [];
+  if (!uses.includes(to.area!)) {
+    throw new Error(`${from.variable} (${from.area}) can't point to ${to.variable} (${to.area}): ${from.area} only uses ${uses.join(', ') || 'no other area'} (tools/boundaries.mjs).`);
   }
   // The other package exports the table…
   const index = `${databaseLib(to.area!)}/src/index.ts`;

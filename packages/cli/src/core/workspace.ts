@@ -1,3 +1,5 @@
+import { BOUNDARIES, parseBackendAreas } from './areas.ts';
+
 /* The layout of a Dafne workspace, relative to its root (the Nx workspace root). */
 
 /** The default backend app: the one the CLI wires new libs into. */
@@ -16,11 +18,6 @@ export const BACKEND_LIBS = 'packages/backend';
 export const DEFAULT_AREA = 'sales';
 /** The area of the libs every app shares (crud, fsm, changelog…). */
 export const PLATFORM_AREA = 'platform';
-/**
- * The areas whose schema package (database-<area>) holds resources' tables,
- * in the order a table is looked for.
- */
-export const TABLE_AREAS = ['core', 'sales'];
 /** The frontend's libs: one workspace package each, `@dafne/frontend-<lib>`. */
 export const FRONTEND_LIBS = 'packages/frontend';
 
@@ -44,8 +41,15 @@ export const backendLib = (lib: string, area: string) => `${BACKEND_LIBS}/${area
 /** What the lookups below read: Changes, or anything with its exists and list. */
 export interface WorkspaceFiles {
   exists(path: string): boolean;
+  read(path: string): string | undefined;
   list(dir: string): string[];
 }
+
+/** The areas of tools/boundaries.mjs, each with the areas it may use (in order). */
+export const areaRules = (files: WorkspaceFiles) => parseBackendAreas(files.read(BOUNDARIES));
+
+/** The areas a backend lib may go into (tools/boundaries.mjs), in order. */
+export const knownAreas = (files: WorkspaceFiles) => [...areaRules(files).keys()];
 
 /** The backend's areas (folders of packages/backend). */
 export const backendAreas = (files: WorkspaceFiles) =>
@@ -72,9 +76,13 @@ export const tablesDir = (area: string) => `${databaseLib(area)}/src/tables`;
 /** The `pgSchema` its tables are declared with (src/tables/<area>.ts), e.g. salesSchema. */
 export const schemaVariable = (area: string) => `${area}Schema`;
 
-/** The areas whose schema package has tables, in the workspace. */
+/**
+ * The areas whose schema package holds resources' tables (database-<area>
+ * with src/schema.ts and src/tables/: core, sales…), in the order of
+ * tools/boundaries.mjs.
+ */
 export const tableAreas = (files: WorkspaceFiles) =>
-  TABLE_AREAS.filter((area) => files.list(tablesDir(area)).length > 0);
+  knownAreas(files).filter((area) => files.exists(`${databaseLib(area)}/src/schema.ts`) && files.list(tablesDir(area)).length > 0);
 
 /** Every table file, with its area. */
 export const tableFiles = (files: WorkspaceFiles) =>

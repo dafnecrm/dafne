@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/schema",
+  "$id": "DafneBackendArea",
+  "title": "Backend area",
+  "description": "A backend area, packages/backend/<name>: its rule in tools/boundaries.mjs and, unless tables is false, its schema package @dafne/backend-database-<name>.",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "Area name, one lowercase word (e.g. service): the folder, the tag area:<name> and the Postgres schema.",
+      "$default": { "$source": "argv", "index": 0 },
+      "x-prompt": "Area name (e.g. service)"
+    },
+    "tables": {
+      "type": "boolean",
+      "description": "Give it a schema package for its tables (@dafne/backend-database-<name>, schema <name>).",
+      "default": true
+    },
+    "force": { "type": "boolean", "description": "Overwrite files that already exist.", "default": false }
+  },
+  "required": ["name"]
+}

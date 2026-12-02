@@ -14,7 +14,7 @@
   "dependencies": {
     "@dafne/backend-common": "workspace:*",
     "@dafne/backend-crud": "workspace:*",
-<% if (area !== 'platform') { %>    "@dafne/backend-database-<%= area %>": "workspace:*",
+<% if (database) { %>    "@dafne/backend-database-<%= area %>": "workspace:*",
 <% } %>    "@dafne/backend-session": "workspace:*",
     "@dafne/contracts": "workspace:*",
     "@nestjs/common": "catalog:",

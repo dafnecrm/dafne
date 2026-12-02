@@ -1,0 +1,21 @@
+import { defineRelations } from 'drizzle-orm';
+import { mergeRelations, type DatabaseOf, type TransactionOf } from '@dafne/backend-database';
+import { coreRelationParts, schema as coreSchema } from '@dafne/backend-database-core';
+
+/** The <%= area %> tables, and the core and auth ones they point to. */
+export const schema = {
+  ...coreSchema,
+};
+
+// Tables plus the relations defined next to them, core's included.
+export const relations = mergeRelations(
+  defineRelations(schema),
+  ...coreRelationParts,
+);
+
+/** The <%= area %> area's database: its tables, core's and auth's. */
+export type Database = DatabaseOf<typeof relations>;
+/** A transaction of Database (a CRUD write's, a state transition's). */
+export type Transaction = TransactionOf<typeof relations>;
+/** What a service reads with: the database, or a transaction. */
+export type Executor = Database | Transaction;

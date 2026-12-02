@@ -38,6 +38,7 @@ The kind is the name of the generator: `backend-*`, `frontend-*` or
 | `backend-resource`  | contract + table + Nest lib with module, service, controller and specs |
 | `backend-fsm`       | a resource's state machine: status column, states, transition, `POST :id/status` |
 | `backend-lib`       | an empty Nest lib, `@dafne/backend-<name>`                              |
+| `backend-area`      | a backend area: its rule in `tools/boundaries.mjs` and its schema package |
 | `backend-app`       | a NestJS app in `apps/<name>`                                           |
 | `contract`          | a contract in `packages/contracts`                                     |
 | `frontend-resource` | the pages of a resource: list, detail, form, actions, data, sidebar link |
@@ -59,7 +60,7 @@ Common options:
 | `-y`, `--yes`         | never prompt                                                      |
 | `--app <name>`        | the app to generate into: `backend-lib`, `backend-resource` (default `sales-api`); `frontend-resource`, its parts and `frontend-lib` (default `sales-web`) |
 | `--lib <name>`        | `frontend-resource` and its parts but `nav`: the frontend lib for the code (`packages/frontend/<name>`, created if missing); asked when left out, the app with `-y`. `backend-resource`: an existing backend lib for the module (`packages/backend/<area>/<name>/src/<plural>`); asked when left out, a new lib with `-y` |
-| `--area <area>`       | `backend-resource`, `backend-lib`: the area of a new lib (`packages/backend/<area>`; a resource's table goes to `database-<area>`: `core` or `sales`); asked when left out, `sales` with `-y`. An existing lib keeps its own |
+| `--area <area>`       | `backend-resource`, `backend-lib`: the area of a new lib (`packages/backend/<area>`; a resource's table goes to `database-<area>`: `core`, `sales` or an area of `g backend-area`); asked when left out, `sales` with `-y`. An existing lib keeps its own |
 | `--port <port>`       | `backend-app` (3001; `PORT` overrides it), `frontend-app` (4001)  |
 | `--field <spec>`      | `backend-resource`: a field of the new table, repeatable          |
 | `--icon <name>`       | `frontend-resource`, `frontend-list`, `frontend-nav`: a lucide-react icon (default `FileIcon`) |
@@ -211,8 +212,42 @@ dafne g backend-lib reports --area core  # in packages/backend/core
 ```
 
 An empty Nest lib in `packages/backend/<area>/<name>` (`--area`, asked;
-default `sales`) (module, `index.ts`, vitest), tagged `scope:backend` and
-`area:<area>`, and registered in the app.
+default `sales`; the areas of `tools/boundaries.mjs`) (module,
+`index.ts`, vitest), tagged `scope:backend` and `area:<area>`, and
+registered in the app. It depends on its area's schema package, when the
+area has one.
+
+### `g backend-area`
+
+```sh
+dafne g backend-area service              # packages/backend/service, schema "service"
+dafne g backend-area reporting --no-tables  # libs only, no schema package
+```
+
+A new area for a scenario (see [Project boundaries](boundaries.md#backend-areas)):
+
+- its rule in `tools/boundaries.mjs` (`BACKEND_AREAS`): it may use
+  platform, auth, tasks, notifications and core, like `sales`, and no
+  other area uses it. Edit the rule there to change that;
+- unless `--no-tables`, its schema package
+  `packages/backend/<name>/database-<name>` (`@dafne/backend-database-<name>`,
+  Postgres schema `<name>`), set up like `database-sales`: `schema.ts`
+  holds core's tables and relations too, `src/auth.ts` re-exports the
+  users. No migration yet: the first `pnpm dafne db generate
+  @dafne/backend-database-<name>` after its first table creates the
+  schema.
+
+The name is one lowercase word: it names the folder, the tag
+(`area:<name>`), the Postgres schema and its `<name>Schema`. Then
+`g backend-lib` and `g backend-resource` take `--area <name>`. A
+resource's table may point to core's and auth's tables, never the other
+way, nor to another scenario's.
+
+The area's libs belong in an app of their own (`g backend-app`, then
+`--app`): `sales-api`'s database holds the sales, core and auth tables
+only, and the CLI warns when a lib of another area is wired into it. The
+first lib with tables wired into the new app gives it
+`DatabaseModule.forRoot({ relations })` with the area's relations.
 
 ### `g backend-app`
 
