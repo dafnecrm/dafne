@@ -4,9 +4,19 @@ import { InjectDrizzle } from '@nestjs/drizzle';
 import { type Database } from '@dafne/backend-database';
 import { EmailsClient, EmailTemplateResolver } from '@dafne/backend-notifications';
 import { DEFAULT_LANGUAGE } from '@dafne/contracts';
-import { Task, type TaskContext, type TaskHandler } from '@dafne/backend-tasks';
+import { DEFAULT_TIMEZONE, Task, type TaskContext, type TaskHandler } from '@dafne/backend-tasks';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
+
+/**
+ * The due date as the email shows it: in the default language (users have
+ * none of their own) and the tasks' timezone, e.g. "Dec 4, 2026, 9:30 AM".
+ */
+const DUE_DATE_FORMAT = new Intl.DateTimeFormat(DEFAULT_LANGUAGE, {
+  dateStyle: 'medium',
+  timeStyle: 'short',
+  timeZone: DEFAULT_TIMEZONE,
+});
 
 /** Activities are reminded when due this many days ahead (a day-long window). */
 export const REMINDER_DAYS_AHEAD = 2;
@@ -73,7 +83,7 @@ export class ActivityReminderTask implements TaskHandler<unknown, { found: numbe
           name: activity.assignedTo.name,
           activity: activity.name,
           type: activity.type,
-          dueDate: activity.dueDate.toISOString(),
+          dueDate: DUE_DATE_FORMAT.format(activity.dueDate),
           loginUrl: `${appUrl}/sign-in?redirect=/activities/${activity.id}`,
         },
       });

@@ -62,7 +62,7 @@ describe('CreateSalesOrderFromQuotation', () => {
 });
 
 describe('SendQuotationPdfToCustomer', () => {
-  const user = { id: 'u1' } as SessionUser;
+  const user = { id: 'u1', name: 'Mario Rossi' } as SessionUser;
   const findFirst = vi.fn();
   const tx = { query: { quotation: { findFirst } } } as unknown as Transaction;
   const emails = { enqueue: vi.fn() };
@@ -77,10 +77,15 @@ describe('SendQuotationPdfToCustomer', () => {
   );
   const context = (changes: Partial<TransitionContext<QuotationStatus, number>> = {}) =>
     ({ id: 7, from: 'draft', to: 'sent', tx, user, ...changes }) as TransitionContext<QuotationStatus, number>;
+  const quotation = {
+    id: 7,
+    validUntil: new Date('2026-12-31T00:00:00Z'),
+    items: [{ price: 1000.1 }, { price: 250.2 }],
+  };
 
   beforeEach(() => {
     vi.resetAllMocks();
-    findFirst.mockResolvedValue({ id: 7, customer: { email: 'c@d.e', name: 'ACME' } });
+    findFirst.mockResolvedValue({ ...quotation, customer: { email: 'c@d.e', name: 'ACME' } });
     documents.render.mockResolvedValue({ pdf: Buffer.from('pdf'), fileName: 'Q-7.pdf' });
     emails.enqueue.mockResolvedValue(true);
     templates.templateIdFor.mockResolvedValue(null);
@@ -95,7 +100,13 @@ describe('SendQuotationPdfToCustomer', () => {
         key: expect.stringMatching(/^quotations\.sent\/7\/[0-9a-f-]{36}$/),
         to: 'c@d.e',
         templateId: 'quotation',
-        variables: { quotationId: '7', customerName: 'ACME' },
+        variables: {
+          quotationId: '7',
+          customerName: 'ACME',
+          validUntil: 'Dec 31, 2026',
+          total: '€1,250.30',
+          senderName: 'Mario Rossi',
+        },
         attachments: [{ filename: 'Q-7.pdf', content: Buffer.from('pdf').toString('base64') }],
       },
       { tx },
@@ -111,7 +122,7 @@ describe('SendQuotationPdfToCustomer', () => {
   });
 
   it("uses the email template of the customer's language, before the env var", async () => {
-    findFirst.mockResolvedValue({ id: 7, customer: { email: 'c@d.e', name: 'ACME', language: 'it' } });
+    findFirst.mockResolvedValue({ ...quotation, customer: { email: 'c@d.e', name: 'ACME', language: 'it' } });
     templates.templateIdFor.mockResolvedValue('quotation-it');
     config.get.mockReturnValue('tpl_q');
 
@@ -120,6 +131,19 @@ describe('SendQuotationPdfToCustomer', () => {
     expect(templates.templateIdFor).toHaveBeenCalledWith('quotation.sent', 'it');
     expect(documents.render).toHaveBeenCalledWith('quotation', '7', { actor: user, locale: 'it' });
     expect(emails.enqueue).toHaveBeenCalledWith(expect.objectContaining({ templateId: 'quotation-it' }), { tx });
+  });
+
+  it("formats the date and the total in the customer's language", async () => {
+    findFirst.mockResolvedValue({ ...quotation, customer: { email: 'c@d.e', name: 'ACME', language: 'it' } });
+
+    await hook.run(context());
+
+    expect(emails.enqueue).toHaveBeenCalledWith(
+      expect.objectContaining({
+        variables: expect.objectContaining({ validUntil: '31 dic 2026', total: '1250,30\u00a0€' }),
+      }),
+      { tx },
+    );
   });
 
   it("lets the render's error through (e.g. no template)", async () => {

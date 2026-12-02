@@ -73,7 +73,7 @@ describe('ActivityReminderTask', () => {
         name: 'Ann',
         activity: 'Call',
         type: 'call',
-        dueDate: '2026-12-03T10:00:00.000Z',
+        dueDate: 'Dec 3, 2026, 11:00 AM',
         loginUrl: 'https://sales.example/sign-in?redirect=/activities/42',
       },
     });
