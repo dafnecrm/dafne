@@ -1295,9 +1295,12 @@ importers:
       '@dafne/backend-crud':
         specifier: workspace:*
         version: link:../../platform/crud
-      '@dafne/backend-database-sales':
+      '@dafne/backend-database':
         specifier: workspace:*
-        version: link:../../sales/database-sales
+        version: link:../../platform/database
+      '@dafne/backend-database-auth':
+        specifier: workspace:*
+        version: link:../database-auth
       '@dafne/backend-session':
         specifier: workspace:*
         version: link:../session

@@ -17,7 +17,7 @@ function setup(rows: { permission: string }[]) {
   query.from.mockReturnValue(query);
   query.innerJoin.mockReturnValue(query);
   const db = { selectDistinct: vi.fn(() => query) };
-  const service = new PermissionsService(db as never, cache as never, new PermissionsVersion(cache as never));
+  const service = new PermissionsService(db as never, cache as never, new PermissionsVersion(cache as never), { app: 'sales' });
   /** The SQL of the last query's condition. */
   const where = () => new PgDialect().sqlToQuery(query.where.mock.calls.at(-1)![0]).sql;
   return { service, db, store, where };

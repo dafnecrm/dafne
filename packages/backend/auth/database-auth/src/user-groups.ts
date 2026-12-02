@@ -14,7 +14,7 @@ import { user } from './better-auth.ts';
 
 /**
  * A group of users, shared by every app (apps/auth manages it). What its
- * members can do is each app's own: e.g. sales.user_group_permission.
+ * members can do is each app's own: userGroupPermission, by app.
  * Deletion is logical: `deletedAt` is set and the row is hidden from every
  * query, but kept in the table.
  */
@@ -68,6 +68,25 @@ export const userGroupMember = authDb.table(
     primaryKey({ columns: [table.groupId, table.userId] }),
     index('user_group_member_userId_idx').on(table.userId),
   ],
+);
+
+/**
+ * What a group's members can do in an app: one row per app and permission,
+ * e.g. sales, "Customer.create". Each app reads and writes its own rows
+ * (@dafne/backend-permissions, the app of SessionModule.forRoot); a removed
+ * group takes its rows with it.
+ */
+export const userGroupPermission = authDb.table(
+  'user_group_permission',
+  {
+    groupId: integer('group_id')
+      .notNull()
+      .references(() => userGroup.id, { onDelete: 'cascade' }),
+    /** The app, as in app_access (e.g. sales). */
+    app: varchar('app', { length: 50 }).notNull(),
+    permission: varchar('permission', { length: 100 }).notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.groupId, table.app, table.permission] })],
 );
 
 /** Who created and last updated a group (not generated: Dafne's own tables). */

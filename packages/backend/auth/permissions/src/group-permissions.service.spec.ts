@@ -15,7 +15,7 @@ function setup({ group = [{ id: 1 }], granted = [{ permission: 'Customer.create'
     transaction: vi.fn((run: (tx: unknown) => unknown) => run(db)),
   };
   const permissions = { invalidate: vi.fn() };
-  return { service: new GroupPermissionsService(db as never, permissions as never), db, insert, permissions };
+  return { service: new GroupPermissionsService(db as never, permissions as never, { app: 'sales' }), db, insert, permissions };
 }
 
 describe('GroupPermissionsService', () => {
@@ -29,8 +29,8 @@ describe('GroupPermissionsService', () => {
     await service.replace(1, { permissions: ['Customer.create', 'Customer.update'] });
     expect(db.delete).toHaveBeenCalled();
     expect(insert.values).toHaveBeenCalledWith([
-      { groupId: 1, permission: 'Customer.create' },
-      { groupId: 1, permission: 'Customer.update' },
+      { groupId: 1, app: 'sales', permission: 'Customer.create' },
+      { groupId: 1, app: 'sales', permission: 'Customer.update' },
     ]);
     expect(permissions.invalidate).toHaveBeenCalled();
   });

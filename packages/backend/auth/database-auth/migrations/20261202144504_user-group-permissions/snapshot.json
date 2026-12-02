@@ -1,0 +1,147 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "b76d6f75-a84e-4793-9983-912aa5c83793",
+  "prevIds": [
+    "3559aeb1-a95a-4043-ad98-dd1e3a7841b3"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "auth",
+        "user_group_permission"
+      ],
+      "writes": [
+        "s|tbl|auth.user_group_permission",
+        "n|tbl|auth.user_group_permission",
+        "e|tbl|auth.user_group_permission",
+        "n|rel|auth.user_group_permission",
+        "n|type|auth.user_group_permission",
+        "n|rel|auth.user_group_permission_pkey"
+      ],
+      "reads": [
+        "n|sch|auth"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "auth",
+        "user_group_permission"
+      ],
+      "writes": [
+        "s|fk|auth.user_group_permission.user_group_permission_group_id_user_group_id_fkey",
+        "n|fk|auth.user_group_permission.user_group_permission_group_id_user_group_id_fkey",
+        "e|fk|auth.user_group_permission.user_group_permission_group_id_user_group_id_fkey",
+        "n|con|auth.user_group_permission.user_group_permission_group_id_user_group_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|auth.user_group_permission",
+        "n|sch|auth",
+        "n|tbl|auth.user_group",
+        "n|sch|auth",
+        "n|col|auth.user_group_permission.group_id",
+        "n|col|auth.user_group.id",
+        "e|uniqueness|auth.user_group.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "auth",
+        "name": "user_group_permission",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "auth",
+        "table": "user_group_permission",
+        "name": "group_id",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "auth",
+        "table": "user_group_permission",
+        "name": "app",
+        "type": "varchar(50)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "auth",
+        "table": "user_group_permission",
+        "name": "permission",
+        "type": "varchar(100)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "auth",
+        "table": "user_group_permission",
+        "name": "user_group_permission_group_id_user_group_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "group_id"
+        ],
+        "schemaTo": "auth",
+        "tableTo": "user_group",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "auth",
+        "table": "user_group_permission",
+        "name": "user_group_permission_pkey",
+        "columns": [
+          "group_id",
+          "app",
+          "permission"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    }
+  ]
+}

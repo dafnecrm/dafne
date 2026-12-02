@@ -3,12 +3,15 @@ import { Inject, Injectable } from '@nestjs/common';
 import { PermissionsVersion } from '@dafne/backend-user-groups/version';
 import { InjectDrizzle } from '@nestjs/drizzle';
 import { and, eq, inArray, isNull, or, sql } from 'drizzle-orm';
-import type { SessionUser } from '@dafne/backend-session';
+import { SESSION_OPTIONS, type SessionOptions, type SessionUser } from '@dafne/backend-session';
 import { isGlobalAdmin, PERMISSION_KEYS, type MyPermissions, type Permission } from '@dafne/contracts';
 import { abilityFor, type AppAbility } from '@dafne/permissions';
-import { schema, type Database } from '@dafne/backend-database-sales';
-
-const { userGroup, userGroupMember, userGroupPermission } = schema;
+import {
+  userGroup,
+  userGroupMember,
+  userGroupPermission,
+  type AuthDatabase,
+} from '@dafne/backend-database-auth';
 
 /** How long a user's permissions are kept; a change to any group drops them. */
 const TTL_MS = 60_000;
@@ -25,13 +28,17 @@ const TTL_MS = 60_000;
 @Injectable()
 export class PermissionsService {
   constructor(
-    @InjectDrizzle() private readonly db: Database,
+    @InjectDrizzle() private readonly db: AuthDatabase,
     @Inject(CACHE_MANAGER) private readonly cache: Cache,
     private readonly version: PermissionsVersion,
+    @Inject(SESSION_OPTIONS) private readonly session: SessionOptions,
   ) {}
 
-  /** The admin flag and permissions of `user`, as GET /me/permissions answers. */
-  async of(user: SessionUser, app = 'sales'): Promise<MyPermissions> {
+  /**
+   * The admin flag and permissions of `user` in `app` (default this one, of
+   * SessionModule.forRoot), as GET /me/permissions answers.
+   */
+  async of(user: SessionUser, app = this.session.app): Promise<MyPermissions> {
     if (isGlobalAdmin(user.role) || user.apps?.[app] === 'admin') {
       return { admin: true, permissions: [] };
     }
@@ -54,6 +61,7 @@ export class PermissionsService {
       .innerJoin(userGroup, eq(userGroup.id, userGroupPermission.groupId))
       .where(
         and(
+          eq(userGroupPermission.app, app),
           isNull(userGroup.deletedAt),
           // The session carries the user's apps (app_access): the all-users
           // groups apply only to those who can use this app.

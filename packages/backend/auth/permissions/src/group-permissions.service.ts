@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectDrizzle } from '@nestjs/drizzle';
 import { and, asc, eq, isNull } from 'drizzle-orm';
 import {
@@ -8,21 +8,35 @@ import {
   type Permission,
 } from '@dafne/contracts';
 import { PermissionsService } from './permissions.service.js';
-import { schema, type Database, type Executor } from '@dafne/backend-database-sales';
+import type { TransactionOf } from '@dafne/backend-database';
+import {
+  userGroup,
+  userGroupPermission,
+  type AuthDatabase,
+  type authDatabaseRelations,
+} from '@dafne/backend-database-auth';
+import { SESSION_OPTIONS, type SessionOptions } from '@dafne/backend-session';
 
-const { userGroup, userGroupPermission } = schema;
+type Executor = AuthDatabase | TransactionOf<typeof authDatabaseRelations>;
 
 /**
  * What each group (auth.user_group, shared by every app) can do in this
- * app: sales.user_group_permission. The groups themselves and their
- * members are apps/auth's.
+ * app: its rows of auth.user_group_permission (the app of
+ * SessionModule.forRoot). The groups themselves and their members are
+ * apps/auth's.
  */
 @Injectable()
 export class GroupPermissionsService {
   constructor(
-    @InjectDrizzle() private readonly db: Database,
+    @InjectDrizzle() private readonly db: AuthDatabase,
     private readonly permissions: PermissionsService,
+    @Inject(SESSION_OPTIONS) private readonly session: SessionOptions,
   ) {}
+
+  /** This app's rows of a group. */
+  private ofGroup(groupId: number) {
+    return and(eq(userGroupPermission.groupId, groupId), eq(userGroupPermission.app, this.session.app));
+  }
 
   /** 404 unless the group exists and isn't deleted. */
   private async assertGroup(db: Executor, groupId: number) {
@@ -41,7 +55,7 @@ export class GroupPermissionsService {
     const rows = await db
       .select({ permission: userGroupPermission.permission })
       .from(userGroupPermission)
-      .where(eq(userGroupPermission.groupId, groupId))
+      .where(this.ofGroup(groupId))
       .orderBy(asc(userGroupPermission.permission));
     return { groupId, permissions: rows.map((row) => row.permission as Permission) };
   }
@@ -50,11 +64,11 @@ export class GroupPermissionsService {
   async replace(groupId: number, body: GroupPermissionsBody): Promise<GroupPermissions> {
     const saved = await this.db.transaction(async (tx) => {
       await this.assertGroup(tx, groupId);
-      await tx.delete(userGroupPermission).where(eq(userGroupPermission.groupId, groupId));
+      await tx.delete(userGroupPermission).where(this.ofGroup(groupId));
       if (body.permissions.length) {
         await tx
           .insert(userGroupPermission)
-          .values(body.permissions.map((permission) => ({ groupId, permission })));
+          .values(body.permissions.map((permission) => ({ groupId, app: this.session.app, permission })));
       }
       return this.get(groupId, tx);
     });

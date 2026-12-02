@@ -19,10 +19,18 @@ const NOT_SEEDED = new Set([
 
 describe('permission seeds', () => {
   it('seeds every permission of the catalog', () => {
-    const dir = new URL('../migrations/', import.meta.url);
-    const sql = readdirSync(dir)
-      .filter((name) => /^\d{14}_/.test(name))
-      .map((folder) => readFileSync(new URL(`${folder}/migration.sql`, dir), 'utf8'))
+    // Until 20261202 the sales schema had them (sales.user_group_permission);
+    // since, auth.user_group_permission, by app.
+    const dirs = [
+      new URL('../migrations/', import.meta.url),
+      new URL('../../../auth/database-auth/migrations/', import.meta.url),
+    ];
+    const sql = dirs
+      .flatMap((dir) =>
+        readdirSync(dir)
+          .filter((name) => /^\d{14}_/.test(name))
+          .map((folder) => readFileSync(new URL(`${folder}/migration.sql`, dir), 'utf8')),
+      )
       .join('\n');
     for (const key of PERMISSION_KEYS) {
       if (NOT_SEEDED.has(key)) {

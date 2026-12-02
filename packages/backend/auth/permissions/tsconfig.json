@@ -21,7 +21,10 @@
       "path": "../session"
     },
     {
-      "path": "../../sales/database-sales"
+      "path": "../database-auth"
+    },
+    {
+      "path": "../../platform/database"
     },
     {
       "path": "../../platform/crud"

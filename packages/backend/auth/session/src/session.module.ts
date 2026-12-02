@@ -9,18 +9,22 @@ import { SESSION_OPTIONS, SessionGuard, type SessionOptions } from './session.gu
  * of the request's cookie, and lets in the users of this app.
  *
  *   SessionModule.forRoot({ app: 'sales' })
+ *
+ * Global: the libs that act per app (e.g. @dafne/backend-permissions)
+ * inject its options (`@Inject(SESSION_OPTIONS)`) for the app's name.
  */
 @Module({})
 export class SessionModule {
   static forRoot(options: SessionOptions): DynamicModule {
     return {
       module: SessionModule,
+      global: true,
       providers: [
         { provide: SESSION_OPTIONS, useValue: options },
         SessionClient,
         { provide: APP_GUARD, useClass: SessionGuard },
       ],
-      exports: [SessionClient],
+      exports: [SessionClient, SESSION_OPTIONS],
     };
   }
 }
