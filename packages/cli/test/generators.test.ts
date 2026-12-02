@@ -1,9 +1,10 @@
 import { logger } from '@nx/devkit';
 import { parse } from 'jsonc-parser';
-import { mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { flushChanges } from 'nx/src/generators/tree.js';
 import backendAppGenerator from '../src/generators/backend-app/generator.ts';
+import backendAreaGenerator from '../src/generators/backend-area/generator.ts';
 import backendChangelogGenerator from '../src/generators/backend-changelog/generator.ts';
 import backendFsmGenerator from '../src/generators/backend-fsm/generator.ts';
 import backendLibGenerator from '../src/generators/backend-lib/generator.ts';
@@ -19,7 +20,9 @@ import frontendNavGenerator from '../src/generators/frontend-nav/generator.ts';
 import frontendResourceGenerator from '../src/generators/frontend-resource/generator.ts';
 import frontendResourceSyncGenerator from '../src/generators/frontend-resource-sync/generator.ts';
 import removeBackendDbColumnGenerator from '../src/generators/remove-backend-db-column/generator.ts';
-import { diskTree, fixtureCopy, reader } from './helpers.ts';
+import { addField } from '../src/fields/operations.ts';
+import { parseFieldSpec } from '../src/fields/parse.ts';
+import { diskChanges, diskTree, fixtureCopy, reader } from './helpers.ts';
 
 let root: string;
 let read: (path: string) => string;
@@ -45,28 +48,50 @@ describe('backend-resource', () => {
     expect(changes).toEqual(
       expect.arrayContaining([
         'CREATE packages/contracts/src/invoices.ts',
-        'CREATE packages/backend/database/src/tables/invoices.ts',
-        'CREATE packages/backend/invoices/package.json',
-        'CREATE packages/backend/invoices/src/invoices.service.ts',
-        'CREATE packages/backend/invoices/src/invoices.controller.ts',
+        'CREATE packages/backend/sales/database-sales/src/tables/invoices.ts',
+        'CREATE packages/backend/sales/invoices/package.json',
+        'CREATE packages/backend/sales/invoices/src/invoices.service.ts',
+        'CREATE packages/backend/sales/invoices/src/invoices.controller.ts',
         'UPDATE apps/sales-api/src/sales-api.module.ts',
-        'UPDATE packages/backend/database/src/schema.ts',
+        'UPDATE packages/backend/sales/database-sales/src/schema.ts',
         'UPDATE packages/contracts/src/index.ts',
       ]),
     );
     expect(read('apps/sales-api/package.json')).toContain('"@dafne/backend-invoices": "workspace:*"');
     expect(read('apps/sales-api/src/sales-api.module.ts')).toContain('InvoicesModule');
-    expect(read('tsconfig.json')).toContain('./packages/backend/invoices');
-    const module = read('packages/backend/invoices/src/invoices.module.ts');
+    expect(read('tsconfig.json')).toContain('./packages/backend/sales/invoices');
+    const module = read('packages/backend/sales/invoices/src/invoices.module.ts');
     expect(module).toContain('controllers: [InvoicesController]');
     expect(module).toContain('providers: [InvoicesService]');
     expect(read('packages/contracts/src/messages/en.ts')).toContain('Invoice not found');
     // Only an identity id: no sample field.
-    const table = read('packages/backend/database/src/tables/invoices.ts');
+    const table = read('packages/backend/sales/database-sales/src/tables/invoices.ts');
     expect(table).toContain("id: serial('id').primaryKey()");
     expect(table).not.toMatch(/\bname:/);
     expect(read('packages/contracts/src/invoices.ts')).toMatch(/invoiceBodySchema = z\.strictObject\(\{\}\)[\s\S]*id: number;/);
-    expect(read('packages/backend/invoices/src/invoices.controller.ts')).toContain("@Param('id', IdPipe) id: number");
+    expect(read('packages/backend/sales/invoices/src/invoices.controller.ts')).toContain("@Param('id', IdPipe) id: number");
+  });
+
+  it('puts a resource of another area in its lib folder and its schema package', async () => {
+    const warn = vi.spyOn(logger, 'warn').mockImplementation(() => {});
+    await generate(backendResourceGenerator, { name: 'warehouse', area: 'core' });
+    // A core lib reads core tables, which sales-api's database has too.
+    expect(warn.mock.calls.flat().join('\n')).not.toMatch(/not the core ones/);
+    warn.mockRestore();
+    const table = read('packages/backend/core/database-core/src/tables/warehouses.ts');
+    expect(table).toContain("import { coreSchema } from './core.js';");
+    expect(table).toContain('export const warehouse = coreSchema.table(');
+    // Its relations go with core's, which the sales schema merges too.
+    expect(read('packages/backend/core/database-core/src/schema.ts')).toMatch(/coreRelationParts = \[[^\]]*warehouseRelations/);
+    const pkg = JSON.parse(read('packages/backend/core/warehouses/package.json'));
+    expect(pkg.dependencies['@dafne/backend-database-core']).toBe('workspace:*');
+    expect(pkg.nx.tags).toEqual(['scope:backend', 'area:core']);
+    expect(read('packages/backend/core/warehouses/src/warehouses.service.ts')).toContain("from '@dafne/backend-database-core';");
+    expect(read('packages/backend/core/warehouses/tsconfig.json')).toContain('"../../platform/crud"');
+  });
+
+  it('refuses an area without tables', async () => {
+    await expect(generate(backendResourceGenerator, { name: 'widget', area: 'platform' })).rejects.toThrow(/has no tables/);
   });
 
   it('adds the fields to the table, the contract, the service and the specs', async () => {
@@ -74,7 +99,7 @@ describe('backend-resource', () => {
       name: 'invoice',
       fields: ['number:string:length=20:required:unique', 'status:enum:values=draft|sent|paid:default=draft', 'customer:ref:to=customers'],
     });
-    const table = read('packages/backend/database/src/tables/invoices.ts');
+    const table = read('packages/backend/sales/database-sales/src/tables/invoices.ts');
     expect(table).toContain("number: varchar('number', { length: 20 }).notNull().unique()");
     expect(table).toMatch(/text\('status', \{ enum: \['draft', 'sent', 'paid'\] \}\)\.default\(\s*'draft',?\s*\)/);
     expect(table).toContain('customerId:');
@@ -82,43 +107,43 @@ describe('backend-resource', () => {
     expect(contract).toContain("number: requiredText(20, msg('invoices.number.required'))");
     expect(contract).toContain('INVOICE_STATUSES');
     expect(contract).toContain("customerId: optionalId(msg('invoices.customerId.required'))");
-    expect(read('packages/backend/invoices/src/invoices.service.ts')).toContain('number: body.number');
+    expect(read('packages/backend/sales/invoices/src/invoices.service.ts')).toContain('number: body.number');
     // parse() gives null for the optional fields a sample leaves out.
     expect(read('packages/contracts/src/invoices.spec.ts')).toMatch(/number: 'Number',\s*status: null,\s*customerId: null/);
   });
 
   it('makes a uuid id, picked by the database, that a key to the resource follows', async () => {
     await generate(backendResourceGenerator, { name: 'payment', idType: 'uuid' });
-    const table = read('packages/backend/database/src/tables/payments.ts');
+    const table = read('packages/backend/sales/database-sales/src/tables/payments.ts');
     expect(table).toContain("id: uuid('id').primaryKey().defaultRandom()");
     expect(table).toMatch(/import \{[^}]*\buuid\b[^}]*\} from 'drizzle-orm\/pg-core'/);
     const contract = read('packages/contracts/src/payments.ts');
     expect(contract).toContain('id: string;');
     expect(contract).toContain('[0-9a-fA-F]{8}-');
-    const service = read('packages/backend/payments/src/payments.service.ts');
+    const service = read('packages/backend/sales/payments/src/payments.service.ts');
     expect(service).toContain('get(id: string, db: Executor = this.db)');
     expect(service).toContain('id: String,');
-    expect(read('packages/backend/payments/src/payments.controller.ts')).toContain("@Param('id', UuidPipe) id: string");
-    expect(read('packages/backend/payments/src/payments.service.spec.ts')).toContain("'00000000-0000-4000-8000-000000000001'");
+    expect(read('packages/backend/sales/payments/src/payments.controller.ts')).toContain("@Param('id', UuidPipe) id: string");
+    expect(read('packages/backend/sales/payments/src/payments.service.spec.ts')).toContain("'00000000-0000-4000-8000-000000000001'");
 
     await generate(backendResourceGenerator, { name: 'refund', fields: ['payment:ref:to=payments:required'] });
-    expect(read('packages/backend/database/src/tables/refunds.ts')).toContain("paymentId: uuid('payment_id')");
+    expect(read('packages/backend/sales/database-sales/src/tables/refunds.ts')).toContain("paymentId: uuid('payment_id')");
     const refunds = read('packages/contracts/src/refunds.ts');
     expect(refunds).toContain("paymentId: requiredUuid(msg('refunds.paymentId.required'))");
     expect(refunds).toMatch(/import \{[^}]*requiredUuid[^}]*\} from '\.\/common\.ts'/);
-    expect(read('packages/backend/refunds/src/refunds.service.spec.ts')).toContain("paymentId: '00000000-0000-4000-8000-000000000001'");
+    expect(read('packages/backend/sales/refunds/src/refunds.service.spec.ts')).toContain("paymentId: '00000000-0000-4000-8000-000000000001'");
   });
 
   it('makes a varchar id of the length given, picked by the client', async () => {
     await generate(backendResourceGenerator, { name: 'voucher', idType: 'varchar', idLength: 12 });
-    const table = read('packages/backend/database/src/tables/vouchers.ts');
+    const table = read('packages/backend/sales/database-sales/src/tables/vouchers.ts');
     expect(table).not.toMatch(/randomUUID|\$defaultFn/);
     expect(table).toMatch(/id: varchar\('id', \{ length: 12 \}\)\.primaryKey\(\)/);
     const contract = read('packages/contracts/src/vouchers.ts');
     expect(contract).toContain('id: z.string().max(12).optional()');
     // In the body: the client picks it.
     expect(contract).toMatch(/voucherBodySchema = z\.strictObject\(\{\s*id: requiredText\(12, msg\('vouchers\.id\.required'\)\)/);
-    const service = read('packages/backend/vouchers/src/vouchers.service.ts');
+    const service = read('packages/backend/sales/vouchers/src/vouchers.service.ts');
     expect(service).toMatch(/\.values\(\{\s*id: body\.id,/);
     // Set on create only.
     expect(service).not.toMatch(/\.set\(\{[^}]*id: body\.id/);
@@ -126,7 +151,7 @@ describe('backend-resource', () => {
     expect(service).toContain('const rethrowTakenId = rethrowPostgresError([');
     expect(service).toContain("constraint: 'voucher_pkey'");
     expect(read('packages/contracts/src/messages/en.ts')).toMatch(/id: \{[^}]*taken: 'This id is already in use'/);
-    expect(read('packages/backend/vouchers/src/vouchers.controller.ts')).toContain("@Param('id', new TextIdPipe(12)) id: string");
+    expect(read('packages/backend/sales/vouchers/src/vouchers.controller.ts')).toContain("@Param('id', new TextIdPipe(12)) id: string");
   });
 
   it('keeps a varchar id the sync reads in the filters', async () => {
@@ -139,7 +164,7 @@ describe('backend-resource', () => {
   it('puts the module in a folder of an existing lib (lib)', async () => {
     await generate(backendResourceGenerator, { name: 'invoice' });
     const changes = await generate(backendResourceGenerator, { name: 'invoice-line', lib: 'invoices', fields: ['name:string:required'] });
-    const dir = 'packages/backend/invoices/src/invoice-lines';
+    const dir = 'packages/backend/sales/invoices/src/invoice-lines';
     expect(changes).toEqual(
       expect.arrayContaining([
         `CREATE ${dir}/invoice-lines.module.ts`,
@@ -148,8 +173,8 @@ describe('backend-resource', () => {
         `CREATE ${dir}/invoice-lines.controller.ts`,
       ]),
     );
-    expect(changes).not.toContain('CREATE packages/backend/invoice-lines/package.json');
-    const index = read('packages/backend/invoices/src/index.ts');
+    expect(changes).not.toContain('CREATE packages/backend/sales/invoice-lines/package.json');
+    const index = read('packages/backend/sales/invoices/src/index.ts');
     expect(index).toContain("export * from './invoice-lines/invoice-lines.module.js';");
     expect(index).toContain("export * from './invoice-lines/invoice-lines.service.js';");
     // Each service names its page size: no clash in the lib's index.
@@ -162,13 +187,13 @@ describe('backend-resource', () => {
     expect(app).toMatch(/import \{[^}]*\bInvoiceLinesModule\b[^}]*\} from '@dafne\/backend-invoices'/);
     expect(app).toMatch(/imports: \[[\s\S]*InvoiceLinesModule/);
     expect(read('apps/sales-api/package.json')).not.toContain('@dafne/backend-invoice-lines');
-    expect(read('tsconfig.json')).not.toContain('./packages/backend/invoice-lines');
+    expect(read('tsconfig.json')).not.toContain('./packages/backend/sales/invoice-lines');
   });
 
   it('adds what a generated lib depends on to the lib it goes into', async () => {
     await generate(backendLibGenerator, { name: 'billing' });
     await generate(backendResourceGenerator, { name: 'invoice', lib: 'billing' });
-    const pkg = JSON.parse(read('packages/backend/billing/package.json')) as Record<string, Record<string, string>>;
+    const pkg = JSON.parse(read('packages/backend/sales/billing/package.json')) as Record<string, Record<string, string>>;
     expect(pkg.dependencies).toMatchObject({ '@dafne/backend-session': 'workspace:*', '@dafne/contracts': 'workspace:*', 'drizzle-orm': 'catalog:' });
     expect(pkg.devDependencies).toMatchObject({ '@nestjs/testing': 'catalog:' });
     expect(read('apps/sales-api/package.json')).toContain('"drizzle-orm": "catalog:"');
@@ -190,8 +215,8 @@ describe('backend-resource', () => {
 });
 
 describe('backend-changelog', () => {
-  const dir = 'packages/backend/invoices/src';
-  const migrations = 'packages/backend/database-changelog/migrations';
+  const dir = 'packages/backend/sales/invoices/src';
+  const migrations = 'packages/backend/platform/database-changelog/migrations';
   const partitions = () => readdirSync(join(root, migrations)).filter((m) => m.endsWith('_changelog-invoices'));
 
   it('logs the body fields, wires the module, the service, the controller and the packages', async () => {
@@ -212,12 +237,12 @@ describe('backend-changelog', () => {
     expect(controller).toContain('return this.changelog.list(INVOICES_RESOURCE, id, query);');
     expect(controller).toMatch(/type ListChangesQuery/);
     expect(read(`${dir}/index.ts`)).toContain("export * from './invoice.changelog.js';");
-    expect(read('packages/backend/invoices/package.json')).toContain('"@dafne/backend-changelog": "workspace:*"');
-    expect(read('packages/backend/invoices/tsconfig.json')).toContain('"../changelog"');
+    expect(read('packages/backend/sales/invoices/package.json')).toContain('"@dafne/backend-changelog": "workspace:*"');
+    expect(read('packages/backend/sales/invoices/tsconfig.json')).toContain('"../../platform/changelog"');
     const app = read('apps/sales-api/package.json');
     expect(app).toContain('"@dafne/backend-changelog": "workspace:*"');
     expect(app).toContain('"@dafne/backend-database-changelog": "workspace:*"');
-    expect(read('tsconfig.json')).toContain('./packages/backend/database-changelog');
+    expect(read('tsconfig.json')).toContain('./packages/backend/platform/database-changelog');
     expect(partitions()).toEqual([]);
   });
 
@@ -270,7 +295,7 @@ describe('backend-changelog', () => {
 });
 
 describe('backend-fsm', () => {
-  const dir = 'packages/backend/invoices/src';
+  const dir = 'packages/backend/sales/invoices/src';
 
   it('adds the status column, the contract, the states, the transition and the wiring', async () => {
     await generate(backendResourceGenerator, { name: 'invoice', fields: ['number:string:required'] });
@@ -278,7 +303,7 @@ describe('backend-fsm', () => {
     expect(changes).toContain(`CREATE ${dir}/invoice.states.ts`);
     expect(changes).toContain(`CREATE ${dir}/invoice.transition.ts`);
 
-    const table = read('packages/backend/database/src/tables/invoices.ts');
+    const table = read('packages/backend/sales/database-sales/src/tables/invoices.ts');
     expect(table).toMatch(/@api nosave[\s\S]*status: text\('status', \{ enum: \['draft', 'sent', 'paid'\] \}\)\s*\.notNull\(\)\s*\.default\('draft'\)/);
     const contract = read('packages/contracts/src/invoices.ts');
     expect(contract).toContain("export const INVOICE_STATUSES = ['draft', 'sent', 'paid'] as const;");
@@ -315,10 +340,10 @@ describe('backend-fsm', () => {
     expect(controller).toContain("@Post('next-statuses')");
 
     expect(read(`${dir}/index.ts`)).toContain("export * from './invoice.states.js';");
-    expect(read('packages/backend/invoices/package.json')).toContain('"@dafne/backend-fsm": "workspace:*"');
-    expect(read('packages/backend/invoices/tsconfig.json')).toContain('"../fsm"');
+    expect(read('packages/backend/sales/invoices/package.json')).toContain('"@dafne/backend-fsm": "workspace:*"');
+    expect(read('packages/backend/sales/invoices/tsconfig.json')).toContain('"../../platform/fsm"');
     expect(read('apps/sales-api/package.json')).toContain('"@dafne/backend-fsm": "workspace:*"');
-    expect(read('tsconfig.json')).toContain('./packages/backend/fsm');
+    expect(read('tsconfig.json')).toContain('./packages/backend/platform/fsm');
   });
 
   it('is idempotent', async () => {
@@ -343,7 +368,7 @@ describe('backend-fsm', () => {
     await generate(backendResourceGenerator, { name: 'payment', fields: ['amount:int'] });
     await generate(backendFsmGenerator, { name: 'payment', statuses: 'due,paid' });
     await generate(backendChangelogGenerator, { name: 'payment' });
-    const payments = 'packages/backend/payments/src';
+    const payments = 'packages/backend/sales/payments/src';
     expect(read(`${payments}/payment.changelog.ts`)).toMatch(/fields: \['amount'\]/);
     expect(read(`${payments}/payments.module.ts`)).toContain('post: [PaymentStatusChangelog]');
   });
@@ -356,16 +381,94 @@ describe('backend-fsm', () => {
     await expect(generate(backendFsmGenerator, { name: 'payment' })).rejects.toThrow(/no status column.*--statuses/);
     await expect(generate(backendFsmGenerator, { name: 'payment', statuses: 'a,b', initial: 'c' })).rejects.toThrow(/initial status "c"/);
   });
+
+  it('refuses a nullable status column, writing nothing', async () => {
+    await generate(backendResourceGenerator, { name: 'ticket', fields: ['status:enum:values=open|closed:default=open:api=nosave'] });
+    const tickets = 'packages/backend/sales/tickets/src';
+    const service = read(`${tickets}/tickets.service.ts`);
+    await expect(generate(backendFsmGenerator, { name: 'ticket' })).rejects.toThrow(/status is nullable.*\.notNull\(\)\.default\('open'\)/);
+    await expect(generate(backendFsmGenerator, { name: 'ticket', statuses: 'open,closed' })).rejects.toThrow(/status is nullable/);
+    expect(existsSync(join(root, `${tickets}/ticket.states.ts`))).toBe(false);
+    expect(read(`${tickets}/tickets.service.ts`)).toBe(service);
+  });
 });
 
 describe('backend-lib', () => {
   it('creates an empty lib, named as given, registered in the app', async () => {
     await generate(backendLibGenerator, { name: 'geo-data' });
-    expect(read('packages/backend/geo-data/package.json')).toContain('"name": "@dafne/backend-geo-data"');
-    expect(JSON.parse(read('packages/backend/geo-data/package.json')).nx.tags).toEqual(['scope:backend']);
-    expect(read('packages/backend/geo-data/src/geo-data.module.ts')).toContain('export class GeoDataModule {}');
+    expect(read('packages/backend/sales/geo-data/package.json')).toContain('"name": "@dafne/backend-geo-data"');
+    expect(JSON.parse(read('packages/backend/sales/geo-data/package.json')).nx.tags).toEqual(['scope:backend', 'area:sales']);
+    expect(read('packages/backend/sales/geo-data/src/geo-data.module.ts')).toContain('export class GeoDataModule {}');
     expect(read('apps/sales-api/src/sales-api.module.ts')).toContain("import { GeoDataModule } from '@dafne/backend-geo-data';");
-    expect(read('apps/sales-api/tsconfig.json')).toContain('../../packages/backend/geo-data');
+    expect(read('apps/sales-api/tsconfig.json')).toContain('../../packages/backend/sales/geo-data');
+  });
+});
+
+describe('backend-area', () => {
+  const db = 'packages/backend/service/database-service';
+
+  it('adds the area to the boundaries and creates its schema package', async () => {
+    const changes = await generate(backendAreaGenerator, { name: 'service' });
+    expect(changes).toEqual(
+      expect.arrayContaining([
+        'UPDATE tools/boundaries.mjs',
+        `CREATE ${db}/package.json`,
+        `CREATE ${db}/src/schema.ts`,
+        `CREATE ${db}/src/tables/service.ts`,
+        'UPDATE tsconfig.json',
+      ]),
+    );
+    expect(read('tools/boundaries.mjs')).toContain('service: ["platform", "auth", "tasks", "notifications", "core"],');
+    const { AREA_CONSTRAINTS } = (await import(join(root, 'tools/boundaries.mjs'))) as { AREA_CONSTRAINTS: { sourceTag: string; onlyDependOnLibsWithTags: string[] }[] };
+    expect(AREA_CONSTRAINTS.find((c) => c.sourceTag === 'area:service')?.onlyDependOnLibsWithTags).toEqual(['area:service', 'area:platform', 'area:auth', 'area:tasks', 'area:notifications', 'area:core']);
+    const pkg = JSON.parse(read(`${db}/package.json`));
+    expect(pkg.name).toBe('@dafne/backend-database-service');
+    expect(pkg.dafne).toEqual({ schema: 'service' });
+    expect(pkg.nx.tags).toEqual(['scope:backend', 'area:service']);
+    expect(read(`${db}/src/tables/service.ts`)).toContain("export const serviceSchema = pgSchema('service');");
+    expect(read(`${db}/drizzle.config.ts`)).toContain("schemaFilter: ['service']");
+    expect(read('tsconfig.json')).toContain(`./${db}`);
+  });
+
+  it('then takes resources, whose tables point to core and auth, never the other way', async () => {
+    await generate(backendAreaGenerator, { name: 'service' });
+    const warn = vi.spyOn(logger, 'warn').mockImplementation(() => {});
+    await generate(backendResourceGenerator, { name: 'visit', area: 'service', fields: ['customer:ref:to=customers'] });
+    // sales-api's database has the sales tables: a service lib belongs in an app of its own.
+    expect(warn.mock.calls.flat().join('\n')).toMatch(/has the sales tables, not the service ones/);
+    warn.mockRestore();
+    const table = read(`${db}/src/tables/visits.ts`);
+    expect(table).toContain("import { serviceSchema } from './service.js';");
+    expect(table).toContain("import { customer } from '../core.js';");
+    expect(read(`${db}/src/core.ts`)).toContain("export { customer } from '@dafne/backend-database-core';");
+    const schema = read(`${db}/src/schema.ts`);
+    expect(schema).toContain('...visitTables');
+    expect(schema).toMatch(/mergeRelations\([\s\S]*visitRelations/);
+    const pkg = JSON.parse(read('packages/backend/service/visits/package.json'));
+    expect(pkg.dependencies['@dafne/backend-database-service']).toBe('workspace:*');
+    expect(pkg.nx.tags).toEqual(['scope:backend', 'area:service']);
+    expect(read('packages/backend/service/visits/src/visits.service.ts')).toContain("from '@dafne/backend-database-service';");
+    // Core doesn't use the service area.
+    expect(() => addField(diskChanges(root), 'customers', parseFieldSpec('visit:ref:to=visits'))).toThrow(/core only uses platform, auth, tasks, notifications/);
+    // Nor does sales.
+    await generate(backendResourceGenerator, { name: 'invoice' });
+    expect(() => addField(diskChanges(root), 'invoices', parseFieldSpec('visit:ref:to=visits'))).toThrow(/can't point to visit \(service\)/);
+  });
+
+  it('without tables: only the boundaries, and its libs have no schema package', async () => {
+    const changes = await generate(backendAreaGenerator, { name: 'reporting', tables: false });
+    expect(changes).toEqual(['UPDATE tools/boundaries.mjs']);
+    await generate(backendLibGenerator, { name: 'exports', area: 'reporting' });
+    const pkg = JSON.parse(read('packages/backend/reporting/exports/package.json'));
+    expect(Object.keys(pkg.dependencies).filter((dep: string) => dep.startsWith('@dafne/backend-database'))).toEqual([]);
+    expect(pkg.nx.tags).toEqual(['scope:backend', 'area:reporting']);
+    expect(read('packages/backend/reporting/exports/tsconfig.json')).not.toContain('database');
+    await expect(generate(backendResourceGenerator, { name: 'report', area: 'reporting' })).rejects.toThrow(/has no tables/);
+  });
+
+  it('refuses an area that exists, or a name of more than one word', async () => {
+    await expect(generate(backendAreaGenerator, { name: 'sales' })).rejects.toThrow(/exists already/);
+    await expect(generate(backendAreaGenerator, { name: 'field-service' })).rejects.toThrow(/one lowercase word/);
   });
 });
 
@@ -384,7 +487,7 @@ describe('backend-app', () => {
     expect(read('apps/worker/rspack.config.js')).toContain('migrationCopyPatterns(import.meta.dirname)');
     expect(read('apps/worker/package.json')).toContain('"@dafne/backend-migrator": "workspace:*"');
     for (const tsconfig of ['tsconfig.json', 'tsconfig.build.json']) {
-      expect(read(`apps/worker/${tsconfig}`)).toContain('../../packages/backend/migrator');
+      expect(read(`apps/worker/${tsconfig}`)).toContain('../../packages/backend/platform/migrator');
     }
     // pino and OpenTelemetry, like apps/sales-api.
     expect(main).toContain('useAppLogger(app);');
@@ -394,7 +497,7 @@ describe('backend-app', () => {
     expect(JSON.parse(read('apps/worker/package.json')).scripts['start:prod']).toBe(
       'node --import ./dist/telemetry.js dist/main',
     );
-    expect(read('apps/worker/tsconfig.json')).toContain('../../packages/backend/telemetry');
+    expect(read('apps/worker/tsconfig.json')).toContain('../../packages/backend/platform/telemetry');
     expect(read('apps/worker/src/worker.controller.ts')).toContain('export class WorkerController');
     expect(read('tsconfig.json')).toContain('./apps/worker');
   });
@@ -402,11 +505,16 @@ describe('backend-app', () => {
   it('takes libs, with their npm dependencies', async () => {
     await generate(backendAppGenerator, { name: 'worker' });
     await generate(backendLibGenerator, { name: 'jobs', app: 'worker' });
-    expect(read('apps/worker/src/worker.module.ts')).toContain('    JobsModule,\n  ],');
+    const module = read('apps/worker/src/worker.module.ts');
+    expect(module).toContain('    JobsModule,\n');
+    // A lib of a schema package: the app gets the database, with its relations.
+    expect(module).toContain('    DatabaseModule.forRoot({ relations }),\n  ],');
+    expect(module).toContain("import { relations } from '@dafne/backend-database-sales';");
     const pkg = read('apps/worker/package.json');
+    expect(pkg).toContain('"@dafne/backend-database": "workspace:*"');
     expect(pkg).toContain('"@dafne/backend-jobs": "workspace:*"');
     expect(pkg).toContain('"drizzle-orm"');
-    expect(read('apps/worker/tsconfig.json')).toContain('../../packages/backend/jobs');
+    expect(read('apps/worker/tsconfig.json')).toContain('../../packages/backend/sales/jobs');
   });
 });
 
@@ -636,7 +744,7 @@ describe('frontend-resource with a change log', () => {
     expect(read(`${PAGES}/invoice-detail-actions.tsx`)).toContain('<InvoiceChangelogSheet');
 
     // The log keeps more fields: the sheet names them, translated.
-    const options = 'packages/backend/invoices/src/invoice.changelog.ts';
+    const options = 'packages/backend/sales/invoices/src/invoice.changelog.ts';
     writeFileSync(join(root, options), read(options).replace('fields: []', "fields: ['number', 'notes']"));
     await generate(frontendResourceSyncGenerator, { name: 'invoice' });
     const sheet = read(`${PAGES}/invoice-changelog.tsx`);
@@ -830,22 +938,22 @@ describe('remove-backend-db-column', () => {
     const changes = await generate(removeBackendDbColumnGenerator, { name: 'invoices', columns: ['name', 'status'] });
     expect(changes).toEqual(
       expect.arrayContaining([
-        'UPDATE packages/backend/database/src/tables/invoices.ts',
+        'UPDATE packages/backend/sales/database-sales/src/tables/invoices.ts',
         'UPDATE packages/contracts/src/invoices.ts',
-        'UPDATE packages/backend/invoices/src/invoices.service.ts',
+        'UPDATE packages/backend/sales/invoices/src/invoices.service.ts',
       ]),
     );
-    const table = read('packages/backend/database/src/tables/invoices.ts');
+    const table = read('packages/backend/sales/database-sales/src/tables/invoices.ts');
     expect(table).not.toMatch(/\bname:|status:|invoice_name_idx/);
     expect(table).toContain("number: varchar('number'");
     const contract = read('packages/contracts/src/invoices.ts');
     expect(contract).not.toMatch(/\bname: requiredText|INVOICE_STATUSES|InvoiceStatus|status/);
     expect(contract).toContain('/** Defaults to id. */');
-    const service = read('packages/backend/invoices/src/invoices.service.ts');
+    const service = read('packages/backend/sales/invoices/src/invoices.service.ts');
     expect(service).toContain("sortBy = 'id'");
     expect(service).not.toMatch(/body\.name|invoice\.name/);
     // The specs follow: the default order, the filter test, the expected rows and failures.
-    const serviceSpec = read('packages/backend/invoices/src/invoices.service.spec.ts');
+    const serviceSpec = read('packages/backend/sales/invoices/src/invoices.service.spec.ts');
     expect(serviceSpec).toContain('desc(invoice.id)');
     expect(serviceSpec).not.toMatch(/invoice\.name\b|body\(\{ name/);
     const contractSpec = read('packages/contracts/src/invoices.spec.ts');
@@ -861,7 +969,7 @@ describe('remove-backend-db-column', () => {
 });
 
 describe('contract-sync', () => {
-  const TABLE = 'packages/backend/database/src/tables/invoices.ts';
+  const TABLE = 'packages/backend/sales/database-sales/src/tables/invoices.ts';
 
   it('brings the contract, the service and the specs in line with the table', async () => {
     await generate(backendResourceGenerator, { name: 'invoice', fields: ['name:string:required'] });
@@ -870,10 +978,10 @@ describe('contract-sync', () => {
     vi.spyOn(logger, 'info').mockImplementation(() => {});
     const changes = await generate(contractSyncGenerator, { name: 'invoices' });
     expect(changes).toEqual(
-      expect.arrayContaining(['UPDATE packages/contracts/src/invoices.ts', 'UPDATE packages/backend/invoices/src/invoices.service.ts']),
+      expect.arrayContaining(['UPDATE packages/contracts/src/invoices.ts', 'UPDATE packages/backend/sales/invoices/src/invoices.service.ts']),
     );
     expect(read('packages/contracts/src/invoices.ts')).toMatch(/\bnotes\b/);
-    expect(read('packages/backend/invoices/src/invoices.service.ts')).toContain('body.notes');
+    expect(read('packages/backend/sales/invoices/src/invoices.service.ts')).toContain('body.notes');
     vi.restoreAllMocks();
   });
 
@@ -883,7 +991,7 @@ describe('contract-sync', () => {
     vi.spyOn(logger, 'info').mockImplementation(() => {});
     const changes = await generate(contractSyncGenerator, { all: true, service: false });
     expect(changes).toContain('UPDATE packages/contracts/src/invoices.ts');
-    expect(changes).not.toContain('UPDATE packages/backend/invoices/src/invoices.service.ts');
+    expect(changes).not.toContain('UPDATE packages/backend/sales/invoices/src/invoices.service.ts');
     vi.restoreAllMocks();
   });
 

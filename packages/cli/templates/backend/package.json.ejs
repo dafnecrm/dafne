@@ -8,14 +8,14 @@
     ".": "./src/index.ts"
   },
   "scripts": {
-    "lint": "oxlint -c ../.oxlintrc.json --type-aware src",
+    "lint": "oxlint -c ../../.oxlintrc.json --type-aware src",
     "test": "vitest run --passWithNoTests"
   },
   "dependencies": {
     "@dafne/backend-common": "workspace:*",
     "@dafne/backend-crud": "workspace:*",
-    "@dafne/backend-database": "workspace:*",
-    "@dafne/backend-session": "workspace:*",
+<% if (database) { %>    "@dafne/backend-database-<%= area %>": "workspace:*",
+<% } %>    "@dafne/backend-session": "workspace:*",
     "@dafne/contracts": "workspace:*",
     "@nestjs/common": "catalog:",
     "@nestjs/drizzle": "catalog:",
@@ -32,6 +32,6 @@
     "vitest": "catalog:"
   },
   "nx": {
-    "tags": ["scope:backend"]
+    "tags": ["scope:backend", "area:<%= area %>"]
   }
 }

@@ -54,7 +54,7 @@ function contractOf(changes: Changes, names: ResourceNames) {
   if (contract === undefined) {
     return undefined;
   }
-  const tablePath = tableFile(names);
+  const tablePath = tableFile(changes, names);
   const tableSource = changes.read(tablePath);
   const table = tableSource === undefined ? undefined : readTable(tablePath, tableSource, names);
   return { contractPath, contract, table };

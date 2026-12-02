@@ -6,7 +6,7 @@ import { findFrontendTarget, frontendLibs, libName } from '../core/frontend-targ
 import { DEFAULT_ID_LENGTH, ID_TYPES, idSpec, type IdSpec, type IdType } from '../core/id.ts';
 import { closest, resourceNames, words } from '../core/names.ts';
 import { findWorkspaceRoot, runNx } from '../core/nx.ts';
-import { backendLib, DEFAULT_APP, DEFAULT_FRONTEND_APP, frontendApp, frontendLib } from '../core/workspace.ts';
+import { knownAreas, DEFAULT_APP, DEFAULT_AREA, libPath, tableAreas, DEFAULT_FRONTEND_APP, frontendApp, frontendLib } from '../core/workspace.ts';
 import { FIELD_SPEC_HELP, formatFieldSpec, parseFieldSpec } from '../fields/parse.ts';
 import { backendLibs, tableFile } from '../pieces/backend.ts';
 import { crudResources, findPartition, partitionTable, unknownResourceMessage } from '../wiring/changelog.ts';
@@ -21,7 +21,8 @@ const KINDS = {
   'backend-resource': { hint: 'contract + table + lib with service and controller', placeholder: 'invoice' },
   'backend-changelog': { hint: "a resource's change log: its writes, GET :id/changes, optionally its own partition", placeholder: 'invoice' },
   'backend-fsm': { hint: "a resource's state machine: status column, states, transition, POST :id/status", placeholder: 'invoice' },
-  'backend-lib': { hint: 'an empty Nest lib in packages/backend', placeholder: 'reports' },
+  'backend-lib': { hint: 'an empty Nest lib in packages/backend/<area>', placeholder: 'reports' },
+  'backend-area': { hint: 'a backend area: packages/backend/<name>, its boundaries and its schema package', placeholder: 'service' },
   'backend-app': { hint: 'a NestJS app in apps/', placeholder: 'worker' },
   contract: { hint: 'Zod schemas and response types in packages/contracts', placeholder: 'invoice' },
   'frontend-resource': { hint: 'the pages of a resource: list, detail, form, actions, data, sidebar link', placeholder: 'invoice' },
@@ -50,11 +51,13 @@ const SECTION_KINDS: Kind[] = ['frontend-resource', 'frontend-nav'];
 interface GenerateOptions {
   app?: string;
   lib?: string;
+  area?: string;
   field?: string[];
   idType?: string;
   idLength?: string;
   changelog?: boolean;
   partition?: boolean;
+  tables?: boolean;
   port?: string;
   backendUrl?: string;
   icon?: string;
@@ -65,6 +68,60 @@ interface GenerateOptions {
   yes?: boolean;
   statuses?: string;
   initial?: string;
+}
+
+/** Whether a resource's table exists (in any schema package), on disk. */
+function tableExists(root: string, name: string): boolean {
+  const changes = new Changes(new FsTree(root, false));
+  return changes.exists(tableFile(changes, resourceNames(name)));
+}
+
+const AREA_HINTS: Record<string, string> = {
+  core: 'shared by every app (customers, products…)',
+  sales: 'the sales app',
+  auth: 'users, groups, sessions, permissions',
+  platform: 'infrastructure, no tables (crud, fsm, logging…)',
+};
+
+/**
+ * The area of a new backend lib: --area, or asked (unless -y: sales).
+ * `tables`: only the areas with a schema package of tables (a resource).
+ */
+async function backendArea(root: string, options: GenerateOptions, tables: boolean): Promise<string | undefined> {
+  const changes = new Changes(new FsTree(root, false));
+  const areas = tables ? tableAreas(changes) : knownAreas(changes);
+  if (options.area) {
+    if (!areas.includes(options.area)) {
+      throw new Error(`--area must be one of: ${areas.join(', ')}.`);
+    }
+    return options.area;
+  }
+  if (!interactive(options)) {
+    return undefined;
+  }
+  return cancelled<string>(
+    await p.select<string>({
+      message: 'Which area?',
+      initialValue: DEFAULT_AREA,
+      options: areas.map((area) => ({ value: area, label: area, hint: AREA_HINTS[area] ?? `packages/backend/${area}` })),
+    }),
+  );
+}
+
+/** Whether a new area has tables of its own: --tables / --no-tables, or asked (unless -y: yes). */
+async function areaTables(options: GenerateOptions): Promise<boolean> {
+  if (options.tables !== undefined) {
+    return options.tables;
+  }
+  if (!interactive(options)) {
+    return true;
+  }
+  return cancelled<boolean>(
+    await p.confirm({
+      message: 'Does it have tables of its own (a schema package, @dafne/backend-database-<area>)?',
+      initialValue: true,
+    }),
+  );
 }
 
 async function askKind(value: string | undefined, options: GenerateOptions): Promise<Kind> {
@@ -111,7 +168,7 @@ async function resourceFields(root: string, name: string, options: GenerateOptio
   }
   // The prompts read the workspace (tables, ref targets) as it is on disk.
   const changes = new Changes(new FsTree(root, false));
-  if (changes.exists(tableFile(resourceNames(name)))) {
+  if (changes.exists(tableFile(changes, resourceNames(name)))) {
     return [];
   }
   const now = cancelled<boolean>(await p.confirm({ message: 'Add the fields of the table now?', initialValue: true }));
@@ -138,7 +195,7 @@ async function resourceId(root: string, name: string, options: GenerateOptions):
     }
     return Number(value);
   };
-  const ask = interactive(options) && !new Changes(new FsTree(root, false)).exists(tableFile(resourceNames(name)));
+  const ask = interactive(options) && !tableExists(root, name);
   let type = options.idType;
   if (!type && ask) {
     type = cancelled<IdType>(
@@ -172,7 +229,7 @@ async function resourceChangelog(root: string, name: string, options: GenerateOp
   if (options.changelog !== undefined) {
     return options.changelog;
   }
-  if (!interactive(options) || new Changes(new FsTree(root, false)).exists(tableFile(resourceNames(name)))) {
+  if (!interactive(options) || tableExists(root, name)) {
     return false;
   }
   return cancelled<boolean>(
@@ -237,7 +294,8 @@ async function fsmStatuses(root: string, name: string, options: GenerateOptions)
   if (options.statuses) {
     return options.statuses.split(',').map((value) => value.trim()).filter(Boolean);
   }
-  const source = new Changes(new FsTree(root, false)).read(tableFile(resourceNames(name))) ?? '';
+  const changes = new Changes(new FsTree(root, false));
+  const source = changes.read(tableFile(changes, resourceNames(name))) ?? '';
   if (/\bstatus\s*:/.test(source) || !interactive(options)) {
     return [];
   }
@@ -331,7 +389,7 @@ async function backendLibOf(root: string, name: string, options: GenerateOptions
   }
   const changes = new Changes(new FsTree(root, false));
   const names = resourceNames(name);
-  if (!interactive(options) || changes.exists(tableFile(names))) {
+  if (!interactive(options) || changes.exists(tableFile(changes, names))) {
     return undefined;
   }
   const choice = cancelled<string>(
@@ -339,10 +397,10 @@ async function backendLibOf(root: string, name: string, options: GenerateOptions
       message: 'Where should the module go?',
       initialValue: NEW_LIB,
       options: [
-        { value: NEW_LIB, label: 'a new lib', hint: backendLib(names.p.kebab) },
+        { value: NEW_LIB, label: 'a new lib', hint: `packages/backend/<area>/${names.p.kebab}` },
         ...backendLibs(changes)
           .filter((lib) => lib !== names.p.kebab)
-          .map((lib) => ({ value: lib, label: lib, hint: `${backendLib(lib)}/src/${names.p.kebab}` })),
+          .map((lib) => ({ value: lib, label: lib, hint: `${libPath(changes, lib)}/src/${names.p.kebab}` })),
       ],
     }),
   );
@@ -359,9 +417,10 @@ export function generateCommand() {
       '--app <name>',
       `the app to generate into (apps/<name>): backend-lib, backend-resource (default ${DEFAULT_APP}); frontend-resource and its parts, frontend-lib (default ${DEFAULT_FRONTEND_APP})`,
     )
+    .option('--area <area>', 'backend-resource, backend-lib: area of the new lib, packages/backend/<area> (core, sales…, an area of tools/boundaries.mjs; asked when interactive, default sales)')
     .option(
       '--lib <name>',
-      'frontend-resource and its parts but nav: the frontend lib (packages/frontend/<name>, created if missing) for the data, actions, components and texts; the pages stay in the app (default: where the resource is, else asked, else the app). backend-resource: an existing backend lib for the module (packages/backend/<name>/src/<plural>; default: asked, else a new lib)',
+      'frontend-resource and its parts but nav: the frontend lib (packages/frontend/<name>, created if missing) for the data, actions, components and texts; the pages stay in the app (default: where the resource is, else asked, else the app). backend-resource: an existing backend lib for the module (packages/backend/<area>/<name>/src/<plural>; default: asked, else a new lib)',
     )
     .option('--field <spec>', `backend-resource: a field of the new table, repeatable: ${FIELD_SPEC_HELP}`, (value: string, previous: string[] = []) => [
       ...previous,
@@ -373,6 +432,8 @@ export function generateCommand() {
     .option('--no-changelog', 'backend-resource: no change log')
     .option('--partition', 'backend-changelog, backend-resource with a change log: a partition of changelog.change of its own (asked when interactive)')
     .option('--no-partition', 'backend-changelog, backend-resource: no partition of its own (its rows go to change_default)')
+    .option('--tables', 'backend-area: a schema package for its tables (the default; asked when interactive)')
+    .option('--no-tables', 'backend-area: no tables, so no schema package (libs only)')
     .option('--statuses <list>', 'backend-fsm: the statuses, comma-separated, in order (asked when the table has no status column)')
     .option('--initial <status>', 'backend-fsm: the status a new record is born in (default the first)')
     .option('--port <port>', 'backend-app, frontend-app: default port')
@@ -391,7 +452,7 @@ Examples:
     --field status:enum:values=draft|sent|paid:default=draft --field customer:ref:to=customers
   dafne g backend-resource payment --id-type uuid
   dafne g backend-resource voucher --id-type varchar --id-length 12
-  dafne g backend-resource sales-order-type --lib sales-orders   # in packages/backend/sales-orders/src/sales-order-types
+  dafne g backend-resource sales-order-type --lib sales-orders   # in packages/backend/sales/sales-orders/src/sales-order-types
   dafne g frontend-resource invoice --icon ReceiptIcon
   dafne g frontend-resource invoice --lib invoices   # in packages/frontend/invoices
   dafne g frontend-detail invoice          # one part (and the parts it needs), where the resource is
@@ -400,6 +461,8 @@ Examples:
   dafne g backend-changelog customer --partition   # on a logged resource: only the partition
   dafne g backend-fsm invoice --statuses draft,sent,paid   # then edit invoice.states.ts
   dafne g backend-lib reports
+  dafne g backend-area service            # packages/backend/service, schema "service"
+  dafne g backend-lib reports --area service
   dafne g backend-app worker --port 3002
   dafne g frontend-app billing-web --port 4001
   dafne g frontend-lib charts --app billing-web
@@ -429,6 +492,8 @@ Same as: nx g @dafne/cli:<kind> <name> ...`,
       only('--partition', ['backend-resource', 'backend-changelog'], options.partition);
       only('--app', [...BACKEND_APP_KINDS, ...FRONTEND_APP_KINDS], options.app);
       only('--lib', [...LIB_KINDS, 'backend-resource'], options.lib);
+      only('--area', ['backend-resource', 'backend-lib'], options.area);
+      only('--tables', ['backend-area'], options.tables);
       only('--statuses', ['backend-fsm'], options.statuses);
       only('--initial', ['backend-fsm'], options.initial);
       only('--port', ['backend-app', 'frontend-app'], options.port);
@@ -442,6 +507,11 @@ Same as: nx g @dafne/cli:<kind> <name> ...`,
         const backend = await backendLibOf(root, name, options);
         if (backend) {
           args.push(`--lib=${backend}`);
+        }
+        // A new lib (and its table) goes into an area; an existing lib's is its own.
+        const area = backend || tableExists(root, name) ? options.area : await backendArea(root, options, true);
+        if (area) {
+          args.push(`--area=${area}`);
         }
         const id = await resourceId(root, name, options);
         if (id.type !== 'serial') {
@@ -461,6 +531,15 @@ Same as: nx g @dafne/cli:<kind> <name> ...`,
         } else if (options.partition) {
           throw new Error('--partition is only with --changelog.');
         }
+      }
+      if (kind === 'backend-lib') {
+        const area = await backendArea(root, options, false);
+        if (area) {
+          args.push(`--area=${area}`);
+        }
+      }
+      if (kind === 'backend-area' && !(await areaTables(options))) {
+        args.push('--tables=false');
       }
       if (kind === 'backend-changelog' && (await changelogPartition(root, name, options))) {
         args.push('--partition');

@@ -1,0 +1,36 @@
+{
+  "extends": "../../../../tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": "src",
+    "outDir": "out-tsc",
+    "tsBuildInfoFile": "out-tsc/tsconfig.tsbuildinfo",
+    "types": ["node", "vitest/globals"]
+  },
+  "include": ["src"],
+  "references": [
+    {
+      "path": "../sales-orders"
+    },
+    {
+      "path": "../sales-order-types"
+    },
+    {
+      "path": "../../core/products"
+    },
+    {
+      "path": "../../core/customers"
+    },
+    {
+      "path": "../../core/assistant"
+    },
+    {
+      "path": "../../../permissions"
+    },
+    {
+      "path": "../../../contracts"
+    },
+    {
+      "path": "../../platform/crud"
+    }
+  ]
+}

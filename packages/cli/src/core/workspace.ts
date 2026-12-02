@@ -1,3 +1,5 @@
+import { BOUNDARIES, parseBackendAreas } from './areas.ts';
+
 /* The layout of a Dafne workspace, relative to its root (the Nx workspace root). */
 
 /** The default backend app: the one the CLI wires new libs into. */
@@ -6,8 +8,16 @@ export const BACKEND = backendApp(DEFAULT_APP);
 /** The default frontend app: the one frontend pages and libs go into. */
 export const DEFAULT_FRONTEND_APP = 'sales-web';
 export const CONTRACTS_SRC = 'packages/contracts/src';
-/** The backend's libs: one workspace package each, `@dafne/backend-<lib>`. */
+/**
+ * The backend's libs, by area (packages/backend/<area>/<lib>): one workspace
+ * package each, `@dafne/backend-<lib>`. The areas: platform, auth, core,
+ * sales, tasks, notifications (tools/boundaries.mjs).
+ */
 export const BACKEND_LIBS = 'packages/backend';
+/** The area of a new backend lib unless told otherwise: the default app's scenario. */
+export const DEFAULT_AREA = 'sales';
+/** The area of the libs every app shares (crud, fsm, changelog…). */
+export const PLATFORM_AREA = 'platform';
 /** The frontend's libs: one workspace package each, `@dafne/frontend-<lib>`. */
 export const FRONTEND_LIBS = 'packages/frontend';
 
@@ -25,8 +35,67 @@ export const appPackage = (app: string) => `@dafne/${app}`;
 /** A frontend (Next) app's folder, e.g. apps/sales-web. */
 export const frontendApp = (app: string) => `apps/${app}`;
 
-/** A backend lib's folder, e.g. packages/backend/customers. */
-export const backendLib = (lib: string) => `${BACKEND_LIBS}/${lib}`;
+/** A backend lib's folder in an area, e.g. packages/backend/core/customers. */
+export const backendLib = (lib: string, area: string) => `${BACKEND_LIBS}/${area}/${lib}`;
+
+/** What the lookups below read: Changes, or anything with its exists and list. */
+export interface WorkspaceFiles {
+  exists(path: string): boolean;
+  read(path: string): string | undefined;
+  list(dir: string): string[];
+}
+
+/** The areas of tools/boundaries.mjs, each with the areas it may use (in order). */
+export const areaRules = (files: WorkspaceFiles) => parseBackendAreas(files.read(BOUNDARIES));
+
+/** The areas a backend lib may go into (tools/boundaries.mjs), in order. */
+export const knownAreas = (files: WorkspaceFiles) => [...areaRules(files).keys()];
+
+/** The backend's areas (folders of packages/backend). */
+export const backendAreas = (files: WorkspaceFiles) =>
+  files.list(BACKEND_LIBS).filter((area) => files.list(`${BACKEND_LIBS}/${area}`).length > 0 && !area.startsWith('.'));
+
+/** The area of an existing backend lib, if there is one. */
+export function areaOf(files: WorkspaceFiles, lib: string): string | undefined {
+  return backendAreas(files).find((area) => files.exists(`${backendLib(lib, area)}/package.json`));
+}
+
+/**
+ * A backend lib's folder: where it is, else where a new one goes (`area`,
+ * default DEFAULT_AREA).
+ */
+export const libPath = (files: WorkspaceFiles, lib: string, area = DEFAULT_AREA) =>
+  backendLib(lib, areaOf(files, lib) ?? area);
+
+/** An area's schema package, e.g. packages/backend/sales/database-sales. */
+export const databaseLib = (area: string) => backendLib(`database-${area}`, area);
+/** Its package name, e.g. @dafne/backend-database-sales. */
+export const databasePackage = (area: string) => `@dafne/backend-database-${area}`;
+/** Its tables' folder. */
+export const tablesDir = (area: string) => `${databaseLib(area)}/src/tables`;
+/** The `pgSchema` its tables are declared with (src/tables/<area>.ts), e.g. salesSchema. */
+export const schemaVariable = (area: string) => `${area}Schema`;
+
+/**
+ * The areas whose schema package holds resources' tables (database-<area>
+ * with src/schema.ts and src/tables/: core, sales…), in the order of
+ * tools/boundaries.mjs.
+ */
+export const tableAreas = (files: WorkspaceFiles) =>
+  knownAreas(files).filter((area) => files.exists(`${databaseLib(area)}/src/schema.ts`) && files.list(tablesDir(area)).length > 0);
+
+/** Every table file, with its area. */
+export const tableFiles = (files: WorkspaceFiles) =>
+  tableAreas(files).flatMap((area) =>
+    files
+      .list(tablesDir(area))
+      .filter((name) => name.endsWith('.ts') && name !== `${area}.ts`)
+      .map((name) => ({ area, path: `${tablesDir(area)}/${name}` })),
+  );
+
+/** The area of a resource's table file (`<plural>.ts`), if it has one. */
+export const tableAreaOf = (files: WorkspaceFiles, plural: string) =>
+  tableAreas(files).find((area) => files.exists(`${tablesDir(area)}/${plural}.ts`));
 /** A backend lib's package name, e.g. @dafne/backend-customers. */
 export const backendPackage = (lib: string) => `@dafne/backend-${lib}`;
 

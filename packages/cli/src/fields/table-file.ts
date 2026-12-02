@@ -20,7 +20,7 @@ import { isTableCall } from '../sync/table.ts';
 export const PG_CORE = 'drizzle-orm/pg-core';
 
 /*
- * Edits one Drizzle table file (packages/backend/database/src/tables/<plural>.ts) as
+ * Edits one Drizzle table file (packages/backend/<area>/database-<area>/src/tables/<plural>.ts) as
  * text: each method re-parses it, so nodes are never stale.
  */
 
@@ -45,7 +45,7 @@ export class TableFile {
     return value;
   }
 
-  /** Names of the tables declared in the file (`export const x = salesSchema.table(...)`). */
+  /** Names of the tables declared in the file (`export const x = <area>Schema.table(...)`). */
   tables(): string[] {
     return this.read((file) =>
       file
@@ -337,10 +337,11 @@ export class TableFile {
     }
   }
 
-  /** Drops imports from drizzle and other table files that are no longer used. */
+  /** Drops imports from drizzle and other tables (this schema's, another's) that are no longer used. */
   pruneImports() {
     this.edit((file) =>
-      removeUnusedImports(file, (m) => m.startsWith('drizzle-orm') || /^\.\/[\w-]+\.js$/.test(m)),
+      // ./x.js: this package's tables; ../x.js: another schema's, re-exported (auth.ts, core.ts).
+      removeUnusedImports(file, (m) => m.startsWith('drizzle-orm') || /^\.\.?\/[\w-]+\.js$/.test(m)),
     );
   }
 
@@ -366,7 +367,7 @@ export class TableFile {
 function tableCall(file: SourceFile, table: string): CallExpression {
   const call = file.getVariableDeclaration(table)?.getInitializerIfKind(SyntaxKind.CallExpression);
   if (!call) {
-    throw new Error(`${file.getBaseName()}: no "${table} = salesSchema.table(...)".`);
+    throw new Error(`${file.getBaseName()}: no "${table} = <area>Schema.table(...)".`);
   }
   return call;
 }

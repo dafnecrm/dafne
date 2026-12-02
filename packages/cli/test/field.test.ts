@@ -10,7 +10,9 @@ import { backendPieces } from '../src/pieces/backend.ts';
 import { generatePieces } from '../src/pieces/pieces.ts';
 
 const FIXTURE = join(import.meta.dirname, 'fixtures', 'project');
-const TABLES = 'packages/backend/database/src/tables';
+// activities (generated below) is a sales table, customers a core one.
+const TABLES = 'packages/backend/sales/database-sales/src/tables';
+const CORE_TABLES = 'packages/backend/core/database-core/src/tables';
 let root: string;
 const read = (path: string) => readFileSync(join(root, path), 'utf8');
 
@@ -68,19 +70,21 @@ describe('field add', () => {
   it('adds a many-to-one key with both relations, in the file that holds the key', async () => {
     await run((c) => addField(c, 'activities', spec('customer', 'ref', { to: 'customers' })));
     const table = read(`${TABLES}/activities.ts`);
-    expect(table).toContain("import { customer } from './customers.js';");
+    // A core table, from database-core through the sales package's core.ts.
+    expect(table).toContain("import { customer } from '../core.js';");
+    expect(read('packages/backend/sales/database-sales/src/core.ts')).toContain("export { customer } from '@dafne/backend-database-core';");
     expect(table).toMatch(/customerId: integer\('customer_id'\)\.references\(\s*\(\) => customer\.id,\s*\{\s*onDelete: 'set null',?\s*\},?\s*\)/);
     expect(table).toContain("index('activity_customerId_idx').on(table.customerId)");
     expect(table).toMatch(/customer: r\.one\.customer\(\{\s*from: r\.activity\.customerId,\s*to: r\.customer\.id,/);
     expect(table).toMatch(/customer: \{\s*activities: r\.many\.activity\(\{\s*from: r\.customer\.id,\s*to: r\.activity\.customerId,/);
     expect(table).toContain('{ user, activity, customer }');
     // customers.ts doesn't import activities: no import cycle.
-    expect(read(`${TABLES}/customers.ts`)).not.toContain('activit');
+    expect(read(`${CORE_TABLES}/customers.ts`)).not.toContain('activit');
 
-    const schema = read('packages/backend/database/src/schema.ts');
-    expect(schema).toContain("import { mergeRelations } from './merge-relations.js';");
-    expect(schema).toMatch(/relations = mergeRelations\(\s*defineRelations\(schema\),\s*authRelations,\s*customerRelations,\s*activityRelations,?\s*\)/);
-    expect(read('packages/backend/database/src/merge-relations.ts')).toContain('export function mergeRelations');
+    const schema = read('packages/backend/sales/database-sales/src/schema.ts');
+    expect(schema).toContain("import { mergeRelations, type DatabaseOf, type TransactionOf } from '@dafne/backend-database';");
+    expect(schema).toMatch(/relations = mergeRelations\(\s*defineRelations\(schema\),\s*\.\.\.coreRelationParts,\s*activityRelations,?\s*\)/);
+    expect(schema).toContain('...activityTables');
   });
 
   it('makes a required key restrict deletes, and refuses set null', async () => {
@@ -95,11 +99,11 @@ describe('field add', () => {
 
   it('adds a unique key and r.one on both sides for one-to-one', async () => {
     await run((c) => addField(c, 'customers', spec('manager', 'ref', { to: 'users', relation: 'one-to-one', inverse: 'managedCustomer' })));
-    const table = read(`${TABLES}/customers.ts`);
+    const table = read(`${CORE_TABLES}/customers.ts`);
     expect(table).toMatch(/managerId: text\('manager_id'\)\s*\.unique\(\)/);
     expect(table).toContain("import { user } from '../auth.js';");
     expect(table).toMatch(/user: \{\s*managedCustomer: r\.one\.customer\(/);
-    expect(read('packages/backend/database/src/auth.ts')).not.toContain('managedCustomer');
+    expect(read('packages/backend/core/database-core/src/auth.ts')).not.toContain('managedCustomer');
   });
 
   it('puts the key on the other table for one-to-many', async () => {
@@ -116,6 +120,10 @@ describe('field add', () => {
     expect(table).toContain('primaryKey({ columns: [table.activityId, table.customerId] })');
     expect(table).toMatch(/customers: r\.many\.customer\(\{\s*from: r\.activity\.id\.through\(r\.activityCustomer\.activityId\)/);
     expect(table).toMatch(/customer: \{\s*activities: r\.many\.activity\(\{\s*from: r\.customer\.id\.through\(r\.activityCustomer\.customerId\)/);
+  });
+
+  it('refuses a core table pointing to a sales one', () => {
+    expect(() => addField(diskChanges(root), 'customers', spec('activity', 'ref', { to: 'activities' }))).toThrow(/can't point to/);
   });
 
   it("doesn't edit the Better Auth tables", () => {

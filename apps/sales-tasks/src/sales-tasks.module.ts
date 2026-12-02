@@ -7,6 +7,7 @@ import {
   PostgresErrorInterceptor,
 } from '@dafne/backend-common';
 import { DatabaseModule } from '@dafne/backend-database';
+import { relations } from '@dafne/backend-database-sales';
 import { LoggerModule } from '@dafne/backend-logger';
 import { SessionModule } from '@dafne/backend-session';
 import { TasksModule } from '@dafne/backend-tasks';
@@ -26,7 +27,8 @@ import { SalesTasksController } from './sales-tasks.controller.js';
     ConfigModule.forRoot({ isGlobal: true, envFilePath: ['.env'] }),
     // pino: request lines and every Nest Logger, configured by LOG_*.
     LoggerModule.forRoot({ app: 'sales-tasks' }),
-    DatabaseModule,
+    // The sales, core and auth tables, with their relations.
+    DatabaseModule.forRoot({ relations }),
     // The admins of the sales app (app_access: sales), signed in on apps/auth.
     SessionModule.forRoot({ app: 'sales' }),
     TasksModule,

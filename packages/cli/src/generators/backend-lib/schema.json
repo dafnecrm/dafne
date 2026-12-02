@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/schema",
   "$id": "DafneBackendLib",
   "title": "Backend lib",
-  "description": "An empty Nest lib, @dafne/backend-<name> in packages/backend/<name>, registered in a backend app.",
+  "description": "An empty Nest lib, @dafne/backend-<name> in packages/backend/<area>/<name>, registered in a backend app.",
   "type": "object",
   "properties": {
     "name": {
@@ -10,6 +10,10 @@
       "description": "Lib name, used as it is (e.g. reports).",
       "$default": { "$source": "argv", "index": 0 },
       "x-prompt": "Lib name (e.g. reports)"
+    },
+    "area": {
+      "type": "string",
+      "description": "Area of the lib (packages/backend/<area>/<name>): platform, auth, core, sales, tasks, notifications\u2026 Default sales. `dafne g backend-lib` asks for it."
     },
     "app": {
       "type": "string",

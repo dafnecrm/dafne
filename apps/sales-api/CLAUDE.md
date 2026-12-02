@@ -66,22 +66,25 @@ keys of `messages/en.ts`; `it.ts` must have the same keys (typed by
 2. Use them in the controller (pipe + return type) and in the service.
 3. In the frontend, add the `Json<...>` alias (see `../frontend/CLAUDE.md`).
 
-## Libs (`packages/backend/*`)
+## Libs (`packages/backend/<area>/*`)
 
 - Each lib is a source-only workspace package: `package.json` (its own
   dependencies, `exports` → `src/index.ts`), `tsconfig.json` (extends
-  `../../../tsconfig.base.json`; `references` kept by `nx sync`) and
+  `../../../../tsconfig.base.json`; `references` kept by `nx sync`) and
   `vitest.config.ts`. Its specs run in the lib (`pnpm nx test
   @dafne/backend-customers`).
-- A lib depends on the libs it imports (`"@dafne/backend-database":
-  "workspace:*"`); never import a lib's files by path.
+- A lib depends on the libs it imports (`"@dafne/backend-database-sales":
+  "workspace:*"`); never import a lib's files by path. The app uses libs
+  of every area (platform, auth, core, sales, tasks, notifications); the
+  libs follow the areas' order (`../../docs/boundaries.md`).
 - The app bundles the libs with rspack (`rspack.config.js`), but loads npm
   packages from its own `node_modules` at runtime: a new runtime
   dependency of a lib goes in the app's `package.json` too.
 - New libs and resources come from the `dafne` CLI, which also wires them
-  into the app. `@dafne/backend-database` holds the tables of the sales schema
-  (`src/tables`) and their migrations (`migrations/`): `pnpm dafne db
-  generate` writes one, `pnpm dafne db migrate` applies them
+  into the app. `@dafne/backend-database-sales` holds the tables of the
+  sales schema, `@dafne/backend-database-core` those of core (`src/tables`),
+  with their migrations (`migrations/`): `pnpm dafne db generate
+  [package]` writes one, `pnpm dafne db migrate` applies them
   (`@dafne/backend-migrator`). `dafne dev` runs the migrator first
   (`migrate:dev`, skipped without `MIGRATIONS_DATABASE_URL`). With
   `MIGRATE_ON_START=true` the built app migrates every schema before
@@ -93,9 +96,12 @@ keys of `messages/en.ts`; `it.ts` must have the same keys (typed by
   lets in the users with the `sales` app (or global admins). Controllers use
   `@Session()`, `@AllowAnonymous()`, `@Roles()` from
   `@dafne/backend-session`. The users' table is `auth.user`
-  (`database/src/auth.ts` re-exports it, outside `tables/` so drizzle-kit
-  leaves it out of the sales migrations): the sales tables point to it
-  with foreign keys across schemas.
+  (`src/auth.ts` of the schema packages re-exports it, outside `tables/` so
+  drizzle-kit leaves it out of their migrations): the core and sales tables
+  point to it with foreign keys across schemas.
+- The database: `DatabaseModule.forRoot({ relations })` in the app module,
+  once, with the relations of `@dafne/backend-database-sales` (the sales,
+  core and auth tables). The libs don't import `DatabaseModule`.
 
 ## Logs and telemetry
 

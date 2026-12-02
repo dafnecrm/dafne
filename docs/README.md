@@ -35,7 +35,7 @@ Planned work that isn't implemented yet is in [ROADMAP.md](../ROADMAP.md).
 ```sh
 pnpm install
 cp apps/auth/.env.example apps/auth/.env           # and the same for sales-api, sales-tasks, sales-web
-cp packages/backend/migrator/.env.example packages/backend/migrator/.env
+cp packages/backend/platform/migrator/.env.example packages/backend/platform/migrator/.env
 pnpm dafne dev                                     # PostgreSQL, Redis, database, migrations, then https://sales-web.dafne.localhost…
 ```
 

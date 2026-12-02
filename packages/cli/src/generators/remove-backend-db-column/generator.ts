@@ -1,3 +1,4 @@
+import { databasePackage, DEFAULT_AREA, tableAreaOf } from '../../core/workspace.ts';
 import type { Tree } from '@nx/devkit';
 import { casings, resourceNames, words } from '../../core/names.ts';
 import { removeField } from '../../fields/operations.ts';
@@ -64,7 +65,7 @@ export default async function removeBackendDbColumnGenerator(tree: Tree, options
     const resources = [...touched];
     return {
       next: [
-        ...(options.migration ? [] : [`pnpm dafne db generate --name ${migrationName(names.s.kebab, columns)}   # the migration`]),
+        ...(options.migration ? [] : [`pnpm dafne db generate ${databasePackage(tableAreaOf(changes, names.p.kebab) ?? DEFAULT_AREA)} --name ${migrationName(names.s.kebab, columns)}   # the migration`]),
         `pnpm dafne test ${resources.map((r) => `@dafne/backend-${r}`).join(' ')} @dafne/contracts`,
         ...resources.map((r) => `pnpm dafne sync frontend-resource ${r}   # the pages`),
       ],

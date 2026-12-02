@@ -1,1 +1,0 @@
-ALTER TABLE "sales"."invoice_item" DROP COLUMN "base_quantity";

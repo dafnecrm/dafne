@@ -1,4 +1,4 @@
-import { schema, type Database } from '@dafne/backend-database';
+import { schema, type Database, type Executor } from '@dafne/backend-database-<%= area %>';
 import { InjectDrizzle } from '@nestjs/drizzle';
 <% if (id.clientPicks) { %>import { PostgresErrorCode, rethrowPostgresError } from '@dafne/backend-common';
 import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
@@ -19,7 +19,6 @@ import {
   type Actor,
   type CrudHooks,
   type CrudService,
-  type Executor,
 } from '@dafne/backend-crud';
 
 export const <%= p.constant %>_DEFAULT_PAGE_SIZE = 20;

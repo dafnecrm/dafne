@@ -8,22 +8,22 @@ describe('serviceFile', () => {
 
   it('finds the service in its own lib', () => {
     const tree = createTreeWithEmptyWorkspace();
-    tree.write('packages/backend/sales-order-types/src/sales-order-types.service.ts', '');
-    expect(serviceFile(new Changes(tree), names)).toBe('packages/backend/sales-order-types/src/sales-order-types.service.ts');
+    tree.write('packages/backend/sales/sales-order-types/src/sales-order-types.service.ts', '');
+    expect(serviceFile(new Changes(tree), names)).toBe('packages/backend/sales/sales-order-types/src/sales-order-types.service.ts');
   });
 
   it('finds the service in a folder of another lib', () => {
     const tree = createTreeWithEmptyWorkspace();
-    tree.write('packages/backend/sales-orders/package.json', '{}');
-    tree.write('packages/backend/sales-orders/src/sales-order-types/sales-order-types.service.ts', '');
+    tree.write('packages/backend/sales/sales-orders/package.json', '{}');
+    tree.write('packages/backend/sales/sales-orders/src/sales-order-types/sales-order-types.service.ts', '');
     expect(serviceFile(new Changes(tree), names)).toBe(
-      'packages/backend/sales-orders/src/sales-order-types/sales-order-types.service.ts',
+      'packages/backend/sales/sales-orders/src/sales-order-types/sales-order-types.service.ts',
     );
   });
 
   it('falls back to its own lib', () => {
     expect(serviceFile(new Changes(createTreeWithEmptyWorkspace()), names)).toBe(
-      'packages/backend/sales-order-types/src/sales-order-types.service.ts',
+      'packages/backend/sales/sales-order-types/src/sales-order-types.service.ts',
     );
   });
 });

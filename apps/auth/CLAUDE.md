@@ -15,7 +15,7 @@ code of its own: it composes `@dafne/backend-auth`, `@dafne/backend-users`,
   a write to a user group bumps `PermissionsVersion`, so the apps' cached
   permissions drop at once.
 - Tables and migrations of the auth schema are in
-  `../../packages/backend/database-auth`. They're applied by
+  `../../packages/backend/auth/database-auth`. They're applied by
   `pnpm dafne db migrate`, or on startup with `MIGRATE_ON_START=true`
   (`src/main.ts`, see `@dafne/backend-migrator`).
 

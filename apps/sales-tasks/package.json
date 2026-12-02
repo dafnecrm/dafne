@@ -27,7 +27,9 @@
     "@dafne/backend-database": "workspace:*",
     "@dafne/backend-database-auth": "workspace:*",
     "@dafne/backend-database-changelog": "workspace:*",
+    "@dafne/backend-database-core": "workspace:*",
     "@dafne/backend-database-notifications": "workspace:*",
+    "@dafne/backend-database-sales": "workspace:*",
     "@dafne/backend-database-tasks": "workspace:*",
     "@dafne/backend-fsm": "workspace:*",
     "@dafne/backend-logger": "workspace:*",
@@ -88,7 +90,7 @@
         "inputs": [
           "production",
           "^production",
-          "{workspaceRoot}/packages/backend/*/migrations/*/migration.sql"
+          "{workspaceRoot}/packages/backend/*/*/migrations/*/migration.sql"
         ],
         "outputs": [
           "{projectRoot}/dist"

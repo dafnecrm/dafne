@@ -17,31 +17,31 @@
       "path": "../../packages/contracts"
     },
     {
-      "path": "../../packages/backend/users"
+      "path": "../../packages/backend/auth/users"
     },
     {
-      "path": "../../packages/backend/user-groups"
+      "path": "../../packages/backend/auth/user-groups"
     },
     {
-      "path": "../../packages/backend/telemetry"
+      "path": "../../packages/backend/platform/telemetry"
     },
     {
-      "path": "../../packages/backend/migrator"
+      "path": "../../packages/backend/platform/migrator"
     },
     {
-      "path": "../../packages/backend/logger"
+      "path": "../../packages/backend/platform/logger"
     },
     {
-      "path": "../../packages/backend/database-auth"
+      "path": "../../packages/backend/auth/database-auth"
     },
     {
-      "path": "../../packages/backend/common"
+      "path": "../../packages/backend/platform/common"
     },
     {
-      "path": "../../packages/backend/changelog"
+      "path": "../../packages/backend/platform/changelog"
     },
     {
-      "path": "../../packages/backend/auth"
+      "path": "../../packages/backend/auth/auth"
     },
     {
       "path": "../../packages/auth-options"

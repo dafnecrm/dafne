@@ -1,0 +1,27 @@
+{
+  "extends": "../../../../tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": "src",
+    "outDir": "out-tsc",
+    "tsBuildInfoFile": "out-tsc/tsconfig.tsbuildinfo",
+    "types": ["node", "vitest/globals"]
+  },
+  "include": ["src"],
+  "references": [
+    {
+      "path": "../../core/database-core"
+    },
+    {
+      "path": "../../../contracts"
+    },
+    {
+      "path": "../../auth/database-auth"
+    },
+    {
+      "path": "../../platform/database"
+    },
+    {
+      "path": "../../platform/migrator"
+    }
+  ]
+}

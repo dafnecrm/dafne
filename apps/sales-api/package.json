@@ -35,6 +35,7 @@
     "@casl/ability": "catalog:",
     "@dafne/backend-activities": "workspace:*",
     "@dafne/backend-assistant": "workspace:*",
+    "@dafne/backend-assistant-sales": "workspace:*",
     "@dafne/backend-changelog": "workspace:*",
     "@dafne/backend-common": "workspace:*",
     "@dafne/backend-crud": "workspace:*",
@@ -43,7 +44,9 @@
     "@dafne/backend-database": "workspace:*",
     "@dafne/backend-database-auth": "workspace:*",
     "@dafne/backend-database-changelog": "workspace:*",
+    "@dafne/backend-database-core": "workspace:*",
     "@dafne/backend-database-notifications": "workspace:*",
+    "@dafne/backend-database-sales": "workspace:*",
     "@dafne/backend-database-tasks": "workspace:*",
     "@dafne/backend-documents": "workspace:*",
     "@dafne/backend-fsm": "workspace:*",
@@ -54,6 +57,7 @@
     "@dafne/backend-notifications": "workspace:*",
     "@dafne/backend-permissions": "workspace:*",
     "@dafne/backend-products": "workspace:*",
+    "@dafne/backend-sales-order-types": "workspace:*",
     "@dafne/backend-sales-orders": "workspace:*",
     "@dafne/backend-session": "workspace:*",
     "@dafne/backend-tasks": "workspace:*",
@@ -136,7 +140,7 @@
         "inputs": [
           "production",
           "^production",
-          "{workspaceRoot}/packages/backend/*/migrations/*/migration.sql"
+          "{workspaceRoot}/packages/backend/*/*/migrations/*/migration.sql"
         ]
       },
       "dev": {

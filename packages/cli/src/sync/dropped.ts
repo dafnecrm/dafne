@@ -61,7 +61,7 @@ export function syncDropped(changes: Changes, names: ResourceNames, dropped: str
   if (contract === undefined) {
     return;
   }
-  const tablePath = tableFile(names);
+  const tablePath = tableFile(changes, names);
   const tableSource = changes.read(tablePath);
   const table = tableSource === undefined ? undefined : readTable(tablePath, tableSource, names);
   const info = readResponse(contractPath, contract, names, table);

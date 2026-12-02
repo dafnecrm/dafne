@@ -2,8 +2,8 @@ import { join } from 'node:path';
 import type { Changes } from '../core/changes.ts';
 import { formatSource } from '../core/format.ts';
 import { resourceNames, type ResourceNames } from '../core/names.ts';
-import { backendLib, CONTRACTS_SRC } from '../core/workspace.ts';
-import { contractFile, serviceFile } from '../pieces/backend.ts';
+import { CONTRACTS_SRC, tableFiles } from '../core/workspace.ts';
+import { contractFile, serviceFile, tableFile } from '../pieces/backend.ts';
 import { readBody } from './body.ts';
 import { childRoles, MESSAGE_KEY_IMPORT, OPTIONAL_DATE_HELPER, syncChildContract, syncContract, type SyncReport } from './contract.ts';
 import { syncChildService, syncService } from './service.ts';
@@ -16,9 +16,6 @@ import { foreignRelations, readTable, tablesIn, type TableInfo } from './table.t
  * bodies of the specs. It edits, it doesn't regenerate (see sync/contract.ts).
  */
 
-const TABLES = `${backendLib('database')}/src/tables`;
-const tableFile = ({ p }: ResourceNames) => `${TABLES}/${p.kebab}.ts`;
-
 export async function syncOne(
   changes: Changes,
   name: string,
@@ -26,7 +23,7 @@ export async function syncOne(
   { service = true }: { service?: boolean } = {},
 ): Promise<SyncReport> {
   const names = resourceNames(name);
-  const tablePath = tableFile(names);
+  const tablePath = tableFile(changes, names);
   const contractPath = contractFile(names);
   const table = changes.read(tablePath);
   if (table === undefined) {
@@ -121,9 +118,8 @@ export async function syncOne(
 
 /** Adds the relations other table files declare for the resource (see foreignRelations). */
 function addForeignRelations(changes: Changes, tablePath: string, info: TableInfo) {
-  for (const file of changes.list(TABLES)) {
-    const path = `${TABLES}/${file}`;
-    if (!file.endsWith('.ts') || path === tablePath) {
+  for (const { path } of tableFiles(changes)) {
+    if (path === tablePath) {
       continue;
     }
     const source = changes.read(path);

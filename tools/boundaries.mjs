@@ -30,3 +30,33 @@ export const DEP_CONSTRAINTS = [
 
 /** The scopes a project must have exactly one of. */
 export const SCOPES = DEP_CONSTRAINTS.map((c) => c.sourceTag);
+
+/**
+ * The backend areas (packages/backend/<area>, tag `area:<area>`), in order,
+ * each with the areas it may depend on besides itself. `platform` (crud,
+ * fsm, changelog…) and `auth` (users, groups, sessions) are the foundation
+ * every other area builds on; they use each other (crud checks sessions,
+ * users keep a change log). Then tasks, notifications (which schedule
+ * tasks), core (data every scenario shares: customers, products…) and the
+ * scenarios (sales), which never use each other. Projects without an area
+ * tag (apps, shared packages) aren't checked here.
+ *
+ * Plain data on purpose: `dafne g backend-area <name>` adds an area here,
+ * and the CLI reads it (which tables a table may point to).
+ */
+export const BACKEND_AREAS = {
+  platform: ["auth"],
+  auth: ["platform"],
+  tasks: ["platform", "auth"],
+  notifications: ["platform", "auth", "tasks"],
+  core: ["platform", "auth", "tasks", "notifications"],
+  sales: ["platform", "auth", "tasks", "notifications", "core"],
+};
+
+export const AREA_CONSTRAINTS = Object.entries(BACKEND_AREAS).map(([area, uses]) => ({
+  sourceTag: `area:${area}`,
+  onlyDependOnLibsWithTags: [area, ...uses].map((a) => `area:${a}`),
+}));
+
+/** The areas a backend lib must have exactly one of. */
+export const AREAS = AREA_CONSTRAINTS.map((c) => c.sourceTag);

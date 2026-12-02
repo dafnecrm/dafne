@@ -2,7 +2,8 @@ import { Node, SyntaxKind, type ObjectLiteralExpression, type SourceFile } from 
 import type { Changes } from '../core/changes.ts';
 import type { ResourceNames } from '../core/names.ts';
 import { render } from '../core/templates.ts';
-import { backendApp, backendLib, backendPackage, DEFAULT_APP } from '../core/workspace.ts';
+import { posix } from 'node:path';
+import { backendApp, backendLib, backendPackage, DEFAULT_APP, DEFAULT_AREA, libPath, PLATFORM_AREA, tableAreaOf } from '../core/workspace.ts';
 import { addField } from '../fields/operations.ts';
 import { toSpec } from '../fields/parse.ts';
 import { contractFile, tableFile } from '../pieces/backend.ts';
@@ -15,6 +16,7 @@ import { changelogNames, resourceDir } from './changelog.ts';
 /* A resource's state machine: @dafne/backend-fsm wired into its module, service and controller. */
 
 export const FSM_LIB = 'fsm';
+const FSM_DIR = backendLib(FSM_LIB, PLATFORM_AREA);
 const FSM_PACKAGE = backendPackage(FSM_LIB);
 // Not CHANGELOG_LIB of changelog.ts: the two modules import each other.
 const CHANGELOG_PACKAGE = backendPackage('changelog');
@@ -85,7 +87,7 @@ export async function addStateMachine(changes: Changes, names: ResourceNames, op
   }
   const transitionPath = `${dir}/${f.transition}.ts`;
   if (!changes.exists(transitionPath)) {
-    changes.create(transitionPath, render('backend/transition.ts', { ...names, idType }));
+    changes.create(transitionPath, render('backend/transition.ts', { ...names, idType, area: tableAreaOf(changes, p.kebab) ?? DEFAULT_AREA }));
   }
 
   const modulePath = `${dir}/${p.kebab}.module.ts`;
@@ -97,7 +99,7 @@ export async function addStateMachine(changes: Changes, names: ResourceNames, op
   wireServiceSpec(changes, `${dir}/${p.kebab}.service.spec.ts`, names);
   wireController(changes, `${dir}/${p.kebab}.controller.ts`, names);
 
-  const src = `${backendLib(lib)}/src`;
+  const src = `${libPath(changes, lib)}/src`;
   changes.update(`${src}/index.ts`, (source) => ensureExportStar(source, nested ? `./${p.kebab}/${f.states}.js` : `./${f.states}.js`));
   wireFsmLib(changes, lib, options.app ?? DEFAULT_APP);
   return { columnAdded, statuses };
@@ -111,7 +113,7 @@ function chain(statuses: string[]): [string, string[]][] {
 
 /** The resource's `status` column, if its table has one. */
 function statusColumn(changes: Changes, names: ResourceNames): Column | undefined {
-  const path = tableFile(names);
+  const path = tableFile(changes, names);
   const source = changes.read(path);
   if (!source) {
     throw new Error(`${path} not found: no table for ${names.p.kebab}.`);
@@ -120,29 +122,31 @@ function statusColumn(changes: Changes, names: ResourceNames): Column | undefine
 }
 
 /**
- * The `status` column: kept when the table has one (an enum), else added
- * (NOT NULL, default the initial status, `@api nosave`); then the contract
- * and the service are synced with the table.
+ * The `status` column (named so): kept when the table has one (an enum,
+ * NOT NULL: a nullable one is refused, the machine's code needs a status
+ * on every record), else added (NOT NULL, default the initial status,
+ * `@api nosave`); then the contract and the service are synced with the
+ * table.
  */
 async function ensureStatusColumn(changes: Changes, names: ResourceNames, options: FsmOptions) {
   const existing = statusColumn(changes, names);
   if (existing) {
     if (!existing.enumValues?.length) {
-      throw new Error(`${tableFile(names)}: "status" isn't an enum (text('status', { enum: [...] })): the state machine needs its values.`);
+      throw new Error(`${tableFile(changes, names)}: "status" isn't an enum (text('status', { enum: [...] })): the state machine needs its values.`);
+    }
+    if (!existing.notNull) {
+      throw new Error(
+        `${tableFile(changes, names)}: status is nullable, but the state machine needs a status on every record: make it .notNull().default('${existing.enumValues[0]}'), then dafne sync contract ${names.p.kebab}, and run this again (then generate the migration).`,
+      );
     }
     if (options.statuses?.length && options.statuses.join() !== existing.enumValues.join()) {
       changes.warn(
-        `${tableFile(names)} has a status column already (${existing.enumValues.join(', ')}): its values are kept, not ${options.statuses.join(', ')}.`,
-      );
-    }
-    if (!existing.notNull) {
-      changes.warn(
-        `${tableFile(names)}: status is nullable, but the state machine needs a status on every record: make it .notNull().default('${existing.enumValues[0]}') (and generate the migration).`,
+        `${tableFile(changes, names)} has a status column already (${existing.enumValues.join(', ')}): its values are kept, not ${options.statuses.join(', ')}.`,
       );
     }
     if (!existing.tags.has('nosave')) {
       changes.warn(
-        `${tableFile(names)}: status has no @api nosave, so the service's insert and update write it, past the state machine. Add the tag to its comment, then dafne sync contract ${names.p.kebab}.`,
+        `${tableFile(changes, names)}: status has no @api nosave, so the service's insert and update write it, past the state machine. Add the tag to its comment, then dafne sync contract ${names.p.kebab}.`,
       );
     }
     // The column may predate the contract's last sync.
@@ -588,25 +592,25 @@ function wireController(changes: Changes, path: string, names: ResourceNames) {
  * with its npm dependencies (rspack loads them from the app).
  */
 function wireFsmLib(changes: Changes, lib: string, app: string) {
-  const libDir = backendLib(lib);
+  const libDir = libPath(changes, lib);
   ensureDependency(changes, `${libDir}/package.json`, FSM_PACKAGE, 'workspace:*');
   if (changes.exists(`${libDir}/tsconfig.json`)) {
-    ensureReference(changes, `${libDir}/tsconfig.json`, `../${FSM_LIB}`);
+    ensureReference(changes, `${libDir}/tsconfig.json`, posix.relative(libDir, FSM_DIR));
   }
   const appDir = backendApp(app);
   if (!changes.exists(`${appDir}/package.json`)) {
     changes.warn(`${appDir}/package.json not found: add ${FSM_PACKAGE} to the app by hand.`);
     return;
   }
-  const fsmJson = changes.read(`${backendLib(FSM_LIB)}/package.json`);
+  const fsmJson = changes.read(`${FSM_DIR}/package.json`);
   const deps = fsmJson ? ((JSON.parse(fsmJson) as { dependencies?: Record<string, string> }).dependencies ?? {}) : {};
   for (const [dep, version] of Object.entries({ [FSM_PACKAGE]: 'workspace:*', ...deps })) {
     ensureDependency(changes, `${appDir}/package.json`, dep, version);
   }
   for (const tsconfig of ['tsconfig.json', 'tsconfig.build.json']) {
     if (changes.exists(`${appDir}/${tsconfig}`)) {
-      ensureReference(changes, `${appDir}/${tsconfig}`, `../../${backendLib(FSM_LIB)}`);
+      ensureReference(changes, `${appDir}/${tsconfig}`, `../../${FSM_DIR}`);
     }
   }
-  ensureReference(changes, 'tsconfig.json', `./${backendLib(FSM_LIB)}`);
+  ensureReference(changes, 'tsconfig.json', `./${FSM_DIR}`);
 }

@@ -22,7 +22,7 @@ services:
   db:
     image: postgres:18-alpine
     environment:
-      # The server's superuser: ADMIN_DATABASE_URL of packages/backend/migrator/.env.
+      # The server's superuser: ADMIN_DATABASE_URL of packages/backend/platform/migrator/.env.
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: secret
       POSTGRES_DB: postgres

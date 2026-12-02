@@ -16,9 +16,14 @@ erasable syntax (no enums, namespaces or constructor parameter properties;
   `src/generators/<name>/` with `generator.ts` (default export) and
   `schema.json`:
   - `backend-resource`: contract, table, lib, service, controller (in a
-    lib of its own, or with `lib` in `packages/backend/<lib>/src/<plural>`
-    of an existing one: `Ctx.lib`, `resourceSrc`; `serviceFile` finds the
-    service either way for the syncs); then the
+    lib of its own, `packages/backend/<area>/<plural>`, or with `lib` in
+    `packages/backend/<area>/<lib>/src/<plural>` of an existing one:
+    `Ctx.lib`, `resourceSrc`; `serviceFile` finds the service either way
+    for the syncs). `area` (`Ctx.area`, `ctxArea`: an existing lib's own
+    area wins) is one of the areas with a schema package of tables
+    (`tableAreas`: `database-<area>` with `src/schema.ts` and
+    `src/tables/`; core, sales…): the table goes to `database-<area>/src/tables`, the
+    templates import `@dafne/backend-database-<area>`; then the
     `fields` (`name:type[:option…]`) go into the table and the contract,
     service and specs are synced with them.
   - `backend-changelog` (and `backend-resource` with `changelog`):
@@ -37,7 +42,8 @@ erasable syntax (no enums, namespaces or constructor parameter properties;
     (`wireStatusChangelog`, `wiring/fsm.ts`).
   - `backend-fsm`: `addStateMachine` (`wiring/fsm.ts`) gives a resource a
     state machine: the `status` column (`--statuses`, `--initial`; an
-    enum, NOT NULL, `@api nosave`) unless the table has one, then
+    enum, NOT NULL, `@api nosave`) unless the table has one (named
+    `status`, an enum, NOT NULL: a nullable one is refused), then
     `syncOne`; `<s>StatusBodySchema` and `nextStatuses` (a `known`
     member of the detail for the sync) in the contract;
     `<singular>.states.ts` and `<singular>.transition.ts`
@@ -53,7 +59,18 @@ erasable syntax (no enums, namespaces or constructor parameter properties;
     packages. Each step skipped when done; a service that isn't the
     template's gets warnings. Permissions and pages stay with the user
     (the next steps say so).
-  - `backend-lib`: an empty lib, named as given (not pluralized).
+  - `backend-lib`: an empty lib, named as given (not pluralized), in
+    `packages/backend/<area>` (`area`, default `sales`); it depends on
+    the area's schema package when there is one (the templates'
+    `database`).
+  - `backend-area`: a new area (one lowercase word): `<area>: [what core
+    uses, core]` added to `BACKEND_AREAS` in `tools/boundaries.mjs`
+    (`core/areas.ts`: `parseBackendAreas`, `areasObject`), and unless
+    `tables` is false its schema package (`templates/backend-area`, a
+    copy of `database-sales` without tables: `schema.ts` with core's
+    tables and `coreRelationParts`, `src/auth.ts`, `src/tables/<area>.ts`)
+    and the root reference. No migration: the first `db generate` after
+    a table creates the schema.
   - `backend-app`: a Nest app in `apps/<name>` (`templates/app`), which
     migrates on startup with `MIGRATE_ON_START=true` (`@dafne/backend-migrator`),
     logs with pino (`@dafne/backend-logger`) and starts OpenTelemetry
@@ -151,7 +168,12 @@ erasable syntax (no enums, namespaces or constructor parameter properties;
   message-key type).
 - `src/fields/`: column types and builders (`spec.ts`), `--field` specs
   (`parse.ts`: `parseFieldSpec`, and `formatFieldSpec` back), table file
-  edits (`table-file.ts`, `operations.ts`: `addField`).
+  edits (`table-file.ts`, `operations.ts`: `addField`). `Tables.find`
+  looks in every schema package (`tableFiles`); a key to another area's
+  table (`tableImport`) is imported from `../<area>.js` of the package,
+  which re-exports it from that area's package (both get the export), and
+  only from an area the table's area uses (`areaRules`, from
+  `tools/boundaries.mjs`); the users' table from `../auth.js`.
 - `src/sync/`: reads a Drizzle table (`table.ts`: the `@api` tags,
   `API_TAGS`, and `@form`, each documented in `../../docs/column-tags.md`:
   keep it in line when a tag changes), decides where each
@@ -189,7 +211,8 @@ erasable syntax (no enums, namespaces or constructor parameter properties;
   `CrudController` from `@dafne/backend-crud`, and the syncs find the
   methods by those fixed names: `list`, `get`, `create`, `update`; the
   writes run in `this.hooks` callbacks (`CrudHooks`), still named `body`),
-  `templates/app` (a minimal `apps/sales-api`),
+  `templates/app` (a minimal `apps/sales-api`, without database: wiring a
+  lib of a schema package adds it),
   `templates/frontend-lib-resource` (a resource in a lib: copies of
   `packages/frontend/sales-orders` without its order-specific code, `app/`
   for its route pages),
@@ -250,6 +273,21 @@ Templates, names, wiring, relations, messages and formatting:
 - Fixed paths are in `core/workspace.ts` (`apps/<app>`, `packages/backend`,
   `packages/frontend`, `packages/contracts`). The default apps are
   `sales-api` (backend) and `sales-web` (frontend).
+- **Backend areas:** the areas and what each uses are read from
+  `tools/boundaries.mjs` (`areaRules`, `knownAreas`; the fixture has a
+  copy, and a tree without it gets this repo's areas), never listed in
+  the CLI. A lib is in `packages/backend/<area>/<lib>`. Find an
+  existing one with `libPath` / `areaOf` (it scans the areas), never by
+  building the path with an assumed area; a new one goes to the area asked
+  (`DEFAULT_AREA`, `sales`). Platform libs (fsm, changelog,
+  database-changelog) are at `backendLib(lib, PLATFORM_AREA)`; references
+  between libs are relative (`posix.relative`). An area's schema package
+  is `databaseLib(area)`, its `schema.ts` `dbSchema(area)`; core's
+  relations go into `coreRelationParts`. Generated packages get
+  `area:<area>` next to `scope:backend`. A lib wired into an app that
+  has no `DatabaseModule.forRoot` gets it (`ensureAppDatabase`), and one
+  whose tables the app's relations don't hold (another scenario's) is
+  warned about.
 
 ## Testing
 

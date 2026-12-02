@@ -1,6 +1,6 @@
 # Column tags (`@api`, `@form`)
 
-A resource's table (`packages/backend/database/src/tables/<plural>.ts`) is
+A resource's table (`packages/backend/<area>/database-<area>/src/tables/<plural>.ts`) is
 where its API begins. Each column decides where it goes:
 - in the **contract** (`packages/contracts/src/<plural>.ts`): the body
   schema, the list and detail responses, the filter and sort fields;

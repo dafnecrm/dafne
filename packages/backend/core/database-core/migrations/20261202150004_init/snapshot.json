@@ -1,0 +1,6288 @@
+{
+  "type": "base",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "f7cc4671-a96d-4385-83d0-44cef5ad7bf3",
+  "prevIds": [
+    "00000000-0000-0000-0000-000000000000"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_schema",
+      "statementTarget": [
+        "schema",
+        "core"
+      ],
+      "writes": [
+        "s|sch|core",
+        "n|sch|core",
+        "e|sch|core"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "core",
+        "activity"
+      ],
+      "writes": [
+        "s|tbl|core.activity",
+        "n|tbl|core.activity",
+        "e|tbl|core.activity",
+        "n|rel|core.activity",
+        "n|type|core.activity",
+        "n|rel|core.activity_pkey"
+      ],
+      "reads": [
+        "n|sch|core"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "core",
+        "assistant_agent"
+      ],
+      "writes": [
+        "s|tbl|core.assistant_agent",
+        "n|tbl|core.assistant_agent",
+        "e|tbl|core.assistant_agent",
+        "n|rel|core.assistant_agent",
+        "n|type|core.assistant_agent",
+        "n|rel|core.assistant_agent_pkey",
+        "n|rel|core.assistant_agent_name_key"
+      ],
+      "reads": [
+        "n|sch|core"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "core",
+        "assistant_agent_group"
+      ],
+      "writes": [
+        "s|tbl|core.assistant_agent_group",
+        "n|tbl|core.assistant_agent_group",
+        "e|tbl|core.assistant_agent_group",
+        "n|rel|core.assistant_agent_group",
+        "n|type|core.assistant_agent_group",
+        "n|rel|core.assistant_agent_group_pkey"
+      ],
+      "reads": [
+        "n|sch|core"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "core",
+        "assistant_action"
+      ],
+      "writes": [
+        "s|tbl|core.assistant_action",
+        "n|tbl|core.assistant_action",
+        "e|tbl|core.assistant_action",
+        "n|rel|core.assistant_action",
+        "n|type|core.assistant_action",
+        "n|rel|core.assistant_action_pkey"
+      ],
+      "reads": [
+        "n|sch|core"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "core",
+        "assistant_conversation"
+      ],
+      "writes": [
+        "s|tbl|core.assistant_conversation",
+        "n|tbl|core.assistant_conversation",
+        "e|tbl|core.assistant_conversation",
+        "n|rel|core.assistant_conversation",
+        "n|type|core.assistant_conversation",
+        "n|rel|core.assistant_conversation_pkey"
+      ],
+      "reads": [
+        "n|sch|core"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "core",
+        "assistant_message"
+      ],
+      "writes": [
+        "s|tbl|core.assistant_message",
+        "n|tbl|core.assistant_message",
+        "e|tbl|core.assistant_message",
+        "n|rel|core.assistant_message",
+        "n|type|core.assistant_message",
+        "n|rel|core.assistant_message_pkey"
+      ],
+      "reads": [
+        "n|sch|core"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "core",
+        "assistant_model"
+      ],
+      "writes": [
+        "s|tbl|core.assistant_model",
+        "n|tbl|core.assistant_model",
+        "e|tbl|core.assistant_model",
+        "n|rel|core.assistant_model",
+        "n|type|core.assistant_model",
+        "n|rel|core.assistant_model_pkey"
+      ],
+      "reads": [
+        "n|sch|core"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "core",
+        "assistant_provider"
+      ],
+      "writes": [
+        "s|tbl|core.assistant_provider",
+        "n|tbl|core.assistant_provider",
+        "e|tbl|core.assistant_provider",
+        "n|rel|core.assistant_provider",
+        "n|type|core.assistant_provider",
+        "n|rel|core.assistant_provider_pkey",
+        "n|rel|core.assistant_provider_name_key"
+      ],
+      "reads": [
+        "n|sch|core"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "core",
+        "country"
+      ],
+      "writes": [
+        "s|tbl|core.country",
+        "n|tbl|core.country",
+        "e|tbl|core.country",
+        "n|rel|core.country",
+        "n|type|core.country",
+        "n|rel|core.country_pkey"
+      ],
+      "reads": [
+        "n|sch|core"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "core",
+        "customer"
+      ],
+      "writes": [
+        "s|tbl|core.customer",
+        "n|tbl|core.customer",
+        "e|tbl|core.customer",
+        "n|rel|core.customer",
+        "n|type|core.customer",
+        "n|rel|core.customer_pkey"
+      ],
+      "reads": [
+        "n|sch|core"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "core",
+        "customer_address"
+      ],
+      "writes": [
+        "s|tbl|core.customer_address",
+        "n|tbl|core.customer_address",
+        "e|tbl|core.customer_address",
+        "n|rel|core.customer_address",
+        "n|type|core.customer_address",
+        "n|rel|core.customer_address_pkey"
+      ],
+      "reads": [
+        "n|sch|core"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "core",
+        "document_template"
+      ],
+      "writes": [
+        "s|tbl|core.document_template",
+        "n|tbl|core.document_template",
+        "e|tbl|core.document_template",
+        "n|rel|core.document_template",
+        "n|type|core.document_template",
+        "n|rel|core.document_template_pkey"
+      ],
+      "reads": [
+        "n|sch|core"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "core",
+        "payment_term"
+      ],
+      "writes": [
+        "s|tbl|core.payment_term",
+        "n|tbl|core.payment_term",
+        "e|tbl|core.payment_term",
+        "n|rel|core.payment_term",
+        "n|type|core.payment_term",
+        "n|rel|core.payment_term_pkey"
+      ],
+      "reads": [
+        "n|sch|core"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "core",
+        "payment_term_translation"
+      ],
+      "writes": [
+        "s|tbl|core.payment_term_translation",
+        "n|tbl|core.payment_term_translation",
+        "e|tbl|core.payment_term_translation",
+        "n|rel|core.payment_term_translation",
+        "n|type|core.payment_term_translation",
+        "n|rel|core.payment_term_translation_pkey"
+      ],
+      "reads": [
+        "n|sch|core"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "core",
+        "product"
+      ],
+      "writes": [
+        "s|tbl|core.product",
+        "n|tbl|core.product",
+        "e|tbl|core.product",
+        "n|rel|core.product",
+        "n|type|core.product",
+        "n|rel|core.product_pkey"
+      ],
+      "reads": [
+        "n|sch|core"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "core",
+        "product_translation"
+      ],
+      "writes": [
+        "s|tbl|core.product_translation",
+        "n|tbl|core.product_translation",
+        "e|tbl|core.product_translation",
+        "n|rel|core.product_translation",
+        "n|type|core.product_translation",
+        "n|rel|core.product_translation_pkey"
+      ],
+      "reads": [
+        "n|sch|core"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "core",
+        "product_uom"
+      ],
+      "writes": [
+        "s|tbl|core.product_uom",
+        "n|tbl|core.product_uom",
+        "e|tbl|core.product_uom",
+        "n|rel|core.product_uom",
+        "n|type|core.product_uom",
+        "n|rel|core.product_uom_pkey"
+      ],
+      "reads": [
+        "n|sch|core"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "core",
+        "uom_conversion"
+      ],
+      "writes": [
+        "s|tbl|core.uom_conversion",
+        "n|tbl|core.uom_conversion",
+        "e|tbl|core.uom_conversion",
+        "n|rel|core.uom_conversion",
+        "n|type|core.uom_conversion",
+        "n|rel|core.uom_conversion_pkey"
+      ],
+      "reads": [
+        "n|sch|core"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "core",
+        "uom"
+      ],
+      "writes": [
+        "s|tbl|core.uom",
+        "n|tbl|core.uom",
+        "e|tbl|core.uom",
+        "n|rel|core.uom",
+        "n|type|core.uom",
+        "n|rel|core.uom_pkey"
+      ],
+      "reads": [
+        "n|sch|core"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "core",
+        "uom_translation"
+      ],
+      "writes": [
+        "s|tbl|core.uom_translation",
+        "n|tbl|core.uom_translation",
+        "e|tbl|core.uom_translation",
+        "n|rel|core.uom_translation",
+        "n|type|core.uom_translation",
+        "n|rel|core.uom_translation_pkey"
+      ],
+      "reads": [
+        "n|sch|core"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "core",
+        "activity",
+        "activity_deletedAt_idx"
+      ],
+      "writes": [
+        "s|idx|core.activity_deletedAt_idx",
+        "n|idx|core.activity_deletedAt_idx",
+        "e|idx|core.activity_deletedAt_idx",
+        "n|rel|core.activity_deletedAt_idx"
+      ],
+      "reads": [
+        "n|tbl|core.activity",
+        "n|sch|core",
+        "n|col|core.activity.deleted_at"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "core",
+        "activity",
+        "activity_name_idx"
+      ],
+      "writes": [
+        "s|idx|core.activity_name_idx",
+        "n|idx|core.activity_name_idx",
+        "e|idx|core.activity_name_idx",
+        "n|rel|core.activity_name_idx"
+      ],
+      "reads": [
+        "n|tbl|core.activity",
+        "n|sch|core",
+        "n|col|core.activity.name"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "core",
+        "activity",
+        "activity_completedById_idx"
+      ],
+      "writes": [
+        "s|idx|core.activity_completedById_idx",
+        "n|idx|core.activity_completedById_idx",
+        "e|idx|core.activity_completedById_idx",
+        "n|rel|core.activity_completedById_idx"
+      ],
+      "reads": [
+        "n|tbl|core.activity",
+        "n|sch|core",
+        "n|col|core.activity.completed_by_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "core",
+        "activity",
+        "activity_assignedToId_idx"
+      ],
+      "writes": [
+        "s|idx|core.activity_assignedToId_idx",
+        "n|idx|core.activity_assignedToId_idx",
+        "e|idx|core.activity_assignedToId_idx",
+        "n|rel|core.activity_assignedToId_idx"
+      ],
+      "reads": [
+        "n|tbl|core.activity",
+        "n|sch|core",
+        "n|col|core.activity.assigned_to_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "core",
+        "assistant_agent",
+        "assistant_agent_deletedAt_idx"
+      ],
+      "writes": [
+        "s|idx|core.assistant_agent_deletedAt_idx",
+        "n|idx|core.assistant_agent_deletedAt_idx",
+        "e|idx|core.assistant_agent_deletedAt_idx",
+        "n|rel|core.assistant_agent_deletedAt_idx"
+      ],
+      "reads": [
+        "n|tbl|core.assistant_agent",
+        "n|sch|core",
+        "n|col|core.assistant_agent.deleted_at"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "core",
+        "assistant_agent",
+        "assistant_agent_defaultModelId_idx"
+      ],
+      "writes": [
+        "s|idx|core.assistant_agent_defaultModelId_idx",
+        "n|idx|core.assistant_agent_defaultModelId_idx",
+        "e|idx|core.assistant_agent_defaultModelId_idx",
+        "n|rel|core.assistant_agent_defaultModelId_idx"
+      ],
+      "reads": [
+        "n|tbl|core.assistant_agent",
+        "n|sch|core",
+        "n|col|core.assistant_agent.default_model_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "core",
+        "assistant_agent_group",
+        "assistant_agent_group_groupId_idx"
+      ],
+      "writes": [
+        "s|idx|core.assistant_agent_group_groupId_idx",
+        "n|idx|core.assistant_agent_group_groupId_idx",
+        "e|idx|core.assistant_agent_group_groupId_idx",
+        "n|rel|core.assistant_agent_group_groupId_idx"
+      ],
+      "reads": [
+        "n|tbl|core.assistant_agent_group",
+        "n|sch|core",
+        "n|col|core.assistant_agent_group.group_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "core",
+        "assistant_action",
+        "assistant_action_conversationId_idx"
+      ],
+      "writes": [
+        "s|idx|core.assistant_action_conversationId_idx",
+        "n|idx|core.assistant_action_conversationId_idx",
+        "e|idx|core.assistant_action_conversationId_idx",
+        "n|rel|core.assistant_action_conversationId_idx"
+      ],
+      "reads": [
+        "n|tbl|core.assistant_action",
+        "n|sch|core",
+        "n|col|core.assistant_action.conversation_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "core",
+        "assistant_conversation",
+        "assistant_conversation_userId_idx"
+      ],
+      "writes": [
+        "s|idx|core.assistant_conversation_userId_idx",
+        "n|idx|core.assistant_conversation_userId_idx",
+        "e|idx|core.assistant_conversation_userId_idx",
+        "n|rel|core.assistant_conversation_userId_idx"
+      ],
+      "reads": [
+        "n|tbl|core.assistant_conversation",
+        "n|sch|core",
+        "n|col|core.assistant_conversation.user_id",
+        "n|col|core.assistant_conversation.updated_at"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "core",
+        "assistant_message",
+        "assistant_message_conversationId_idx"
+      ],
+      "writes": [
+        "s|idx|core.assistant_message_conversationId_idx",
+        "n|idx|core.assistant_message_conversationId_idx",
+        "e|idx|core.assistant_message_conversationId_idx",
+        "n|rel|core.assistant_message_conversationId_idx"
+      ],
+      "reads": [
+        "n|tbl|core.assistant_message",
+        "n|sch|core",
+        "n|col|core.assistant_message.conversation_id",
+        "n|col|core.assistant_message.id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "core",
+        "assistant_model",
+        "assistant_model_deletedAt_idx"
+      ],
+      "writes": [
+        "s|idx|core.assistant_model_deletedAt_idx",
+        "n|idx|core.assistant_model_deletedAt_idx",
+        "e|idx|core.assistant_model_deletedAt_idx",
+        "n|rel|core.assistant_model_deletedAt_idx"
+      ],
+      "reads": [
+        "n|tbl|core.assistant_model",
+        "n|sch|core",
+        "n|col|core.assistant_model.deleted_at"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "core",
+        "assistant_model",
+        "assistant_model_providerId_idx"
+      ],
+      "writes": [
+        "s|idx|core.assistant_model_providerId_idx",
+        "n|idx|core.assistant_model_providerId_idx",
+        "e|idx|core.assistant_model_providerId_idx",
+        "n|rel|core.assistant_model_providerId_idx"
+      ],
+      "reads": [
+        "n|tbl|core.assistant_model",
+        "n|sch|core",
+        "n|col|core.assistant_model.provider_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "core",
+        "assistant_provider",
+        "assistant_provider_deletedAt_idx"
+      ],
+      "writes": [
+        "s|idx|core.assistant_provider_deletedAt_idx",
+        "n|idx|core.assistant_provider_deletedAt_idx",
+        "e|idx|core.assistant_provider_deletedAt_idx",
+        "n|rel|core.assistant_provider_deletedAt_idx"
+      ],
+      "reads": [
+        "n|tbl|core.assistant_provider",
+        "n|sch|core",
+        "n|col|core.assistant_provider.deleted_at"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "core",
+        "country",
+        "country_deletedAt_idx"
+      ],
+      "writes": [
+        "s|idx|core.country_deletedAt_idx",
+        "n|idx|core.country_deletedAt_idx",
+        "e|idx|core.country_deletedAt_idx",
+        "n|rel|core.country_deletedAt_idx"
+      ],
+      "reads": [
+        "n|tbl|core.country",
+        "n|sch|core",
+        "n|col|core.country.deleted_at"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "core",
+        "country",
+        "country_name_idx"
+      ],
+      "writes": [
+        "s|idx|core.country_name_idx",
+        "n|idx|core.country_name_idx",
+        "e|idx|core.country_name_idx",
+        "n|rel|core.country_name_idx"
+      ],
+      "reads": [
+        "n|tbl|core.country",
+        "n|sch|core",
+        "n|col|core.country.name"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "core",
+        "customer",
+        "customer_deletedAt_idx"
+      ],
+      "writes": [
+        "s|idx|core.customer_deletedAt_idx",
+        "n|idx|core.customer_deletedAt_idx",
+        "e|idx|core.customer_deletedAt_idx",
+        "n|rel|core.customer_deletedAt_idx"
+      ],
+      "reads": [
+        "n|tbl|core.customer",
+        "n|sch|core",
+        "n|col|core.customer.deleted_at"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "core",
+        "customer",
+        "customer_name_idx"
+      ],
+      "writes": [
+        "s|idx|core.customer_name_idx",
+        "n|idx|core.customer_name_idx",
+        "e|idx|core.customer_name_idx",
+        "n|rel|core.customer_name_idx"
+      ],
+      "reads": [
+        "n|tbl|core.customer",
+        "n|sch|core",
+        "n|col|core.customer.name"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "core",
+        "customer",
+        "customer_salesRepId_idx"
+      ],
+      "writes": [
+        "s|idx|core.customer_salesRepId_idx",
+        "n|idx|core.customer_salesRepId_idx",
+        "e|idx|core.customer_salesRepId_idx",
+        "n|rel|core.customer_salesRepId_idx"
+      ],
+      "reads": [
+        "n|tbl|core.customer",
+        "n|sch|core",
+        "n|col|core.customer.sales_rep_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "core",
+        "customer",
+        "customer_email_unique_idx"
+      ],
+      "writes": [
+        "s|idx|core.customer_email_unique_idx",
+        "n|idx|core.customer_email_unique_idx",
+        "e|idx|core.customer_email_unique_idx",
+        "n|rel|core.customer_email_unique_idx"
+      ],
+      "reads": [
+        "n|tbl|core.customer",
+        "n|sch|core",
+        "n|col|core.customer.email"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "core",
+        "customer_address",
+        "customer_address_customerId_idx"
+      ],
+      "writes": [
+        "s|idx|core.customer_address_customerId_idx",
+        "n|idx|core.customer_address_customerId_idx",
+        "e|idx|core.customer_address_customerId_idx",
+        "n|rel|core.customer_address_customerId_idx"
+      ],
+      "reads": [
+        "n|tbl|core.customer_address",
+        "n|sch|core",
+        "n|col|core.customer_address.customer_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "core",
+        "customer_address",
+        "customer_address_customerId_type_idx"
+      ],
+      "writes": [
+        "s|idx|core.customer_address_customerId_type_idx",
+        "n|idx|core.customer_address_customerId_type_idx",
+        "e|idx|core.customer_address_customerId_type_idx",
+        "n|rel|core.customer_address_customerId_type_idx"
+      ],
+      "reads": [
+        "n|tbl|core.customer_address",
+        "n|sch|core",
+        "n|col|core.customer_address.customer_id",
+        "n|col|core.customer_address.type"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "core",
+        "document_template",
+        "document_template_deletedAt_idx"
+      ],
+      "writes": [
+        "s|idx|core.document_template_deletedAt_idx",
+        "n|idx|core.document_template_deletedAt_idx",
+        "e|idx|core.document_template_deletedAt_idx",
+        "n|rel|core.document_template_deletedAt_idx"
+      ],
+      "reads": [
+        "n|tbl|core.document_template",
+        "n|sch|core",
+        "n|col|core.document_template.deleted_at"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "core",
+        "document_template",
+        "document_template_resource_idx"
+      ],
+      "writes": [
+        "s|idx|core.document_template_resource_idx",
+        "n|idx|core.document_template_resource_idx",
+        "e|idx|core.document_template_resource_idx",
+        "n|rel|core.document_template_resource_idx"
+      ],
+      "reads": [
+        "n|tbl|core.document_template",
+        "n|sch|core",
+        "n|col|core.document_template.resource",
+        "n|col|core.document_template.language"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "core",
+        "document_template",
+        "document_template_default_uq"
+      ],
+      "writes": [
+        "s|idx|core.document_template_default_uq",
+        "n|idx|core.document_template_default_uq",
+        "e|idx|core.document_template_default_uq",
+        "n|rel|core.document_template_default_uq"
+      ],
+      "reads": [
+        "n|tbl|core.document_template",
+        "n|sch|core",
+        "n|col|core.document_template.resource",
+        "n|col|core.document_template.language"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "core",
+        "payment_term",
+        "payment_term_deletedAt_idx"
+      ],
+      "writes": [
+        "s|idx|core.payment_term_deletedAt_idx",
+        "n|idx|core.payment_term_deletedAt_idx",
+        "e|idx|core.payment_term_deletedAt_idx",
+        "n|rel|core.payment_term_deletedAt_idx"
+      ],
+      "reads": [
+        "n|tbl|core.payment_term",
+        "n|sch|core",
+        "n|col|core.payment_term.deleted_at"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "core",
+        "product",
+        "product_deletedAt_idx"
+      ],
+      "writes": [
+        "s|idx|core.product_deletedAt_idx",
+        "n|idx|core.product_deletedAt_idx",
+        "e|idx|core.product_deletedAt_idx",
+        "n|rel|core.product_deletedAt_idx"
+      ],
+      "reads": [
+        "n|tbl|core.product",
+        "n|sch|core",
+        "n|col|core.product.deleted_at"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "core",
+        "product",
+        "product_name_idx"
+      ],
+      "writes": [
+        "s|idx|core.product_name_idx",
+        "n|idx|core.product_name_idx",
+        "e|idx|core.product_name_idx",
+        "n|rel|core.product_name_idx"
+      ],
+      "reads": [
+        "n|tbl|core.product",
+        "n|sch|core",
+        "n|col|core.product.name"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "core",
+        "product",
+        "product_uomId_idx"
+      ],
+      "writes": [
+        "s|idx|core.product_uomId_idx",
+        "n|idx|core.product_uomId_idx",
+        "e|idx|core.product_uomId_idx",
+        "n|rel|core.product_uomId_idx"
+      ],
+      "reads": [
+        "n|tbl|core.product",
+        "n|sch|core",
+        "n|col|core.product.uom_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "core",
+        "product_uom",
+        "product_uom_uomId_idx"
+      ],
+      "writes": [
+        "s|idx|core.product_uom_uomId_idx",
+        "n|idx|core.product_uom_uomId_idx",
+        "e|idx|core.product_uom_uomId_idx",
+        "n|rel|core.product_uom_uomId_idx"
+      ],
+      "reads": [
+        "n|tbl|core.product_uom",
+        "n|sch|core",
+        "n|col|core.product_uom.uom_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "core",
+        "uom_conversion",
+        "uom_conversion_deletedAt_idx"
+      ],
+      "writes": [
+        "s|idx|core.uom_conversion_deletedAt_idx",
+        "n|idx|core.uom_conversion_deletedAt_idx",
+        "e|idx|core.uom_conversion_deletedAt_idx",
+        "n|rel|core.uom_conversion_deletedAt_idx"
+      ],
+      "reads": [
+        "n|tbl|core.uom_conversion",
+        "n|sch|core",
+        "n|col|core.uom_conversion.deleted_at"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "core",
+        "uom_conversion",
+        "uom_conversion_fromUomId_idx"
+      ],
+      "writes": [
+        "s|idx|core.uom_conversion_fromUomId_idx",
+        "n|idx|core.uom_conversion_fromUomId_idx",
+        "e|idx|core.uom_conversion_fromUomId_idx",
+        "n|rel|core.uom_conversion_fromUomId_idx"
+      ],
+      "reads": [
+        "n|tbl|core.uom_conversion",
+        "n|sch|core",
+        "n|col|core.uom_conversion.from_uom_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "core",
+        "uom_conversion",
+        "uom_conversion_toUomId_idx"
+      ],
+      "writes": [
+        "s|idx|core.uom_conversion_toUomId_idx",
+        "n|idx|core.uom_conversion_toUomId_idx",
+        "e|idx|core.uom_conversion_toUomId_idx",
+        "n|rel|core.uom_conversion_toUomId_idx"
+      ],
+      "reads": [
+        "n|tbl|core.uom_conversion",
+        "n|sch|core",
+        "n|col|core.uom_conversion.to_uom_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "core",
+        "uom_conversion",
+        "uom_conversion_pair_idx"
+      ],
+      "writes": [
+        "s|idx|core.uom_conversion_pair_idx",
+        "n|idx|core.uom_conversion_pair_idx",
+        "e|idx|core.uom_conversion_pair_idx",
+        "n|rel|core.uom_conversion_pair_idx"
+      ],
+      "reads": [
+        "n|tbl|core.uom_conversion",
+        "n|sch|core"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "core",
+        "uom",
+        "uom_deletedAt_idx"
+      ],
+      "writes": [
+        "s|idx|core.uom_deletedAt_idx",
+        "n|idx|core.uom_deletedAt_idx",
+        "e|idx|core.uom_deletedAt_idx",
+        "n|rel|core.uom_deletedAt_idx"
+      ],
+      "reads": [
+        "n|tbl|core.uom",
+        "n|sch|core",
+        "n|col|core.uom.deleted_at"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "core",
+        "activity"
+      ],
+      "writes": [
+        "s|fk|core.activity.activity_completed_by_id_user_id_fkey",
+        "n|fk|core.activity.activity_completed_by_id_user_id_fkey",
+        "e|fk|core.activity.activity_completed_by_id_user_id_fkey",
+        "n|con|core.activity.activity_completed_by_id_user_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|core.activity",
+        "n|sch|core",
+        "n|tbl|auth.user",
+        "n|sch|auth",
+        "n|col|core.activity.completed_by_id",
+        "n|col|auth.user.id",
+        "e|uniqueness|auth.user.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "core",
+        "activity"
+      ],
+      "writes": [
+        "s|fk|core.activity.activity_assigned_to_id_user_id_fkey",
+        "n|fk|core.activity.activity_assigned_to_id_user_id_fkey",
+        "e|fk|core.activity.activity_assigned_to_id_user_id_fkey",
+        "n|con|core.activity.activity_assigned_to_id_user_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|core.activity",
+        "n|sch|core",
+        "n|tbl|auth.user",
+        "n|sch|auth",
+        "n|col|core.activity.assigned_to_id",
+        "n|col|auth.user.id",
+        "e|uniqueness|auth.user.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "core",
+        "activity"
+      ],
+      "writes": [
+        "s|fk|core.activity.activity_created_by_id_user_id_fkey",
+        "n|fk|core.activity.activity_created_by_id_user_id_fkey",
+        "e|fk|core.activity.activity_created_by_id_user_id_fkey",
+        "n|con|core.activity.activity_created_by_id_user_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|core.activity",
+        "n|sch|core",
+        "n|tbl|auth.user",
+        "n|sch|auth",
+        "n|col|core.activity.created_by_id",
+        "n|col|auth.user.id",
+        "e|uniqueness|auth.user.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "core",
+        "activity"
+      ],
+      "writes": [
+        "s|fk|core.activity.activity_updated_by_id_user_id_fkey",
+        "n|fk|core.activity.activity_updated_by_id_user_id_fkey",
+        "e|fk|core.activity.activity_updated_by_id_user_id_fkey",
+        "n|con|core.activity.activity_updated_by_id_user_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|core.activity",
+        "n|sch|core",
+        "n|tbl|auth.user",
+        "n|sch|auth",
+        "n|col|core.activity.updated_by_id",
+        "n|col|auth.user.id",
+        "e|uniqueness|auth.user.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "core",
+        "assistant_agent"
+      ],
+      "writes": [
+        "s|fk|core.assistant_agent.assistant_agent_default_model_id_assistant_model_id_fkey",
+        "n|fk|core.assistant_agent.assistant_agent_default_model_id_assistant_model_id_fkey",
+        "e|fk|core.assistant_agent.assistant_agent_default_model_id_assistant_model_id_fkey",
+        "n|con|core.assistant_agent.assistant_agent_default_model_id_assistant_model_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|core.assistant_agent",
+        "n|sch|core",
+        "n|tbl|core.assistant_model",
+        "n|sch|core",
+        "n|col|core.assistant_agent.default_model_id",
+        "n|col|core.assistant_model.id",
+        "e|uniqueness|core.assistant_model.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "core",
+        "assistant_agent"
+      ],
+      "writes": [
+        "s|fk|core.assistant_agent.assistant_agent_created_by_id_user_id_fkey",
+        "n|fk|core.assistant_agent.assistant_agent_created_by_id_user_id_fkey",
+        "e|fk|core.assistant_agent.assistant_agent_created_by_id_user_id_fkey",
+        "n|con|core.assistant_agent.assistant_agent_created_by_id_user_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|core.assistant_agent",
+        "n|sch|core",
+        "n|tbl|auth.user",
+        "n|sch|auth",
+        "n|col|core.assistant_agent.created_by_id",
+        "n|col|auth.user.id",
+        "e|uniqueness|auth.user.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "core",
+        "assistant_agent"
+      ],
+      "writes": [
+        "s|fk|core.assistant_agent.assistant_agent_updated_by_id_user_id_fkey",
+        "n|fk|core.assistant_agent.assistant_agent_updated_by_id_user_id_fkey",
+        "e|fk|core.assistant_agent.assistant_agent_updated_by_id_user_id_fkey",
+        "n|con|core.assistant_agent.assistant_agent_updated_by_id_user_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|core.assistant_agent",
+        "n|sch|core",
+        "n|tbl|auth.user",
+        "n|sch|auth",
+        "n|col|core.assistant_agent.updated_by_id",
+        "n|col|auth.user.id",
+        "e|uniqueness|auth.user.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "core",
+        "assistant_agent_group"
+      ],
+      "writes": [
+        "s|fk|core.assistant_agent_group.assistant_agent_group_agent_id_assistant_agent_id_fkey",
+        "n|fk|core.assistant_agent_group.assistant_agent_group_agent_id_assistant_agent_id_fkey",
+        "e|fk|core.assistant_agent_group.assistant_agent_group_agent_id_assistant_agent_id_fkey",
+        "n|con|core.assistant_agent_group.assistant_agent_group_agent_id_assistant_agent_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|core.assistant_agent_group",
+        "n|sch|core",
+        "n|tbl|core.assistant_agent",
+        "n|sch|core",
+        "n|col|core.assistant_agent_group.agent_id",
+        "n|col|core.assistant_agent.id",
+        "e|uniqueness|core.assistant_agent.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "core",
+        "assistant_agent_group"
+      ],
+      "writes": [
+        "s|fk|core.assistant_agent_group.assistant_agent_group_group_id_user_group_id_fkey",
+        "n|fk|core.assistant_agent_group.assistant_agent_group_group_id_user_group_id_fkey",
+        "e|fk|core.assistant_agent_group.assistant_agent_group_group_id_user_group_id_fkey",
+        "n|con|core.assistant_agent_group.assistant_agent_group_group_id_user_group_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|core.assistant_agent_group",
+        "n|sch|core",
+        "n|tbl|auth.user_group",
+        "n|sch|auth",
+        "n|col|core.assistant_agent_group.group_id",
+        "n|col|auth.user_group.id",
+        "e|uniqueness|auth.user_group.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "core",
+        "assistant_action"
+      ],
+      "writes": [
+        "s|fk|core.assistant_action.assistant_action_conversation_id_assistant_conversation_id_fkey",
+        "n|fk|core.assistant_action.assistant_action_conversation_id_assistant_conversation_id_fkey",
+        "e|fk|core.assistant_action.assistant_action_conversation_id_assistant_conversation_id_fkey",
+        "n|con|core.assistant_action.assistant_action_conversation_id_assistant_conversation_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|core.assistant_action",
+        "n|sch|core",
+        "n|tbl|core.assistant_conversation",
+        "n|sch|core",
+        "n|col|core.assistant_action.conversation_id",
+        "n|col|core.assistant_conversation.id",
+        "e|uniqueness|core.assistant_conversation.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "core",
+        "assistant_conversation"
+      ],
+      "writes": [
+        "s|fk|core.assistant_conversation.assistant_conversation_user_id_user_id_fkey",
+        "n|fk|core.assistant_conversation.assistant_conversation_user_id_user_id_fkey",
+        "e|fk|core.assistant_conversation.assistant_conversation_user_id_user_id_fkey",
+        "n|con|core.assistant_conversation.assistant_conversation_user_id_user_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|core.assistant_conversation",
+        "n|sch|core",
+        "n|tbl|auth.user",
+        "n|sch|auth",
+        "n|col|core.assistant_conversation.user_id",
+        "n|col|auth.user.id",
+        "e|uniqueness|auth.user.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "core",
+        "assistant_conversation"
+      ],
+      "writes": [
+        "s|fk|core.assistant_conversation.assistant_conversation_agent_id_assistant_agent_id_fkey",
+        "n|fk|core.assistant_conversation.assistant_conversation_agent_id_assistant_agent_id_fkey",
+        "e|fk|core.assistant_conversation.assistant_conversation_agent_id_assistant_agent_id_fkey",
+        "n|con|core.assistant_conversation.assistant_conversation_agent_id_assistant_agent_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|core.assistant_conversation",
+        "n|sch|core",
+        "n|tbl|core.assistant_agent",
+        "n|sch|core",
+        "n|col|core.assistant_conversation.agent_id",
+        "n|col|core.assistant_agent.id",
+        "e|uniqueness|core.assistant_agent.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "core",
+        "assistant_conversation"
+      ],
+      "writes": [
+        "s|fk|core.assistant_conversation.assistant_conversation_model_id_assistant_model_id_fkey",
+        "n|fk|core.assistant_conversation.assistant_conversation_model_id_assistant_model_id_fkey",
+        "e|fk|core.assistant_conversation.assistant_conversation_model_id_assistant_model_id_fkey",
+        "n|con|core.assistant_conversation.assistant_conversation_model_id_assistant_model_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|core.assistant_conversation",
+        "n|sch|core",
+        "n|tbl|core.assistant_model",
+        "n|sch|core",
+        "n|col|core.assistant_conversation.model_id",
+        "n|col|core.assistant_model.id",
+        "e|uniqueness|core.assistant_model.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "core",
+        "assistant_message"
+      ],
+      "writes": [
+        "s|fk|core.assistant_message.assistant_message_wmFaFM0VgVln_fkey",
+        "n|fk|core.assistant_message.assistant_message_wmFaFM0VgVln_fkey",
+        "e|fk|core.assistant_message.assistant_message_wmFaFM0VgVln_fkey",
+        "n|con|core.assistant_message.assistant_message_wmFaFM0VgVln_fkey"
+      ],
+      "reads": [
+        "n|tbl|core.assistant_message",
+        "n|sch|core",
+        "n|tbl|core.assistant_conversation",
+        "n|sch|core",
+        "n|col|core.assistant_message.conversation_id",
+        "n|col|core.assistant_conversation.id",
+        "e|uniqueness|core.assistant_conversation.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "core",
+        "assistant_message"
+      ],
+      "writes": [
+        "s|fk|core.assistant_message.assistant_message_model_id_assistant_model_id_fkey",
+        "n|fk|core.assistant_message.assistant_message_model_id_assistant_model_id_fkey",
+        "e|fk|core.assistant_message.assistant_message_model_id_assistant_model_id_fkey",
+        "n|con|core.assistant_message.assistant_message_model_id_assistant_model_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|core.assistant_message",
+        "n|sch|core",
+        "n|tbl|core.assistant_model",
+        "n|sch|core",
+        "n|col|core.assistant_message.model_id",
+        "n|col|core.assistant_model.id",
+        "e|uniqueness|core.assistant_model.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "core",
+        "assistant_model"
+      ],
+      "writes": [
+        "s|fk|core.assistant_model.assistant_model_provider_id_assistant_provider_id_fkey",
+        "n|fk|core.assistant_model.assistant_model_provider_id_assistant_provider_id_fkey",
+        "e|fk|core.assistant_model.assistant_model_provider_id_assistant_provider_id_fkey",
+        "n|con|core.assistant_model.assistant_model_provider_id_assistant_provider_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|core.assistant_model",
+        "n|sch|core",
+        "n|tbl|core.assistant_provider",
+        "n|sch|core",
+        "n|col|core.assistant_model.provider_id",
+        "n|col|core.assistant_provider.id",
+        "e|uniqueness|core.assistant_provider.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "core",
+        "assistant_model"
+      ],
+      "writes": [
+        "s|fk|core.assistant_model.assistant_model_created_by_id_user_id_fkey",
+        "n|fk|core.assistant_model.assistant_model_created_by_id_user_id_fkey",
+        "e|fk|core.assistant_model.assistant_model_created_by_id_user_id_fkey",
+        "n|con|core.assistant_model.assistant_model_created_by_id_user_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|core.assistant_model",
+        "n|sch|core",
+        "n|tbl|auth.user",
+        "n|sch|auth",
+        "n|col|core.assistant_model.created_by_id",
+        "n|col|auth.user.id",
+        "e|uniqueness|auth.user.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "core",
+        "assistant_model"
+      ],
+      "writes": [
+        "s|fk|core.assistant_model.assistant_model_updated_by_id_user_id_fkey",
+        "n|fk|core.assistant_model.assistant_model_updated_by_id_user_id_fkey",
+        "e|fk|core.assistant_model.assistant_model_updated_by_id_user_id_fkey",
+        "n|con|core.assistant_model.assistant_model_updated_by_id_user_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|core.assistant_model",
+        "n|sch|core",
+        "n|tbl|auth.user",
+        "n|sch|auth",
+        "n|col|core.assistant_model.updated_by_id",
+        "n|col|auth.user.id",
+        "e|uniqueness|auth.user.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "core",
+        "assistant_provider"
+      ],
+      "writes": [
+        "s|fk|core.assistant_provider.assistant_provider_created_by_id_user_id_fkey",
+        "n|fk|core.assistant_provider.assistant_provider_created_by_id_user_id_fkey",
+        "e|fk|core.assistant_provider.assistant_provider_created_by_id_user_id_fkey",
+        "n|con|core.assistant_provider.assistant_provider_created_by_id_user_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|core.assistant_provider",
+        "n|sch|core",
+        "n|tbl|auth.user",
+        "n|sch|auth",
+        "n|col|core.assistant_provider.created_by_id",
+        "n|col|auth.user.id",
+        "e|uniqueness|auth.user.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "core",
+        "assistant_provider"
+      ],
+      "writes": [
+        "s|fk|core.assistant_provider.assistant_provider_updated_by_id_user_id_fkey",
+        "n|fk|core.assistant_provider.assistant_provider_updated_by_id_user_id_fkey",
+        "e|fk|core.assistant_provider.assistant_provider_updated_by_id_user_id_fkey",
+        "n|con|core.assistant_provider.assistant_provider_updated_by_id_user_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|core.assistant_provider",
+        "n|sch|core",
+        "n|tbl|auth.user",
+        "n|sch|auth",
+        "n|col|core.assistant_provider.updated_by_id",
+        "n|col|auth.user.id",
+        "e|uniqueness|auth.user.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "core",
+        "country"
+      ],
+      "writes": [
+        "s|fk|core.country.country_created_by_id_user_id_fkey",
+        "n|fk|core.country.country_created_by_id_user_id_fkey",
+        "e|fk|core.country.country_created_by_id_user_id_fkey",
+        "n|con|core.country.country_created_by_id_user_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|core.country",
+        "n|sch|core",
+        "n|tbl|auth.user",
+        "n|sch|auth",
+        "n|col|core.country.created_by_id",
+        "n|col|auth.user.id",
+        "e|uniqueness|auth.user.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "core",
+        "country"
+      ],
+      "writes": [
+        "s|fk|core.country.country_updated_by_id_user_id_fkey",
+        "n|fk|core.country.country_updated_by_id_user_id_fkey",
+        "e|fk|core.country.country_updated_by_id_user_id_fkey",
+        "n|con|core.country.country_updated_by_id_user_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|core.country",
+        "n|sch|core",
+        "n|tbl|auth.user",
+        "n|sch|auth",
+        "n|col|core.country.updated_by_id",
+        "n|col|auth.user.id",
+        "e|uniqueness|auth.user.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "core",
+        "customer"
+      ],
+      "writes": [
+        "s|fk|core.customer.customer_payment_term_id_payment_term_id_fkey",
+        "n|fk|core.customer.customer_payment_term_id_payment_term_id_fkey",
+        "e|fk|core.customer.customer_payment_term_id_payment_term_id_fkey",
+        "n|con|core.customer.customer_payment_term_id_payment_term_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|core.customer",
+        "n|sch|core",
+        "n|tbl|core.payment_term",
+        "n|sch|core",
+        "n|col|core.customer.payment_term_id",
+        "n|col|core.payment_term.id",
+        "e|uniqueness|core.payment_term.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "core",
+        "customer"
+      ],
+      "writes": [
+        "s|fk|core.customer.customer_sales_rep_id_user_id_fkey",
+        "n|fk|core.customer.customer_sales_rep_id_user_id_fkey",
+        "e|fk|core.customer.customer_sales_rep_id_user_id_fkey",
+        "n|con|core.customer.customer_sales_rep_id_user_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|core.customer",
+        "n|sch|core",
+        "n|tbl|auth.user",
+        "n|sch|auth",
+        "n|col|core.customer.sales_rep_id",
+        "n|col|auth.user.id",
+        "e|uniqueness|auth.user.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "core",
+        "customer"
+      ],
+      "writes": [
+        "s|fk|core.customer.customer_created_by_id_user_id_fkey",
+        "n|fk|core.customer.customer_created_by_id_user_id_fkey",
+        "e|fk|core.customer.customer_created_by_id_user_id_fkey",
+        "n|con|core.customer.customer_created_by_id_user_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|core.customer",
+        "n|sch|core",
+        "n|tbl|auth.user",
+        "n|sch|auth",
+        "n|col|core.customer.created_by_id",
+        "n|col|auth.user.id",
+        "e|uniqueness|auth.user.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "core",
+        "customer"
+      ],
+      "writes": [
+        "s|fk|core.customer.customer_updated_by_id_user_id_fkey",
+        "n|fk|core.customer.customer_updated_by_id_user_id_fkey",
+        "e|fk|core.customer.customer_updated_by_id_user_id_fkey",
+        "n|con|core.customer.customer_updated_by_id_user_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|core.customer",
+        "n|sch|core",
+        "n|tbl|auth.user",
+        "n|sch|auth",
+        "n|col|core.customer.updated_by_id",
+        "n|col|auth.user.id",
+        "e|uniqueness|auth.user.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "core",
+        "customer_address"
+      ],
+      "writes": [
+        "s|fk|core.customer_address.customer_address_customer_id_customer_id_fkey",
+        "n|fk|core.customer_address.customer_address_customer_id_customer_id_fkey",
+        "e|fk|core.customer_address.customer_address_customer_id_customer_id_fkey",
+        "n|con|core.customer_address.customer_address_customer_id_customer_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|core.customer_address",
+        "n|sch|core",
+        "n|tbl|core.customer",
+        "n|sch|core",
+        "n|col|core.customer_address.customer_id",
+        "n|col|core.customer.id",
+        "e|uniqueness|core.customer.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "core",
+        "customer_address"
+      ],
+      "writes": [
+        "s|fk|core.customer_address.customer_address_country_code_country_id_fkey",
+        "n|fk|core.customer_address.customer_address_country_code_country_id_fkey",
+        "e|fk|core.customer_address.customer_address_country_code_country_id_fkey",
+        "n|con|core.customer_address.customer_address_country_code_country_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|core.customer_address",
+        "n|sch|core",
+        "n|tbl|core.country",
+        "n|sch|core",
+        "n|col|core.customer_address.country_code",
+        "n|col|core.country.id",
+        "e|uniqueness|core.country.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "core",
+        "document_template"
+      ],
+      "writes": [
+        "s|fk|core.document_template.document_template_created_by_id_user_id_fkey",
+        "n|fk|core.document_template.document_template_created_by_id_user_id_fkey",
+        "e|fk|core.document_template.document_template_created_by_id_user_id_fkey",
+        "n|con|core.document_template.document_template_created_by_id_user_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|core.document_template",
+        "n|sch|core",
+        "n|tbl|auth.user",
+        "n|sch|auth",
+        "n|col|core.document_template.created_by_id",
+        "n|col|auth.user.id",
+        "e|uniqueness|auth.user.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "core",
+        "document_template"
+      ],
+      "writes": [
+        "s|fk|core.document_template.document_template_updated_by_id_user_id_fkey",
+        "n|fk|core.document_template.document_template_updated_by_id_user_id_fkey",
+        "e|fk|core.document_template.document_template_updated_by_id_user_id_fkey",
+        "n|con|core.document_template.document_template_updated_by_id_user_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|core.document_template",
+        "n|sch|core",
+        "n|tbl|auth.user",
+        "n|sch|auth",
+        "n|col|core.document_template.updated_by_id",
+        "n|col|auth.user.id",
+        "e|uniqueness|auth.user.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "core",
+        "payment_term"
+      ],
+      "writes": [
+        "s|fk|core.payment_term.payment_term_created_by_id_user_id_fkey",
+        "n|fk|core.payment_term.payment_term_created_by_id_user_id_fkey",
+        "e|fk|core.payment_term.payment_term_created_by_id_user_id_fkey",
+        "n|con|core.payment_term.payment_term_created_by_id_user_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|core.payment_term",
+        "n|sch|core",
+        "n|tbl|auth.user",
+        "n|sch|auth",
+        "n|col|core.payment_term.created_by_id",
+        "n|col|auth.user.id",
+        "e|uniqueness|auth.user.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "core",
+        "payment_term"
+      ],
+      "writes": [
+        "s|fk|core.payment_term.payment_term_updated_by_id_user_id_fkey",
+        "n|fk|core.payment_term.payment_term_updated_by_id_user_id_fkey",
+        "e|fk|core.payment_term.payment_term_updated_by_id_user_id_fkey",
+        "n|con|core.payment_term.payment_term_updated_by_id_user_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|core.payment_term",
+        "n|sch|core",
+        "n|tbl|auth.user",
+        "n|sch|auth",
+        "n|col|core.payment_term.updated_by_id",
+        "n|col|auth.user.id",
+        "e|uniqueness|auth.user.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "core",
+        "payment_term_translation"
+      ],
+      "writes": [
+        "s|fk|core.payment_term_translation.payment_term_translation_payment_term_id_payment_term_id_fkey",
+        "n|fk|core.payment_term_translation.payment_term_translation_payment_term_id_payment_term_id_fkey",
+        "e|fk|core.payment_term_translation.payment_term_translation_payment_term_id_payment_term_id_fkey",
+        "n|con|core.payment_term_translation.payment_term_translation_payment_term_id_payment_term_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|core.payment_term_translation",
+        "n|sch|core",
+        "n|tbl|core.payment_term",
+        "n|sch|core",
+        "n|col|core.payment_term_translation.payment_term_id",
+        "n|col|core.payment_term.id",
+        "e|uniqueness|core.payment_term.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "core",
+        "product"
+      ],
+      "writes": [
+        "s|fk|core.product.product_uom_id_uom_id_fkey",
+        "n|fk|core.product.product_uom_id_uom_id_fkey",
+        "e|fk|core.product.product_uom_id_uom_id_fkey",
+        "n|con|core.product.product_uom_id_uom_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|core.product",
+        "n|sch|core",
+        "n|tbl|core.uom",
+        "n|sch|core",
+        "n|col|core.product.uom_id",
+        "n|col|core.uom.id",
+        "e|uniqueness|core.uom.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "core",
+        "product"
+      ],
+      "writes": [
+        "s|fk|core.product.product_created_by_id_user_id_fkey",
+        "n|fk|core.product.product_created_by_id_user_id_fkey",
+        "e|fk|core.product.product_created_by_id_user_id_fkey",
+        "n|con|core.product.product_created_by_id_user_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|core.product",
+        "n|sch|core",
+        "n|tbl|auth.user",
+        "n|sch|auth",
+        "n|col|core.product.created_by_id",
+        "n|col|auth.user.id",
+        "e|uniqueness|auth.user.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "core",
+        "product"
+      ],
+      "writes": [
+        "s|fk|core.product.product_updated_by_id_user_id_fkey",
+        "n|fk|core.product.product_updated_by_id_user_id_fkey",
+        "e|fk|core.product.product_updated_by_id_user_id_fkey",
+        "n|con|core.product.product_updated_by_id_user_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|core.product",
+        "n|sch|core",
+        "n|tbl|auth.user",
+        "n|sch|auth",
+        "n|col|core.product.updated_by_id",
+        "n|col|auth.user.id",
+        "e|uniqueness|auth.user.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "core",
+        "product_translation"
+      ],
+      "writes": [
+        "s|fk|core.product_translation.product_translation_product_id_product_id_fkey",
+        "n|fk|core.product_translation.product_translation_product_id_product_id_fkey",
+        "e|fk|core.product_translation.product_translation_product_id_product_id_fkey",
+        "n|con|core.product_translation.product_translation_product_id_product_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|core.product_translation",
+        "n|sch|core",
+        "n|tbl|core.product",
+        "n|sch|core",
+        "n|col|core.product_translation.product_id",
+        "n|col|core.product.id",
+        "e|uniqueness|core.product.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "core",
+        "product_uom"
+      ],
+      "writes": [
+        "s|fk|core.product_uom.product_uom_product_id_product_id_fkey",
+        "n|fk|core.product_uom.product_uom_product_id_product_id_fkey",
+        "e|fk|core.product_uom.product_uom_product_id_product_id_fkey",
+        "n|con|core.product_uom.product_uom_product_id_product_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|core.product_uom",
+        "n|sch|core",
+        "n|tbl|core.product",
+        "n|sch|core",
+        "n|col|core.product_uom.product_id",
+        "n|col|core.product.id",
+        "e|uniqueness|core.product.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "core",
+        "product_uom"
+      ],
+      "writes": [
+        "s|fk|core.product_uom.product_uom_uom_id_uom_id_fkey",
+        "n|fk|core.product_uom.product_uom_uom_id_uom_id_fkey",
+        "e|fk|core.product_uom.product_uom_uom_id_uom_id_fkey",
+        "n|con|core.product_uom.product_uom_uom_id_uom_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|core.product_uom",
+        "n|sch|core",
+        "n|tbl|core.uom",
+        "n|sch|core",
+        "n|col|core.product_uom.uom_id",
+        "n|col|core.uom.id",
+        "e|uniqueness|core.uom.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "core",
+        "uom_conversion"
+      ],
+      "writes": [
+        "s|fk|core.uom_conversion.uom_conversion_from_uom_id_uom_id_fkey",
+        "n|fk|core.uom_conversion.uom_conversion_from_uom_id_uom_id_fkey",
+        "e|fk|core.uom_conversion.uom_conversion_from_uom_id_uom_id_fkey",
+        "n|con|core.uom_conversion.uom_conversion_from_uom_id_uom_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|core.uom_conversion",
+        "n|sch|core",
+        "n|tbl|core.uom",
+        "n|sch|core",
+        "n|col|core.uom_conversion.from_uom_id",
+        "n|col|core.uom.id",
+        "e|uniqueness|core.uom.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "core",
+        "uom_conversion"
+      ],
+      "writes": [
+        "s|fk|core.uom_conversion.uom_conversion_to_uom_id_uom_id_fkey",
+        "n|fk|core.uom_conversion.uom_conversion_to_uom_id_uom_id_fkey",
+        "e|fk|core.uom_conversion.uom_conversion_to_uom_id_uom_id_fkey",
+        "n|con|core.uom_conversion.uom_conversion_to_uom_id_uom_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|core.uom_conversion",
+        "n|sch|core",
+        "n|tbl|core.uom",
+        "n|sch|core",
+        "n|col|core.uom_conversion.to_uom_id",
+        "n|col|core.uom.id",
+        "e|uniqueness|core.uom.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "core",
+        "uom_conversion"
+      ],
+      "writes": [
+        "s|fk|core.uom_conversion.uom_conversion_created_by_id_user_id_fkey",
+        "n|fk|core.uom_conversion.uom_conversion_created_by_id_user_id_fkey",
+        "e|fk|core.uom_conversion.uom_conversion_created_by_id_user_id_fkey",
+        "n|con|core.uom_conversion.uom_conversion_created_by_id_user_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|core.uom_conversion",
+        "n|sch|core",
+        "n|tbl|auth.user",
+        "n|sch|auth",
+        "n|col|core.uom_conversion.created_by_id",
+        "n|col|auth.user.id",
+        "e|uniqueness|auth.user.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "core",
+        "uom_conversion"
+      ],
+      "writes": [
+        "s|fk|core.uom_conversion.uom_conversion_updated_by_id_user_id_fkey",
+        "n|fk|core.uom_conversion.uom_conversion_updated_by_id_user_id_fkey",
+        "e|fk|core.uom_conversion.uom_conversion_updated_by_id_user_id_fkey",
+        "n|con|core.uom_conversion.uom_conversion_updated_by_id_user_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|core.uom_conversion",
+        "n|sch|core",
+        "n|tbl|auth.user",
+        "n|sch|auth",
+        "n|col|core.uom_conversion.updated_by_id",
+        "n|col|auth.user.id",
+        "e|uniqueness|auth.user.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "core",
+        "uom"
+      ],
+      "writes": [
+        "s|fk|core.uom.uom_created_by_id_user_id_fkey",
+        "n|fk|core.uom.uom_created_by_id_user_id_fkey",
+        "e|fk|core.uom.uom_created_by_id_user_id_fkey",
+        "n|con|core.uom.uom_created_by_id_user_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|core.uom",
+        "n|sch|core",
+        "n|tbl|auth.user",
+        "n|sch|auth",
+        "n|col|core.uom.created_by_id",
+        "n|col|auth.user.id",
+        "e|uniqueness|auth.user.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "core",
+        "uom"
+      ],
+      "writes": [
+        "s|fk|core.uom.uom_updated_by_id_user_id_fkey",
+        "n|fk|core.uom.uom_updated_by_id_user_id_fkey",
+        "e|fk|core.uom.uom_updated_by_id_user_id_fkey",
+        "n|con|core.uom.uom_updated_by_id_user_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|core.uom",
+        "n|sch|core",
+        "n|tbl|auth.user",
+        "n|sch|auth",
+        "n|col|core.uom.updated_by_id",
+        "n|col|auth.user.id",
+        "e|uniqueness|auth.user.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "core",
+        "uom_translation"
+      ],
+      "writes": [
+        "s|fk|core.uom_translation.uom_translation_uom_id_uom_id_fkey",
+        "n|fk|core.uom_translation.uom_translation_uom_id_uom_id_fkey",
+        "e|fk|core.uom_translation.uom_translation_uom_id_uom_id_fkey",
+        "n|con|core.uom_translation.uom_translation_uom_id_uom_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|core.uom_translation",
+        "n|sch|core",
+        "n|tbl|core.uom",
+        "n|sch|core",
+        "n|col|core.uom_translation.uom_id",
+        "n|col|core.uom.id",
+        "e|uniqueness|core.uom.id"
+      ]
+    }
+  ],
+  "ddl": [
+    {
+      "name": "core",
+      "entityType": "schemas"
+    },
+    {
+      "schema": "core",
+      "name": "activity",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "core",
+      "name": "assistant_agent",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "core",
+      "name": "assistant_agent_group",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "core",
+      "name": "assistant_action",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "core",
+      "name": "assistant_conversation",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "core",
+      "name": "assistant_message",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "core",
+      "name": "assistant_model",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "core",
+      "name": "assistant_provider",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "core",
+      "name": "country",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "core",
+      "name": "customer",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "core",
+      "name": "customer_address",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "core",
+      "name": "document_template",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "core",
+      "name": "payment_term",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "core",
+      "name": "payment_term_translation",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "core",
+      "name": "product",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "core",
+      "name": "product_translation",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "core",
+      "name": "product_uom",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "core",
+      "name": "uom_conversion",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "core",
+      "name": "uom",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "core",
+      "name": "uom_translation",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "core",
+      "table": "activity",
+      "name": "id",
+      "type": "serial",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "activity",
+      "name": "name",
+      "type": "varchar(255)",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "activity",
+      "name": "type",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "activity",
+      "name": "due_date",
+      "type": "timestamp(3) with time zone",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "activity",
+      "name": "status",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "'open'",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "activity",
+      "name": "completed_at",
+      "type": "timestamp(3) with time zone",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "activity",
+      "name": "completed_by_id",
+      "type": "varchar(36)",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "activity",
+      "name": "notes",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "activity",
+      "name": "assigned_to_id",
+      "type": "varchar(36)",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "activity",
+      "name": "created_at",
+      "type": "timestamp(3) with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "activity",
+      "name": "updated_at",
+      "type": "timestamp(3) with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "activity",
+      "name": "deleted_at",
+      "type": "timestamp(3) with time zone",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "activity",
+      "name": "created_by_id",
+      "type": "varchar(36)",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "activity",
+      "name": "updated_by_id",
+      "type": "varchar(36)",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "assistant_agent",
+      "name": "id",
+      "type": "serial",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "assistant_agent",
+      "name": "name",
+      "type": "varchar(100)",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "assistant_agent",
+      "name": "description",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "assistant_agent",
+      "name": "system_prompt",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "assistant_agent",
+      "name": "tools",
+      "type": "jsonb",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "'[]'",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "assistant_agent",
+      "name": "default_model_id",
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "assistant_agent",
+      "name": "allow_model_override",
+      "type": "boolean",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "true",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "assistant_agent",
+      "name": "audience",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "'everyone'",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "assistant_agent",
+      "name": "enabled",
+      "type": "boolean",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "false",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "assistant_agent",
+      "name": "created_at",
+      "type": "timestamp(3) with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "assistant_agent",
+      "name": "updated_at",
+      "type": "timestamp(3) with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "assistant_agent",
+      "name": "deleted_at",
+      "type": "timestamp(3) with time zone",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "assistant_agent",
+      "name": "created_by_id",
+      "type": "varchar(36)",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "assistant_agent",
+      "name": "updated_by_id",
+      "type": "varchar(36)",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "assistant_agent_group",
+      "name": "agent_id",
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "assistant_agent_group",
+      "name": "group_id",
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "assistant_action",
+      "name": "id",
+      "type": "serial",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "assistant_action",
+      "name": "conversation_id",
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "assistant_action",
+      "name": "tool_call_id",
+      "type": "varchar(100)",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "assistant_action",
+      "name": "kind",
+      "type": "varchar(100)",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "assistant_action",
+      "name": "payload",
+      "type": "jsonb",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "assistant_action",
+      "name": "status",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "'pending'",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "assistant_action",
+      "name": "result",
+      "type": "jsonb",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "assistant_action",
+      "name": "created_at",
+      "type": "timestamp(3) with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "assistant_action",
+      "name": "decided_at",
+      "type": "timestamp(3) with time zone",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "assistant_conversation",
+      "name": "id",
+      "type": "serial",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "assistant_conversation",
+      "name": "user_id",
+      "type": "varchar(36)",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "assistant_conversation",
+      "name": "agent_id",
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "assistant_conversation",
+      "name": "model_id",
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "assistant_conversation",
+      "name": "title",
+      "type": "varchar(200)",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "assistant_conversation",
+      "name": "created_at",
+      "type": "timestamp(3) with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "assistant_conversation",
+      "name": "updated_at",
+      "type": "timestamp(3) with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "assistant_message",
+      "name": "id",
+      "type": "serial",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "assistant_message",
+      "name": "conversation_id",
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "assistant_message",
+      "name": "role",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "assistant_message",
+      "name": "content",
+      "type": "jsonb",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "assistant_message",
+      "name": "note",
+      "type": "boolean",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "false",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "assistant_message",
+      "name": "model_id",
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "assistant_message",
+      "name": "created_at",
+      "type": "timestamp(3) with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "assistant_model",
+      "name": "id",
+      "type": "serial",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "assistant_model",
+      "name": "provider_id",
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "assistant_model",
+      "name": "model_id",
+      "type": "varchar(200)",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "assistant_model",
+      "name": "label",
+      "type": "varchar(200)",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "assistant_model",
+      "name": "supports_tools",
+      "type": "boolean",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "true",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "assistant_model",
+      "name": "options",
+      "type": "jsonb",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "assistant_model",
+      "name": "enabled",
+      "type": "boolean",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "false",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "assistant_model",
+      "name": "created_at",
+      "type": "timestamp(3) with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "assistant_model",
+      "name": "updated_at",
+      "type": "timestamp(3) with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "assistant_model",
+      "name": "deleted_at",
+      "type": "timestamp(3) with time zone",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "assistant_model",
+      "name": "created_by_id",
+      "type": "varchar(36)",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "assistant_model",
+      "name": "updated_by_id",
+      "type": "varchar(36)",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "assistant_provider",
+      "name": "id",
+      "type": "serial",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "assistant_provider",
+      "name": "name",
+      "type": "varchar(100)",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "assistant_provider",
+      "name": "kind",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "assistant_provider",
+      "name": "base_url",
+      "type": "varchar(500)",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "assistant_provider",
+      "name": "api_key_env",
+      "type": "varchar(100)",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "assistant_provider",
+      "name": "enabled",
+      "type": "boolean",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "false",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "assistant_provider",
+      "name": "created_at",
+      "type": "timestamp(3) with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "assistant_provider",
+      "name": "updated_at",
+      "type": "timestamp(3) with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "assistant_provider",
+      "name": "deleted_at",
+      "type": "timestamp(3) with time zone",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "assistant_provider",
+      "name": "created_by_id",
+      "type": "varchar(36)",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "assistant_provider",
+      "name": "updated_by_id",
+      "type": "varchar(36)",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "country",
+      "name": "id",
+      "type": "varchar(2)",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "country",
+      "name": "name",
+      "type": "varchar(255)",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "country",
+      "name": "created_at",
+      "type": "timestamp(3) with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "country",
+      "name": "updated_at",
+      "type": "timestamp(3) with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "country",
+      "name": "deleted_at",
+      "type": "timestamp(3) with time zone",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "country",
+      "name": "created_by_id",
+      "type": "varchar(36)",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "country",
+      "name": "updated_by_id",
+      "type": "varchar(36)",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "customer",
+      "name": "id",
+      "type": "serial",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "customer",
+      "name": "type",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "customer",
+      "name": "name",
+      "type": "varchar(255)",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "customer",
+      "name": "birth_date",
+      "type": "date",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "customer",
+      "name": "fiscal_code",
+      "type": "varchar(16)",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "customer",
+      "name": "vat_number",
+      "type": "varchar(13)",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "customer",
+      "name": "email",
+      "type": "varchar(255)",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "customer",
+      "name": "phone",
+      "type": "varchar(32)",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "customer",
+      "name": "notes",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "customer",
+      "name": "language",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "customer",
+      "name": "payment_term_id",
+      "type": "varchar(5)",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "customer",
+      "name": "sales_rep_id",
+      "type": "varchar(36)",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "customer",
+      "name": "created_at",
+      "type": "timestamp(3) with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "customer",
+      "name": "updated_at",
+      "type": "timestamp(3) with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "customer",
+      "name": "deleted_at",
+      "type": "timestamp(3) with time zone",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "customer",
+      "name": "created_by_id",
+      "type": "varchar(36)",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "customer",
+      "name": "updated_by_id",
+      "type": "varchar(36)",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "customer_address",
+      "name": "id",
+      "type": "serial",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "customer_address",
+      "name": "customer_id",
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "customer_address",
+      "name": "position",
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "customer_address",
+      "name": "type",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "customer_address",
+      "name": "street",
+      "type": "varchar(255)",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "customer_address",
+      "name": "city",
+      "type": "varchar(100)",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "customer_address",
+      "name": "postal_code",
+      "type": "varchar(20)",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "customer_address",
+      "name": "region",
+      "type": "varchar(100)",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "customer_address",
+      "name": "country_code",
+      "type": "varchar(2)",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "document_template",
+      "name": "id",
+      "type": "serial",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "document_template",
+      "name": "name",
+      "type": "varchar(120)",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "document_template",
+      "name": "resource",
+      "type": "varchar(60)",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "document_template",
+      "name": "language",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "'en'",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "document_template",
+      "name": "is_default",
+      "type": "boolean",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "false",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "document_template",
+      "name": "file_name",
+      "type": "varchar(255)",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "document_template",
+      "name": "size",
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "document_template",
+      "name": "content",
+      "type": "bytea",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "document_template",
+      "name": "created_at",
+      "type": "timestamp(3) with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "document_template",
+      "name": "updated_at",
+      "type": "timestamp(3) with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "document_template",
+      "name": "deleted_at",
+      "type": "timestamp(3) with time zone",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "document_template",
+      "name": "created_by_id",
+      "type": "varchar(36)",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "document_template",
+      "name": "updated_by_id",
+      "type": "varchar(36)",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "payment_term",
+      "name": "id",
+      "type": "varchar(5)",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "payment_term",
+      "name": "description",
+      "type": "varchar(255)",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "payment_term",
+      "name": "days",
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "payment_term",
+      "name": "active",
+      "type": "boolean",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": "true",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "payment_term",
+      "name": "created_at",
+      "type": "timestamp(3) with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "payment_term",
+      "name": "updated_at",
+      "type": "timestamp(3) with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "payment_term",
+      "name": "deleted_at",
+      "type": "timestamp(3) with time zone",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "payment_term",
+      "name": "created_by_id",
+      "type": "varchar(36)",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "payment_term",
+      "name": "updated_by_id",
+      "type": "varchar(36)",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "payment_term_translation",
+      "name": "payment_term_id",
+      "type": "varchar(5)",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "payment_term_translation",
+      "name": "language",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "payment_term_translation",
+      "name": "description",
+      "type": "varchar(255)",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "product",
+      "name": "id",
+      "type": "serial",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "product",
+      "name": "name",
+      "type": "varchar(255)",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "product",
+      "name": "description",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "product",
+      "name": "price",
+      "type": "numeric(10,2)",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "product",
+      "name": "uom_id",
+      "type": "varchar(10)",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "product",
+      "name": "created_at",
+      "type": "timestamp(3) with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "product",
+      "name": "updated_at",
+      "type": "timestamp(3) with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "product",
+      "name": "deleted_at",
+      "type": "timestamp(3) with time zone",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "product",
+      "name": "created_by_id",
+      "type": "varchar(36)",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "product",
+      "name": "updated_by_id",
+      "type": "varchar(36)",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "product_translation",
+      "name": "product_id",
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "product_translation",
+      "name": "language",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "product_translation",
+      "name": "name",
+      "type": "varchar(255)",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "product_translation",
+      "name": "description",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "product_uom",
+      "name": "product_id",
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "product_uom",
+      "name": "uom_id",
+      "type": "varchar(10)",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "uom_conversion",
+      "name": "id",
+      "type": "serial",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "uom_conversion",
+      "name": "from_uom_id",
+      "type": "varchar(10)",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "uom_conversion",
+      "name": "to_uom_id",
+      "type": "varchar(10)",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "uom_conversion",
+      "name": "factor",
+      "type": "numeric(20,10)",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "uom_conversion",
+      "name": "created_at",
+      "type": "timestamp(3) with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "uom_conversion",
+      "name": "updated_at",
+      "type": "timestamp(3) with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "uom_conversion",
+      "name": "deleted_at",
+      "type": "timestamp(3) with time zone",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "uom_conversion",
+      "name": "created_by_id",
+      "type": "varchar(36)",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "uom_conversion",
+      "name": "updated_by_id",
+      "type": "varchar(36)",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "uom",
+      "name": "id",
+      "type": "varchar(10)",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "uom",
+      "name": "name",
+      "type": "varchar(100)",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "uom",
+      "name": "description",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "uom",
+      "name": "kind",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "uom",
+      "name": "created_at",
+      "type": "timestamp(3) with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "uom",
+      "name": "updated_at",
+      "type": "timestamp(3) with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "uom",
+      "name": "deleted_at",
+      "type": "timestamp(3) with time zone",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "uom",
+      "name": "created_by_id",
+      "type": "varchar(36)",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "uom",
+      "name": "updated_by_id",
+      "type": "varchar(36)",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "uom_translation",
+      "name": "uom_id",
+      "type": "varchar(10)",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "uom_translation",
+      "name": "language",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "uom_translation",
+      "name": "name",
+      "type": "varchar(100)",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "uom_translation",
+      "name": "description",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "core",
+      "table": "activity",
+      "name": "activity_deletedAt_idx",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "deleted_at",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "concurrently": false,
+      "entityType": "indexes"
+    },
+    {
+      "schema": "core",
+      "table": "activity",
+      "name": "activity_name_idx",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "name",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "concurrently": false,
+      "entityType": "indexes"
+    },
+    {
+      "schema": "core",
+      "table": "activity",
+      "name": "activity_completedById_idx",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "completed_by_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "concurrently": false,
+      "entityType": "indexes"
+    },
+    {
+      "schema": "core",
+      "table": "activity",
+      "name": "activity_assignedToId_idx",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "assigned_to_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "concurrently": false,
+      "entityType": "indexes"
+    },
+    {
+      "schema": "core",
+      "table": "assistant_agent",
+      "name": "assistant_agent_deletedAt_idx",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "deleted_at",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "concurrently": false,
+      "entityType": "indexes"
+    },
+    {
+      "schema": "core",
+      "table": "assistant_agent",
+      "name": "assistant_agent_defaultModelId_idx",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "default_model_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "concurrently": false,
+      "entityType": "indexes"
+    },
+    {
+      "schema": "core",
+      "table": "assistant_agent_group",
+      "name": "assistant_agent_group_groupId_idx",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "group_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "concurrently": false,
+      "entityType": "indexes"
+    },
+    {
+      "schema": "core",
+      "table": "assistant_action",
+      "name": "assistant_action_conversationId_idx",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "conversation_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "concurrently": false,
+      "entityType": "indexes"
+    },
+    {
+      "schema": "core",
+      "table": "assistant_conversation",
+      "name": "assistant_conversation_userId_idx",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "user_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        },
+        {
+          "value": "updated_at",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "concurrently": false,
+      "entityType": "indexes"
+    },
+    {
+      "schema": "core",
+      "table": "assistant_message",
+      "name": "assistant_message_conversationId_idx",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "conversation_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        },
+        {
+          "value": "id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "concurrently": false,
+      "entityType": "indexes"
+    },
+    {
+      "schema": "core",
+      "table": "assistant_model",
+      "name": "assistant_model_deletedAt_idx",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "deleted_at",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "concurrently": false,
+      "entityType": "indexes"
+    },
+    {
+      "schema": "core",
+      "table": "assistant_model",
+      "name": "assistant_model_providerId_idx",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "provider_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "concurrently": false,
+      "entityType": "indexes"
+    },
+    {
+      "schema": "core",
+      "table": "assistant_provider",
+      "name": "assistant_provider_deletedAt_idx",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "deleted_at",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "concurrently": false,
+      "entityType": "indexes"
+    },
+    {
+      "schema": "core",
+      "table": "country",
+      "name": "country_deletedAt_idx",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "deleted_at",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "concurrently": false,
+      "entityType": "indexes"
+    },
+    {
+      "schema": "core",
+      "table": "country",
+      "name": "country_name_idx",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "name",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "concurrently": false,
+      "entityType": "indexes"
+    },
+    {
+      "schema": "core",
+      "table": "customer",
+      "name": "customer_deletedAt_idx",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "deleted_at",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "concurrently": false,
+      "entityType": "indexes"
+    },
+    {
+      "schema": "core",
+      "table": "customer",
+      "name": "customer_name_idx",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "name",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "concurrently": false,
+      "entityType": "indexes"
+    },
+    {
+      "schema": "core",
+      "table": "customer",
+      "name": "customer_salesRepId_idx",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "sales_rep_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "concurrently": false,
+      "entityType": "indexes"
+    },
+    {
+      "schema": "core",
+      "table": "customer",
+      "name": "customer_email_unique_idx",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "email",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": true,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "concurrently": false,
+      "entityType": "indexes"
+    },
+    {
+      "schema": "core",
+      "table": "customer_address",
+      "name": "customer_address_customerId_idx",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "customer_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "concurrently": false,
+      "entityType": "indexes"
+    },
+    {
+      "schema": "core",
+      "table": "customer_address",
+      "name": "customer_address_customerId_type_idx",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "customer_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        },
+        {
+          "value": "type",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": true,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "concurrently": false,
+      "entityType": "indexes"
+    },
+    {
+      "schema": "core",
+      "table": "document_template",
+      "name": "document_template_deletedAt_idx",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "deleted_at",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "concurrently": false,
+      "entityType": "indexes"
+    },
+    {
+      "schema": "core",
+      "table": "document_template",
+      "name": "document_template_resource_idx",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "resource",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        },
+        {
+          "value": "language",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "concurrently": false,
+      "entityType": "indexes"
+    },
+    {
+      "schema": "core",
+      "table": "document_template",
+      "name": "document_template_default_uq",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "resource",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        },
+        {
+          "value": "language",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": true,
+      "where": "\"is_default\" and \"deleted_at\" is null",
+      "with": "",
+      "method": "btree",
+      "concurrently": false,
+      "entityType": "indexes"
+    },
+    {
+      "schema": "core",
+      "table": "payment_term",
+      "name": "payment_term_deletedAt_idx",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "deleted_at",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "concurrently": false,
+      "entityType": "indexes"
+    },
+    {
+      "schema": "core",
+      "table": "product",
+      "name": "product_deletedAt_idx",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "deleted_at",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "concurrently": false,
+      "entityType": "indexes"
+    },
+    {
+      "schema": "core",
+      "table": "product",
+      "name": "product_name_idx",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "name",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "concurrently": false,
+      "entityType": "indexes"
+    },
+    {
+      "schema": "core",
+      "table": "product",
+      "name": "product_uomId_idx",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "uom_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "concurrently": false,
+      "entityType": "indexes"
+    },
+    {
+      "schema": "core",
+      "table": "product_uom",
+      "name": "product_uom_uomId_idx",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "uom_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "concurrently": false,
+      "entityType": "indexes"
+    },
+    {
+      "schema": "core",
+      "table": "uom_conversion",
+      "name": "uom_conversion_deletedAt_idx",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "deleted_at",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "concurrently": false,
+      "entityType": "indexes"
+    },
+    {
+      "schema": "core",
+      "table": "uom_conversion",
+      "name": "uom_conversion_fromUomId_idx",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "from_uom_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "concurrently": false,
+      "entityType": "indexes"
+    },
+    {
+      "schema": "core",
+      "table": "uom_conversion",
+      "name": "uom_conversion_toUomId_idx",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "to_uom_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "concurrently": false,
+      "entityType": "indexes"
+    },
+    {
+      "schema": "core",
+      "table": "uom_conversion",
+      "name": "uom_conversion_pair_idx",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "least(\"from_uom_id\", \"to_uom_id\")",
+          "isExpression": true,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        },
+        {
+          "value": "greatest(\"from_uom_id\", \"to_uom_id\")",
+          "isExpression": true,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": true,
+      "where": "\"deleted_at\" is null",
+      "with": "",
+      "method": "btree",
+      "concurrently": false,
+      "entityType": "indexes"
+    },
+    {
+      "schema": "core",
+      "table": "uom",
+      "name": "uom_deletedAt_idx",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "deleted_at",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "concurrently": false,
+      "entityType": "indexes"
+    },
+    {
+      "schema": "core",
+      "table": "activity",
+      "name": "activity_completed_by_id_user_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "completed_by_id"
+      ],
+      "schemaTo": "auth",
+      "tableTo": "user",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "SET NULL",
+      "entityType": "fks"
+    },
+    {
+      "schema": "core",
+      "table": "activity",
+      "name": "activity_assigned_to_id_user_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "assigned_to_id"
+      ],
+      "schemaTo": "auth",
+      "tableTo": "user",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "SET NULL",
+      "entityType": "fks"
+    },
+    {
+      "schema": "core",
+      "table": "activity",
+      "name": "activity_created_by_id_user_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "created_by_id"
+      ],
+      "schemaTo": "auth",
+      "tableTo": "user",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "SET NULL",
+      "entityType": "fks"
+    },
+    {
+      "schema": "core",
+      "table": "activity",
+      "name": "activity_updated_by_id_user_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "updated_by_id"
+      ],
+      "schemaTo": "auth",
+      "tableTo": "user",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "SET NULL",
+      "entityType": "fks"
+    },
+    {
+      "schema": "core",
+      "table": "assistant_agent",
+      "name": "assistant_agent_default_model_id_assistant_model_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "default_model_id"
+      ],
+      "schemaTo": "core",
+      "tableTo": "assistant_model",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "SET NULL",
+      "entityType": "fks"
+    },
+    {
+      "schema": "core",
+      "table": "assistant_agent",
+      "name": "assistant_agent_created_by_id_user_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "created_by_id"
+      ],
+      "schemaTo": "auth",
+      "tableTo": "user",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "SET NULL",
+      "entityType": "fks"
+    },
+    {
+      "schema": "core",
+      "table": "assistant_agent",
+      "name": "assistant_agent_updated_by_id_user_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "updated_by_id"
+      ],
+      "schemaTo": "auth",
+      "tableTo": "user",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "SET NULL",
+      "entityType": "fks"
+    },
+    {
+      "schema": "core",
+      "table": "assistant_agent_group",
+      "name": "assistant_agent_group_agent_id_assistant_agent_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "agent_id"
+      ],
+      "schemaTo": "core",
+      "tableTo": "assistant_agent",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "CASCADE",
+      "entityType": "fks"
+    },
+    {
+      "schema": "core",
+      "table": "assistant_agent_group",
+      "name": "assistant_agent_group_group_id_user_group_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "group_id"
+      ],
+      "schemaTo": "auth",
+      "tableTo": "user_group",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "CASCADE",
+      "entityType": "fks"
+    },
+    {
+      "schema": "core",
+      "table": "assistant_action",
+      "name": "assistant_action_conversation_id_assistant_conversation_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "conversation_id"
+      ],
+      "schemaTo": "core",
+      "tableTo": "assistant_conversation",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "CASCADE",
+      "entityType": "fks"
+    },
+    {
+      "schema": "core",
+      "table": "assistant_conversation",
+      "name": "assistant_conversation_user_id_user_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "user_id"
+      ],
+      "schemaTo": "auth",
+      "tableTo": "user",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "CASCADE",
+      "entityType": "fks"
+    },
+    {
+      "schema": "core",
+      "table": "assistant_conversation",
+      "name": "assistant_conversation_agent_id_assistant_agent_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "agent_id"
+      ],
+      "schemaTo": "core",
+      "tableTo": "assistant_agent",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "CASCADE",
+      "entityType": "fks"
+    },
+    {
+      "schema": "core",
+      "table": "assistant_conversation",
+      "name": "assistant_conversation_model_id_assistant_model_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "model_id"
+      ],
+      "schemaTo": "core",
+      "tableTo": "assistant_model",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "SET NULL",
+      "entityType": "fks"
+    },
+    {
+      "schema": "core",
+      "table": "assistant_message",
+      "name": "assistant_message_wmFaFM0VgVln_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "conversation_id"
+      ],
+      "schemaTo": "core",
+      "tableTo": "assistant_conversation",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "CASCADE",
+      "entityType": "fks"
+    },
+    {
+      "schema": "core",
+      "table": "assistant_message",
+      "name": "assistant_message_model_id_assistant_model_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "model_id"
+      ],
+      "schemaTo": "core",
+      "tableTo": "assistant_model",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "SET NULL",
+      "entityType": "fks"
+    },
+    {
+      "schema": "core",
+      "table": "assistant_model",
+      "name": "assistant_model_provider_id_assistant_provider_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "provider_id"
+      ],
+      "schemaTo": "core",
+      "tableTo": "assistant_provider",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "CASCADE",
+      "entityType": "fks"
+    },
+    {
+      "schema": "core",
+      "table": "assistant_model",
+      "name": "assistant_model_created_by_id_user_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "created_by_id"
+      ],
+      "schemaTo": "auth",
+      "tableTo": "user",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "SET NULL",
+      "entityType": "fks"
+    },
+    {
+      "schema": "core",
+      "table": "assistant_model",
+      "name": "assistant_model_updated_by_id_user_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "updated_by_id"
+      ],
+      "schemaTo": "auth",
+      "tableTo": "user",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "SET NULL",
+      "entityType": "fks"
+    },
+    {
+      "schema": "core",
+      "table": "assistant_provider",
+      "name": "assistant_provider_created_by_id_user_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "created_by_id"
+      ],
+      "schemaTo": "auth",
+      "tableTo": "user",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "SET NULL",
+      "entityType": "fks"
+    },
+    {
+      "schema": "core",
+      "table": "assistant_provider",
+      "name": "assistant_provider_updated_by_id_user_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "updated_by_id"
+      ],
+      "schemaTo": "auth",
+      "tableTo": "user",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "SET NULL",
+      "entityType": "fks"
+    },
+    {
+      "schema": "core",
+      "table": "country",
+      "name": "country_created_by_id_user_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "created_by_id"
+      ],
+      "schemaTo": "auth",
+      "tableTo": "user",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "SET NULL",
+      "entityType": "fks"
+    },
+    {
+      "schema": "core",
+      "table": "country",
+      "name": "country_updated_by_id_user_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "updated_by_id"
+      ],
+      "schemaTo": "auth",
+      "tableTo": "user",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "SET NULL",
+      "entityType": "fks"
+    },
+    {
+      "schema": "core",
+      "table": "customer",
+      "name": "customer_payment_term_id_payment_term_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "payment_term_id"
+      ],
+      "schemaTo": "core",
+      "tableTo": "payment_term",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "RESTRICT",
+      "entityType": "fks"
+    },
+    {
+      "schema": "core",
+      "table": "customer",
+      "name": "customer_sales_rep_id_user_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "sales_rep_id"
+      ],
+      "schemaTo": "auth",
+      "tableTo": "user",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "SET NULL",
+      "entityType": "fks"
+    },
+    {
+      "schema": "core",
+      "table": "customer",
+      "name": "customer_created_by_id_user_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "created_by_id"
+      ],
+      "schemaTo": "auth",
+      "tableTo": "user",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "SET NULL",
+      "entityType": "fks"
+    },
+    {
+      "schema": "core",
+      "table": "customer",
+      "name": "customer_updated_by_id_user_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "updated_by_id"
+      ],
+      "schemaTo": "auth",
+      "tableTo": "user",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "SET NULL",
+      "entityType": "fks"
+    },
+    {
+      "schema": "core",
+      "table": "customer_address",
+      "name": "customer_address_customer_id_customer_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "customer_id"
+      ],
+      "schemaTo": "core",
+      "tableTo": "customer",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "CASCADE",
+      "entityType": "fks"
+    },
+    {
+      "schema": "core",
+      "table": "customer_address",
+      "name": "customer_address_country_code_country_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "country_code"
+      ],
+      "schemaTo": "core",
+      "tableTo": "country",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "entityType": "fks"
+    },
+    {
+      "schema": "core",
+      "table": "document_template",
+      "name": "document_template_created_by_id_user_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "created_by_id"
+      ],
+      "schemaTo": "auth",
+      "tableTo": "user",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "SET NULL",
+      "entityType": "fks"
+    },
+    {
+      "schema": "core",
+      "table": "document_template",
+      "name": "document_template_updated_by_id_user_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "updated_by_id"
+      ],
+      "schemaTo": "auth",
+      "tableTo": "user",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "SET NULL",
+      "entityType": "fks"
+    },
+    {
+      "schema": "core",
+      "table": "payment_term",
+      "name": "payment_term_created_by_id_user_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "created_by_id"
+      ],
+      "schemaTo": "auth",
+      "tableTo": "user",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "SET NULL",
+      "entityType": "fks"
+    },
+    {
+      "schema": "core",
+      "table": "payment_term",
+      "name": "payment_term_updated_by_id_user_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "updated_by_id"
+      ],
+      "schemaTo": "auth",
+      "tableTo": "user",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "SET NULL",
+      "entityType": "fks"
+    },
+    {
+      "schema": "core",
+      "table": "payment_term_translation",
+      "name": "payment_term_translation_payment_term_id_payment_term_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "payment_term_id"
+      ],
+      "schemaTo": "core",
+      "tableTo": "payment_term",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "CASCADE",
+      "entityType": "fks"
+    },
+    {
+      "schema": "core",
+      "table": "product",
+      "name": "product_uom_id_uom_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "uom_id"
+      ],
+      "schemaTo": "core",
+      "tableTo": "uom",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "RESTRICT",
+      "entityType": "fks"
+    },
+    {
+      "schema": "core",
+      "table": "product",
+      "name": "product_created_by_id_user_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "created_by_id"
+      ],
+      "schemaTo": "auth",
+      "tableTo": "user",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "SET NULL",
+      "entityType": "fks"
+    },
+    {
+      "schema": "core",
+      "table": "product",
+      "name": "product_updated_by_id_user_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "updated_by_id"
+      ],
+      "schemaTo": "auth",
+      "tableTo": "user",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "SET NULL",
+      "entityType": "fks"
+    },
+    {
+      "schema": "core",
+      "table": "product_translation",
+      "name": "product_translation_product_id_product_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "product_id"
+      ],
+      "schemaTo": "core",
+      "tableTo": "product",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "CASCADE",
+      "entityType": "fks"
+    },
+    {
+      "schema": "core",
+      "table": "product_uom",
+      "name": "product_uom_product_id_product_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "product_id"
+      ],
+      "schemaTo": "core",
+      "tableTo": "product",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "CASCADE",
+      "entityType": "fks"
+    },
+    {
+      "schema": "core",
+      "table": "product_uom",
+      "name": "product_uom_uom_id_uom_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "uom_id"
+      ],
+      "schemaTo": "core",
+      "tableTo": "uom",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "RESTRICT",
+      "entityType": "fks"
+    },
+    {
+      "schema": "core",
+      "table": "uom_conversion",
+      "name": "uom_conversion_from_uom_id_uom_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "from_uom_id"
+      ],
+      "schemaTo": "core",
+      "tableTo": "uom",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "RESTRICT",
+      "entityType": "fks"
+    },
+    {
+      "schema": "core",
+      "table": "uom_conversion",
+      "name": "uom_conversion_to_uom_id_uom_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "to_uom_id"
+      ],
+      "schemaTo": "core",
+      "tableTo": "uom",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "RESTRICT",
+      "entityType": "fks"
+    },
+    {
+      "schema": "core",
+      "table": "uom_conversion",
+      "name": "uom_conversion_created_by_id_user_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "created_by_id"
+      ],
+      "schemaTo": "auth",
+      "tableTo": "user",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "SET NULL",
+      "entityType": "fks"
+    },
+    {
+      "schema": "core",
+      "table": "uom_conversion",
+      "name": "uom_conversion_updated_by_id_user_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "updated_by_id"
+      ],
+      "schemaTo": "auth",
+      "tableTo": "user",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "SET NULL",
+      "entityType": "fks"
+    },
+    {
+      "schema": "core",
+      "table": "uom",
+      "name": "uom_created_by_id_user_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "created_by_id"
+      ],
+      "schemaTo": "auth",
+      "tableTo": "user",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "SET NULL",
+      "entityType": "fks"
+    },
+    {
+      "schema": "core",
+      "table": "uom",
+      "name": "uom_updated_by_id_user_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "updated_by_id"
+      ],
+      "schemaTo": "auth",
+      "tableTo": "user",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "SET NULL",
+      "entityType": "fks"
+    },
+    {
+      "schema": "core",
+      "table": "uom_translation",
+      "name": "uom_translation_uom_id_uom_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "uom_id"
+      ],
+      "schemaTo": "core",
+      "tableTo": "uom",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "CASCADE",
+      "entityType": "fks"
+    },
+    {
+      "schema": "core",
+      "table": "assistant_agent_group",
+      "name": "assistant_agent_group_pkey",
+      "columns": [
+        "agent_id",
+        "group_id"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "core",
+      "table": "payment_term_translation",
+      "name": "payment_term_translation_pkey",
+      "columns": [
+        "payment_term_id",
+        "language"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "core",
+      "table": "product_translation",
+      "name": "product_translation_pkey",
+      "columns": [
+        "product_id",
+        "language"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "core",
+      "table": "product_uom",
+      "name": "product_uom_pkey",
+      "columns": [
+        "product_id",
+        "uom_id"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "core",
+      "table": "uom_translation",
+      "name": "uom_translation_pkey",
+      "columns": [
+        "uom_id",
+        "language"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "core",
+      "table": "activity",
+      "name": "activity_pkey",
+      "columns": [
+        "id"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "core",
+      "table": "assistant_agent",
+      "name": "assistant_agent_pkey",
+      "columns": [
+        "id"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "core",
+      "table": "assistant_action",
+      "name": "assistant_action_pkey",
+      "columns": [
+        "id"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "core",
+      "table": "assistant_conversation",
+      "name": "assistant_conversation_pkey",
+      "columns": [
+        "id"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "core",
+      "table": "assistant_message",
+      "name": "assistant_message_pkey",
+      "columns": [
+        "id"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "core",
+      "table": "assistant_model",
+      "name": "assistant_model_pkey",
+      "columns": [
+        "id"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "core",
+      "table": "assistant_provider",
+      "name": "assistant_provider_pkey",
+      "columns": [
+        "id"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "core",
+      "table": "country",
+      "name": "country_pkey",
+      "columns": [
+        "id"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "core",
+      "table": "customer",
+      "name": "customer_pkey",
+      "columns": [
+        "id"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "core",
+      "table": "customer_address",
+      "name": "customer_address_pkey",
+      "columns": [
+        "id"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "core",
+      "table": "document_template",
+      "name": "document_template_pkey",
+      "columns": [
+        "id"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "core",
+      "table": "payment_term",
+      "name": "payment_term_pkey",
+      "columns": [
+        "id"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "core",
+      "table": "product",
+      "name": "product_pkey",
+      "columns": [
+        "id"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "core",
+      "table": "uom_conversion",
+      "name": "uom_conversion_pkey",
+      "columns": [
+        "id"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "core",
+      "table": "uom",
+      "name": "uom_pkey",
+      "columns": [
+        "id"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "core",
+      "table": "assistant_agent",
+      "name": "assistant_agent_name_key",
+      "nameExplicit": false,
+      "columns": [
+        "name"
+      ],
+      "nullsNotDistinct": false,
+      "entityType": "uniques"
+    },
+    {
+      "schema": "core",
+      "table": "assistant_provider",
+      "name": "assistant_provider_name_key",
+      "nameExplicit": false,
+      "columns": [
+        "name"
+      ],
+      "nullsNotDistinct": false,
+      "entityType": "uniques"
+    },
+    {
+      "schema": "core",
+      "table": "uom_conversion",
+      "name": "uom_conversion_factor_positive",
+      "value": "\"factor\" > 0",
+      "entityType": "checks"
+    },
+    {
+      "schema": "core",
+      "table": "uom_conversion",
+      "name": "uom_conversion_distinct",
+      "value": "\"from_uom_id\" <> \"to_uom_id\"",
+      "entityType": "checks"
+    }
+  ]
+}

@@ -1,9 +1,8 @@
 import { CrudHooksModule } from '@dafne/backend-crud';
-import { DatabaseModule } from '@dafne/backend-database';
 import { Module } from '@nestjs/common';
 
 @Module({
-  imports: [DatabaseModule, CrudHooksModule],
+  imports: [CrudHooksModule],
   controllers: [],
   providers: [],
   exports: [],

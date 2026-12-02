@@ -4,13 +4,15 @@
  * (tools/boundaries.mjs). It reads the Nx project graph, so it sees both
  * the imports and the dependencies in package.json, for every project:
  * ESLint covers the frontend's imports, this covers the rest (the backend
- * lints with oxlint, which has no such rule). Run: `pnpm boundaries`.
+ * lints with oxlint, which has no such rule). The backend libs
+ * (packages/backend/<area>/<lib>) are checked by area too. Run:
+ * `pnpm boundaries`.
  */
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { DEP_CONSTRAINTS, SCOPES } from "./boundaries.mjs";
+import { AREA_CONSTRAINTS, AREAS, DEP_CONSTRAINTS, SCOPES } from "./boundaries.mjs";
 
 const dir = mkdtempSync(join(tmpdir(), "dafne-graph-"));
 const file = join(dir, "graph.json");
@@ -23,6 +25,27 @@ try {
     const tags = graph.nodes[name]?.data.tags ?? [];
     return tags.filter((tag) => SCOPES.includes(tag));
   };
+
+  const areaOf = (name) => (graph.nodes[name]?.data.tags ?? []).filter((tag) => AREAS.includes(tag));
+
+  for (const name of Object.keys(graph.nodes)) {
+    const root = graph.nodes[name].data.root ?? "";
+    const areas = areaOf(name);
+    if (root.startsWith("packages/backend/") && areas.length !== 1) {
+      problems.push(`${name}: needs exactly one of ${AREAS.join(", ")} in nx.tags, the folder it is in (has ${areas.join(", ") || "none"})`);
+    } else if (areas.length === 1) {
+      if (root.startsWith("packages/backend/") && root.split("/")[2] !== areas[0].slice("area:".length)) {
+        problems.push(`${name}: tagged ${areas[0]} but in ${root}`);
+      }
+      const allowed = AREA_CONSTRAINTS.find((c) => c.sourceTag === areas[0]).onlyDependOnLibsWithTags;
+      for (const { target } of graph.dependencies[name] ?? []) {
+        const [targetArea] = areaOf(target);
+        if (targetArea && !allowed.includes(targetArea)) {
+          problems.push(`${name} (${areas[0]}) depends on ${target} (${targetArea}): ${areas[0]} may only depend on ${allowed.join(", ")}`);
+        }
+      }
+    }
+  }
 
   for (const name of Object.keys(graph.nodes)) {
     const scopes = scopeOf(name);

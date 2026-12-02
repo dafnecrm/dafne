@@ -9,7 +9,7 @@ keep it in line when these rules change. Each project has its own
 | -------------------- | ------------------ | ------------------------------------------------- |
 | `apps/sales-api`           | `@dafne/sales-api`       | NestJS API of the sales app                            |
 | `apps/sales-tasks`         | `@dafne/sales-tasks`     | Scheduled tasks of the sales app (BullMQ worker, admin API) |
-| `packages/backend/*` | `@dafne/backend-*` | The backend's Nest libs (customers, auth…)        |
+| `packages/backend/<area>/*` | `@dafne/backend-*` | The backend's Nest libs, by area: `platform`, `auth`, `tasks`, `notifications`, `core`, `sales` |
 | `apps/sales-web`      | `@dafne/sales-web`  | Next.js app                                       |
 | `packages/frontend/*` | `@dafne/frontend-*` | The frontend's libs (auth…), TypeScript sources compiled by Next |
 | `packages/contracts` | `@dafne/contracts` | API schemas (Zod) and response types, shared      |
@@ -39,7 +39,7 @@ keep it in line when these rules change. Each project has its own
   `https://<app>.dafne.localhost` (its dev proxy; the app's `dafne.dev` in
   its package.json); `pnpm dafne db
   create` creates the database and its owner, `pnpm dafne db migrate |
-  generate` handles the migrations.
+  generate [package]` handles the migrations (default the sales schema's).
 - `pnpm dafne <command>` runs the CLI from source (e.g. `pnpm dafne dev`,
   `pnpm dafne g backend-resource invoice`).
 - `pnpm dafne remove backend-db-column <table> <columns…>` removes columns
@@ -57,13 +57,13 @@ keep it in line when these rules change. Each project has its own
   and inputs, the `nx` field of a `package.json` its outputs.
 - **New backend libs, apps, resources, contracts, frontend apps, libs and
   pages come from the `dafne` CLI** (`dafne g <kind> <name>`, the kind being
-  the generator's name: `backend-resource|backend-changelog|backend-fsm|backend-lib|backend-app`,
+  the generator's name: `backend-resource|backend-changelog|backend-fsm|backend-lib|backend-area|backend-app`,
   `contract`, `frontend-resource` and its parts
   `frontend-list|detail|form|actions|data|nav`, `frontend-app`,
   `frontend-lib`), which runs this workspace's own Nx generators
   (`nx g @dafne/cli:<kind>`), not `@nx/nest`'s (they write a
-  `project.json`). They write the package and add it to the app and
-  to the project references. Then run `pnpm install` and `pnpm nx sync`.
+  `project.json`). They write the package (backend libs in an area,
+  `--area`, asked) and add it to the app and to the project references. Then run `pnpm install` and `pnpm nx sync`.
   **Columns are removed with the CLI too** (`dafne remove
   backend-db-column`: table, contract, service, specs, migration), a
   contract follows its table with `dafne sync contract`, and a
@@ -91,32 +91,45 @@ keep it in line when these rules change. Each project has its own
   `scope:frontend`, `scope:backend`, `scope:shared` (contracts,
   auth-options) or `scope:tooling` (the CLIs). The frontend depends only on
   frontend and shared packages, the backend on backend and shared ones,
-  shared packages only on shared ones. **Only the backend reaches the
+  shared packages only on shared ones. Backend libs also have one area
+  tag (`area:<area>`, their folder `packages/backend/<area>`): platform and
+  auth use each other, then tasks, notifications, core, sales, each only
+  on the ones before (core never on sales; a scenario adds to core through
+  registries, e.g. `CrudHooksModule.forFeature`,
+  `AssistantToolsModule.forFeature`). **Only the backend reaches the
   database**: the frontend talks to it over HTTP, and never imports a
   backend package, not even for types. The rules are in
   `tools/boundaries.mjs`; ESLint (`@nx/enforce-module-boundaries`, in
   `packages/frontend/eslint.config.mjs`) and `pnpm boundaries` (the whole
   project graph, in CI) enforce them.
 - **Database**: one PostgreSQL database per environment (`dafne`), one
-  schema per app (`sales`, `<app>`), plus `auth` (users, sessions, user
-  groups and their members; each app keeps its groups' permissions),
+  schema per area: `sales` (`<app>` for a new scenario), `core` (the data
+  every scenario shares: customers, products, units, countries, payment
+  terms, document templates, activities, the assistant's), `auth` (users, sessions, user groups, their members and
+  their permissions, by app: `user_group_permission.app`),
   `changelog` (the change log, written only by `@dafne/backend-changelog`,
   depending only on `auth`), `tasks` (the scheduled tasks' settings and runs, written
   only by `@dafne/backend-tasks`; `docs/tasks.md`), `notifications` (the
   emails enqueued and their outcome, and the email templates, written only by
-  `@dafne/backend-notifications`) and, once a second app needs a table, `core`.
-  Names are fixed. A table is
-  born in the schema of the app that creates it and moves to `core` when
-  another app must read it or reference it (`ALTER TABLE … SET SCHEMA`).
+  `@dafne/backend-notifications`). Names are fixed. A table is
+  born in the schema of the app that creates it (or in `core`, `dafne g
+  backend-resource --area core`) and moves to `core` when another app must
+  read it or reference it (`ALTER TABLE … SET SCHEMA`).
   Dependencies go one way: app → core → auth (foreign keys included).
   Tables are declared in their schema (`salesSchema.table`,
-  `authDb.table`), so every query names it.
+  `coreSchema.table`, `authDb.table`), so every query names it. Each area's
+  schema package (`@dafne/backend-database-<area>`) exports its `schema`,
+  `relations`, `Database`, `Transaction` and `Executor`; the sales one
+  merges core's (`coreRelationParts`) and re-exports the core package.
+  `@dafne/backend-database` (platform) is the connection:
+  `DatabaseModule.forRoot({ relations })`, once, in the app; libs never
+  import `DatabaseModule`.
   `apps/auth` owns `auth` (`@dafne/backend-database-auth`); the
   apps' APIs never run Better Auth, they check sessions with
   `@dafne/backend-session` (`SessionModule.forRoot({ app })`), and
   `app_access` says who can use which app. Core
   data is written only by its feature lib (e.g. `@dafne/backend-customers`),
-  core migrations live in its own package, never in an app.
+  core migrations live in `@dafne/backend-database-core`, never in an app.
 - **Migrations belong to the schema packages** (`"dafne": { "schema":
   "sales" }` in their package.json, `migrations/` next to it), not to
   the apps. `@dafne/backend-migrator` applies those of every schema in
@@ -126,7 +139,7 @@ keep it in line when these rules change. Each project has its own
   its build carries the migrations of **every** schema
   (`dist/migrations`), since they run in one order. `pnpm dafne db
   generate` runs drizzle-kit. Tables of another schema are imported from
-  outside `src/tables/` (e.g. `src/auth.ts`): drizzle-kit would put every
+  outside `src/tables/` (`src/auth.ts`, `src/core.ts`): drizzle-kit would put every
   table its schema files export into the package's migrations.
 - **CRUD resources share one interface** (`@dafne/backend-crud`): the
   controller `implements CrudController<Id, Query, List, Body, Detail>`,
@@ -151,13 +164,13 @@ keep it in line when these rules change. Each project has its own
   `OWN_DATA_ROLES` role (`salesrep`) see only their own sales records
   (customers, quotations, orders, invoices, activities). Their services add
   `ownDataUserId()` (`@dafne/backend-session`) and the conditions of
-  `@dafne/backend-database`'s `scope.ts` to `list`, `get`, `update` and
+  `@dafne/backend-database-core`'s `scope.ts` to `list`, `get`, `update` and
   `delete`; a new sales resource does the same.
 - **Translated labels** (`docs/databases.md`): a record's own columns hold
   the default language (`en`), a `<record>_translation` child table the
   others; services read them in `currentLocale()` (`Accept-Language`,
   `LocaleInterceptor`) with the helpers of `@dafne/backend-database`
-  (`localized.ts`), never `name` directly in lists or embeds.
+  (`localized.ts`, re-exported by the schema packages), never `name` directly in lists or embeds.
 - **Logs and telemetry** (`docs/observability.md`): the APIs log with
   Nest's `Logger` or pino (`@dafne/backend-logger`, `LoggerModule.forRoot({
   app })` and `useAppLogger`), and start OpenTelemetry before the app
