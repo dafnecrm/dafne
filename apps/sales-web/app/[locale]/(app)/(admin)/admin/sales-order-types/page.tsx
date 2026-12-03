@@ -1,4 +1,4 @@
-import { PlusIcon } from "lucide-react";
+import { PlusIcon, RefreshCcw } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
@@ -43,6 +43,14 @@ export default function SalesOrderTypesPage({
           >
             <PlusIcon data-icon="inline-start" />
             {t("salesOrderTypes.new")}
+          </Button>
+          <Button
+            variant="outline"
+            size="icon-sm"
+            nativeButton={false}
+            render={<Link href={`${salesOrderTypesTable.path}`} />}
+          >
+            <RefreshCcw />
           </Button>
         </PageContentAction>
       </PageContentHeader>
