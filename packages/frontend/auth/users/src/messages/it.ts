@@ -70,7 +70,7 @@ export const it: UsersMessages = {
   role: {
     admin: "Amministratore",
     backoffice: "Back office",
-    salesrep: "Agente di commercio",
+    salesrep: "Agente",
     "super-admin": "Super amministratore",
     user: "Utente",
   },

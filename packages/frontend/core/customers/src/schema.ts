@@ -101,7 +101,7 @@ export function customerFormOpts(user: { id: string; role: UserRole }, customer?
       notes: customer?.notes ?? "",
       language: customer?.language ?? "",
       paymentTermId: customer?.paymentTermId ?? "",
-      salesRepId: customer?.salesRepId ?? defaultUserRoles.includes(user.role) ? user.id : "",
+      salesRepId: customer?.salesRepId ?? (defaultUserRoles.includes(user.role) ? user.id : ""),
     } satisfies CustomerFormValues as CustomerFormValues,
   });
 }
