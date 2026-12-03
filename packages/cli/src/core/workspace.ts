@@ -18,7 +18,11 @@ export const BACKEND_LIBS = 'packages/backend';
 export const DEFAULT_AREA = 'sales';
 /** The area of the libs every app shares (crud, fsm, changelog…). */
 export const PLATFORM_AREA = 'platform';
-/** The frontend's libs: one workspace package each, `@dafne/frontend-<lib>`. */
+/**
+ * The frontend's libs, by area as the backend's
+ * (packages/frontend/<area>/<lib>): one workspace package each,
+ * `@dafne/frontend-<lib>`.
+ */
 export const FRONTEND_LIBS = 'packages/frontend';
 
 /** A backend app's folder, e.g. apps/sales-api. */
@@ -96,10 +100,44 @@ export const tableFiles = (files: WorkspaceFiles) =>
 /** The area of a resource's table file (`<plural>.ts`), if it has one. */
 export const tableAreaOf = (files: WorkspaceFiles, plural: string) =>
   tableAreas(files).find((area) => files.exists(`${tablesDir(area)}/${plural}.ts`));
+/**
+ * The area of a resource's backend (`plural`, kebab-case): its table's,
+ * else its own lib's, if it has one. Where its frontend lib goes too.
+ */
+export const resourceArea = (files: WorkspaceFiles, plural: string) => tableAreaOf(files, plural) ?? areaOf(files, plural);
+
+/**
+ * A frontend lib's area as given (`--area`): one of tools/boundaries.mjs,
+ * else an error.
+ */
+export function checkArea(files: WorkspaceFiles, area: string): string {
+  const areas = knownAreas(files);
+  if (!areas.includes(area)) {
+    throw new Error(`Unknown area "${area}": one of ${areas.join(', ')} (tools/boundaries.mjs; dafne g backend-area adds one).`);
+  }
+  return area;
+}
+
 /** A backend lib's package name, e.g. @dafne/backend-customers. */
 export const backendPackage = (lib: string) => `@dafne/backend-${lib}`;
 
-/** A frontend lib's folder, e.g. packages/frontend/auth. */
-export const frontendLib = (lib: string) => `${FRONTEND_LIBS}/${lib}`;
+/** A frontend lib's folder in an area, e.g. packages/frontend/auth/users. */
+export const frontendLib = (lib: string, area: string) => `${FRONTEND_LIBS}/${area}/${lib}`;
+
+/** The frontend's areas (folders of packages/frontend). */
+export const frontendAreas = (files: WorkspaceFiles) =>
+  files.list(FRONTEND_LIBS).filter((area) => files.list(`${FRONTEND_LIBS}/${area}`).length > 0 && !area.startsWith('.'));
+
+/** The area of an existing frontend lib, if there is one. */
+export function frontendAreaOf(files: WorkspaceFiles, lib: string): string | undefined {
+  return frontendAreas(files).find((area) => files.exists(`${frontendLib(lib, area)}/package.json`));
+}
+
+/**
+ * A frontend lib's folder: where it is, else where a new one goes (`area`,
+ * default DEFAULT_AREA).
+ */
+export const frontendLibPath = (files: WorkspaceFiles, lib: string, area = DEFAULT_AREA) =>
+  frontendLib(lib, frontendAreaOf(files, lib) ?? area);
 /** A frontend lib's package name, e.g. @dafne/frontend-auth. */
 export const frontendPackage = (lib: string) => `@dafne/frontend-${lib}`;

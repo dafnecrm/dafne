@@ -1,12 +1,12 @@
 import type { Changes } from './changes.ts';
 import { casings, words, type ResourceNames } from './names.ts';
-import { DEFAULT_FRONTEND_APP, FRONTEND_LIBS, frontendApp, frontendLib, frontendPackage } from './workspace.ts';
+import { DEFAULT_AREA, DEFAULT_FRONTEND_APP, FRONTEND_LIBS, frontendApp, frontendAreaOf, frontendAreas, frontendLib, frontendPackage, type WorkspaceFiles } from './workspace.ts';
 
 /*
  * Where a resource's frontend lives. In the app: everything under
  * apps/<app> (lib/<plural>.ts, the route folder). In a lib (as
- * packages/frontend/sales-orders): data, actions and components in
- * packages/frontend/<lib>/src (or src/<plural> when the lib isn't named
+ * packages/frontend/sales/sales-orders): data, actions and components in
+ * packages/frontend/<area>/<lib>/src (or src/<plural> when the lib isn't named
  * after the resource), its texts in the lib's own catalogs; the route
  * pages and lib/<plural>-table.ts (the app's table) stay in the app.
  */
@@ -20,9 +20,13 @@ export interface LibTarget {
   kind: 'lib';
   /** The app whose route pages show the resource. */
   app: string;
-  /** The lib's folder name: packages/frontend/<lib>. */
+  /** The lib's folder name: packages/frontend/<area>/<lib>. */
   lib: string;
-  /** The resource's sources: packages/frontend/<lib>/src, or …/src/<plural>. */
+  /** Its area: where it is, else where a new one goes. */
+  area: string;
+  /** Its folder: packages/frontend/<area>/<lib>. */
+  root: string;
+  /** The resource's sources: packages/frontend/<area>/<lib>/src, or …/src/<plural>. */
   dir: string;
   /** What the app imports: @dafne/frontend-<lib>, or …/<plural>. */
   pkg: string;
@@ -34,14 +38,27 @@ export type FrontendTarget = AppTarget | LibTarget;
 
 export const appTarget = (app = DEFAULT_FRONTEND_APP): AppTarget => ({ kind: 'app', app });
 
-/** A resource in packages/frontend/<lib>: in src when the lib is named after it, else in src/<plural>. */
-export function libTarget(names: ResourceNames, lib: string, app = DEFAULT_FRONTEND_APP, nested = lib !== names.p.kebab): LibTarget {
+/**
+ * A resource in packages/frontend/<area>/<lib>: in src when the lib is
+ * named after it, else in src/<plural>. The lib's own area when it exists,
+ * else `area`.
+ */
+export function libTarget(
+  files: WorkspaceFiles,
+  names: ResourceNames,
+  lib: string,
+  { app = DEFAULT_FRONTEND_APP, nested = lib !== names.p.kebab, area = DEFAULT_AREA }: { app?: string; nested?: boolean; area?: string } = {},
+): LibTarget {
   const kebab = names.p.kebab;
+  const own = frontendAreaOf(files, lib) ?? area;
+  const root = frontendLib(lib, own);
   return {
     kind: 'lib',
     app,
     lib,
-    dir: nested ? `${frontendLib(lib)}/src/${kebab}` : `${frontendLib(lib)}/src`,
+    area: own,
+    root,
+    dir: nested ? `${root}/src/${kebab}` : `${root}/src`,
     pkg: nested ? `${frontendPackage(lib)}/${kebab}` : frontendPackage(lib),
     sub: nested ? `${kebab}/` : '',
   };
@@ -51,7 +68,7 @@ export function libTarget(names: ResourceNames, lib: string, app = DEFAULT_FRONT
 export const toTarget = (target: FrontendTarget | string): FrontendTarget =>
   typeof target === 'string' ? appTarget(target) : target;
 
-/** A lib name as packages/frontend wants it: kebab-case, starting with a letter. */
+/** A lib name as packages/frontend/<area> wants it: kebab-case, starting with a letter. */
 export function libName(input: string): string {
   const parts = words(input);
   if (!parts.length || !/^[a-z]/.test(parts[0])) {
@@ -60,11 +77,10 @@ export function libName(input: string): string {
   return casings(parts).kebab;
 }
 
-/** The libs in packages/frontend (folders with a package.json). */
-export function frontendLibs(changes: Changes): string[] {
-  return changes
-    .list(FRONTEND_LIBS)
-    .filter((name) => changes.exists(`${frontendLib(name)}/package.json`))
+/** The libs in packages/frontend/<area> (folders with a package.json), by name. */
+export function frontendLibs(files: WorkspaceFiles): string[] {
+  return frontendAreas(files)
+    .flatMap((area) => files.list(`${FRONTEND_LIBS}/${area}`).filter((name) => files.exists(`${frontendLib(name, area)}/package.json`)))
     .sort();
 }
 
@@ -79,7 +95,7 @@ export function findFrontendTarget(changes: Changes, names: ResourceNames, app =
   }
   for (const lib of frontendLibs(changes)) {
     for (const nested of [false, true]) {
-      const target = libTarget(names, lib, app, nested);
+      const target = libTarget(changes, names, lib, { app, nested });
       const source = changes.read(`${target.dir}/${names.p.kebab}-table.ts`);
       if (source && new RegExp(`\\bfunction define${names.p.pascal}Table\\b`).test(source)) {
         return target;
@@ -146,7 +162,7 @@ export const detailFiles = (names: ResourceNames, target: FrontendTarget | strin
   page: `${routeDir(names, target)}/[id]/page.tsx`,
 });
 
-/** A lib's catalogs: packages/frontend/<lib>/src[/<plural>]/messages. */
+/** A lib's catalogs: packages/frontend/<area>/<lib>/src[/<plural>]/messages. */
 export const libMessagesDir = (target: LibTarget) => `${target.dir}/messages`;
 
 /**

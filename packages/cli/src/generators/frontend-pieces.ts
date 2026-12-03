@@ -2,7 +2,7 @@ import type { Tree } from '@nx/devkit';
 import type { Changes } from '../core/changes.ts';
 import { appTarget, findFrontendTarget, libName, libTarget, type FrontendTarget } from '../core/frontend-target.ts';
 import { resourceNames, type ResourceNames } from '../core/names.ts';
-import { DEFAULT_FRONTEND_APP, frontendLib } from '../core/workspace.ts';
+import { checkArea, DEFAULT_FRONTEND_APP, resourceArea } from '../core/workspace.ts';
 import { FRONTEND_RESOURCE, frontendOptions, frontendPieces, type FrontendOptions } from '../pieces/frontend.ts';
 import { generatePieces } from '../pieces/pieces.ts';
 import { dataFiles } from '../sync/frontend.ts';
@@ -16,16 +16,21 @@ export interface FrontendPieceSchema extends Partial<FrontendOptions> {
   name: string;
   /** Frontend app the pages go into (apps/<app>). */
   app?: string;
-  /** Frontend lib (packages/frontend/<lib>) the code goes into; the route pages stay in the app. */
+  /** Frontend lib (packages/frontend/<area>/<lib>) the code goes into; the route pages stay in the app. */
   lib?: string;
+  /**
+   * Area of a new lib (`lib` that doesn't exist yet): default the area of
+   * the resource's backend (`resourceArea`), else sales.
+   */
+  area?: string;
   force?: boolean;
 }
 
 /**
- * Where the code goes: the lib given (created if missing), else where the
- * resource already is (its data module), else the app.
+ * Where the code goes: the lib given (created if missing, in `area`), else
+ * where the resource already is (its data module), else the app.
  */
-export function resolveTarget(changes: Changes, names: ResourceNames, options: { app?: string; lib?: string }): FrontendTarget {
+export function resolveTarget(changes: Changes, names: ResourceNames, options: { app?: string; lib?: string; area?: string }): FrontendTarget {
   const app = options.app ?? DEFAULT_FRONTEND_APP;
   const found = findFrontendTarget(changes, names, app);
   if (!options.lib) {
@@ -36,10 +41,11 @@ export function resolveTarget(changes: Changes, names: ResourceNames, options: {
     return found;
   }
   if (found) {
-    const where = found.kind === 'app' ? `apps/${app}` : frontendLib(found.lib);
+    const where = found.kind === 'app' ? `apps/${app}` : found.root;
     throw new Error(`The frontend of "${names.p.kebab}" is in ${where} already: generate its parts there (leave out --lib).`);
   }
-  return libTarget(names, lib, app);
+  const area = options.area ? checkArea(changes, options.area) : resourceArea(changes, names.p.kebab);
+  return libTarget(changes, names, lib, { app, area });
 }
 
 /**
@@ -59,7 +65,7 @@ export function generateFrontendPieces(tree: Tree, options: FrontendPieceSchema,
     if (whole && changes.exists(data) && !options.force) {
       throw new Error(`${data} already exists: the pages of "${names.p.kebab}" are there already.`);
     }
-    const newLib = target.kind === 'lib' && !changes.exists(`${frontendLib(target.lib)}/package.json`);
+    const newLib = target.kind === 'lib' && !changes.exists(`${target.root}/package.json`);
 
     // A logged resource gets its history, if the frontend's changelog lib is there.
     const logged = pieces.some((piece) => piece !== 'nav') ? loggedFields(changes, names) : undefined;

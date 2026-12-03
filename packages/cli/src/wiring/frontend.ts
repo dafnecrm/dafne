@@ -4,7 +4,7 @@ import type { Changes } from '../core/changes.ts';
 import { libMessagesDir, type FrontendTarget, type LibTarget } from '../core/frontend-target.ts';
 import { casings, words, type ResourceNames } from '../core/names.ts';
 import { render } from '../core/templates.ts';
-import { frontendApp, frontendLib, frontendPackage } from '../core/workspace.ts';
+import { frontendApp, frontendLib, frontendLibPath, frontendPackage, PLATFORM_AREA } from '../core/workspace.ts';
 import {
   appendToList,
   arrayProperty,
@@ -46,7 +46,7 @@ export function wireFrontendLib(changes: Changes, lib: string, app: string) {
   );
 
   changes.update(frontendTsconfig(app), (source) => ensureIgnoredDependency(source, name));
-  ensureReference(changes, 'tsconfig.json', `./${frontendLib(lib)}`);
+  ensureReference(changes, 'tsconfig.json', `./${frontendLibPath(changes, lib)}`);
 }
 
 /** Adds `name` to `nx.sync.ignoredDependencies` of a tsconfig, unless it's there. */
@@ -156,13 +156,14 @@ export function wireNav(changes: Changes, app: string, entry: NavEntry) {
 const LIB_FILES = ['package.json', 'tsconfig.json', 'vitest.config.ts', 'eslint.config.mjs', 'src/index.ts'];
 
 /**
- * An empty frontend lib, `@dafne/frontend-<lib>` in packages/frontend/<lib>
- * (`lib` already kebab-case), registered in apps/<app>.
+ * An empty frontend lib, `@dafne/frontend-<lib>` in
+ * packages/frontend/<area>/<lib> (`lib` already kebab-case, tagged
+ * `area:<area>`), registered in apps/<app>.
  */
-export function createFrontendLib(changes: Changes, lib: string, app: string) {
+export function createFrontendLib(changes: Changes, lib: string, app: string, area: string) {
   const l = casings(words(lib));
   for (const file of LIB_FILES) {
-    changes.create(`${frontendLib(l.kebab)}/${file}`, render(`frontend-lib/${file}`, { l }));
+    changes.create(`${frontendLib(l.kebab, area)}/${file}`, render(`frontend-lib/${file}`, { l, area }));
   }
   wireFrontendLib(changes, l.kebab, app);
 }
@@ -191,16 +192,16 @@ function ensureJsonValue(source: string, path: string[], value: string) {
 }
 
 /**
- * Sets up a lib for a resource's frontend (packages/frontend/sales-orders
+ * Sets up a lib for a resource's frontend (packages/frontend/sales/sales-orders
  * is the model): creates the lib if missing and registers it in the app,
  * then its package.json (exports, dependencies, next-intl), its entry point
  * (index.ts), its texts (messages/) and their place in the app's
  * next-intl messages (i18n/request.ts, i18n/global.d.ts). Idempotent.
  */
 export function wireResourceLib(changes: Changes, names: ResourceNames, target: LibTarget) {
-  const root = frontendLib(target.lib);
+  const root = target.root;
   if (!changes.exists(`${root}/package.json`)) {
-    createFrontendLib(changes, target.lib, target.app);
+    createFrontendLib(changes, target.lib, target.app, target.area);
   } else {
     wireFrontendLib(changes, target.lib, target.app);
   }
@@ -363,7 +364,7 @@ export const CHANGELOG_FRONTEND_LIB = 'changelog';
 
 /** Whether the workspace has @dafne/frontend-changelog; warns when it hasn't. */
 export function hasChangelogFrontend(changes: Changes): boolean {
-  const dir = frontendLib(CHANGELOG_FRONTEND_LIB);
+  const dir = frontendLibPath(changes, CHANGELOG_FRONTEND_LIB, PLATFORM_AREA);
   if (changes.exists(`${dir}/package.json`)) {
     return true;
   }
@@ -381,7 +382,7 @@ export function wireChangelogFrontend(changes: Changes, target: FrontendTarget) 
   const pkg = frontendPackage(CHANGELOG_FRONTEND_LIB);
   wireFrontendLib(changes, CHANGELOG_FRONTEND_LIB, target.app);
   if (target.kind === 'lib') {
-    ensureDependency(changes, `${frontendLib(target.lib)}/package.json`, pkg, 'workspace:*');
+    ensureDependency(changes, `${target.root}/package.json`, pkg, 'workspace:*');
   }
   wireMessages(changes, target.app, { ns: 'changelog', value: 'CHANGELOG_MESSAGES', type: 'ChangelogMessages', pkg });
 }
