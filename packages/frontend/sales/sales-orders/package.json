@@ -11,16 +11,7 @@
     "./schema": "./src/schema.ts",
     "./server": "./src/server.ts",
     "./components/*": "./src/components/*.tsx",
-    "./sales-order-types": "./src/sales-order-types/index.ts",
-    "./sales-order-types/actions": "./src/sales-order-types/actions.ts",
-    "./sales-order-types/schema": "./src/sales-order-types/schema.ts",
-    "./sales-order-types/server": "./src/sales-order-types/server.ts",
-    "./sales-order-types/components/*": "./src/sales-order-types/components/*.tsx",
-    "./quotations": "./src/quotations/index.ts",
-    "./quotations/actions": "./src/quotations/actions.ts",
-    "./quotations/schema": "./src/quotations/schema.ts",
-    "./quotations/server": "./src/quotations/server.ts",
-    "./quotations/components/*": "./src/quotations/components/*.tsx"
+    "./form-hook": "./src/form-hook.ts"
   },
   "scripts": {
     "lint": "eslint src",
@@ -34,12 +25,13 @@
     "@dafne/frontend-data-table": "workspace:*",
     "@dafne/frontend-documents": "workspace:*",
     "@dafne/frontend-forms": "workspace:*",
+    "@dafne/frontend-logger": "workspace:*",
     "@dafne/frontend-payment-terms": "workspace:*",
     "@dafne/frontend-permissions": "workspace:*",
     "@dafne/frontend-products": "workspace:*",
+    "@dafne/frontend-sales-order-types": "workspace:*",
     "@dafne/frontend-ui": "workspace:*",
     "@dafne/frontend-users": "workspace:*",
-    "@dafne/frontend-logger": "workspace:*",
     "@tanstack/react-form-nextjs": "catalog:",
     "lucide-react": "catalog:"
   },

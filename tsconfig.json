@@ -184,6 +184,12 @@
     },
     {
       "path": "./packages/frontend/core/geo"
+    },
+    {
+      "path": "./packages/frontend/sales/sales-order-types"
+    },
+    {
+      "path": "./packages/frontend/sales/quotations"
     }
   ]
 }

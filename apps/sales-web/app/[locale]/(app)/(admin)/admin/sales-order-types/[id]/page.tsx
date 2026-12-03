@@ -12,8 +12,8 @@ import {
   PageContentTitle,
 } from "@dafne/frontend-ui/components/page-content";
 import { Skeleton } from "@dafne/frontend-ui/components/skeleton";
-import { SalesOrderTypeDetails } from "@dafne/frontend-sales-orders/sales-order-types/components/sales-order-type-detail";
-import { SalesOrderTypeDetailActions } from "@dafne/frontend-sales-orders/sales-order-types/components/sales-order-type-detail-actions";
+import { SalesOrderTypeDetails } from "@dafne/frontend-sales-order-types/components/sales-order-type-detail";
+import { SalesOrderTypeDetailActions } from "@dafne/frontend-sales-order-types/components/sales-order-type-detail-actions";
 import { salesOrderTypesTable } from "@/lib/sales-order-types-table";
 import { loadSalesOrderType } from "./load-sales-order-type";
 

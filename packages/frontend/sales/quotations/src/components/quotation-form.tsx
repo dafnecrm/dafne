@@ -12,11 +12,11 @@ import { FieldGroup } from "@dafne/frontend-ui/components/field";
 import { InputGroupAddon } from "@dafne/frontend-ui/components/input-group";
 import { useOptionLabels } from "@dafne/frontend-ui/hooks/use-option-labels";
 import { setServerError, useResetOnLeave } from "@dafne/frontend-forms/client";
-import { useAppForm } from "../../form-hook.ts";
+import { useAppForm } from "@dafne/frontend-sales-orders/form-hook";
 import {
   DocumentItemsSection,
   hasOutdatedPrices,
-} from "../../components/document-items-section.tsx";
+} from "@dafne/frontend-sales-orders/components/document-items-section";
 import { saveQuotation } from "../actions.ts";
 import {
   quotationFormOpts,

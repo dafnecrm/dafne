@@ -18,13 +18,13 @@
   ],
   "references": [
     {
-      "path": "../../platform/logger"
-    },
-    {
       "path": "../../auth/users"
     },
     {
       "path": "../../platform/ui"
+    },
+    {
+      "path": "../sales-order-types"
     },
     {
       "path": "../../core/products"
@@ -34,6 +34,9 @@
     },
     {
       "path": "../../core/payment-terms"
+    },
+    {
+      "path": "../../platform/logger"
     },
     {
       "path": "../../platform/forms"

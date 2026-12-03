@@ -15,8 +15,8 @@ import {
 import { Button } from "@dafne/frontend-ui/components/button";
 import { Skeleton } from "@dafne/frontend-ui/components/skeleton";
 import { getTableParams } from "@dafne/frontend-data-table";
-import { QuotationsTable } from "@dafne/frontend-sales-orders/quotations/components/quotations-table";
-import { listQuotations } from "@dafne/frontend-sales-orders/quotations/server";
+import { QuotationsTable } from "@dafne/frontend-quotations/components/quotations-table";
+import { listQuotations } from "@dafne/frontend-quotations/server";
 import { quotationsTable } from "@/lib/quotations-table";
 import { requireUser } from "@/lib/session";
 

@@ -13,7 +13,7 @@ import { getCustomerOption } from "@dafne/frontend-customers/actions";
 import { getProductOption } from "@dafne/frontend-products/actions";
 import { useOptionLabel } from "@dafne/frontend-ui/hooks/use-option-labels";
 import { getSalesOrderChanges } from "../actions.ts";
-import { getSalesOrderTypeOption } from "../sales-order-types/actions.ts";
+import { getSalesOrderTypeOption } from "@dafne/frontend-sales-order-types/actions";
 import { STATUS_OPTIONS } from "../schema.ts";
 
 /**

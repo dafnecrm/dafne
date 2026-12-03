@@ -10,7 +10,7 @@ import {
   PageContentTitle,
 } from "@dafne/frontend-ui/components/page-content";
 import { Skeleton } from "@dafne/frontend-ui/components/skeleton";
-import { QuotationForm } from "@dafne/frontend-sales-orders/quotations/components/quotation-form";
+import { QuotationForm } from "@dafne/frontend-quotations/components/quotation-form";
 import { quotationsTable } from "@/lib/quotations-table";
 import { loadQuotation } from "../load-quotation";
 import { requireUser } from "@/lib/session";

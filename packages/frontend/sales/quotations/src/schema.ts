@@ -8,7 +8,7 @@ import {
 import { formSchema } from "@dafne/frontend-forms";
 import type { QuotationDetail } from "./types.ts";
 import { type QuotationsMessageKey } from "./messages/index.ts";
-import type { SalesOrderItemFormValues } from "../schema.ts";
+import type { SalesOrderItemFormValues } from "@dafne/frontend-sales-orders/schema";
 import {
   AlarmClockOffIcon,
   CircleCheckIcon,

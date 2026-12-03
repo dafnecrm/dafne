@@ -15,8 +15,8 @@ import {
 import { Button } from "@dafne/frontend-ui/components/button";
 import { Skeleton } from "@dafne/frontend-ui/components/skeleton";
 import { getTableParams } from "@dafne/frontend-data-table";
-import { SalesOrderTypesTable } from "@dafne/frontend-sales-orders/sales-order-types/components/sales-order-types-table";
-import { listSalesOrderTypes } from "@dafne/frontend-sales-orders/sales-order-types/server";
+import { SalesOrderTypesTable } from "@dafne/frontend-sales-order-types/components/sales-order-types-table";
+import { listSalesOrderTypes } from "@dafne/frontend-sales-order-types/server";
 import { salesOrderTypesTable } from "@/lib/sales-order-types-table";
 import { requireUser } from "@/lib/session";
 

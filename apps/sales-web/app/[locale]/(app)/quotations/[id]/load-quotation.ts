@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { BackendError } from "@dafne/frontend-api";
-import { getQuotation } from "@dafne/frontend-sales-orders/quotations/server";
+import { getQuotation } from "@dafne/frontend-quotations/server";
 import { requireUser } from "@/lib/session";
 
 /** The quotation for a page, or the 404 page if missing or deleted. */

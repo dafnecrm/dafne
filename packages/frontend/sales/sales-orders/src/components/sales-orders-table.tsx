@@ -26,7 +26,7 @@ import type { ListedSalesOrder } from "../types.ts";
 import { SalesOrderTableActions } from "./sales-order-table-actions.tsx";
 import Link from "next/link";
 import { Button } from "@dafne/frontend-ui/components/button";
-import { SalesOrderTypeSelect } from "../sales-order-types/components/sales-order-type-select.tsx";
+import { SalesOrderTypeSelect } from "@dafne/frontend-sales-order-types/components/sales-order-type-select";
 import { useOptionLabel } from "@dafne/frontend-ui/hooks/use-option-labels";
 import { SalesOrderStatusBadge } from "./sales-order-status-badge.tsx";
 

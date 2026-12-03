@@ -19,7 +19,7 @@ import CopyButton from "@dafne/frontend-ui/components/copy-button";
 import { Detail, DetailSection } from "@dafne/frontend-ui/components/detail";
 import { LocalDate } from "@dafne/frontend-ui/components/local-date";
 import { formatCurrency } from "@dafne/frontend-ui/lib/currencies";
-import { SalesOrderItemTable } from "../../components/sales-order-items-table.tsx";
+import { SalesOrderItemTable } from "@dafne/frontend-sales-orders/components/sales-order-items-table";
 import type { QuotationDetail } from "../types.ts";
 import { QuotationStatusBadge } from "./quotation-status-badge.tsx";
 

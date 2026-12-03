@@ -26,7 +26,9 @@
         "@dafne/frontend-tasks",
         "@dafne/frontend-invoices",
         "@dafne/frontend-payment-terms",
-        "@dafne/frontend-notifications"
+        "@dafne/frontend-notifications",
+        "@dafne/frontend-sales-order-types",
+        "@dafne/frontend-quotations"
       ]
     }
   },
