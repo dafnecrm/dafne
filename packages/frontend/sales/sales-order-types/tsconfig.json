@@ -27,6 +27,9 @@
       "path": "../../platform/data-table"
     },
     {
+      "path": "../../platform/changelog"
+    },
+    {
       "path": "../../platform/api"
     },
     {
