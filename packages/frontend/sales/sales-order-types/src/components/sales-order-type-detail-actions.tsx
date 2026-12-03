@@ -1,6 +1,11 @@
 "use client";
 
-import { EllipsisVerticalIcon, PencilIcon, Trash2Icon } from "lucide-react";
+import {
+  EllipsisVerticalIcon,
+  PencilIcon,
+  Trash2Icon,
+  HistoryIcon,
+} from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
@@ -16,6 +21,7 @@ import {
   DeleteSalesOrderTypeDialog,
   type SalesOrderTypeRef,
 } from "./sales-order-type-dialogs.tsx";
+import { SalesOrderTypeChangelogSheet } from "./sales-order-type-changelog.tsx";
 
 /**
  * Actions on the sales order type's page, in a menu: edit (`<path>/<id>/edit`)
@@ -29,6 +35,7 @@ export function SalesOrderTypeDetailActions({
   path: string;
 }) {
   const [deleting, setDeleting] = useState(false);
+  const [history, setHistory] = useState(false);
   const t = useTranslations();
   const href = `${path}/${encodeURIComponent(salesOrderType.id)}`;
 
@@ -53,6 +60,10 @@ export function SalesOrderTypeDetailActions({
             <PencilIcon />
             {t("common.edit")}
           </DropdownMenuItem>
+          <DropdownMenuItem onClick={() => setHistory(true)}>
+            <HistoryIcon />
+            {t("changelog.open")}
+          </DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuItem
             variant="destructive"
@@ -63,6 +74,11 @@ export function SalesOrderTypeDetailActions({
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
+      <SalesOrderTypeChangelogSheet
+        salesOrderTypeId={salesOrderType.id}
+        open={history}
+        onOpenChange={setHistory}
+      />
       {/* Outside the menu, which closes when an item is clicked. */}
       {deleting && (
         <DeleteSalesOrderTypeDialog

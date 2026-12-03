@@ -19,6 +19,7 @@ export const it: SalesOrderTypesMessages = {
     description: "Descrizione",
     id: "ID",
     inactive: "Inattivo",
+    translations: "Translations",
   },
   inactiveAlert: {
     description: "Non può essere utilizzato negli ordini di vendita.",

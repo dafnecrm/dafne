@@ -9,7 +9,8 @@ import {
   type SalesOrderTypeFormValues,
 } from "./schema.ts";
 import type { ListedSalesOrderType, SalesOrderTypeDetail } from "./types.ts";
-import { getSalesOrderType, listSalesOrderTypes } from "./server.ts";
+import { getSalesOrderType, listSalesOrderTypes, listSalesOrderTypeChanges } from "./server.ts";
+import type { ChangesPage } from "@dafne/frontend-changelog";
 
 /*
  * Sales order type mutations shared by the apps. The backend checks the session
@@ -145,4 +146,19 @@ export async function searchSalesOrderTypes({
     search: search.trim() || undefined,
   });
   return list.items.map(({ id, description }) => ({ id, description }));
+}
+
+/**
+ * A page of the sales order type's change log, for its history sheet (a client
+ * component: backendFetch only runs on the server).
+ */
+export async function getSalesOrderTypeChanges(
+  id: SalesOrderTypeDetail["id"],
+  query: { limit: number; offset: number },
+): Promise<ChangesPage | ActionError> {
+  try {
+    return await listSalesOrderTypeChanges(id, query);
+  } catch (error) {
+    return await actionError(error);
+  }
 }

@@ -15,7 +15,11 @@ import { Detail, DetailSection } from "@dafne/frontend-ui/components/detail";
 import { DetailTranslations } from "@dafne/frontend-ui/components/detail-translations";
 import { LocalDate } from "@dafne/frontend-ui/components/local-date";
 import type { SalesOrderTypeDetail } from "../types.ts";
-import { Alert, AlertDescription, AlertTitle } from "@dafne/frontend-ui/components/alert";
+import {
+  Alert,
+  AlertDescription,
+  AlertTitle,
+} from "@dafne/frontend-ui/components/alert";
 
 /** The details of a sales order type: its fields, then who created and updated it. */
 export function SalesOrderTypeDetails({
@@ -27,12 +31,19 @@ export function SalesOrderTypeDetails({
   const locale = useLocale();
   return (
     <>
-      {!salesOrderType.active && <Alert>
-        <CircleAlertIcon />
-        <AlertTitle>{t('salesOrderTypes.inactiveAlert.title')}</AlertTitle>
-        <AlertDescription>{t('salesOrderTypes.inactiveAlert.description')}</AlertDescription>
-      </Alert>}
-      <DetailSection title={t("salesOrderTypes.sections.details")} groupVariant="grid">
+      {!salesOrderType.active && (
+        <Alert>
+          <CircleAlertIcon />
+          <AlertTitle>{t("salesOrderTypes.inactiveAlert.title")}</AlertTitle>
+          <AlertDescription>
+            {t("salesOrderTypes.inactiveAlert.description")}
+          </AlertDescription>
+        </Alert>
+      )}
+      <DetailSection
+        title={t("salesOrderTypes.sections.details")}
+        groupVariant="grid"
+      >
         <Detail icon={TextIcon} label={t("salesOrderTypes.fields.description")}>
           {translated(salesOrderType, "description", locale)}
         </Detail>
@@ -44,20 +55,33 @@ export function SalesOrderTypeDetails({
             ? "—"
             : t(salesOrderType.active ? "common.yes" : "common.no")}
         </Detail>
+        <Detail icon={TextIcon} label={t("salesOrderTypes.fields.description")}>
+          {salesOrderType.description}
+        </Detail>
       </DetailSection>
       <DetailTranslations
         title={t("common.translations.title")}
         empty={t("common.translations.none")}
         locale={locale}
-        translations={salesOrderType.translations.map(({ language, description }) => ({ language, text: description }))}
+        translations={salesOrderType.translations.map(
+          ({ language, description }) => ({ language, text: description }),
+        )}
       />
-      <DetailSection title={t("common.record.title")} groupVariant="grid" defaultOpen={false}>
+      <DetailSection
+        title={t("common.record.title")}
+        groupVariant="grid"
+        defaultOpen={false}
+      >
         <Detail icon={FingerprintIcon} label={t("salesOrderTypes.fields.id")}>
           <div className="flex items-center gap-2">
             <code className="truncate font-sans text-xs">
               {salesOrderType.id}
             </code>
-            <CopyButton variant="ghost" size="xs" value={String(salesOrderType.id)} />
+            <CopyButton
+              variant="ghost"
+              size="xs"
+              value={String(salesOrderType.id)}
+            />
           </div>
         </Detail>
         <Detail icon={CalendarPlusIcon} label={t("common.record.created")}>

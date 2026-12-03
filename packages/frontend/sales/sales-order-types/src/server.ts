@@ -2,6 +2,7 @@ import { backendFetch } from "@dafne/frontend-api/server";
 import type { TableFilters, TableSort } from "@dafne/frontend-data-table";
 import { SALES_ORDER_TYPES_DEFAULT_SORT } from "./sales-order-types-table.ts";
 import type { SalesOrderTypeDetail, SalesOrderTypesList } from "./types.ts";
+import type { ChangesPage } from "@dafne/frontend-changelog";
 
 /*
  * Reads from the backend, for server components (backendFetch forwards the
@@ -52,3 +53,19 @@ export async function listSalesOrderTypes({
   return res.json();
 }
 
+/**
+ * Calls the backend's GET /sales-order-types/:id/changes (newest first). Throws
+ * a BackendError with status 404 when the sales order type doesn't exist or was
+ * deleted.
+ */
+export async function listSalesOrderTypeChanges(
+  id: SalesOrderTypeDetail["id"],
+  { limit, offset }: { limit: number; offset: number },
+): Promise<ChangesPage> {
+  const query = new URLSearchParams({
+    limit: String(limit),
+    offset: String(offset),
+  });
+  const res = await backendFetch(`/sales-order-types/${encodeURIComponent(id)}/changes?${query}`);
+  return res.json();
+}

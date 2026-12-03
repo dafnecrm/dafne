@@ -21,6 +21,7 @@ export const en = {
     description: "Description",
     id: "Sales order type ID",
     inactive: "Inactive",
+    translations: 'Translations',
   },
   inactiveAlert: {
     description: "It cannot be used in sales orders.",

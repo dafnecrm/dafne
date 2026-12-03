@@ -4113,6 +4113,9 @@ importers:
       '@dafne/frontend-api':
         specifier: workspace:*
         version: link:../../platform/api
+      '@dafne/frontend-changelog':
+        specifier: workspace:*
+        version: link:../../platform/changelog
       '@dafne/frontend-data-table':
         specifier: workspace:*
         version: link:../../platform/data-table
