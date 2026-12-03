@@ -191,7 +191,6 @@ export class InvoicesService implements CrudService<
         .innerJoin(customer, eq(customer.id, invoice.customerId))
         .innerJoin(salesOrder, eq(salesOrder.id, invoice.salesOrderId))
         .innerJoin(salesOrderType, eq(salesOrderType.id, salesOrder.typeId))
-        .leftJoin(paymentTerm, eq(paymentTerm.id, invoice.paymentTermId))
         .where(where)
         .orderBy(direction(invoice[sortBy]), asc(invoice.id))
         .limit(limit)

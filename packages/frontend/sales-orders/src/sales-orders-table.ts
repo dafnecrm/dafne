@@ -6,7 +6,6 @@ import {
   defineDataTable,
   type DataTableConfig,
 } from "@dafne/frontend-data-table";
-import type { SalesOrdersMessageKey } from "./messages";
 import { STATUS_OPTIONS } from "./schema.ts";
 import { type SalesOrdersMessageKey } from "./messages/index.ts";
 

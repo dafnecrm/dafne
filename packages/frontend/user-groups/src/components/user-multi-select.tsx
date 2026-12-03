@@ -109,7 +109,9 @@ export function UserMultiSelect({
                   <span>{user.name}</span>
                   <span className="text-xs text-muted-foreground">{user.email}</span>
                 </span>
-                <span className="text-xs text-muted-foreground">{t(`users.role.${user.role}`)}</span>
+                <span className="text-xs text-muted-foreground">{user.role && t.has(`users.role.${user.role}` as never)
+                    ? t(`users.role.${user.role}` as "users.role.user")
+                    : (user.role ?? "")}</span>
               </div>
             </ComboboxItem>
           )}
