@@ -3,12 +3,20 @@ import {
   quotationBodySchema,
   type QuotationStatus,
   type QuotationBody,
+  UserRole,
 } from "@dafne/contracts";
 import { formSchema } from "@dafne/frontend-forms";
 import type { QuotationDetail } from "./types.ts";
 import { type QuotationsMessageKey } from "./messages/index.ts";
 import type { SalesOrderItemFormValues } from "../schema.ts";
-import { AlarmClockOffIcon, CircleCheckIcon, CircleIcon, CircleXIcon, SendIcon, type LucideIcon } from "lucide-react";
+import {
+  AlarmClockOffIcon,
+  CircleCheckIcon,
+  CircleIcon,
+  CircleXIcon,
+  SendIcon,
+  type LucideIcon,
+} from "lucide-react";
 
 /**
  * Form values: every field is text, "" when blank, but the items (those of
@@ -52,13 +60,17 @@ export const STATUS_ICONS: Record<QuotationStatus, LucideIcon> = {
 };
 
 /** Statuses a quotation can be edited from. */
-export const EDITABLE_STATUSES: ReadonlySet<QuotationStatus> = new Set<QuotationStatus>(["draft"]);
+export const EDITABLE_STATUSES: ReadonlySet<QuotationStatus> =
+  new Set<QuotationStatus>(["draft"]);
 
 /** Form values for a new quotation, or for editing `quotation`. */
 export function quotationFormOpts(
+  user: { id: string, role: UserRole },
   quotation?: QuotationDetail,
   defaults?: { customerId?: string | null },
 ) {
+  const defaultUserRoles: UserRole[] = ["backoffice", "salesrep"];
+  
   return formOptions({
     defaultValues: {
       status: quotation?.status ?? "draft",
@@ -74,6 +86,7 @@ export function quotationFormOpts(
           quantity: item.quantity,
           uomId: item.uomId,
         })) ?? [],
+      assignedToId: quotation?.assignedToId?.toString() ?? (defaultUserRoles.includes(user.role) ? user.id : ""),
     } satisfies QuotationFormValues as QuotationFormValues,
   });
 }

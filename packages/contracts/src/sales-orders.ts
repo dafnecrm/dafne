@@ -6,9 +6,7 @@ import {
   requiredId,
   requiredInt,
   requiredNumber,
-  requiredText,
-  optionalDate,
-  type Page,
+  requiredText, type Page
 } from './common.ts';
 import { msg } from './messages/index.ts';
 import type { UomSummary } from './uoms.ts';
@@ -82,7 +80,7 @@ export type SalesOrderBodyInput = z.input<typeof salesOrderBodySchema>;
 export type SalesOrderBody = z.output<typeof salesOrderBodySchema>;
 
 /** Sales order fields the list can be sorted by. */
-export const SALES_ORDER_SORT_FIELDS = ['id', 'status', 'completedAt', 'createdAt', 'updatedAt'] as const;
+export const SALES_ORDER_SORT_FIELDS = ['id', 'status', 'completedAt', 'openAt', 'createdAt', 'updatedAt'] as const;
 export type SalesOrderSortField = (typeof SALES_ORDER_SORT_FIELDS)[number];
 
 export const SALES_ORDER_ITEM_SORT_FIELDS = ['position', 'createdAt', 'updatedAt'] as const;
@@ -130,7 +128,6 @@ export interface ListedSalesOrder {
   status: SalesOrderStatus;
   customerId: number;
   typeId: string;
-  completedAt: Date | null;
   customer: SalesOrderCustomer,
   type: SalesOrderTypeSummary,
   createdAt: Date;
@@ -190,6 +187,8 @@ export interface SalesOrderDetail extends Omit<ListedSalesOrder, 'itemsCount'> {
   customer: SalesOrderCustomer;
   type: SalesOrderTypeSummary;
   items: SalesOrderDetailItem[];
+  completedAt: Date | null;
+  openAt: Date | null;
   createdBy: SalesOrderUser | null;
   updatedBy: SalesOrderUser | null;
   /** Always null: deleted sales orders aren't returned. */

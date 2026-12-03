@@ -24,7 +24,7 @@ import { itemProduct, salesOrderTypeDescription, salesOrderTypeSummary, schema, 
 
 export const QUOTATIONS_DEFAULT_PAGE_SIZE = 20;
 
-const { quotation, quotationItem, customer, salesOrderType } = schema;
+const { quotation, quotationItem, customer, salesOrderType, user } = schema;
 
 /** Escapes LIKE wildcards so the value is matched literally. */
 const escapeLike = (value: string) => value.replace(/[\\%_]/g, '\\$&');
@@ -37,6 +37,7 @@ const EXACT_FILTERS: Partial<Record<QuotationFilterField, (value: string) => num
   id: Number,
   customerId: Number,
   typeId: String,
+  assignedToId: Number,
 };
 
 /** Quotations that haven't been deleted. */
@@ -147,15 +148,18 @@ export class QuotationsService
           customerId: quotation.customerId,
           typeId: quotation.typeId,
           validUntil: quotation.validUntil,
+          assignedToId: quotation.assignedToId,
           createdAt: quotation.createdAt,
           updatedAt: quotation.updatedAt,
           customer: { id: customer.id, name: customer.name },
           type: { id: salesOrderType.id, description: salesOrderTypeDescription(currentLocale())(salesOrderType) },
-          itemsCount: db.$count(quotationItem, eq(quotationItem.quotationId, quotation.id))
+          itemsCount: db.$count(quotationItem, eq(quotationItem.quotationId, quotation.id)),
+          assignedTo: { name: user.name }
         })
         .from(quotation)
         .innerJoin(customer, eq(customer.id, quotation.customerId))
         .innerJoin(salesOrderType, eq(salesOrderType.id, quotation.typeId))
+        .leftJoin(user, eq(user.id, quotation.assignedToId))
         .where(where)
         .orderBy(direction(quotation[sortBy]), asc(quotation.id))
         .limit(limit)
@@ -174,8 +178,8 @@ export class QuotationsService
   async get(id: number, db: Executor = this.db): Promise<QuotationDetail> {
     const locale = currentLocale();
     const found = await db.query.quotation.findFirst({
-      where: { id, deletedAt: { isNull: true }, ...rawScope() },
       columns: { createdById: false, updatedById: false },
+      where: { id, deletedAt: { isNull: true }, ...rawScope() },
       with: {
         createdBy: userSummary,
         updatedBy: userSummary,
@@ -183,6 +187,7 @@ export class QuotationsService
         type: salesOrderTypeSummary(locale),
         items: { columns: { quotationId: false }, with: itemWith(locale), orderBy: { position: 'asc' } },
         salesOrder: { columns: { id: true, status: true }, where: { deletedAt: { isNull: true } } },
+        assignedTo: { columns: { name: true } }
       },
     });
 
@@ -224,6 +229,7 @@ export class QuotationsService
             customerId: body.customerId,
             typeId: body.typeId,
             validUntil: body.validUntil,
+            assignedToId: body.assignedToId,
             createdAt: now,
             updatedAt: now,
             createdById: actor.id,
@@ -264,6 +270,7 @@ export class QuotationsService
             customerId: body.customerId,
             typeId: body.typeId,
             validUntil: body.validUntil,
+            assignedToId: body.assignedToId,
             updatedById: actor.id,
             // The time of this change.
             updatedAt: new Date(),

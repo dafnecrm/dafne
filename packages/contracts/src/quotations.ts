@@ -6,6 +6,7 @@ import {
   optionalText,
   optionalDate,
   requiredId,
+  optionalId,
   type Page,
 } from './common.ts';
 import { msg } from './messages/index.ts';
@@ -41,6 +42,7 @@ export const quotationBodySchema = z.strictObject({
   customerId: requiredId(msg('quotations.customerId.required')),
   typeId: requiredText(5, msg('quotations.typeId.required')),
   validUntil: z.coerce.date({ error: msg('common.date.invalid') }),
+  assignedToId: optionalText(z.string().max(36)),
   items: documentItemsSchema,
 });
 
@@ -79,7 +81,7 @@ export type QuotationSortField = (typeof QUOTATION_SORT_FIELDS)[number];
  * its own. Filters combine with AND and match text the field contains
  * (the id and the keys to other records match exactly).
  */
-export const QUOTATION_FILTER_FIELDS = ['id', 'status', 'customerId', 'typeId'] as const;
+export const QUOTATION_FILTER_FIELDS = ['id', 'status', 'customerId', 'typeId', 'assignedToId'] as const;
 export type QuotationFilterField = (typeof QUOTATION_FILTER_FIELDS)[number];
 
 /** Query string of GET /quotations. Deleted quotations are never listed. */
@@ -95,6 +97,7 @@ export const listQuotationsQuerySchema = z.strictObject({
     .regex(/^\s*\d{0,9}\s*$/)
     .optional(),
   typeId: z.string().max(5).optional(),
+  assignedToId: z.string().regex(/^\s*\d{0,9}\s*$/).optional(),
   /** Defaults to id. */
   sortBy: z.enum(QUOTATION_SORT_FIELDS).optional(),
   /** Defaults to desc. */
@@ -113,6 +116,8 @@ export interface ListedQuotation {
   customer: SalesOrderCustomer;
   type: SalesOrderTypeSummary;
   validUntil: Date;
+  assignedToId: string | null;
+  assignedTo: { name: string } | null,
   createdAt: Date;
   updatedAt: Date;
   itemsCount: number;

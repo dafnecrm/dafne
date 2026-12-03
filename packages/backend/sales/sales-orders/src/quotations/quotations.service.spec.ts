@@ -29,6 +29,7 @@ describe('QuotationsService', () => {
   const select = {
     from: vi.fn(),
     innerJoin: vi.fn(),
+    leftJoin: vi.fn(),
     where: vi.fn(),
     orderBy: vi.fn(),
     limit: vi.fn(),
@@ -64,6 +65,7 @@ describe('QuotationsService', () => {
     db.select.mockReturnValue(select);
     select.from.mockReturnValue(select);
     select.innerJoin.mockReturnValue(select);
+    select.leftJoin.mockReturnValue(select);
     select.where.mockReturnValue(select);
     select.orderBy.mockReturnValue(select);
     select.limit.mockReturnValue(select);

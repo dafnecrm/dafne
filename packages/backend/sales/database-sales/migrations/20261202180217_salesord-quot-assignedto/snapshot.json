@@ -1,0 +1,65 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "158734ee-9c97-4deb-9858-1d0266d6ed2e",
+  "prevIds": [
+    "062e8cd8-04a9-43ce-bfc1-34a66e7c819a"
+  ],
+  "footprints": [
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "sales",
+        "quotation",
+        "assigned_to_id"
+      ],
+      "writes": [
+        "s|colprop|sales.quotation.assigned_to_id.type",
+        "s|colprop|sales.quotation.assigned_to_id.default"
+      ],
+      "reads": [
+        "n|tbl|sales.quotation",
+        "n|sch|sales",
+        "n|col|sales.quotation.assigned_to_id"
+      ],
+      "sqlHash": "39f03c54007b9715"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "sales",
+        "sales_order",
+        "assigned_to_id"
+      ],
+      "writes": [
+        "s|colprop|sales.sales_order.assigned_to_id.type",
+        "s|colprop|sales.sales_order.assigned_to_id.default"
+      ],
+      "reads": [
+        "n|tbl|sales.sales_order",
+        "n|sch|sales",
+        "n|col|sales.sales_order.assigned_to_id"
+      ],
+      "sqlHash": "8189712ebe25fd95"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"sales\",\"quotation\",\"assigned_to_id\"]",
+      "set": {
+        "type": "varchar(36)"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"sales\",\"sales_order\",\"assigned_to_id\"]",
+      "set": {
+        "type": "varchar(36)"
+      }
+    }
+  ]
+}

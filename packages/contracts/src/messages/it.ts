@@ -166,6 +166,7 @@ export const it: ContractMessages = {
       notFound: "Scegli un tipo dall'elenco",
       required: "Inserisci il tipo dell'offerta",
     },
+    assignedToId: { required: 'Enter the assigned to id' },
   },
   salesOrderTypes: {
     description: {
@@ -209,7 +210,8 @@ export const it: ContractMessages = {
     typeId: {
       notFound: 'Scegli un tipo ordine dall\'elenco',
       required: 'Inserisci il tipo ordine',
-    }
+    },
+    assignedToId: { required: 'Enter the assigned to id' }
   },
   tasks: {
     alreadyRunning: "Quest'attività è già in esecuzione: riprova quando termina",

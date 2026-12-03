@@ -73,7 +73,7 @@ export const en = {
     admin: "Admin",
     backoffice: "Back office",
     salesrep: "Sales rep",
-    "super-admin": "Super-admin",
+    "super-admin": "Super admin",
     user: "User",
   },
   sections: {

@@ -44,7 +44,8 @@ export const it: SalesOrdersMessages = {
     status: "Status",
     type: "Tipo",
     typeId: "Type id",
-    completedAt: "Completed at"
+    completedAt: "Completed at",
+    openAt: "Open at"
   },
   items: {
     add: "Aggiungi",
@@ -89,6 +90,7 @@ export const it: SalesOrdersMessages = {
   placeholder: "Scegli un ordine di vendita",
   saveChangesAndUpdatePrices: "Salva le modifiche e aggiorna i prezzi",
   sections: {
+    dates: "Date",
     details: "Dettaglio",
     items: "Items",
   },

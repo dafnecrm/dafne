@@ -21,6 +21,7 @@ export const en = {
   deleteDescription: "The invoice will no longer be listed or editable.",
   notFound: "This invoice no longer exists.",
   sections: {
+    dates: "Dates",
     details: "Details",
     items: "Items"
   },
@@ -35,6 +36,9 @@ export const en = {
     dueAt: "Due at",
     notes: 'Notes',
     paymentTermId: 'Payment term id',
+    sentAt: 'Sent at',
+    paidAt: 'Paid at',
+    cancelledAt: 'Cancelled at',
   },
   items: {
     add: 'Add item'

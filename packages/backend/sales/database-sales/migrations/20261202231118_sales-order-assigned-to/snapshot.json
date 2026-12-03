@@ -1,0 +1,58 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "9fc39195-6e40-4e9e-9a78-2133a6019c86",
+  "prevIds": [
+    "158734ee-9c97-4deb-9858-1d0266d6ed2e"
+  ],
+  "footprints": [
+    {
+      "statementType": "drop_fk",
+      "statementTarget": [
+        "table",
+        "sales",
+        "sales_order"
+      ],
+      "writes": [
+        "s|fk|sales.sales_order.sales_order_assigned_to_id_user_id_fkey",
+        "n|fk|sales.sales_order.sales_order_assigned_to_id_user_id_fkey",
+        "e|fk|sales.sales_order.sales_order_assigned_to_id_user_id_fkey",
+        "n|con|sales.sales_order.sales_order_assigned_to_id_user_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|sales.sales_order",
+        "n|sch|sales",
+        "e|col|sales.sales_order.assigned_to_id"
+      ]
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": [
+        "column",
+        "sales",
+        "sales_order",
+        "assigned_to_id"
+      ],
+      "writes": [
+        "s|col|sales.sales_order.assigned_to_id",
+        "n|col|sales.sales_order.assigned_to_id",
+        "e|col|sales.sales_order.assigned_to_id"
+      ],
+      "reads": [
+        "n|tbl|sales.sales_order",
+        "n|sch|sales"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"sales\",\"sales_order\",\"assigned_to_id\"]"
+    },
+    {
+      "op": "drop",
+      "key": "fks\u0000[\"sales\",\"sales_order\",\"sales_order_assigned_to_id_user_id_fkey\"]"
+    }
+  ]
+}

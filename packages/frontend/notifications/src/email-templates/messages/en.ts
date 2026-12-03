@@ -24,6 +24,7 @@ export const en = {
   hint: "Subject and body are written in Resend: here, which Resend template each event's emails use, by the recipient's language (else English).",
   event: {
     quotation: { sent: "Quotation sent to the customer" },
+    invoice: { sent: "Invoice sent to the customer" },
     activity: { reminder: "Activity reminder" },
   },
   languages: { en: "English", it: "Italian" },

@@ -89,12 +89,12 @@ async function AdminNav() {
 }
 
 async function SidebarUser() {
-  const { id, name, firstname, lastname, email, image } = await requireUser();
+  const { id, name, firstname, lastname, email, image, role } = await requireUser();
   return (
     <>
       {/* The browser's telemetry carries the user's id only. */}
       <TelemetryUser id={id} />
-      <NavUser user={{ name, firstname, lastname, email, image }} />
+      <NavUser user={{ name, firstname, lastname, email, image, role }} />
     </>
   );
 }

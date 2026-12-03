@@ -110,6 +110,7 @@ export interface UserGroupMember {
   id: string;
   name: string;
   email: string;
+  role: string | null;
 }
 
 /** Response of GET /user-groups/:id, POST /user-groups and PUT /user-groups/:id. */

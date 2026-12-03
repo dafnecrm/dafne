@@ -38,6 +38,12 @@ export const invoice = salesSchema.table(
       { onDelete: 'restrict' },
     ),
     dueAt: date('due_at', { mode: 'date' }).notNull(),
+    /** @api readonly, detail */
+    sentAt: timestamp('sent_at', { precision: 3, withTimezone: true }),
+    /** @api readonly, detail */
+    paidAt: timestamp('paid_at', { precision: 3, withTimezone: true }),
+    /** @api readonly, detail */
+    cancelledAt: timestamp('cancelled_at', { precision: 3, withTimezone: true }),
     notes: text('notes'),
     createdAt: timestamp('created_at', { precision: 3, withTimezone: true })
       .defaultNow()

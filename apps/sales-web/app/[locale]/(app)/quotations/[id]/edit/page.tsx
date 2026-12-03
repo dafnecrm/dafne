@@ -13,6 +13,8 @@ import { Skeleton } from "@dafne/frontend-ui/components/skeleton";
 import { QuotationForm } from "@dafne/frontend-sales-orders/quotations/components/quotation-form";
 import { quotationsTable } from "@/lib/quotations-table";
 import { loadQuotation } from "../load-quotation";
+import { requireUser } from "@/lib/session";
+import { UserRole } from "@dafne/contracts";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations();
@@ -32,8 +34,13 @@ export default function EditQuotationPage({
 async function EditQuotation({
   params,
 }: Pick<PageProps<"/[locale]/quotations/[id]/edit">, "params">) {
-  const quotation = await loadQuotation((await params).id);
-  const t = await getTranslations();
+  const id = (await params).id;
+  
+  const [quotation, t, user] = await Promise.all([
+    loadQuotation(id),
+    getTranslations(),
+    requireUser(),
+  ]);
 
   return (
     <PageContent>
@@ -52,7 +59,11 @@ async function EditQuotation({
         </PageContentDescription>
       </PageContentHeader>
       <PageContentBody>
-        <QuotationForm quotation={quotation} path={quotationsTable.path} />
+        <QuotationForm
+          quotation={quotation}
+          path={quotationsTable.path}
+          user={{ id: user.id, role: user.role as UserRole }}
+        />
       </PageContentBody>
     </PageContent>
   );

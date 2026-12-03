@@ -14,6 +14,7 @@ import { type EmailTemplatesMessageKey } from "./messages/index.ts";
 /** Labels (message keys) of the event values. */
 export const EMAIL_TEMPLATE_EVENT_OPTIONS = [
   { value: "quotation.sent", label: "emailTemplates.event.quotation.sent" },
+  { value: "invoice.sent", label: "emailTemplates.event.invoice.sent" },
   {
     value: "activity.reminder",
     label: "emailTemplates.event.activity.reminder",

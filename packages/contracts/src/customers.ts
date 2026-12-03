@@ -219,6 +219,7 @@ export interface CustomerDetail extends ListedCustomer {
   notes: string | null;
   language: CustomerLanguage | null;
   paymentTermId: string | null;
+  paymentTerm: { id: string, description: string } | null;
   /** Always null: deleted customers aren't returned. */
   deletedAt: Date | null;
 }

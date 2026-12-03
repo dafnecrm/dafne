@@ -32,6 +32,7 @@ export const emailTemplateSchema = formSchema<EmailTemplateFormValues>()(
 
 export const EVENT_OPTIONS = [
   { value: "quotation.sent", label: "emailTemplates.event.quotation.sent" },
+  { value: "invoice.sent", label: "emailTemplates.event.invoice.sent" },
   {
     value: "activity.reminder",
     label: "emailTemplates.event.activity.reminder",

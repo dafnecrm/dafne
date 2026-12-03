@@ -1,0 +1,167 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "062e8cd8-04a9-43ce-bfc1-34a66e7c819a",
+  "prevIds": [
+    "24e22a53-bec3-45d3-b8b3-9f6bac9541a4"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "sales",
+        "quotation",
+        "assigned_to_id"
+      ],
+      "writes": [
+        "s|col|sales.quotation.assigned_to_id",
+        "n|col|sales.quotation.assigned_to_id",
+        "e|col|sales.quotation.assigned_to_id"
+      ],
+      "reads": [
+        "n|tbl|sales.quotation",
+        "n|sch|sales"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "sales",
+        "sales_order",
+        "assigned_to_id"
+      ],
+      "writes": [
+        "s|col|sales.sales_order.assigned_to_id",
+        "n|col|sales.sales_order.assigned_to_id",
+        "e|col|sales.sales_order.assigned_to_id"
+      ],
+      "reads": [
+        "n|tbl|sales.sales_order",
+        "n|sch|sales"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "sales",
+        "quotation"
+      ],
+      "writes": [
+        "s|fk|sales.quotation.quotation_assigned_to_id_user_id_fkey",
+        "n|fk|sales.quotation.quotation_assigned_to_id_user_id_fkey",
+        "e|fk|sales.quotation.quotation_assigned_to_id_user_id_fkey",
+        "n|con|sales.quotation.quotation_assigned_to_id_user_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|sales.quotation",
+        "n|sch|sales",
+        "n|tbl|auth.user",
+        "n|sch|auth",
+        "n|col|sales.quotation.assigned_to_id",
+        "n|col|auth.user.id",
+        "e|uniqueness|auth.user.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "sales",
+        "sales_order"
+      ],
+      "writes": [
+        "s|fk|sales.sales_order.sales_order_assigned_to_id_user_id_fkey",
+        "n|fk|sales.sales_order.sales_order_assigned_to_id_user_id_fkey",
+        "e|fk|sales.sales_order.sales_order_assigned_to_id_user_id_fkey",
+        "n|con|sales.sales_order.sales_order_assigned_to_id_user_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|sales.sales_order",
+        "n|sch|sales",
+        "n|tbl|auth.user",
+        "n|sch|auth",
+        "n|col|sales.sales_order.assigned_to_id",
+        "n|col|auth.user.id",
+        "e|uniqueness|auth.user.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "sales",
+        "table": "quotation",
+        "name": "assigned_to_id",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "sales",
+        "table": "sales_order",
+        "name": "assigned_to_id",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "sales",
+        "table": "quotation",
+        "name": "quotation_assigned_to_id_user_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "assigned_to_id"
+        ],
+        "schemaTo": "auth",
+        "tableTo": "user",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "SET NULL",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "sales",
+        "table": "sales_order",
+        "name": "sales_order_assigned_to_id_user_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "assigned_to_id"
+        ],
+        "schemaTo": "auth",
+        "tableTo": "user",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "SET NULL",
+        "entityType": "fks"
+      }
+    }
+  ]
+}

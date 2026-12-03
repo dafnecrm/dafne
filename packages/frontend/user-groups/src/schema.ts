@@ -30,7 +30,7 @@ export const userGroupSchema = z
   .object({
     name: z.string(),
     description: z.string(),
-    members: z.array(z.object({ id: z.string(), name: z.string(), email: z.string() })),
+    members: z.array(z.object({ id: z.string(), name: z.string(), email: z.string(), role: z.string() })),
     permissions: z.array(z.string()),
   })
   .transform(({ members, permissions, ...values }, ctx) => {

@@ -1,0 +1,133 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "0c53f2b3-2e83-4eb7-be9b-003f6d5bba25",
+  "prevIds": [
+    "919d05d5-555b-4477-95f2-b7d989735430"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "sales",
+        "invoice",
+        "sent_at"
+      ],
+      "writes": [
+        "s|col|sales.invoice.sent_at",
+        "n|col|sales.invoice.sent_at",
+        "e|col|sales.invoice.sent_at"
+      ],
+      "reads": [
+        "n|tbl|sales.invoice",
+        "n|sch|sales"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "sales",
+        "quotation",
+        "sent_at"
+      ],
+      "writes": [
+        "s|col|sales.quotation.sent_at",
+        "n|col|sales.quotation.sent_at",
+        "e|col|sales.quotation.sent_at"
+      ],
+      "reads": [
+        "n|tbl|sales.quotation",
+        "n|sch|sales"
+      ]
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "sales",
+        "quotation",
+        "accepted_at"
+      ],
+      "writes": [
+        "s|colprop|sales.quotation.accepted_at.type",
+        "s|colprop|sales.quotation.accepted_at.default"
+      ],
+      "reads": [
+        "n|tbl|sales.quotation",
+        "n|sch|sales",
+        "n|col|sales.quotation.accepted_at"
+      ],
+      "sqlHash": "55430adb5adf1bde"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "sales",
+        "quotation",
+        "rejected_at"
+      ],
+      "writes": [
+        "s|colprop|sales.quotation.rejected_at.type",
+        "s|colprop|sales.quotation.rejected_at.default"
+      ],
+      "reads": [
+        "n|tbl|sales.quotation",
+        "n|sch|sales",
+        "n|col|sales.quotation.rejected_at"
+      ],
+      "sqlHash": "87e673f5bb0fe319"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "sales",
+        "table": "invoice",
+        "name": "sent_at",
+        "type": "timestamp(3) with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "sales",
+        "table": "quotation",
+        "name": "sent_at",
+        "type": "timestamp(3) with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"sales\",\"quotation\",\"accepted_at\"]",
+      "set": {
+        "type": "timestamp(3) with time zone"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"sales\",\"quotation\",\"rejected_at\"]",
+      "set": {
+        "type": "timestamp(3) with time zone"
+      }
+    }
+  ]
+}

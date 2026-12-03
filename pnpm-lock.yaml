@@ -3890,6 +3890,9 @@ importers:
       '@dafne/frontend-ui':
         specifier: workspace:*
         version: link:../ui
+      '@dafne/frontend-users':
+        specifier: workspace:*
+        version: link:../users
       '@tanstack/react-form-nextjs':
         specifier: 'catalog:'
         version: 1.33.5(react-dom@19.3.0(react@19.3.0))(react@19.3.0)

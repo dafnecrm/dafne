@@ -18,7 +18,7 @@ import {
   CopyIcon,
   CalendarClockIcon,
 } from "lucide-react";
-import { LANGUAGES } from "@dafne/contracts";
+import { LANGUAGES, UserRole } from "@dafne/contracts";
 import { useState } from "react";
 import Link from "next/link";
 import { Button } from "@dafne/frontend-ui/components/button";
@@ -35,9 +35,7 @@ import {
   customerFormOpts,
   customerSchema,
 } from "../schema.ts";
-import {
-  CustomerAddressTable,
-} from "./customer-address-table.tsx";
+import { CustomerAddressTable } from "./customer-address-table.tsx";
 import { DetailSection } from "@dafne/frontend-ui/components/detail";
 import { InputGroupAddon } from "@dafne/frontend-ui/components/input-group";
 import {
@@ -58,17 +56,20 @@ import {
 export function CustomerForm({
   customer,
   path,
+  user,
   paymentTerms = [],
 }: {
   customer?: CustomerDetail;
   path: string;
+  /** current user */
+  user: { id: string; role: UserRole };
   /** The payment terms the customer can have (the app loads them). */
   paymentTerms?: readonly { id: string; description: string }[];
 }) {
   const t = useTranslations();
   const typeOptions = useOptionLabels(CUSTOMER_TYPE_OPTIONS);
   const form = useAppForm({
-    ...customerFormOpts(customer),
+    ...customerFormOpts(user, customer),
     // Validate on submit, then on every change.
     validationLogic: revalidateLogic(),
     validators: { onDynamic: customerSchema },
@@ -225,7 +226,11 @@ export function CustomerForm({
               {(field) => (
                 <field.UserSelectField
                   label={t("customers.fields.salesRepId")}
-                  option={customer?.salesRep ? { ...customer.salesRep, role: null } : null}
+                  option={
+                    customer?.salesRep
+                      ? { ...customer.salesRep, role: null }
+                      : null
+                  }
                   roles={["salesrep"]}
                 />
               )}

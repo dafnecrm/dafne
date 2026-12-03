@@ -166,7 +166,7 @@ export class UserGroupsService implements CrudService<
       throw new NotFoundException(msg('userGroups.notFound'));
     }
     const members = await db
-      .select({ id: user.id, name: user.name, email: user.email })
+      .select({ id: user.id, name: user.name, email: user.email, role: user.role })
       .from(userGroupMember)
       .innerJoin(user, eq(user.id, userGroupMember.userId))
       .where(eq(userGroupMember.groupId, id))

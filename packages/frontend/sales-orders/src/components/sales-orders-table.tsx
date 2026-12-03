@@ -98,13 +98,6 @@ export function useSalesOrderColumns({
               }),
             ]
           : []),
-        col.accessor("completedAt", {
-          header: t("salesOrders.fields.completedAt"),
-          cell: (info) => {
-            const value = info.getValue();
-            return value ? <LocalDate value={value} format="date" /> : "—";
-          },
-        }),
         col.accessor("createdAt", {
           header: t("salesOrders.fields.createdAt"),
           meta: { className: "text-right", mobile: "hidden" },

@@ -8,6 +8,7 @@ import {
   TagIcon,
   CalendarIcon,
   TextIcon,
+  CalendarClockIcon,
 } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
@@ -63,12 +64,35 @@ export function InvoiceDetails({
         <Detail icon={CalendarIcon} label={t("invoices.fields.dueAt")}>
           <LocalDate value={invoice.dueAt} format="longDate" />
         </Detail>
-        <Detail icon={TextIcon} label={t("invoices.fields.notes")}>
+        <Detail icon={LinkIcon} label={t("invoices.fields.paymentTermId")}>
+          {invoice.paymentTermId ? invoice.paymentTerm?.description : "—"}
+        </Detail>
+        <Detail icon={TextIcon} label={t("invoices.fields.notes")} wide>
           {invoice.notes ?? "—"}
         </Detail>
-        <Detail icon={LinkIcon} label={t("invoices.fields.paymentTermId")}>
-          {invoice.paymentTermId ? (
-            <code className="font-sans text-xs">{invoice.paymentTermId}</code>
+      </DetailSection>
+
+      <DetailSection title={t("invoices.sections.dates")} groupVariant="grid">
+        <Detail icon={CalendarClockIcon} label={t("invoices.fields.sentAt")}>
+          {invoice.sentAt ? (
+            <LocalDate value={invoice.sentAt} format="dateTime" />
+          ) : (
+            "—"
+          )}
+        </Detail>
+        <Detail icon={CalendarClockIcon} label={t("invoices.fields.paidAt")}>
+          {invoice.paidAt ? (
+            <LocalDate value={invoice.paidAt} format="dateTime" />
+          ) : (
+            "—"
+          )}
+        </Detail>
+        <Detail
+          icon={CalendarClockIcon}
+          label={t("invoices.fields.cancelledAt")}
+        >
+          {invoice.cancelledAt ? (
+            <LocalDate value={invoice.cancelledAt} format="dateTime" />
           ) : (
             "—"
           )}
@@ -79,7 +103,11 @@ export function InvoiceDetails({
         <InvoiceItemTable items={invoice.items} />
       </DetailSection>
 
-      <DetailSection title={t("common.record.title")} defaultOpen={false} groupVariant="grid">
+      <DetailSection
+        title={t("common.record.title")}
+        defaultOpen={false}
+        groupVariant="grid"
+      >
         <Detail icon={FingerprintIcon} label={t("invoices.fields.id")}>
           <div className="flex items-center gap-2">
             <code className="truncate font-sans text-xs">{invoice.id}</code>

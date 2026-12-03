@@ -1,0 +1,47 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "fd6a0f6b-2d6d-401e-86ce-5b8960c4b462",
+  "prevIds": [
+    "9fc39195-6e40-4e9e-9a78-2133a6019c86"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "sales",
+        "sales_order",
+        "open_at"
+      ],
+      "writes": [
+        "s|col|sales.sales_order.open_at",
+        "n|col|sales.sales_order.open_at",
+        "e|col|sales.sales_order.open_at"
+      ],
+      "reads": [
+        "n|tbl|sales.sales_order",
+        "n|sch|sales"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "sales",
+        "table": "sales_order",
+        "name": "open_at",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

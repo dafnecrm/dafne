@@ -1,0 +1,81 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "a5ed4d7f-c9e8-4fd9-a55e-315e51635cdf",
+  "prevIds": [
+    "0c53f2b3-2e83-4eb7-be9b-003f6d5bba25"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "sales",
+        "invoice",
+        "paid_at"
+      ],
+      "writes": [
+        "s|col|sales.invoice.paid_at",
+        "n|col|sales.invoice.paid_at",
+        "e|col|sales.invoice.paid_at"
+      ],
+      "reads": [
+        "n|tbl|sales.invoice",
+        "n|sch|sales"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "sales",
+        "invoice",
+        "cancelled_at"
+      ],
+      "writes": [
+        "s|col|sales.invoice.cancelled_at",
+        "n|col|sales.invoice.cancelled_at",
+        "e|col|sales.invoice.cancelled_at"
+      ],
+      "reads": [
+        "n|tbl|sales.invoice",
+        "n|sch|sales"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "sales",
+        "table": "invoice",
+        "name": "paid_at",
+        "type": "timestamp(3) with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "sales",
+        "table": "invoice",
+        "name": "cancelled_at",
+        "type": "timestamp(3) with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

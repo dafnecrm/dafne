@@ -19,11 +19,12 @@ import {
   msg,
 } from '@dafne/contracts';
 import {
+  currentLocale,
   PostgresErrorCode,
   rethrowPostgresError,
 } from '@dafne/backend-common';
 import { CrudHooksRegistry, type Actor, type CrudHooks, type CrudService } from '@dafne/backend-crud';
-import { schema, visibleCustomer, type Database, type Executor, type Transaction } from '@dafne/backend-database-core';
+import { paymentTermSummary, schema, visibleCustomer, type Database, type Executor, type Transaction } from '@dafne/backend-database-core';
 
 export const CUSTOMERS_DEFAULT_PAGE_SIZE = 20;
 
@@ -196,13 +197,14 @@ export class CustomersService
    */
   async get(id: number, db: Executor = this.db): Promise<CustomerDetail> {
     const found = await db.query.customer.findFirst({
-      where: { id, deletedAt: { isNull: true }, ...rawScope() },
       columns: { createdById: false, updatedById: false },
+      where: { id, deletedAt: { isNull: true }, ...rawScope() },
       with: {
         addresses: {
           columns: { customerId: false, position: false },
           orderBy: { position: 'asc' },
         },
+        paymentTerm: paymentTermSummary(currentLocale()),
         createdBy: userSummary,
         updatedBy: userSummary,
         salesRep: userSummary,

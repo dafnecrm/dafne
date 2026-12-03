@@ -21,6 +21,9 @@
       "path": "../logger"
     },
     {
+      "path": "../users"
+    },
+    {
       "path": "../ui"
     },
     {

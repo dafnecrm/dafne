@@ -14,6 +14,8 @@ import { CustomerForm } from "@dafne/frontend-customers/components/customer-form
 import { customersTable } from "@/lib/customers-table";
 import { listPaymentTermOptions } from "@dafne/frontend-payment-terms/server";
 import { loadCustomer } from "../load-customer";
+import { requireUser } from "@/lib/session";
+import { UserRole } from "@dafne/contracts";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("customers");
@@ -34,9 +36,10 @@ async function EditCustomer({
   params,
 }: Pick<PageProps<"/[locale]/customers/[id]/edit">, "params">) {
   const customer = await loadCustomer((await params).id);
-  const [t, paymentTerms] = await Promise.all([
+  const [t, paymentTerms, user] = await Promise.all([
     getTranslations(),
     listPaymentTermOptions(customer.paymentTermId),
+    requireUser(),
   ]);
 
   return (
@@ -58,6 +61,7 @@ async function EditCustomer({
           customer={customer}
           path={customersTable.path}
           paymentTerms={paymentTerms}
+          user={{ id: user.id, role: user.role as UserRole }}
         />
       </PageContentBody>
     </PageContent>

@@ -35,6 +35,9 @@ export class InvoiceTransition extends StateTransition<InvoiceStatus, number> {
       .update(invoice)
       .set({
         status: to,
+        sentAt: to === 'sent' ? new Date() : undefined,
+        paidAt: to === 'paid' ? new Date() : undefined,
+        cancelledAt: to === 'cancelled' ? new Date() : undefined,
         updatedAt: new Date(),
         ...(user && { updatedById: user.id }),
       })

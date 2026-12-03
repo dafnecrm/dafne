@@ -22,6 +22,7 @@ export const it: EmailTemplatesMessages = {
   hint: "Oggetto e testo si scrivono in Resend: qui, quale template Resend usano le email di ogni evento, secondo la lingua del destinatario (altrimenti l'inglese).",
   event: {
     quotation: { sent: "Offerta inviata al cliente" },
+    invoice: { sent: "Documento di fatturazione inviato al cliente" },
     activity: { reminder: "Promemoria attività" },
   },
   languages: { en: "Inglese", it: "Italiano" },
