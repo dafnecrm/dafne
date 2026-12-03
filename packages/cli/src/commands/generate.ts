@@ -6,7 +6,7 @@ import { findFrontendTarget, frontendLibs, libName } from '../core/frontend-targ
 import { DEFAULT_ID_LENGTH, ID_TYPES, idSpec, type IdSpec, type IdType } from '../core/id.ts';
 import { closest, resourceNames, words } from '../core/names.ts';
 import { findWorkspaceRoot, runNx } from '../core/nx.ts';
-import { knownAreas, DEFAULT_APP, DEFAULT_AREA, libPath, tableAreas, DEFAULT_FRONTEND_APP, frontendApp, frontendLib } from '../core/workspace.ts';
+import { knownAreas, DEFAULT_APP, DEFAULT_AREA, libPath, tableAreas, DEFAULT_FRONTEND_APP, frontendApp, frontendAreaOf, frontendLibPath, resourceArea } from '../core/workspace.ts';
 import { FIELD_SPEC_HELP, formatFieldSpec, parseFieldSpec } from '../fields/parse.ts';
 import { backendLibs, tableFile } from '../pieces/backend.ts';
 import { crudResources, findPartition, partitionTable, unknownResourceMessage } from '../wiring/changelog.ts';
@@ -32,7 +32,7 @@ const KINDS = {
   'frontend-actions': { hint: 'server actions, form schema and delete dialog of a resource', placeholder: 'invoice' },
   'frontend-data': { hint: 'API types, fetchers and table config of a resource', placeholder: 'invoice' },
   'frontend-nav': { hint: "a resource's sidebar link", placeholder: 'invoice' },
-  'frontend-lib': { hint: 'an empty lib in packages/frontend, used by a frontend app', placeholder: 'charts' },
+  'frontend-lib': { hint: 'an empty lib in packages/frontend/<area>, used by a frontend app', placeholder: 'charts' },
   'frontend-app': { hint: 'a Next.js app in apps/', placeholder: 'billing-web' },
 } as const;
 type Kind = keyof typeof KINDS;
@@ -104,6 +104,30 @@ async function backendArea(root: string, options: GenerateOptions, tables: boole
       message: 'Which area?',
       initialValue: DEFAULT_AREA,
       options: areas.map((area) => ({ value: area, label: area, hint: AREA_HINTS[area] ?? `packages/backend/${area}` })),
+    }),
+  );
+}
+
+/**
+ * The area of a new frontend lib: --area, or asked (unless -y: the
+ * generator's default), starting from `initial` (default sales).
+ */
+async function frontendArea(root: string, options: GenerateOptions, initial = DEFAULT_AREA): Promise<string | undefined> {
+  const areas = knownAreas(new Changes(new FsTree(root, false)));
+  if (options.area) {
+    if (!areas.includes(options.area)) {
+      throw new Error(`--area must be one of: ${areas.join(', ')}.`);
+    }
+    return options.area;
+  }
+  if (!interactive(options)) {
+    return undefined;
+  }
+  return cancelled<string>(
+    await p.select<string>({
+      message: 'Which area?',
+      initialValue: areas.includes(initial) ? initial : DEFAULT_AREA,
+      options: areas.map((area) => ({ value: area, label: area, hint: `packages/frontend/${area}` })),
     }),
   );
 }
@@ -329,7 +353,7 @@ async function frontendLibOf(root: string, kind: Kind, name: string, options: Ge
   const found = findFrontendTarget(changes, names, app);
   if (found) {
     if (interactive(options)) {
-      p.log.info(`The frontend of ${names.p.kebab} is in ${found.kind === 'app' ? frontendApp(app) : frontendLib(found.lib)}: generating there.`);
+      p.log.info(`The frontend of ${names.p.kebab} is in ${found.kind === 'app' ? frontendApp(app) : found.root}: generating there.`);
     }
     return undefined;
   }
@@ -342,7 +366,7 @@ async function frontendLibOf(root: string, kind: Kind, name: string, options: Ge
       initialValue: 'app',
       options: [
         { value: 'app', label: frontendApp(app), hint: 'pages, data and components in the app' },
-        { value: 'lib', label: 'a frontend lib', hint: 'data, actions, components and texts in packages/frontend; the pages stay in the app' },
+        { value: 'lib', label: 'a frontend lib', hint: 'data, actions, components and texts in packages/frontend/<area>; the pages stay in the app' },
       ],
     }),
   );
@@ -354,8 +378,8 @@ async function frontendLibOf(root: string, kind: Kind, name: string, options: Ge
       message: 'Which lib?',
       initialValue: NEW_LIB,
       options: [
-        { value: NEW_LIB, label: 'a new lib', hint: 'packages/frontend/<name>' },
-        ...frontendLibs(changes).map((lib) => ({ value: lib, label: lib, hint: frontendLib(lib) })),
+        { value: NEW_LIB, label: 'a new lib', hint: 'packages/frontend/<area>/<name>' },
+        ...frontendLibs(changes).map((lib) => ({ value: lib, label: lib, hint: frontendLibPath(changes, lib) })),
       ],
     }),
   );
@@ -369,7 +393,7 @@ async function frontendLibOf(root: string, kind: Kind, name: string, options: Ge
       validate: (input) => {
         try {
           const lib = libName(input ?? '');
-          return changes.exists(`${frontendLib(lib)}/package.json`) ? `${frontendLib(lib)} exists: pick it from the list` : undefined;
+          return frontendAreaOf(changes, lib) ? `${frontendLibPath(changes, lib)} exists: pick it from the list` : undefined;
         } catch (error) {
           return (error as Error).message;
         }
@@ -417,10 +441,13 @@ export function generateCommand() {
       '--app <name>',
       `the app to generate into (apps/<name>): backend-lib, backend-resource (default ${DEFAULT_APP}); frontend-resource and its parts, frontend-lib (default ${DEFAULT_FRONTEND_APP})`,
     )
-    .option('--area <area>', 'backend-resource, backend-lib: area of the new lib, packages/backend/<area> (core, sales…, an area of tools/boundaries.mjs; asked when interactive, default sales)')
+    .option(
+      '--area <area>',
+      'backend-resource, backend-lib, frontend-lib, frontend-resource and its parts but nav: area of the new lib, packages/backend/<area> or packages/frontend/<area> (core, sales…, an area of tools/boundaries.mjs; asked when interactive; default sales, for a frontend resource the area of its backend)',
+    )
     .option(
       '--lib <name>',
-      'frontend-resource and its parts but nav: the frontend lib (packages/frontend/<name>, created if missing) for the data, actions, components and texts; the pages stay in the app (default: where the resource is, else asked, else the app). backend-resource: an existing backend lib for the module (packages/backend/<area>/<name>/src/<plural>; default: asked, else a new lib)',
+      'frontend-resource and its parts but nav: the frontend lib (packages/frontend/<area>/<name>, created if missing) for the data, actions, components and texts; the pages stay in the app (default: where the resource is, else asked, else the app). backend-resource: an existing backend lib for the module (packages/backend/<area>/<name>/src/<plural>; default: asked, else a new lib)',
     )
     .option('--field <spec>', `backend-resource: a field of the new table, repeatable: ${FIELD_SPEC_HELP}`, (value: string, previous: string[] = []) => [
       ...previous,
@@ -454,7 +481,7 @@ Examples:
   dafne g backend-resource voucher --id-type varchar --id-length 12
   dafne g backend-resource sales-order-type --lib sales-orders   # in packages/backend/sales/sales-orders/src/sales-order-types
   dafne g frontend-resource invoice --icon ReceiptIcon
-  dafne g frontend-resource invoice --lib invoices   # in packages/frontend/invoices
+  dafne g frontend-resource invoice --lib invoices   # in packages/frontend/sales/invoices
   dafne g frontend-detail invoice          # one part (and the parts it needs), where the resource is
   dafne g backend-resource invoice --changelog --partition
   dafne g backend-changelog customer            # asks whether it gets a partition of its own
@@ -466,6 +493,7 @@ Examples:
   dafne g backend-app worker --port 3002
   dafne g frontend-app billing-web --port 4001
   dafne g frontend-lib charts --app billing-web
+  dafne g frontend-lib charts --area core   # packages/frontend/core/charts
   dafne g contract report
 
 Same as: nx g @dafne/cli:<kind> <name> ...`,
@@ -492,7 +520,7 @@ Same as: nx g @dafne/cli:<kind> <name> ...`,
       only('--partition', ['backend-resource', 'backend-changelog'], options.partition);
       only('--app', [...BACKEND_APP_KINDS, ...FRONTEND_APP_KINDS], options.app);
       only('--lib', [...LIB_KINDS, 'backend-resource'], options.lib);
-      only('--area', ['backend-resource', 'backend-lib'], options.area);
+      only('--area', ['backend-resource', 'backend-lib', 'frontend-lib', ...LIB_KINDS], options.area);
       only('--tables', ['backend-area'], options.tables);
       only('--statuses', ['backend-fsm'], options.statuses);
       only('--initial', ['backend-fsm'], options.initial);
@@ -559,6 +587,22 @@ Same as: nx g @dafne/cli:<kind> <name> ...`,
       const lib = await frontendLibOf(root, kind, name, options);
       if (lib) {
         args.push(`--lib=${lib}`);
+        // A new lib goes into an area: its backend's, else asked.
+        const changes = new Changes(new FsTree(root, false));
+        if (!frontendAreaOf(changes, lib)) {
+          const area = await frontendArea(root, options, resourceArea(changes, resourceNames(name).p.kebab));
+          if (area) {
+            args.push(`--area=${area}`);
+          }
+        }
+      } else if (LIB_KINDS.includes(kind) && options.area) {
+        throw new Error('--area is for a new lib (--lib).');
+      }
+      if (kind === 'frontend-lib') {
+        const area = await frontendArea(root, options);
+        if (area) {
+          args.push(`--area=${area}`);
+        }
       }
       if (options.port) {
         args.push(`--port=${options.port}`);

@@ -1,14 +1,14 @@
 import { Node, Project, type ObjectLiteralExpression, type SourceFile } from 'ts-morph';
 
 /**
- * The backend areas and what each may depend on are written in one place,
- * tools/boundaries.mjs (`BACKEND_AREAS`: area → the areas it uses, in
+ * The areas (of backend and frontend libs) and what each may depend on are written in one place,
+ * tools/boundaries.mjs (`AREA_RULES`: area → the areas it uses, in
  * order), which `pnpm boundaries` enforces. The CLI reads it (the areas a
  * lib may go into, which tables a table may point to) and
  * `dafne g backend-area` adds to it.
  */
 export const BOUNDARIES = 'tools/boundaries.mjs';
-export const AREAS_VARIABLE = 'BACKEND_AREAS';
+export const AREAS_VARIABLE = 'AREA_RULES';
 
 /** Area → the areas it may depend on besides itself, in the file's order. */
 export type BackendAreas = Map<string, string[]>;
@@ -25,7 +25,7 @@ const DEFAULT_AREAS: [string, string[]][] = [
 
 const project = new Project({ useInMemoryFileSystem: true, compilerOptions: { allowJs: true } });
 
-/** The `BACKEND_AREAS` object literal of tools/boundaries.mjs. */
+/** The `AREA_RULES` object literal of tools/boundaries.mjs. */
 export function areasObject(file: SourceFile): ObjectLiteralExpression {
   const init = file.getVariableDeclaration(AREAS_VARIABLE)?.getInitializer();
   if (!init || !Node.isObjectLiteralExpression(init)) {
@@ -35,7 +35,7 @@ export function areasObject(file: SourceFile): ObjectLiteralExpression {
 }
 
 /** The areas of tools/boundaries.mjs (`source`), or this repo's without one. */
-export function parseBackendAreas(source: string | undefined): BackendAreas {
+export function parseAreas(source: string | undefined): BackendAreas {
   if (source === undefined) {
     return new Map(DEFAULT_AREAS);
   }

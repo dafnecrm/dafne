@@ -11,7 +11,7 @@ keep it in line when these rules change. Each project has its own
 | `apps/sales-tasks`         | `@dafne/sales-tasks`     | Scheduled tasks of the sales app (BullMQ worker, admin API) |
 | `packages/backend/<area>/*` | `@dafne/backend-*` | The backend's Nest libs, by area: `platform`, `auth`, `tasks`, `notifications`, `core`, `sales` |
 | `apps/sales-web`      | `@dafne/sales-web`  | Next.js app                                       |
-| `packages/frontend/*` | `@dafne/frontend-*` | The frontend's libs (auth…), TypeScript sources compiled by Next |
+| `packages/frontend/<area>/*` | `@dafne/frontend-*` | The frontend's libs, by area as the backend's (auth, customers, sales-orders…), TypeScript sources compiled by Next |
 | `packages/contracts` | `@dafne/contracts` | API schemas (Zod) and response types, shared      |
 | `packages/auth-options` | `@dafne/auth-options` | Better Auth options (no Nest, no DB), shared |
 | `apps/auth`           | `@dafne/auth`      | Sign-in (Better Auth), users and app access, shared by every app |
@@ -80,7 +80,7 @@ keep it in line when these rules change. Each project has its own
   (`"zod": "catalog:"`). Workspace packages are `"workspace:*"`.
 - **`@dafne/contracts` ships TypeScript sources** (no build): Next compiles
   it through `transpilePackages`, the backend bundles it through
-  `apps/sales-api/rspack.config.js`. The frontend libs (`packages/frontend/*`)
+  `apps/sales-api/rspack.config.js`. The frontend libs (`packages/frontend/<area>/*`)
   ship sources too: they are in the frontend's `transpilePackages` and in
   the `nx.sync.ignoredDependencies` of its `tsconfig.json` (`dafne g
   frontend-lib` adds them).
@@ -91,8 +91,9 @@ keep it in line when these rules change. Each project has its own
   `scope:frontend`, `scope:backend`, `scope:shared` (contracts,
   auth-options) or `scope:tooling` (the CLIs). The frontend depends only on
   frontend and shared packages, the backend on backend and shared ones,
-  shared packages only on shared ones. Backend libs also have one area
-  tag (`area:<area>`, their folder `packages/backend/<area>`): platform and
+  shared packages only on shared ones. Backend and frontend libs also
+  have one area tag (`area:<area>`, their folder `packages/backend/<area>`
+  or `packages/frontend/<area>`), with the same rules on both sides: platform and
   auth use each other, then tasks, notifications, core, sales, each only
   on the ones before (core never on sales; a scenario adds to core through
   registries, e.g. `CrudHooksModule.forFeature`,

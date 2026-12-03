@@ -72,7 +72,7 @@ since both sides depend on it.
 
 The generators copy real code: the backend and frontend resource templates
 are copies of the `customers` resource, the app templates of `apps/sales-api`
-and `apps/sales-web`, the frontend lib template of `packages/frontend/auth`. When those patterns change, update the
+and `apps/sales-web`, the frontend lib template of `packages/frontend/auth/auth`. When those patterns change, update the
 templates in `packages/cli/templates`.
 
 - `pnpm nx test @dafne/cli` runs each generator on a copy of

@@ -64,8 +64,8 @@ erasable syntax (no enums, namespaces or constructor parameter properties;
     the area's schema package when there is one (the templates'
     `database`).
   - `backend-area`: a new area (one lowercase word): `<area>: [what core
-    uses, core]` added to `BACKEND_AREAS` in `tools/boundaries.mjs`
-    (`core/areas.ts`: `parseBackendAreas`, `areasObject`), and unless
+    uses, core]` added to `AREA_RULES` in `tools/boundaries.mjs`
+    (`core/areas.ts`: `parseAreas`, `areasObject`), and unless
     `tables` is false its schema package (`templates/backend-area`, a
     copy of `database-sales` without tables: `schema.ts` with core's
     tables and `coreRelationParts`, `src/auth.ts`, `src/tables/<area>.ts`)
@@ -77,7 +77,8 @@ erasable syntax (no enums, namespaces or constructor parameter properties;
     before the app (`src/telemetry.ts`, a second rspack entry loaded with
     `node --import`; `@dafne/backend-telemetry`).
   - `contract`: a contract and its spec.
-  - `frontend-lib`: an empty lib in `packages/frontend/<name>`
+  - `frontend-lib`: an empty lib in `packages/frontend/<area>/<name>`
+    (`area`, default `sales`; a name another area has is refused)
     (`templates/frontend-lib`), wired into a frontend app, `--app` (default
     `sales-web`): dependency, `transpilePackages`,
     `nx.sync.ignoredDependencies`, root reference.
@@ -87,13 +88,14 @@ erasable syntax (no enums, namespaces or constructor parameter properties;
     (`src/generators/frontend-pieces.ts`) over the frontend pieces, in
     `apps/<app>` (`--app`, default `sales-web`) or in a frontend lib
     (`--lib`; `resolveTarget`: the lib given, else where the resource
-    already is, else the app). The list, detail and form are synced with
+    already is, else the app; a new lib goes into `area`, default the
+    area of the resource's backend, `resourceArea`). The list, detail and form are synced with
     the contract; message keys go into the app's catalogs, or the lib's
     for the resource's own namespace. A logged resource (`loggedFields`,
     `wiring/changelog.ts`: `ChangelogModule.forFeature` in its module,
     the fields of `<singular>.changelog.ts`, plus `status` with
     `changelogTransitionHook`) gets its history when
-    `packages/frontend/changelog` exists (`hasChangelogFrontend`):
+    `packages/frontend/platform/changelog` exists (`hasChangelogFrontend`):
     `FrontendCtx.changelog` (the templates' `changelog`, else null) adds
     the fetcher, the server action, `<singular>-changelog.tsx` and the
     History item of the detail actions; `wireChangelogFrontend` (after the
@@ -214,17 +216,17 @@ erasable syntax (no enums, namespaces or constructor parameter properties;
   `templates/app` (a minimal `apps/sales-api`, without database: wiring a
   lib of a schema package adds it),
   `templates/frontend-lib-resource` (a resource in a lib: copies of
-  `packages/frontend/sales-orders` without its order-specific code, `app/`
+  `packages/frontend/sales/sales-orders` without its order-specific code, `app/`
   for its route pages),
   `templates/frontend-app` (`apps/sales-web` without its resources and
   users pages), `templates/frontend-lib` (set up like
-  `packages/frontend/auth`). Dotfiles are stored without the dot.
+  `packages/frontend/auth/auth`). Dotfiles are stored without the dot.
 
 ## Rules
 
 Templates, names, wiring, relations, messages and formatting:
 
-- **Templates copy `customers`** (and `packages/frontend/sales-orders` for
+- **Templates copy `customers`** (and `packages/frontend/sales/sales-orders` for
   a resource in a lib, `apps/sales-api`, `apps/sales-web` for the apps). When those
   patterns change, update the templates. They are rendered by
   `core/templates.ts` (EJS, escaping off), not by devkit's `generateFiles`,
@@ -269,7 +271,7 @@ Templates, names, wiring, relations, messages and formatting:
   `removeText`, `replaceWithText`): a loop that edits looks its nodes up
   again after each edit, never reuses a list collected before.
 - **Scope tags:** generated packages get their `nx.tags` (`scope:backend`,
-  `scope:frontend`), see `../../tools/boundaries.mjs`.
+  `scope:frontend`, and a lib's `area:<area>`), see `../../tools/boundaries.mjs`.
 - Fixed paths are in `core/workspace.ts` (`apps/<app>`, `packages/backend`,
   `packages/frontend`, `packages/contracts`). The default apps are
   `sales-api` (backend) and `sales-web` (frontend).
@@ -288,6 +290,12 @@ Templates, names, wiring, relations, messages and formatting:
   has no `DatabaseModule.forRoot` gets it (`ensureAppDatabase`), and one
   whose tables the app's relations don't hold (another scenario's) is
   warned about.
+- **Frontend areas:** the same areas, for the frontend libs
+  (`packages/frontend/<area>/<lib>`, `area:<area>` next to
+  `scope:frontend`). Find an existing one with `frontendLibPath` /
+  `frontendAreaOf` (a `LibTarget` carries its `root` and `area`), list
+  them with `frontendLibs`; never build the path with an assumed area.
+  The changelog lib is in platform (`hasChangelogFrontend`).
 
 ## Testing
 

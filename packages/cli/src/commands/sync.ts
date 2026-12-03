@@ -5,7 +5,7 @@ import { Changes } from '../core/changes.ts';
 import { findFrontendTarget, frontendLibs, libName } from '../core/frontend-target.ts';
 import { resourceNames } from '../core/names.ts';
 import { findWorkspaceRoot, runNx } from '../core/nx.ts';
-import { DEFAULT_FRONTEND_APP, frontendApp, frontendLib } from '../core/workspace.ts';
+import { DEFAULT_FRONTEND_APP, frontendApp, frontendLibPath } from '../core/workspace.ts';
 import { syncableContracts } from '../generators/contract-sync/generator.ts';
 import { contractFile } from '../pieces/backend.ts';
 import { API_TAGS } from '../sync/table.ts';
@@ -45,11 +45,12 @@ function frontendResources(changes: Changes, app: string): { name: string; where
       .map((file) => file.replace(/(-table)?\.ts$/, '')),
   );
   for (const lib of frontendLibs(changes)) {
-    for (const entry of changes.list(`${frontendLib(lib)}/src`)) {
+    const root = frontendLibPath(changes, lib);
+    for (const entry of changes.list(`${root}/src`)) {
       const table = /^([a-z0-9-]+)-table\.ts$/.exec(entry)?.[1];
       if (table) {
         candidates.add(table);
-      } else if (!changes.exists(`${frontendLib(lib)}/src/${entry}`)) {
+      } else if (!changes.exists(`${root}/src/${entry}`)) {
         candidates.add(entry);
       }
     }
@@ -63,7 +64,7 @@ function frontendResources(changes: Changes, app: string): { name: string; where
     if (!target || !changes.exists(dataFiles(names, target).table)) {
       return [];
     }
-    return [{ name, where: target.kind === 'app' ? frontendApp(app) : frontendLib(target.lib) }];
+    return [{ name, where: target.kind === 'app' ? frontendApp(app) : target.root }];
   });
 }
 

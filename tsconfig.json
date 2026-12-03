@@ -39,21 +39,6 @@
       "path": "./apps/sales-api"
     },
     {
-      "path": "./packages/frontend/auth"
-    },
-    {
-      "path": "./packages/frontend/api"
-    },
-    {
-      "path": "./packages/frontend/ui"
-    },
-    {
-      "path": "./packages/frontend/forms"
-    },
-    {
-      "path": "./packages/frontend/data-table"
-    },
-    {
       "path": "./packages/auth-options"
     },
     {
@@ -75,21 +60,6 @@
       "path": "./packages/backend/sales/sales-orders"
     },
     {
-      "path": "./packages/frontend/customers"
-    },
-    {
-      "path": "./packages/frontend/geo"
-    },
-    {
-      "path": "./packages/frontend/activities"
-    },
-    {
-      "path": "./packages/frontend/products"
-    },
-    {
-      "path": "./packages/frontend/sales-orders"
-    },
-    {
       "path": "./packages/backend/platform/fsm"
     },
     {
@@ -102,22 +72,10 @@
       "path": "./packages/backend/platform/database-changelog"
     },
     {
-      "path": "./packages/frontend/changelog"
-    },
-    {
       "path": "./packages/backend/core/assistant"
     },
     {
-      "path": "./packages/frontend/assistant"
-    },
-    {
       "path": "./packages/backend/auth/user-groups"
-    },
-    {
-      "path": "./packages/frontend/user-groups"
-    },
-    {
-      "path": "./packages/frontend/permissions"
     },
     {
       "path": "./packages/backend/core/uom"
@@ -126,22 +84,13 @@
       "path": "./packages/backend/auth/permissions"
     },
     {
-      "path": "./packages/frontend/users"
-    },
-    {
       "path": "./packages/backend/core/documents"
-    },
-    {
-      "path": "./packages/frontend/documents"
     },
     {
       "path": "./packages/backend/platform/logger"
     },
     {
       "path": "./packages/backend/platform/telemetry"
-    },
-    {
-      "path": "./packages/frontend/logger"
     },
     {
       "path": "./apps/sales-tasks"
@@ -153,25 +102,13 @@
       "path": "./packages/backend/tasks/tasks"
     },
     {
-      "path": "./packages/frontend/tasks"
-    },
-    {
       "path": "./packages/backend/sales/invoices"
-    },
-    {
-      "path": "./packages/frontend/invoices"
     },
     {
       "path": "./packages/backend/sales/dashboard"
     },
     {
-      "path": "./packages/frontend/payment-terms"
-    },
-    {
       "path": "./packages/backend/notifications/database-notifications"
-    },
-    {
-      "path": "./packages/frontend/notifications"
     },
     {
       "path": "./packages/backend/core/database-core"
@@ -184,6 +121,75 @@
     },
     {
       "path": "./packages/backend/sales/sales-order-types"
+    },
+    {
+      "path": "./packages/frontend/notifications/notifications"
+    },
+    {
+      "path": "./packages/frontend/platform/data-table"
+    },
+    {
+      "path": "./packages/frontend/platform/changelog"
+    },
+    {
+      "path": "./packages/frontend/core/payment-terms"
+    },
+    {
+      "path": "./packages/frontend/sales/sales-orders"
+    },
+    {
+      "path": "./packages/frontend/auth/permissions"
+    },
+    {
+      "path": "./packages/frontend/auth/user-groups"
+    },
+    {
+      "path": "./packages/frontend/core/activities"
+    },
+    {
+      "path": "./packages/frontend/platform/logger"
+    },
+    {
+      "path": "./packages/frontend/core/assistant"
+    },
+    {
+      "path": "./packages/frontend/core/customers"
+    },
+    {
+      "path": "./packages/frontend/core/documents"
+    },
+    {
+      "path": "./packages/frontend/platform/forms"
+    },
+    {
+      "path": "./packages/frontend/sales/invoices"
+    },
+    {
+      "path": "./packages/frontend/core/products"
+    },
+    {
+      "path": "./packages/frontend/platform/api"
+    },
+    {
+      "path": "./packages/frontend/tasks/tasks"
+    },
+    {
+      "path": "./packages/frontend/platform/ui"
+    },
+    {
+      "path": "./packages/frontend/auth/users"
+    },
+    {
+      "path": "./packages/frontend/auth/auth"
+    },
+    {
+      "path": "./packages/frontend/core/geo"
+    },
+    {
+      "path": "./packages/frontend/sales/sales-order-types"
+    },
+    {
+      "path": "./packages/frontend/sales/quotations"
     }
   ]
 }

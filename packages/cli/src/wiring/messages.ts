@@ -2,8 +2,9 @@ import { applyEdits, modify, parse } from 'jsonc-parser';
 import { Node, type ObjectLiteralExpression, type SourceFile } from 'ts-morph';
 import type { Changes } from '../core/changes.ts';
 import { casings, words, type ResourceNames } from '../core/names.ts';
+import { frontendLibs } from '../core/frontend-target.ts';
 import { appendToList, editSource, quoteOf, variableObject } from './ast.ts';
-import { BACKEND_LIBS, CONTRACTS_SRC, DEFAULT_FRONTEND_APP, FRONTEND_LIBS, frontendApp } from '../core/workspace.ts';
+import { BACKEND_LIBS, CONTRACTS_SRC, DEFAULT_FRONTEND_APP, FRONTEND_LIBS, frontendApp, frontendLibPath } from '../core/workspace.ts';
 
 /*
  * Translated texts. Generated code holds message keys, never text:
@@ -222,8 +223,8 @@ export function libCatalogs(changes: Changes): LibCatalog[] {
       found.push({ ns, dir });
     }
   };
-  for (const lib of changes.list(FRONTEND_LIBS)) {
-    const src = `${FRONTEND_LIBS}/${lib}/src`;
+  for (const lib of frontendLibs(changes)) {
+    const src = `${frontendLibPath(changes, lib)}/src`;
     add(`${src}/messages`);
     for (const sub of changes.list(src)) {
       if (sub !== 'messages' && !changes.exists(`${src}/${sub}`)) {

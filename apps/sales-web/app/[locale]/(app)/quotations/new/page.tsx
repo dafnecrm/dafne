@@ -10,8 +10,8 @@ import {
 } from "@dafne/frontend-ui/components/page-content";
 import { Suspense } from "react";
 import { Skeleton } from "@dafne/frontend-ui/components/skeleton";
-import { QuotationForm } from "@dafne/frontend-sales-orders/quotations/components/quotation-form";
-import { getQuotationNextStatuses } from "@dafne/frontend-sales-orders/quotations/server";
+import { QuotationForm } from "@dafne/frontend-quotations/components/quotation-form";
+import { getQuotationNextStatuses } from "@dafne/frontend-quotations/server";
 import { quotationsTable } from "@/lib/quotations-table";
 import { requireUser } from "@/lib/session";
 import { UserRole } from "@dafne/contracts";

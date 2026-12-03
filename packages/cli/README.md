@@ -22,7 +22,7 @@ dafne g backend-area service             # a new area: its boundaries rule and s
 dafne g backend-app worker --port 3002   # NestJS app in apps/worker
 dafne g contract report                  # packages/contracts/src/reports.ts
 dafne g frontend-resource invoice        # list, detail, form, actions, data and sidebar link
-dafne g frontend-resource invoice --lib invoices   # the same, in packages/frontend/invoices
+dafne g frontend-resource invoice --lib invoices   # the same, in packages/frontend/sales/invoices
 dafne g frontend-list invoice            # one part: list | detail | form | actions | data | nav
 dafne g frontend-app billing-web         # Next.js app in apps/billing-web
 dafne g frontend-lib charts              # @dafne/frontend-charts, used by apps/sales-web
@@ -71,7 +71,7 @@ dafne g backend-resource voucher --id-type varchar --id-length 12
 fields, and adds their message keys to the app's catalogs. A part also
 generates the parts it needs. It asks whether the code goes into the app
 or into a frontend lib (`--lib <name>`; `-y` without it: the app). In a
-lib, as `packages/frontend/sales-orders`: data, actions, components and
+lib, as `packages/frontend/sales/sales-orders`: data, actions, components and
 the resource's texts go into `packages/frontend/<lib>/src` (or
 `src/<plural>` when the lib has another name), created and wired into the
 app (`i18n/request.ts`, `i18n/global.d.ts`) if missing; the route pages,

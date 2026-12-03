@@ -13,8 +13,8 @@ import {
   PageContentTitle,
 } from "@dafne/frontend-ui/components/page-content";
 import { Skeleton } from "@dafne/frontend-ui/components/skeleton";
-import { QuotationDetails } from "@dafne/frontend-sales-orders/quotations/components/quotation-detail";
-import { QuotationDetailActions } from "@dafne/frontend-sales-orders/quotations/components/quotation-detail-actions";
+import { QuotationDetails } from "@dafne/frontend-quotations/components/quotation-detail";
+import { QuotationDetailActions } from "@dafne/frontend-quotations/components/quotation-detail-actions";
 import { customersTable } from "@/lib/customers-table";
 import { productsTable } from "@/lib/products-table";
 import { quotationsTable } from "@/lib/quotations-table";

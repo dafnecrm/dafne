@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { BackendError } from "@dafne/frontend-api";
-import { getSalesOrderType } from "@dafne/frontend-sales-orders/sales-order-types/server";
+import { getSalesOrderType } from "@dafne/frontend-sales-order-types/server";
 import { requireUser } from "@/lib/session";
 
 /** The sales order type for a page, or the 404 page if missing or deleted. */

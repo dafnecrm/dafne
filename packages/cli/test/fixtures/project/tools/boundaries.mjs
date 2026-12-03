@@ -32,8 +32,9 @@ export const DEP_CONSTRAINTS = [
 export const SCOPES = DEP_CONSTRAINTS.map((c) => c.sourceTag);
 
 /**
- * The backend areas (packages/backend/<area>, tag `area:<area>`), in order,
- * each with the areas it may depend on besides itself. `platform` (crud,
+ * The areas of the libs, on both sides (packages/backend/<area>/<lib>,
+ * packages/frontend/<area>/<lib>, tag `area:<area>`), in order, each with
+ * the areas it may depend on besides itself. `platform` (crud,
  * fsm, changelog…) and `auth` (users, groups, sessions) are the foundation
  * every other area builds on; they use each other (crud checks sessions,
  * users keep a change log). Then tasks, notifications (which schedule
@@ -44,7 +45,7 @@ export const SCOPES = DEP_CONSTRAINTS.map((c) => c.sourceTag);
  * Plain data on purpose: `dafne g backend-area <name>` adds an area here,
  * and the CLI reads it (which tables a table may point to).
  */
-export const BACKEND_AREAS = {
+export const AREA_RULES = {
   platform: ["auth"],
   auth: ["platform"],
   tasks: ["platform", "auth"],
@@ -53,10 +54,10 @@ export const BACKEND_AREAS = {
   sales: ["platform", "auth", "tasks", "notifications", "core"],
 };
 
-export const AREA_CONSTRAINTS = Object.entries(BACKEND_AREAS).map(([area, uses]) => ({
+export const AREA_CONSTRAINTS = Object.entries(AREA_RULES).map(([area, uses]) => ({
   sourceTag: `area:${area}`,
   onlyDependOnLibsWithTags: [area, ...uses].map((a) => `area:${a}`),
 }));
 
-/** The areas a backend lib must have exactly one of. */
+/** The areas a lib (backend or frontend) must have exactly one of. */
 export const AREAS = AREA_CONSTRAINTS.map((c) => c.sourceTag);

@@ -228,7 +228,7 @@ dafne g backend-area reporting --no-tables  # libs only, no schema package
 
 A new area for a scenario (see [Project boundaries](boundaries.md#backend-areas)):
 
-- its rule in `tools/boundaries.mjs` (`BACKEND_AREAS`): it may use
+- its rule in `tools/boundaries.mjs` (`AREA_RULES`): it may use
   platform, auth, tasks, notifications and core, like `sales`, and no
   other area uses it. Edit the rule there to change that;
 - unless `--no-tables`, its schema package
@@ -272,7 +272,8 @@ dafne g contract report              # packages/contracts/src/reports.ts + spec
 ```sh
 dafne g frontend-resource invoice --icon ReceiptIcon   # every part
 dafne g frontend-resource invoice --app billing-web    # in another frontend app
-dafne g frontend-resource invoice --lib invoices       # in packages/frontend/invoices
+dafne g frontend-resource invoice --lib invoices       # in packages/frontend/sales/invoices
+dafne g frontend-resource widget --lib widgets --area core   # a new lib in core
 dafne g frontend-detail invoice                        # one part, where the resource is
 ```
 
@@ -313,11 +314,13 @@ fields, enum options included, so generate the backend first
 app (as above), an existing frontend lib or a new one (default name: the
 plural); `-y` without `--lib` means the app. A resource that already has
 a place (`lib/<plural>.ts` in the app, or `define<Plural>Table` in a lib)
-is generated there without asking. A lib follows `packages/frontend/sales-orders`:
+is generated there without asking. A new lib goes into the area of the
+resource's backend (its table's, else its lib's), or `--area` (asked in a
+terminal); an existing lib stays in its own. A lib follows `packages/frontend/sales/sales-orders`:
 
 | Where                                    | Files                                                                                 |
 | ---------------------------------------- | ------------------------------------------------------------------------------------- |
-| `packages/frontend/<lib>/src`            | `types.ts`, `server.ts` (fetchers), `<plural>-table.ts` (`define<Plural>Table({ path })`), `actions.ts`, `schema.ts`, `index.ts` |
+| `packages/frontend/<area>/<lib>/src`     | `types.ts`, `server.ts` (fetchers), `<plural>-table.ts` (`define<Plural>Table({ path })`), `actions.ts`, `schema.ts`, `index.ts` |
 | `…/src/components`                       | `<singular>-dialogs`, `<plural>-table`, `<singular>-table-actions`, `<singular>-detail` and its actions, `<singular>-form` |
 | `…/src/messages`                         | `en.ts`, `it.ts`, `index.ts`: the resource's texts, `<PLURAL>_MESSAGES`, `<Plural>MessageKey` |
 | `apps/<app>`                             | the route pages, `[id]/load-<singular>.ts`, `lib/<plural>-table.ts` (the app's table), the sidebar link |
@@ -344,12 +347,15 @@ pages come from `g frontend-resource … --app <name>`.
 ### `g frontend-lib`
 
 ```sh
-dafne g frontend-lib charts                    # @dafne/frontend-charts
+dafne g frontend-lib charts                    # @dafne/frontend-charts, in packages/frontend/sales
+dafne g frontend-lib charts --area core        # in packages/frontend/core
 dafne g frontend-lib charts --app billing-web  # used by another frontend app
 ```
 
-An empty lib in `packages/frontend/<name>`, set up like
-`packages/frontend/auth`, tagged `scope:frontend`, and wired into the
+An empty lib in `packages/frontend/<area>/<name>` (`--area`, an area of
+`tools/boundaries.mjs`, asked in a terminal, default `sales`), set up like
+`packages/frontend/auth/auth`, tagged `scope:frontend` and `area:<area>`,
+and wired into the
 frontend app (default `apps/sales-web`): dependency, `transpilePackages` in
 `next.config.ts`, `nx.sync.ignoredDependencies`, root project reference.
 

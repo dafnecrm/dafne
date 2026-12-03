@@ -12,7 +12,7 @@ export interface FrontendResourceSyncSchema {
   name: string;
   /** Frontend app of the pages (apps/<app>). */
   app?: string;
-  /** Frontend lib the resource is in (packages/frontend/<lib>); found when left out. */
+  /** Frontend lib the resource is in (packages/frontend/<area>/<lib>); found when left out. */
   lib?: string;
   /** Only add: keep what the contract dropped. */
   keep?: boolean;

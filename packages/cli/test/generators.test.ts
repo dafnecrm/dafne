@@ -22,6 +22,8 @@ import frontendResourceSyncGenerator from '../src/generators/frontend-resource-s
 import removeBackendDbColumnGenerator from '../src/generators/remove-backend-db-column/generator.ts';
 import { addField } from '../src/fields/operations.ts';
 import { parseFieldSpec } from '../src/fields/parse.ts';
+import { resolveTarget } from '../src/generators/frontend-pieces.ts';
+import { resourceNames } from '../src/core/names.ts';
 import { diskChanges, diskTree, fixtureCopy, reader } from './helpers.ts';
 
 let root: string;
@@ -530,10 +532,11 @@ describe('contract', () => {
 describe('frontend-lib', () => {
   it('creates an empty lib, named as given, registered in the frontend', async () => {
     await generate(frontendLibGenerator, { name: 'charts' });
-    expect(read('packages/frontend/charts/package.json')).toContain('"name": "@dafne/frontend-charts"');
-    expect(JSON.parse(read('packages/frontend/charts/package.json')).nx.tags).toEqual(['scope:frontend']);
-    expect(read('packages/frontend/charts/eslint.config.mjs')).toContain('../eslint.config.mjs');
-    expect(read('packages/frontend/charts/src/index.ts')).toContain('export {};');
+    expect(read('packages/frontend/sales/charts/package.json')).toContain('"name": "@dafne/frontend-charts"');
+    expect(JSON.parse(read('packages/frontend/sales/charts/package.json')).nx.tags).toEqual(['scope:frontend', 'area:sales']);
+    expect(read('packages/frontend/sales/charts/eslint.config.mjs')).toContain('"../../eslint.config.mjs"');
+    expect(read('packages/frontend/sales/charts/tsconfig.json')).toContain('"../../../../tsconfig.base.json"');
+    expect(read('packages/frontend/sales/charts/src/index.ts')).toContain('export {};');
     expect(read('apps/sales-web/package.json')).toContain('"@dafne/frontend-charts": "workspace:*"');
     expect(read('apps/sales-web/next.config.ts')).toMatch(
       /transpilePackages: \[\s*"@dafne\/contracts",\s*"@dafne\/frontend-auth",\s*"@dafne\/frontend-charts",?\s*\]/,
@@ -543,7 +546,21 @@ describe('frontend-lib', () => {
       '@dafne/frontend-auth',
       '@dafne/frontend-charts',
     ]);
-    expect(read('tsconfig.json')).toContain('./packages/frontend/charts');
+    expect(read('tsconfig.json')).toContain('./packages/frontend/sales/charts');
+  });
+
+  it('puts the lib in the area asked, and refuses an unknown one', async () => {
+    await generate(frontendLibGenerator, { name: 'charts', area: 'core' });
+    expect(JSON.parse(read('packages/frontend/core/charts/package.json')).nx.tags).toEqual(['scope:frontend', 'area:core']);
+    expect(read('tsconfig.json')).toContain('./packages/frontend/core/charts');
+    await expect(generate(frontendLibGenerator, { name: 'maps', area: 'nowhere' })).rejects.toThrow('Unknown area "nowhere"');
+  });
+
+  it('refuses a name another area has already', async () => {
+    await generate(frontendLibGenerator, { name: 'charts', area: 'core' });
+    await expect(generate(frontendLibGenerator, { name: 'charts', area: 'sales' })).rejects.toThrow(
+      'packages/frontend/core/charts exists already',
+    );
   });
 
   it('wires a lib only once', async () => {
@@ -630,8 +647,8 @@ describe('frontend-resource with a change log', () => {
   const FIELDS = ['number:string:length=20:required', 'notes:text'];
   /** @dafne/frontend-changelog, as in the workspace (the fixture has no frontend libs). */
   const addChangelogLib = () => {
-    mkdirSync(join(root, 'packages/frontend/changelog'), { recursive: true });
-    writeFileSync(join(root, 'packages/frontend/changelog/package.json'), '{ "name": "@dafne/frontend-changelog" }\n');
+    mkdirSync(join(root, 'packages/frontend/platform/changelog'), { recursive: true });
+    writeFileSync(join(root, 'packages/frontend/platform/changelog/package.json'), '{ "name": "@dafne/frontend-changelog" }\n');
   };
 
   it('adds the history to the detail page of a logged resource', async () => {
@@ -663,14 +680,14 @@ describe('frontend-resource with a change log', () => {
     addChangelogLib();
     await generate(backendResourceGenerator, { name: 'invoice', fields: FIELDS, changelog: true });
     await generate(frontendResourceGenerator, { name: 'invoice', lib: 'invoices' });
-    expect(read('packages/frontend/invoices/src/server.ts')).toContain('listInvoiceChanges');
-    expect(read('packages/frontend/invoices/src/actions.ts')).toContain('import { listInvoiceChanges } from "./server.ts";');
-    expect(read('packages/frontend/invoices/src/components/invoice-changelog.tsx')).toContain('from "../actions.ts"');
-    expect(read('packages/frontend/invoices/src/components/invoice-detail-actions.tsx')).toContain(
+    expect(read('packages/frontend/sales/invoices/src/server.ts')).toContain('listInvoiceChanges');
+    expect(read('packages/frontend/sales/invoices/src/actions.ts')).toContain('import { listInvoiceChanges } from "./server.ts";');
+    expect(read('packages/frontend/sales/invoices/src/components/invoice-changelog.tsx')).toContain('from "../actions.ts"');
+    expect(read('packages/frontend/sales/invoices/src/components/invoice-detail-actions.tsx')).toContain(
       'import { InvoiceChangelogSheet } from "./invoice-changelog.tsx";',
     );
-    expect(JSON.parse(read('packages/frontend/invoices/package.json')).dependencies['@dafne/frontend-changelog']).toBe('workspace:*');
-    expect(read('packages/frontend/invoices/src/messages/en.ts')).toMatch(/notes: "Notes"/);
+    expect(JSON.parse(read('packages/frontend/sales/invoices/package.json')).dependencies['@dafne/frontend-changelog']).toBe('workspace:*');
+    expect(read('packages/frontend/sales/invoices/src/messages/en.ts')).toMatch(/notes: "Notes"/);
   });
 
   it('adds no history when the resource keeps no change log, or the workspace has no changelog lib', async () => {
@@ -682,11 +699,11 @@ describe('frontend-resource with a change log', () => {
     expect(read(`${PAGES}/actions.ts`)).not.toContain('Changes');
     expect(read('apps/sales-web/package.json')).not.toContain('frontend-changelog');
 
-    rmSync(join(root, 'packages/frontend/changelog'), { recursive: true });
+    rmSync(join(root, 'packages/frontend/platform/changelog'), { recursive: true });
     await generate(backendChangelogGenerator, { name: 'invoice' });
     const warn = vi.spyOn(logger, 'warn').mockImplementation(() => {});
     changes = await generate(frontendResourceGenerator, { name: 'invoice', force: true });
-    expect(warn.mock.calls.flat().join('\n')).toContain('packages/frontend/changelog not found');
+    expect(warn.mock.calls.flat().join('\n')).toContain('packages/frontend/platform/changelog not found');
     warn.mockRestore();
     expect(changes).not.toContain(`CREATE ${PAGES}/invoice-changelog.tsx`);
     expect(read(`${PAGES}/invoice-detail-actions.tsx`)).not.toContain('ChangelogSheet');
@@ -723,17 +740,17 @@ describe('frontend-resource with a change log', () => {
     await generate(backendResourceGenerator, { name: 'invoice', fields: FIELDS });
     await generate(frontendResourceGenerator, { name: 'invoice', lib: 'invoices' });
     await generate(backendChangelogGenerator, { name: 'invoice' });
-    const src = 'packages/frontend/invoices/src';
+    const src = 'packages/frontend/sales/invoices/src';
     expect(read(`${src}/server.ts`)).toContain('export async function listInvoiceChanges(');
     expect(read(`${src}/actions.ts`)).toMatch(/import \{[^}]*listInvoiceChanges[^}]*\} from "\.\/server\.ts";/);
     expect(read(`${src}/components/invoice-detail-actions.tsx`)).toContain('import { InvoiceChangelogSheet } from "./invoice-changelog.tsx";');
     expect(read(`${src}/components/invoice-changelog.tsx`)).toContain('from "../actions.ts"');
-    expect(JSON.parse(read('packages/frontend/invoices/package.json')).dependencies['@dafne/frontend-changelog']).toBe('workspace:*');
+    expect(JSON.parse(read('packages/frontend/sales/invoices/package.json')).dependencies['@dafne/frontend-changelog']).toBe('workspace:*');
   });
 
   it('sync frontend-resource adds the history the pages lack, and the fields newly logged', async () => {
     addChangelogLib();
-    rmSync(join(root, 'packages/frontend/changelog'), { recursive: true });
+    rmSync(join(root, 'packages/frontend/platform/changelog'), { recursive: true });
     await generate(backendResourceGenerator, { name: 'invoice', changelog: true });
     await generate(frontendResourceGenerator, { name: 'invoice' }); // no changelog lib yet: no history
     expect(read(`${PAGES}/invoice-detail-actions.tsx`)).not.toContain('History');
@@ -793,7 +810,7 @@ describe('frontend-resource with a change log', () => {
   });
 });
 
-const LIB = 'packages/frontend/invoices';
+const LIB = 'packages/frontend/sales/invoices';
 
 describe('frontend-resource in a lib', () => {
   const FIELDS = ['number:string:length=20:required', 'status:enum:values=draft|sent|paid:default=draft'];
@@ -884,16 +901,39 @@ describe('frontend-resource in a lib', () => {
     expect(read(`${LIB}/src/schema.ts`)).toContain('label: InvoicesMessageKey');
   });
 
+  it("puts a new lib in the area of the resource's backend, or the one asked", async () => {
+    await generate(backendResourceGenerator, { name: 'warehouse', area: 'core' });
+    await generate(frontendResourceGenerator, { name: 'warehouse', lib: 'warehouses' });
+    expect(JSON.parse(read('packages/frontend/core/warehouses/package.json')).nx.tags).toEqual(['scope:frontend', 'area:core']);
+    await generate(backendResourceGenerator, { name: 'payment' });
+    await generate(frontendResourceGenerator, { name: 'payment', lib: 'payments', area: 'core' });
+    expect(read('packages/frontend/core/payments/src/payments-table.ts')).toContain('function definePaymentsTable');
+  });
+
+  it('finds an existing lib in any area', async () => {
+    await generate(frontendLibGenerator, { name: 'billing', area: 'core' });
+    await generate(backendResourceGenerator, { name: 'payment' });
+    await generate(frontendResourceGenerator, { name: 'payment', lib: 'billing' });
+    expect(read('packages/frontend/core/billing/src/payments/payments-table.ts')).toContain('function definePaymentsTable');
+    expect(existsSync(join(root, 'packages/frontend/sales/billing'))).toBe(false);
+    // Its parts go where it is, without --lib.
+    expect(resolveTarget(diskChanges(root), resourceNames('payment'), {})).toMatchObject({
+      kind: 'lib',
+      area: 'core',
+      dir: 'packages/frontend/core/billing/src/payments',
+    });
+  });
+
   it('puts a resource in a subfolder of a lib named otherwise', async () => {
     await generate(backendResourceGenerator, { name: 'payment' });
     await generate(frontendResourceGenerator, { name: 'payment', lib: 'billing' });
-    const pkg = JSON.parse(read('packages/frontend/billing/package.json'));
+    const pkg = JSON.parse(read('packages/frontend/sales/billing/package.json'));
     expect(pkg.exports).toMatchObject({
       './payments': './src/payments/index.ts',
       './payments/server': './src/payments/server.ts',
       './payments/components/*': './src/payments/components/*.tsx',
     });
-    expect(read('packages/frontend/billing/src/payments/payments-table.ts')).toContain('function definePaymentsTable');
+    expect(read('packages/frontend/sales/billing/src/payments/payments-table.ts')).toContain('function definePaymentsTable');
     expect(read('apps/sales-web/app/[locale]/(app)/payments/page.tsx')).toContain('from "@dafne/frontend-billing/payments/server"');
     expect(read('apps/sales-web/i18n/request.ts')).toContain('import { PAYMENTS_MESSAGES } from "@dafne/frontend-billing/payments";');
   });

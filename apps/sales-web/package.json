@@ -35,6 +35,8 @@
     "@dafne/frontend-payment-terms": "workspace:*",
     "@dafne/frontend-permissions": "workspace:*",
     "@dafne/frontend-products": "workspace:*",
+    "@dafne/frontend-quotations": "workspace:*",
+    "@dafne/frontend-sales-order-types": "workspace:*",
     "@dafne/frontend-sales-orders": "workspace:*",
     "@dafne/frontend-tasks": "workspace:*",
     "@dafne/frontend-ui": "workspace:*",

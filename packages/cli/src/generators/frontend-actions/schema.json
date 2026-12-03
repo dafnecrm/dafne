@@ -14,7 +14,11 @@
     "app": { "type": "string", "description": "Frontend app the pages go into (apps/<app>).", "default": "sales-web" },
     "lib": {
       "type": "string",
-      "description": "Frontend lib (packages/frontend/<lib>, created if missing) the code goes into; the route pages stay in the app. Without it: where the resource already is, else the app."
+      "description": "Frontend lib (packages/frontend/<area>/<lib>, created if missing) the code goes into; the route pages stay in the app. Without it: where the resource already is, else the app."
+    },
+    "area": {
+      "type": "string",
+      "description": "Area of a new lib (packages/frontend/<area>/<lib>): an area of tools/boundaries.mjs. Default: the area of the resource's backend (its table, else its lib), else sales. An existing lib keeps its own."
     },
     "force": { "type": "boolean", "description": "Overwrite files that already exist.", "default": false }
   },
