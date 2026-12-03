@@ -6,12 +6,12 @@ Next.js app, part of the Dafne monorepo (see `../../CLAUDE.md`). It calls the
 NestJS backend (`../api`) from the server through `backendFetch`
 (`@dafne/frontend-api/server`; `BackendError` from `@dafne/frontend-api`). It imports the API contracts from the workspace
 package `@dafne/contracts` and its auth (Better Auth client, session
-helpers, cookies) from `@dafne/frontend-auth` (`../../packages/frontend/auth`;
+helpers, cookies) from `@dafne/frontend-auth` (`../../packages/frontend/auth/auth`;
 client code imports `@dafne/frontend-auth/client`, server code
 `@/lib/session`). Its `tsconfig.json` tells `nx sync` not to add project
 references (Next compiles the packages' sources).
 
-## Frontend libs (`../../packages/frontend/*`)
+## Frontend libs (`../../packages/frontend/<area>/*`)
 
 - `@dafne/frontend-ui`: the shadcn components
   (`@dafne/frontend-ui/components/<name>`), `lib/utils` (`cn`),

@@ -64,7 +64,7 @@ only admins, or a group given them on purpose, manage templates. Each
 resource has at most one default template per language: marking one as
 default clears the others of its language.
 
-The frontend side is `@dafne/frontend-documents` (`packages/frontend/documents`):
+The frontend side is `@dafne/frontend-documents` (`packages/frontend/core/documents`):
 the templates' pages (components, actions, `defineDocumentTemplatesTable({ path })`),
 the PDF button and their texts (`documentTemplates`, `documents`). An app
 keeps only its pages, which pass its list path.

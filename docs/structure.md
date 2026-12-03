@@ -10,7 +10,7 @@ dafne/
 │   └── sales-web/        the sales app's Next.js frontend
 ├── packages/             what is shared or published
 │   ├── backend/<area>/*  Nest libs of the backend (@dafne/backend-*), by area
-│   ├── frontend/*        libs of the frontend (@dafne/frontend-*)
+│   ├── frontend/<area>/* libs of the frontend (@dafne/frontend-*), by area
 │   ├── contracts/        API schemas and response types (backend ↔ frontend)
 │   ├── auth-options/     Better Auth options shared by backend and frontend
 │   └── cli/              the dafne CLI and its Nx generators
@@ -113,9 +113,21 @@ with its tables, their relations, its migrations and its `Database` type.
 | `@dafne/backend-dashboard`     | The dashboard's figures                                                                             |
 | `@dafne/backend-assistant-sales` | The assistant's sales tools (quotations, orders, invoices), a toolkit                             |
 
-### Frontend libs (`packages/frontend/*`)
+### Frontend libs (`packages/frontend/<area>/*`)
 
-They ship TypeScript sources, compiled by Next.
+They ship TypeScript sources, compiled by Next. They are in the backend's
+areas, with the same rules ([Project boundaries](boundaries.md)):
+
+| Area            | Libs                                                                                       |
+| --------------- | ------------------------------------------------------------------------------------------ |
+| `platform`      | `ui`, `api`, `forms`, `data-table`, `logger`, `changelog`                                  |
+| `auth`          | `auth`, `users`, `user-groups`, `permissions`                                              |
+| `tasks`         | `tasks`                                                                                    |
+| `notifications` | `notifications`                                                                            |
+| `core`          | `customers`, `products`, `geo`, `documents`, `activities`, `assistant`, `payment-terms`    |
+| `sales`         | `sales-orders`, `quotations`, `sales-order-types`, `invoices`                              |
+
+Some of them:
 
 | Package                      | Role                                                                    |
 | ---------------------------- | ----------------------------------------------------------------------- |
@@ -138,7 +150,7 @@ They ship TypeScript sources, compiled by Next.
 ## Dependencies and versions
 
 - Folders in the workspace: `apps/*`, `packages/*`, `packages/backend/*/*`,
-  `packages/frontend/*` (`pnpm-workspace.yaml`).
+  `packages/frontend/*/*` (`pnpm-workspace.yaml`).
 - **Workspace packages** are referenced as `"workspace:*"`.
 - **Versions shared by several projects** live in the `catalog:` of
   `pnpm-workspace.yaml` and are referenced as `"zod": "catalog:"`. One

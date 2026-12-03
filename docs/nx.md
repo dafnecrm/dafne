@@ -75,7 +75,7 @@ whoever imports them.
 
 - **`@dafne/contracts`**: Next compiles it (`transpilePackages`), the
   backend bundles it (`apps/sales-api/rspack.config.js`).
-- **Frontend libs** (`packages/frontend/*`): listed in the frontend's
+- **Frontend libs** (`packages/frontend/<area>/*`): listed in the frontend's
   `transpilePackages` and in the `nx.sync.ignoredDependencies` of its
   `tsconfig.json`. `dafne g frontend-lib` adds both.
 - **Relative imports end in `.ts`** in these packages (Turbopack doesn't map
