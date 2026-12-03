@@ -1,4 +1,4 @@
-import { PlusIcon } from "lucide-react";
+import { PlusIcon, RefreshCcw } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
@@ -45,6 +45,14 @@ export default function EmailTemplatesPage({
               {t("emailTemplates.new")}
             </Button>
           </Can>
+          <Button
+            variant="outline"
+            size="icon-sm"
+            nativeButton={false}
+            render={<Link href={`${emailTemplatesTable.path}`} />}
+          >
+            <RefreshCcw />
+          </Button>
         </PageContentAction>
       </PageContentHeader>
       <PageContentBody>

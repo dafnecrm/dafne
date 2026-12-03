@@ -1,4 +1,4 @@
-import { PlusIcon } from "lucide-react";
+import { PlusIcon, RefreshCcw } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
@@ -43,6 +43,14 @@ export default function UserGroupsPage({
           >
             <PlusIcon data-icon="inline-start" />
             {t("userGroups.new")}
+          </Button>
+          <Button
+            variant="outline"
+            size="icon-sm"
+            nativeButton={false}
+            render={<Link href={`${userGroupsTable.path}`} />}
+          >
+            <RefreshCcw />
           </Button>
         </PageContentAction>
       </PageContentHeader>

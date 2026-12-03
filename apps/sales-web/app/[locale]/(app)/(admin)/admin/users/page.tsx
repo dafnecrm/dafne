@@ -1,6 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { useTranslations } from "next-intl";
-import { PlusIcon } from "lucide-react";
+import { PlusIcon, RefreshCcw } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -45,6 +45,14 @@ export default function UsersPage({
           >
             <PlusIcon data-icon="inline-start" />
             {t("new")}
+          </Button>
+          <Button
+            variant="outline"
+            size="icon-sm"
+            nativeButton={false}
+            render={<Link href={`${usersTable.path}`} />}
+          >
+            <RefreshCcw />
           </Button>
         </PageContentAction>
       </PageContentHeader>
