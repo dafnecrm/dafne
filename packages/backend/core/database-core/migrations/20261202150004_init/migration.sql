@@ -613,15 +613,15 @@ INSERT INTO core.uom_conversion (from_uom_id, to_uom_id, factor, id) VALUES
   ('h', 'd', 24.0000000000, 14);
 --> statement-breakpoint
 INSERT INTO core.assistant_provider (id, name, kind, base_url, api_key_env, enabled) VALUES
-  (1, 'Anthropic', 'anthropic', NULL, 'ANTHROPIC_API_KEY', false),
-  (2, 'Ollama (locale)', 'openai-compatible', 'http://localhost:11434/v1', NULL, false);
+  (1, 'Ollama (locale)', 'openai-compatible', 'http://localhost:11434/v1', NULL, false),
+  (2, 'Anthropic', 'anthropic', NULL, 'ANTHROPIC_API_KEY', false);
 --> statement-breakpoint
 INSERT INTO core.assistant_model (id, provider_id, model_id, label, supports_tools, options, enabled) VALUES
-  (1, 1, 'claude-opus-5-5', 'Claude Opus 5.5', true, '{"reasoning": "low"}', false),
-  (2, 2, 'qwen3:8b', 'Qwen3 8B (locale)', true, '{"reasoning": "none"}', false);
+  (1, 1, 'qwen3:8b', 'Qwen3 8B (locale)', true, '{"reasoning": "none"}', false),
+  (2, 2, 'claude-opus-5-5', 'Claude Opus 5.5', true, '{"reasoning": "low"}', false);
 --> statement-breakpoint
 INSERT INTO core.assistant_agent (id, name, description, system_prompt, tools, default_model_id, allow_model_override, enabled, audience) VALUES
-  (1, 'Assistente vendite', 'Cerca clienti, ordini, attività e prodotti; propone nuovi clienti e attività.', 'Aiuti i commerciali: rispondi a domande su clienti, ordini, attività e prodotti, e proponi le modifiche che ti chiedono.', '["search_customers", "get_customer", "list_sales_orders", "get_sales_order", "list_activities", "get_activity", "list_products", "get_product", "propose_create_customer", "propose_update_customer", "propose_create_activity", "propose_close_activity", "propose_change_sales_order_status", "propose_create_sales_order"]', 2, true, false, 'everyone');
+  (1, 'Sales assistant', 'Find customers, orders, activities, quotations, products; propose new customers, orders and activities.', 'Help agents: answer to questions about customers, orders, quotations, activities and products and propose changes they are request you.', '["search_customers", "get_customer", "list_sales_orders", "get_sales_order", "list_activities", "get_activity", "list_products", "get_product", "propose_create_customer", "propose_update_customer", "propose_create_activity", "propose_close_activity", "propose_change_sales_order_status", "propose_create_sales_order"]', 2, true, false, 'everyone');
 --> statement-breakpoint
 SELECT setval('core.uom_conversion_id_seq', (SELECT max(id) FROM core.uom_conversion));
 --> statement-breakpoint

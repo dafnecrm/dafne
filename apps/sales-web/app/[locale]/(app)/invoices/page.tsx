@@ -19,6 +19,7 @@ import { InvoicesTable } from "@dafne/frontend-invoices/components/invoices-tabl
 import { listInvoices } from "@dafne/frontend-invoices/server";
 import { invoicesTable } from "@/lib/invoices-table";
 import { requireUser } from "@/lib/session";
+import { Can } from "@dafne/frontend-permissions";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations();
@@ -35,15 +36,17 @@ export default function InvoicesPage({
         <PageContentTitle>{t("invoices.title")}</PageContentTitle>
         <PageContentDescription>{t("common.listHint")}</PageContentDescription>
         <PageContentAction>
-          <Button
-            variant="outline"
-            size="sm"
-            nativeButton={false}
-            render={<Link href={`${invoicesTable.path}/new`} />}
-          >
-            <PlusIcon data-icon="inline-start" />
-            {t("invoices.new")}
-          </Button>
+          <Can I="create" a="Invoice">
+            <Button
+              variant="outline"
+              size="sm"
+              nativeButton={false}
+              render={<Link href={`${invoicesTable.path}/new`} />}
+            >
+              <PlusIcon data-icon="inline-start" />
+              {t("invoices.new")}
+            </Button>
+          </Can>
         </PageContentAction>
       </PageContentHeader>
       <PageContentBody>
