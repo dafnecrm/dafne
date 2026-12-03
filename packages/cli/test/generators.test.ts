@@ -395,6 +395,130 @@ describe('backend-fsm', () => {
   });
 });
 
+describe('permissions', () => {
+  const AUTH_MIGRATIONS = 'packages/backend/auth/database-auth/migrations';
+  const INIT = '20261202150000_init';
+  const NOTES = 'packages/backend/sales/notes';
+  const migrations = () => readdirSync(join(root, AUTH_MIGRATIONS)).sort();
+  const catalog = () => read('packages/contracts/src/permissions.ts');
+
+  it('puts a new resource in the catalog, the labels and @Can, and gives its permissions to all users', async () => {
+    const changes = await generate(backendResourceGenerator, { name: 'note' });
+    // The catalog keeps its order: the new subject last.
+    expect(catalog()).toMatch(/EmailTemplate: \['create', 'update', 'delete'\],\s*Note: \['create', 'update', 'delete'\],?\s*\} as const;/);
+    // The labels, sorted, in both languages.
+    expect(read('packages/frontend/auth/user-groups/src/messages/en.ts')).toMatch(/Invoice: "Invoices",\s*Note: "Notes",\s*Product: "Products",/);
+    expect(read('packages/frontend/auth/user-groups/src/messages/it.ts')).toMatch(/Note: "Notes",\s*Product:/);
+
+    const [init, grant, ...rest] = migrations();
+    expect(init).toBe(INIT);
+    expect(rest).toEqual([]);
+    expect(grant).toMatch(/^\d{14}_permissions-notes$/);
+    expect(changes).toContain(`CREATE ${AUTH_MIGRATIONS}/${grant}/migration.sql`);
+    const sql = read(`${AUTH_MIGRATIONS}/${grant}/migration.sql`);
+    for (const action of ['create', 'update', 'delete']) {
+      expect(sql).toContain(`SELECT "id", 'sales', 'Note.${action}' FROM "auth"."user_group" WHERE "all_users"`);
+    }
+    expect(sql.match(/--> statement-breakpoint/g)).toHaveLength(2);
+    // A change of data only: a diff without deltas, chained to the last snapshot (drizzle-kit takes one base).
+    const previous = JSON.parse(read(`${AUTH_MIGRATIONS}/${INIT}/snapshot.json`)) as { id: string };
+    const snapshot = JSON.parse(read(`${AUTH_MIGRATIONS}/${grant}/snapshot.json`)) as Record<string, unknown>;
+    expect(snapshot).toMatchObject({ type: 'diff', prevIds: [previous.id], deltas: [] });
+    expect(snapshot).not.toHaveProperty('ddl');
+
+    const controller = read(`${NOTES}/src/notes.controller.ts`);
+    expect(controller).toContain("import { Can } from '@dafne/backend-permissions';");
+    expect(controller).toMatch(/@Post\(\)\s*@Can\('create', 'Note'\)\s*create\(/);
+    expect(controller).toMatch(/@Put\(':id'\)\s*@Can\('update', 'Note'\)\s*update\(/);
+    expect(controller).toMatch(/@Delete\(':id'\)\s*@Can\('delete', 'Note'\)\s*@HttpCode/);
+    const module = read(`${NOTES}/src/notes.module.ts`);
+    expect(module).toContain("import { PermissionsModule } from '@dafne/backend-permissions';");
+    expect(module).toMatch(/imports: \[[\s\S]*PermissionsModule,[\s\S]*CrudHooksModule/);
+    expect(read(`${NOTES}/package.json`)).toContain('"@dafne/backend-permissions": "workspace:*"');
+    expect(read(`${NOTES}/tsconfig.json`)).toContain('"../../auth/permissions"');
+    const app = read('apps/sales-api/package.json');
+    expect(app).toContain('"@dafne/backend-permissions": "workspace:*"');
+    // Its npm dependencies too: rspack loads them from the app.
+    expect(app).toContain('"@nestjs/cache-manager": "catalog:"');
+  });
+
+  it('adds nothing to the catalog or the grants for a subject that has them', async () => {
+    const before = catalog();
+    await generate(backendResourceGenerator, { name: 'invoice' });
+    expect(catalog()).toBe(before);
+    expect(migrations()).toEqual([INIT]);
+    expect(read('packages/backend/sales/invoices/src/invoices.controller.ts')).toContain("@Can('create', 'Invoice')");
+  });
+
+  it('leaves them out with permissions: false', async () => {
+    const before = catalog();
+    await generate(backendResourceGenerator, { name: 'note', permissions: false });
+    expect(catalog()).toBe(before);
+    expect(migrations()).toEqual([INIT]);
+    expect(read(`${NOTES}/src/notes.controller.ts`)).not.toContain('Can');
+    expect(read(`${NOTES}/src/notes.module.ts`)).not.toContain('PermissionsModule');
+    expect(read(`${NOTES}/package.json`)).not.toContain('@dafne/backend-permissions');
+    await generate(frontendResourceGenerator, { name: 'note' });
+    expect(read('apps/sales-web/app/[locale]/(app)/notes/page.tsx')).not.toContain('<Can');
+  });
+
+  it('gives a state machine its changeStatus permission, once', async () => {
+    await generate(backendResourceGenerator, { name: 'note' });
+    await generate(backendFsmGenerator, { name: 'note', statuses: 'draft,done' });
+    expect(catalog()).toContain("Note: ['create', 'update', 'delete', 'changeStatus']");
+    expect(read(`${NOTES}/src/notes.controller.ts`)).toMatch(/@Post\(':id\/status'\)\s*@Can\('changeStatus', 'Note'\)\s*@HttpCode/);
+    const grants = migrations().slice(1);
+    expect(grants).toHaveLength(2);
+    expect(read(`${AUTH_MIGRATIONS}/${grants[1]}/migration.sql`)).toContain("'Note.changeStatus'");
+    expect(grants[1]! > grants[0]!).toBe(true);
+
+    await generate(backendFsmGenerator, { name: 'note' });
+    expect(migrations().slice(1)).toEqual(grants);
+    expect(read(`${NOTES}/src/notes.controller.ts`).match(/@Can\('changeStatus'/g)).toHaveLength(1);
+  });
+
+  it('leaves a state machine of a resource without permissions to the user', async () => {
+    await generate(backendResourceGenerator, { name: 'note', permissions: false });
+    await generate(backendFsmGenerator, { name: 'note', statuses: 'draft,done' });
+    expect(catalog()).not.toContain('Note:');
+    expect(read(`${NOTES}/src/notes.controller.ts`)).not.toContain('@Can');
+  });
+
+  it('puts the buttons of the pages in <Can>', async () => {
+    await generate(backendResourceGenerator, { name: 'note' });
+    await generate(frontendResourceGenerator, { name: 'note' });
+    const pages = 'apps/sales-web/app/[locale]/(app)/notes';
+    const page = read(`${pages}/page.tsx`);
+    expect(page).toContain('import { Can } from "@dafne/frontend-permissions";');
+    expect(page).toMatch(/<Can I="create" a="Note">\s*<Button[\s\S]*\{t\("notes\.new"\)\}\s*<\/Button>\s*<\/Can>/);
+    const detail = read(`${pages}/note-detail-actions.tsx`);
+    expect(detail).toMatch(/<Can I="update" a="Note">\s*<DropdownMenuItem render=\{<Link href=\{`\$\{href\}\/edit`\} \/>\}>/);
+    expect(detail).toMatch(/<Can I="delete" a="Note">\s*<DropdownMenuSeparator \/>\s*<DropdownMenuItem\s+variant="destructive"/);
+    const table = read(`${pages}/note-table-actions.tsx`);
+    expect(table).toContain('<Can I="update" a="Note">');
+    expect(table).toContain('<Can I="delete" a="Note">');
+  });
+
+  it('in a lib too, which depends on @dafne/frontend-permissions', async () => {
+    await generate(backendResourceGenerator, { name: 'note' });
+    await generate(frontendResourceGenerator, { name: 'note', lib: 'notes' });
+    const lib = 'packages/frontend/sales/notes';
+    expect(read(`${lib}/package.json`)).toContain('"@dafne/frontend-permissions": "workspace:*"');
+    const detail = read(`${lib}/src/components/note-detail-actions.tsx`);
+    expect(detail.match(/<Can I="update" a="Note">/g)).toHaveLength(2);
+    expect(detail).toContain('<Can I="delete" a="Note">');
+    expect(read('apps/sales-web/app/[locale]/(app)/notes/page.tsx')).toContain('<Can I="create" a="Note">');
+  });
+
+  it('shows the buttons to everyone in an app that does not check permissions', async () => {
+    const pkg = join(root, 'apps/sales-web/package.json');
+    writeFileSync(pkg, read('apps/sales-web/package.json').replace(/\s*"@dafne\/frontend-permissions": "workspace:\*",?/, ''));
+    await generate(backendResourceGenerator, { name: 'note' });
+    await generate(frontendResourceGenerator, { name: 'note' });
+    expect(read('apps/sales-web/app/[locale]/(app)/notes/page.tsx')).not.toContain('<Can');
+  });
+});
+
 describe('backend-lib', () => {
   it('creates an empty lib, named as given, registered in the app', async () => {
     await generate(backendLibGenerator, { name: 'geo-data' });
@@ -727,7 +851,8 @@ describe('frontend-resource with a change log', () => {
     expect(menu).toMatch(/import \{[^}]*HistoryIcon[^}]*\} from "lucide-react";/);
     expect(menu).toContain('import { InvoiceChangelogSheet } from "./invoice-changelog";');
     expect(menu).toContain('const [history, setHistory] = useState(false);');
-    expect(menu).toMatch(/\{t\("common\.edit"\)\}\s*<\/DropdownMenuItem>\s*<DropdownMenuItem onClick=\{\(\) => setHistory\(true\)\}>\s*<HistoryIcon \/>\s*\{t\("changelog\.open"\)\}/);
+    // After the <Can> around Edit: the history needs no permission.
+    expect(menu).toMatch(/\{t\("common\.edit"\)\}\s*<\/DropdownMenuItem>\s*<\/Can>\s*<DropdownMenuItem onClick=\{\(\) => setHistory\(true\)\}>\s*<HistoryIcon \/>\s*\{t\("changelog\.open"\)\}/);
     expect(menu).toMatch(/<\/DropdownMenu>\s*<InvoiceChangelogSheet\s+invoiceId=\{invoice\.id\}\s+open=\{history\}\s+onOpenChange=\{setHistory\}\s*\/>/);
     expect(read('apps/sales-web/i18n/request.ts')).toMatch(/changelog: CHANGELOG_MESSAGES\[\w+\]/);
     // Once.

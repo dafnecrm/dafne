@@ -135,7 +135,7 @@ function PageContentAction({
     <div
       data-slot="page-content-action"
       className={cn(
-        "col-start-2 row-span-2 row-start-1 self-start justify-self-end",
+        "col-start-2 row-span-2 row-start-1 self-start justify-self-end flex items-center gap-2",
         className,
       )}
       {...props}

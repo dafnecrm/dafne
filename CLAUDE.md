@@ -152,7 +152,11 @@ keep it in line when these rules change. Each project has its own
   **Writes run through `CrudHooks`** (`registry.for('<resource>', { db, load })`):
   one transaction with pre hooks, the write, post hooks, then after-commit
   hooks. Other libs add hooks with `CrudHooksModule.forFeature`, not by
-  editing the resource. Who may call stays with Nest guards.
+  editing the resource. Who may call stays with Nest guards: its writes
+  need its permissions (`@Can`, `docs/architecture.md` "Permissions"),
+  which `dafne g backend-resource` sets up (catalog, labels, `@Can`, a
+  migration giving them to all users; `--no-permissions` to skip) and
+  `dafne g backend-fsm` extends with `changeStatus`.
   A resource's change log is turned on in its module
   (`ChangelogModule.forFeature('<resource>', { fields })`, plus
   `changelogTransitionHook` for its state machine), with the CLI:

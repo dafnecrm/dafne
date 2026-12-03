@@ -20,6 +20,8 @@ export interface Ctx {
   area?: string;
   /** The primary key of a new backend resource; serial when unset. */
   id?: IdSpec;
+  /** Backend pieces: the writes need the resource's permissions (@Can); default true. */
+  permissions?: boolean;
 }
 
 /** A piece of a resource: the files it creates and what it registers. */

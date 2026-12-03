@@ -15,6 +15,7 @@
     "@dafne/backend-common": "workspace:*",
     "@dafne/backend-crud": "workspace:*",
 <% if (database) { %>    "@dafne/backend-database-<%= area %>": "workspace:*",
+<% } %><% if (permissions) { %>    "@dafne/backend-permissions": "workspace:*",
 <% } %>    "@dafne/backend-session": "workspace:*",
     "@dafne/contracts": "workspace:*",
     "@nestjs/common": "catalog:",

@@ -56,7 +56,7 @@ export const it: CustomersMessages = {
     type: "Tipo",
     vatNumber: "Partita IVA",
     paymentTermId: "Termine di pagamento",
-    salesRepId: "Agente di commercio",
+    salesRepId: "Agente",
   },
   language: {
     en: "Inglese",

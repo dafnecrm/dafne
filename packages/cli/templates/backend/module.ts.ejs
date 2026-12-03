@@ -1,9 +1,15 @@
 import { CrudHooksModule } from '@dafne/backend-crud';
 import { Module } from '@nestjs/common';
-
+<% if (permissions) { %>import { PermissionsModule } from '@dafne/backend-permissions';
+<% } %>
 @Module({
-  imports: [CrudHooksModule],
-  controllers: [],
+<% if (permissions) { %>  imports: [
+    // @Can() on the controller: AbilityGuard and the permissions.
+    PermissionsModule,
+    CrudHooksModule,
+  ],
+<% } else { %>  imports: [CrudHooksModule],
+<% } %>  controllers: [],
   providers: [],
   exports: [],
 })

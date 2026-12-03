@@ -111,9 +111,15 @@ everything.
   on confirmation; an order's status changed through `PUT` needs
   `changeStatus`.
 
-To protect a new action: add it to `PERMISSIONS`, its labels to
-`userGroups.permissions` (frontend), `@Can` on the route, `<Can>` on the
-button.
+The CLI does it for a new resource: `dafne g backend-resource` adds its
+subject with `create`, `update`, `delete` to `PERMISSIONS`, their labels,
+`@Can` on the routes and the migration giving them to "Tutti gli utenti";
+`dafne g backend-fsm` adds `changeStatus`; `dafne g frontend-resource`
+puts the buttons in `<Can>` (`--no-permissions` on `backend-resource`
+leaves the writes open to every user of the app). To protect another
+action by hand: add it to `PERMISSIONS`, its labels to
+`userGroups.permissions` (frontend), a migration giving it to the
+`all_users` group, `@Can` on the route, `<Can>` on the button.
 
 ## Data scope
 

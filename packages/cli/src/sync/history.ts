@@ -154,7 +154,10 @@ function addHistoryItem(changes: Changes, names: ResourceNames, target: Frontend
     const translator = /\n([ \t]*)const t = useTranslations\((?:\s*(["'])([^"']*)\2\s*)?\);?\n/.exec(file.getFullText());
     const scoped = Boolean(translator?.[3]);
     const label = scoped ? 'tChangelog("open")' : 't("changelog.open")';
-    const editEl = edit()!;
+    // After the Edit item, or after the <Can> around it: History needs no permission.
+    const editItem = edit()!;
+    const wrapper = editItem.getParentIfKind(SyntaxKind.JsxElement);
+    const editEl = wrapper?.getOpeningElement().getTagNameNode().getText() === 'Can' ? wrapper : editItem;
     const itemIndent = lineIndent(file, editEl.getStart());
     file.insertText(
       editEl.getEnd(),

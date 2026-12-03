@@ -1,4 +1,3 @@
-import { randomUUID } from 'node:crypto';
 import { SyntaxKind, type SourceFile } from 'ts-morph';
 import type { Changes } from '../core/changes.ts';
 import { closest, resourceNames, words, type ResourceNames } from '../core/names.ts';
@@ -11,6 +10,7 @@ import { readBody } from '../sync/body.ts';
 import { arrayProperty, decoratorObject, editSource, ensureArrayElement, ensureNamedImport, insertImportLine } from './ast.ts';
 import { ensureDependency, ensureExportStar, ensureReference } from './backend.ts';
 import { wireStatusChangelog } from './fsm.ts';
+import { addCustomMigration } from './migrations.ts';
 
 /* A resource's change log: @dafne/backend-changelog wired into its module and controller, and its own partition. */
 
@@ -333,11 +333,6 @@ export function findPartition(changes: Changes, { p }: ResourceNames): string | 
     .find((m) => value.test(changes.read(`${CHANGELOG_MIGRATIONS}/${m}/migration.sql`) ?? ''));
 }
 
-/** yyyyMMddHHmmss (UTC), as drizzle-kit names its migration folders. */
-function timestamp(date = new Date()) {
-  return date.toISOString().replace(/\D/g, '').slice(0, 14);
-}
-
 /** The partition's SQL: one statement, or (rows already logged) moving them out of change_default. */
 export function partitionSql(names: ResourceNames, moveRows: boolean): string {
   const table = `"changelog"."${partitionTable(names)}"`;
@@ -379,28 +374,8 @@ function addPartition(changes: Changes, names: ResourceNames, moveRows: boolean)
     changes.warn(`${names.p.kebab} has its partition already (${CHANGELOG_MIGRATIONS}/${existing}).`);
     return undefined;
   }
-  const folders = changes.list(CHANGELOG_MIGRATIONS).filter((m) => /^\d{14}_/.test(m)).sort();
   if (!changes.exists(`${CHANGELOG_DB_DIR}/package.json`)) {
     throw new Error(`${CHANGELOG_DB_DIR} not found: no changelog schema to partition.`);
   }
-  const last = folders[folders.length - 1];
-  const lastSnapshot = last ? changes.read(`${CHANGELOG_MIGRATIONS}/${last}/snapshot.json`) : undefined;
-  const prevId = lastSnapshot ? (JSON.parse(lastSnapshot) as { id: string }).id : '00000000-0000-0000-0000-000000000000';
-
-  let stamp = timestamp();
-  // Never before (or on) the last one: the migrator orders by timestamp.
-  if (last && stamp <= last.slice(0, 14)) {
-    stamp = String(Number(last.slice(0, 14)) + 1);
-  }
-  const folder = `${CHANGELOG_MIGRATIONS}/${stamp}_changelog-${names.p.kebab}`;
-  changes.create(`${folder}/migration.sql`, partitionSql(names, moveRows));
-  changes.create(
-    `${folder}/snapshot.json`,
-    `${JSON.stringify(
-      { type: 'base', version: '9', dialect: 'postgres', id: randomUUID(), prevIds: [prevId], footprints: [], ddl: [] },
-      null,
-      2,
-    )}\n`,
-  );
-  return folder;
+  return addCustomMigration(changes, CHANGELOG_MIGRATIONS, `changelog-${names.p.kebab}`, partitionSql(names, moveRows));
 }

@@ -14,6 +14,7 @@ dafne g backend-resource invoice         # contract + table + lib with service a
 dafne g backend-resource warehouse --area core   # in packages/backend/core, its table in database-core
 dafne g backend-resource invoice-line --lib invoices   # the module in packages/backend/sales/invoices/src/invoice-lines
 dafne g backend-resource invoice --changelog --partition   # with its change log, in a partition of its own
+dafne g backend-resource note --no-permissions   # writes open to any signed-in user (no @Can)
 dafne g backend-changelog customer       # turn on the change log of an existing resource (asks: own partition?)
 dafne g backend-fsm invoice --statuses draft,sent,paid   # a state machine: status column, states, transition, POST :id/status
 dafne g backend-lib reports              # empty Nest lib: @dafne/backend-reports (asks the area)
@@ -65,6 +66,19 @@ interactive): `uuid` (random, picked by the database) or `varchar`, of
 dafne g backend-resource payment --id-type uuid
 dafne g backend-resource voucher --id-type varchar --id-length 12
 ```
+
+Its writes need its permissions, unless `--no-permissions`: the subject
+(its singular, `Invoice`) with `create`, `update`, `delete` in
+`PERMISSIONS` (`packages/contracts/src/permissions.ts`), its label in the
+user groups' page (`@dafne/frontend-user-groups` messages, `en.ts` and
+`it.ts`: translate the Italian one), `@Can` on the controller's write
+routes with `PermissionsModule` in the module, and a migration of
+`@dafne/backend-database-auth` giving them to the group of all users
+(`pnpm dafne db migrate`), so nothing changes for anyone until an admin
+takes them away. `g backend-fsm` on such a resource adds `changeStatus`
+the same way (`@Can` on `POST :id/status`, its own migration), and
+`g frontend-resource` puts the New, Edit and Delete buttons in `<Can>`
+(`@dafne/frontend-permissions`) when the app checks permissions.
 
 `g frontend-resource` (and each part) writes the pages in
 `apps/<app>/app/[locale]/(app)/<plural>/`, synced with the contract's

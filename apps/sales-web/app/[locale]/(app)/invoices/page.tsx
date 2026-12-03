@@ -1,4 +1,4 @@
-import { PlusIcon } from "lucide-react";
+import { PlusIcon, RefreshCcw } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
@@ -19,6 +19,7 @@ import { InvoicesTable } from "@dafne/frontend-invoices/components/invoices-tabl
 import { listInvoices } from "@dafne/frontend-invoices/server";
 import { invoicesTable } from "@/lib/invoices-table";
 import { requireUser } from "@/lib/session";
+import { Can } from "@dafne/frontend-permissions";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations();
@@ -35,14 +36,24 @@ export default function InvoicesPage({
         <PageContentTitle>{t("invoices.title")}</PageContentTitle>
         <PageContentDescription>{t("common.listHint")}</PageContentDescription>
         <PageContentAction>
+          <Can I="create" a="Invoice">
+            <Button
+              variant="outline"
+              size="sm"
+              nativeButton={false}
+              render={<Link href={`${invoicesTable.path}/new`} />}
+            >
+              <PlusIcon data-icon="inline-start" />
+              {t("invoices.new")}
+            </Button>
+          </Can>
           <Button
             variant="outline"
-            size="sm"
+            size="icon-sm"
             nativeButton={false}
-            render={<Link href={`${invoicesTable.path}/new`} />}
+            render={<Link href={`${invoicesTable.path}`} />}
           >
-            <PlusIcon data-icon="inline-start" />
-            {t("invoices.new")}
+            <RefreshCcw />
           </Button>
         </PageContentAction>
       </PageContentHeader>

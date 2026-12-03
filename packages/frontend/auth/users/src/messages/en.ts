@@ -72,7 +72,7 @@ export const en = {
   role: {
     admin: "Admin",
     backoffice: "Back office",
-    salesrep: "Sales rep",
+    salesrep: "Sales Rep",
     "super-admin": "Super admin",
     user: "User",
   },

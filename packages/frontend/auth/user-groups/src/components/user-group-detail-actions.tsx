@@ -8,7 +8,9 @@ import { Button } from "@dafne/frontend-ui/components/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
+  DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@dafne/frontend-ui/components/dropdown-menu";
@@ -33,6 +35,15 @@ export function UserGroupDetailActions({
 
   return (
     <>
+      <Button 
+        variant="outline"
+        size="sm"
+        className="hidden sm:inline-flex"
+        nativeButton={false}
+        render={<Link href={`${href}/edit`} />}>
+        <PencilIcon />
+        {t("common.edit")}
+      </Button>
       <DropdownMenu>
         <DropdownMenuTrigger
           render={
@@ -48,11 +59,14 @@ export function UserGroupDetailActions({
           <EllipsisVerticalIcon />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
-          <DropdownMenuItem render={<Link href={`${href}/edit`} />}>
-            <PencilIcon />
-            {t("common.edit")}
-          </DropdownMenuItem>
-          <DropdownMenuSeparator />
+          <DropdownMenuGroup className="sm:hidden">
+            <DropdownMenuLabel>{t("common.actions")}</DropdownMenuLabel>
+            <DropdownMenuItem render={<Link href={`${href}/edit`} />}>
+              <PencilIcon />
+              {t("common.edit")}
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+          </DropdownMenuGroup>
           <DropdownMenuItem
             variant="destructive"
             onClick={() => setDeleting(true)}

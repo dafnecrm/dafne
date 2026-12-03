@@ -8,7 +8,9 @@ import { msg } from './messages/index.ts';
  * on both sides: the API's guards (@Can) and the frontend's buttons.
  *
  * Adding one: its action here, its labels in the frontend
- * (@dafne/frontend-user-groups messages), then @Can on the route.
+ * (@dafne/frontend-user-groups messages), a migration giving it to the
+ * group of all users, then @Can on the route. `dafne g backend-resource`
+ * and `dafne g backend-fsm` do it for a new resource (new subjects go last).
  */
 export const PERMISSIONS = {
   Customer: ['create', 'update', 'delete'],

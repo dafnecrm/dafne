@@ -2,7 +2,9 @@ import type { Tree } from '@nx/devkit';
 import { resourceNames } from '../../core/names.ts';
 import { databasePackage, DEFAULT_APP, DEFAULT_AREA, tableAreaOf } from '../../core/workspace.ts';
 import { addStateMachine, fsmNames } from '../../wiring/fsm.ts';
+import { resourceDir } from '../../wiring/changelog.ts';
 import { resourceMessages, syncMessages } from '../../wiring/messages.ts';
+import { addPermissions, ensureCan, permissionActions, permissionSubject, wirePermissionsLib, wirePermissionsModule } from '../../wiring/permissions.ts';
 import { runGenerator } from '../run.ts';
 
 export interface BackendFsmSchema {
@@ -37,13 +39,29 @@ export default async function backendFsmGenerator(tree: Tree, options: BackendFs
     });
     syncMessages(changes, { contracts: resourceMessages(names).contracts });
     const f = fsmNames(names);
+
+    // A resource whose writes need its permissions: changing its status too.
+    const subject = permissionSubject(names);
+    const app = options.app ?? DEFAULT_APP;
+    const guarded = permissionActions(changes, subject) !== undefined;
+    let grant: string | undefined;
+    if (guarded) {
+      grant = addPermissions(changes, names, ['changeStatus'], app);
+      const { dir, lib } = resourceDir(changes, names, options.name);
+      ensureCan(changes, `${dir}/${names.p.kebab}.controller.ts`, f.changeMethod, 'changeStatus', subject);
+      wirePermissionsModule(changes, `${dir}/${names.p.kebab}.module.ts`);
+      wirePermissionsLib(changes, lib, app);
+    }
     return {
       next: [
         'pnpm install   # links @dafne/backend-fsm',
         'pnpm nx sync   # TypeScript project references',
         ...(columnAdded ? [`pnpm dafne db generate ${databasePackage(tableAreaOf(changes, names.p.kebab) ?? DEFAULT_AREA)} --name ${names.s.kebab}-status   # the status column`] : []),
         `Edit ${f.states}.ts: which status moves to which, with their guards and hooks`,
-        `Who may change the status: a changeStatus permission (packages/contracts/src/permissions.ts) and @Can on POST :id/status`,
+        ...(grant ? [`pnpm dafne db migrate   # gives ${subject}.changeStatus to all users (${grant})`] : []),
+        ...(guarded
+          ? []
+          : [`Who may change the status: ${subject} has no permissions (packages/contracts/src/permissions.ts): add its changeStatus there and @Can on POST :id/status`]),
         `pnpm dafne sync frontend-resource ${names.s.kebab}   # the status in the pages`,
       ],
     };

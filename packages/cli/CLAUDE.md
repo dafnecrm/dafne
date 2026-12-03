@@ -26,6 +26,19 @@ erasable syntax (no enums, namespaces or constructor parameter properties;
     templates import `@dafne/backend-database-<area>`; then the
     `fields` (`name:type[:option…]`) go into the table and the contract,
     service and specs are synced with them.
+    Unless `permissions` is false (`--no-permissions`), its writes need
+    its permissions (`wiring/permissions.ts`): the templates' `@Can` on
+    create/update/delete and `PermissionsModule` (`Ctx.permissions`, the
+    templates' `permissions`; `backend-lib` passes false), then
+    `addPermissions`: the subject (`s.pascal`) and its actions in
+    `PERMISSIONS` (`packages/contracts/src/permissions.ts`, appended),
+    `subjects.<S>` in the user groups' messages (`en.ts`, `it.ts`,
+    sorted), and a hand-written migration of
+    `@dafne/backend-database-auth` (`addCustomMigration`,
+    `wiring/migrations.ts`, with the last snapshot's `ddl`: data only)
+    giving the actions no migration gives yet to the `all_users` group,
+    for the app of `SessionModule.forRoot({ app })` (default `sales`);
+    `wirePermissionsLib` for the lib's and app's dependencies.
   - `backend-changelog` (and `backend-resource` with `changelog`):
     `addChangelog` (`wiring/changelog.ts`) turns on a resource's change
     log: `<singular>.changelog.ts` (`templates/backend/changelog.ts`,
@@ -57,8 +70,11 @@ erasable syntax (no enums, namespaces or constructor parameter properties;
     `change<S>Status`, `nextStatuses`), its spec (a stand-in machine),
     the controller (`POST :id/status`, `POST next-statuses`), the
     packages. Each step skipped when done; a service that isn't the
-    template's gets warnings. Permissions and pages stay with the user
-    (the next steps say so).
+    template's gets warnings. A resource with permissions (its subject in
+    `PERMISSIONS`) gets `changeStatus`: in the catalog, its migration,
+    `@Can` on `POST :id/status` (`ensureCan`), `PermissionsModule`
+    (`wirePermissionsModule`); one without is left to the user, and the
+    pages too (the next steps say so).
   - `backend-lib`: an empty lib, named as given (not pluralized), in
     `packages/backend/<area>` (`area`, default `sales`); it depends on
     the area's schema package when there is one (the templates'
@@ -100,7 +116,13 @@ erasable syntax (no enums, namespaces or constructor parameter properties;
     the fetcher, the server action, `<singular>-changelog.tsx` and the
     History item of the detail actions; `wireChangelogFrontend` (after the
     pieces: a new lib's package.json is theirs) wires the lib and its
-    texts (`wireMessages`). Existing pages: `historyOfPages`
+    texts (`wireMessages`). A resource with permissions, in an app that checks
+    them (`@dafne/frontend-permissions` in its package.json:
+    `frontendPermissions`), gets `FrontendCtx.can` (the templates' `can`,
+    its actions, else null): the New, Edit and Delete buttons go in
+    `<Can>`, and a lib depends on `@dafne/frontend-permissions`
+    (`wirePermissionsFrontend`). `addHistory` puts the History item after
+    the `<Can>` around Edit. Existing pages: `historyOfPages`
     (`sync/history.ts`, run by `backend-changelog` on the default app and
     by `frontend-resource-sync`) adds what they lack with `addHistory`
     (the fetcher and action from `templates/frontend/partials`, which the
@@ -207,6 +229,9 @@ erasable syntax (no enums, namespaces or constructor parameter properties;
   libs' `messages/<locale>.ts` found by `libCatalogs` from their
   `<X>MessageKey` type), `syncMessages` adds keys and
   `prune*Messages` removes those the changed files stopped using;
+  `permissions.ts`: a resource's permissions, see backend-resource;
+  `migrations.ts`: `addCustomMigration`, the hand-written migrations of
+  the changelog partitions and the permission grants;
   `ast.ts`: helpers).
 - `templates/backend` and `templates/frontend` (copies of the `customers`
   resource; their services and controllers implement `CrudService` /

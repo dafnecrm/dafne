@@ -1,4 +1,4 @@
-import { PlusIcon } from "lucide-react";
+import { PlusIcon, RefreshCcw } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
@@ -19,6 +19,7 @@ import { QuotationsTable } from "@dafne/frontend-quotations/components/quotation
 import { listQuotations } from "@dafne/frontend-quotations/server";
 import { quotationsTable } from "@/lib/quotations-table";
 import { requireUser } from "@/lib/session";
+import { Can } from "@dafne/frontend-permissions";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations();
@@ -36,14 +37,24 @@ export default function QuotationsPage({
         <PageContentTitle>{t("quotations.title")}</PageContentTitle>
         <PageContentDescription>{t("common.listHint")}</PageContentDescription>
         <PageContentAction>
+          <Can I="create" a="Quotation">
+            <Button
+              variant="outline"
+              size="sm"
+              nativeButton={false}
+              render={<Link href={`${quotationsTable.path}/new`} />}
+            >
+              <PlusIcon data-icon="inline-start" />
+              {t("quotations.new")}
+            </Button>
+          </Can>
           <Button
             variant="outline"
-            size="sm"
+            size="icon-sm"
             nativeButton={false}
-            render={<Link href={`${quotationsTable.path}/new`} />}
+            render={<Link href={`${quotationsTable.path}`} />}
           >
-            <PlusIcon data-icon="inline-start" />
-            {t("quotations.new")}
+            <RefreshCcw />
           </Button>
         </PageContentAction>
       </PageContentHeader>
