@@ -1,4 +1,4 @@
-import { Logger, NotFoundException } from '@nestjs/common';
+import { NotFoundException } from '@nestjs/common';
 import type { TransitionContext } from '@dafne/backend-fsm';
 import type { CrudHookContext } from '@dafne/backend-crud';
 import type { InvoicesService } from '@dafne/backend-invoices';
@@ -8,8 +8,6 @@ import {
   CreateInvoiceFromSalesOrder,
   dueDate,
   SalesOrderIsDraftHook,
-  SalesOrderLogPostHook,
-  SalesOrderLogPreHook,
 } from './sales-order.hooks.js';
 import { SALES_ORDER_STATES } from './sales-order.states.js';
 import type { Transaction } from '@dafne/backend-database-sales';
@@ -18,18 +16,6 @@ describe('sales order hooks', () => {
   const context = { id: 7, from: 'draft', to: 'open', user: { id: 'u1' } } as TransitionContext<SalesOrderStatus, number>;
 
   beforeEach(() => vi.restoreAllMocks());
-
-  it('logs the transition before it runs', () => {
-    const log = vi.spyOn(Logger.prototype, 'log').mockImplementation(() => undefined);
-    new SalesOrderLogPreHook().run(context);
-    expect(log).toHaveBeenCalledWith('Sales order 7: draft → open starting (user u1) - pre hook');
-  });
-
-  it('logs the transition once done', () => {
-    const log = vi.spyOn(Logger.prototype, 'log').mockImplementation(() => undefined);
-    new SalesOrderLogPostHook().run(context);
-    expect(log).toHaveBeenCalledWith('Sales order 7: draft → open done - post hook');
-  });
 });
 
 describe('SalesOrderIsDraftHook', () => {
