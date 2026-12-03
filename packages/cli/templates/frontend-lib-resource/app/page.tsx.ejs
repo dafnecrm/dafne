@@ -13,7 +13,8 @@ import {
   PageContentTitle,
 } from "@dafne/frontend-ui/components/page-content";
 import { Button } from "@dafne/frontend-ui/components/button";
-import { Skeleton } from "@dafne/frontend-ui/components/skeleton";
+<% if (can) { %>import { Can } from "@dafne/frontend-permissions";
+<% } %>import { Skeleton } from "@dafne/frontend-ui/components/skeleton";
 import { getTableParams } from "@dafne/frontend-data-table";
 import { <%= p.pascal %>Table } from "<%= pkg %>/components/<%= p.kebab %>-table";
 import { list<%= p.pascal %> } from "<%= pkg %>/server";
@@ -37,18 +38,20 @@ export default function <%= p.pascal %>Page({
           {t("common.listHint")}
         </PageContentDescription>
         <PageContentAction>
-          <Button
+<% if (can?.includes("create")) { %>          <Can I="create" a="<%= s.pascal %>">
+<% } %>          <Button
             nativeButton={false}
             render={<Link href={`${<%= p.camel %>Table.path}/new`} />}
           >
             <PlusIcon data-icon="inline-start" />
             {t("<%= p.camel %>.new")}
           </Button>
-          <Button
+<% if (can?.includes("create")) { %>          </Can>
+<% } %>          <Button
             variant="outline"
             size="icon-sm"
             nativeButton={false}
-            render={<Link href={`${<%= p.camel %>Table.path}.path}`} />}
+            render={<Link href={`${<%= p.camel %>Table.path}`} />}
           >
             <RefreshCcw />
           </Button>

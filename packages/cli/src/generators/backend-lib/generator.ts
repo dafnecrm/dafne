@@ -23,7 +23,7 @@ export default async function backendLibGenerator(tree: Tree, options: BackendLi
       throw new Error(`"${options.name}" must start with a letter.`);
     }
     const name = casings(parts);
-    backendPieces.lib.generate({ changes, names: { s: name, p: name }, area: options.area ?? DEFAULT_AREA, app: options.app ?? DEFAULT_APP });
+    backendPieces.lib.generate({ changes, names: { s: name, p: name }, area: options.area ?? DEFAULT_AREA, app: options.app ?? DEFAULT_APP, permissions: false });
     return {
       next: [
         'pnpm install   # links the new package',

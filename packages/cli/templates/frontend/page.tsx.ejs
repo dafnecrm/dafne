@@ -13,7 +13,8 @@ import {
   PageContentTitle,
 } from "@dafne/frontend-ui/components/page-content";
 import { Button } from "@dafne/frontend-ui/components/button";
-import { Skeleton } from "@dafne/frontend-ui/components/skeleton";
+<% if (can) { %>import { Can } from "@dafne/frontend-permissions";
+<% } %>import { Skeleton } from "@dafne/frontend-ui/components/skeleton";
 import { getTableParams } from "@dafne/frontend-data-table";
 import { list<%= p.pascal %> } from "@/lib/<%= p.kebab %>";
 import { <%= p.camel %>Table } from "@/lib/<%= p.kebab %>-table";
@@ -37,11 +38,13 @@ export default function <%= p.pascal %>Page({
           {t("common.listHint")}
         </PageContentDescription>
         <PageContentAction>
-          <Button variant="outline" size="sm" nativeButton={false} render={<Link href="/<%= p.kebab %>/new" />}>
+<% if (can?.includes("create")) { %>          <Can I="create" a="<%= s.pascal %>">
+<% } %>          <Button variant="outline" size="sm" nativeButton={false} render={<Link href="/<%= p.kebab %>/new" />}>
             <PlusIcon data-icon="inline-start" />
             {t("<%= p.camel %>.new")}
           </Button>
-        </PageContentAction>
+<% if (can?.includes("create")) { %>          </Can>
+<% } %>        </PageContentAction>
       </PageContentHeader>
       <PageContentBody>
         {/* The session and the query are read per request. */}

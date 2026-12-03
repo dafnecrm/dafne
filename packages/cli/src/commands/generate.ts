@@ -57,6 +57,7 @@ interface GenerateOptions {
   idLength?: string;
   changelog?: boolean;
   partition?: boolean;
+  permissions?: boolean;
   tables?: boolean;
   port?: string;
   backendUrl?: string;
@@ -459,6 +460,8 @@ export function generateCommand() {
     .option('--no-changelog', 'backend-resource: no change log')
     .option('--partition', 'backend-changelog, backend-resource with a change log: a partition of changelog.change of its own (asked when interactive)')
     .option('--no-partition', 'backend-changelog, backend-resource: no partition of its own (its rows go to change_default)')
+    .option('--permissions', 'backend-resource: its writes need its permissions, given to all users by a migration (the default)')
+    .option('--no-permissions', 'backend-resource: no permissions (any signed-in user writes; no @Can, catalog entry or migration)')
     .option('--tables', 'backend-area: a schema package for its tables (the default; asked when interactive)')
     .option('--no-tables', 'backend-area: no tables, so no schema package (libs only)')
     .option('--statuses <list>', 'backend-fsm: the statuses, comma-separated, in order (asked when the table has no status column)')
@@ -484,6 +487,7 @@ Examples:
   dafne g frontend-resource invoice --lib invoices   # in packages/frontend/sales/invoices
   dafne g frontend-detail invoice          # one part (and the parts it needs), where the resource is
   dafne g backend-resource invoice --changelog --partition
+  dafne g backend-resource note --no-permissions   # writes open to any signed-in user
   dafne g backend-changelog customer            # asks whether it gets a partition of its own
   dafne g backend-changelog customer --partition   # on a logged resource: only the partition
   dafne g backend-fsm invoice --statuses draft,sent,paid   # then edit invoice.states.ts
@@ -518,6 +522,7 @@ Same as: nx g @dafne/cli:<kind> <name> ...`,
       only('--id-length', ['backend-resource'], options.idLength);
       only('--changelog', ['backend-resource'], options.changelog);
       only('--partition', ['backend-resource', 'backend-changelog'], options.partition);
+      only('--permissions', ['backend-resource'], options.permissions);
       only('--app', [...BACKEND_APP_KINDS, ...FRONTEND_APP_KINDS], options.app);
       only('--lib', [...LIB_KINDS, 'backend-resource'], options.lib);
       only('--area', ['backend-resource', 'backend-lib', 'frontend-lib', ...LIB_KINDS], options.area);
@@ -558,6 +563,9 @@ Same as: nx g @dafne/cli:<kind> <name> ...`,
           }
         } else if (options.partition) {
           throw new Error('--partition is only with --changelog.');
+        }
+        if (options.permissions === false) {
+          args.push('--permissions=false');
         }
       }
       if (kind === 'backend-lib') {

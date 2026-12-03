@@ -37,6 +37,13 @@ export interface FrontendCtx extends Ctx {
    * latter in the detail page's menu.
    */
   changelog?: string[];
+  /**
+   * The actions of the resource's permissions (its subject in
+   * @dafne/contracts' PERMISSIONS), when the app checks them
+   * (@dafne/frontend-permissions): the buttons of those actions are in a
+   * `<Can>`.
+   */
+  can?: string[];
 }
 
 export const DEFAULT_ICON = 'FileIcon';
@@ -51,13 +58,15 @@ export const frontendOptions = (options: Partial<FrontendOptions>): FrontendOpti
 /**
  * Renders a template of the target's layout: templates/frontend (the app)
  * or templates/frontend-lib-resource (a lib, `app/…` for its route pages).
- * `changelog` is the logged fields, or null.
+ * `changelog` is the logged fields, or null; `can` the actions of its
+ * permissions, or null.
  */
 const create = (ctx: FrontendCtx, path: string, template: string) => {
   const dir = ctx.target.kind === 'app' ? 'frontend' : 'frontend-lib-resource';
   const pkg = ctx.target.kind === 'lib' ? ctx.target.pkg : undefined;
   const changelog = ctx.changelog ?? null;
-  ctx.changes.create(path, render(`${dir}/${template}`, { ...ctx.names, icon: ctx.options.icon, pkg, changelog }));
+  const can = ctx.can ?? null;
+  ctx.changes.create(path, render(`${dir}/${template}`, { ...ctx.names, icon: ctx.options.icon, pkg, changelog, can }));
 };
 
 /** In a lib, the template's name for the app layout's one. */

@@ -10,6 +10,7 @@ import { generatePieces } from '../../pieces/pieces.ts';
 import { syncOne } from '../../sync/resource.ts';
 import { addChangelog, partitionTable } from '../../wiring/changelog.ts';
 import { resourceMessages, syncMessages } from '../../wiring/messages.ts';
+import { addPermissions, CRUD_ACTIONS, permissionSubject, wirePermissionsLib } from '../../wiring/permissions.ts';
 import { runGenerator } from '../run.ts';
 
 export interface BackendResourceSchema {
@@ -32,6 +33,13 @@ export interface BackendResourceSchema {
   changelog?: boolean;
   /** With `changelog`: a partition of changelog.change of its own. */
   partition?: boolean;
+  /**
+   * Its writes need its permissions (default true): `<Singular>` in the
+   * catalog (@dafne/contracts' PERMISSIONS) with create, update, delete,
+   * their labels, @Can on the routes, and a migration giving them to the
+   * group of all users (see wiring/permissions.ts).
+   */
+  permissions?: boolean;
   force?: boolean;
 }
 
@@ -58,7 +66,13 @@ export default async function backendResourceGenerator(tree: Tree, options: Back
       throw new Error(`${tableFile(changes, names, area)} already exists: the resource "${names.p.kebab}" is there already.`);
     }
 
-    generatePieces(backendPieces, BACKEND_RESOURCE, { changes, names, app: options.app ?? DEFAULT_APP, lib, id, area });
+    const app = options.app ?? DEFAULT_APP;
+    const permissions = options.permissions ?? true;
+    generatePieces(backendPieces, BACKEND_RESOURCE, { changes, names, app, lib, id, area, permissions });
+    const grant = permissions ? addPermissions(changes, names, CRUD_ACTIONS, app) : undefined;
+    if (permissions) {
+      wirePermissionsLib(changes, lib, app);
+    }
 
     for (const spec of fields) {
       for (const note of addField(changes, names.p.kebab, spec).notes) {
@@ -96,6 +110,7 @@ export default async function backendResourceGenerator(tree: Tree, options: Back
         ...(fields.length ? [] : ['Add the real fields to the table, then:']),
         `pnpm dafne db generate ${databasePackage(area)} --name add-${names.s.kebab}   # the table migration`,
         ...(migration ? [`pnpm dafne db migrate   # also creates changelog.${partitionTable(names)} (${migration})`] : []),
+        ...(grant ? [`pnpm dafne db migrate   # gives the ${permissionSubject(names)} permissions to all users (${grant})`] : []),
         ...(options.changelog ? [`Check the logged fields in ${names.s.kebab}.changelog.ts as the table grows`] : []),
         `pnpm dafne test @dafne/backend-${lib}`,
       ],

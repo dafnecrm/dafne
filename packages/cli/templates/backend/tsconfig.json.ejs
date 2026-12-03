@@ -22,6 +22,9 @@
     },
     {
       "path": "<%= area === 'auth' ? '../session' : '../../auth/session' %>"
-    }
+    }<% if (permissions) { %>,
+    {
+      "path": "<%= area === 'auth' ? '../permissions' : '../../auth/permissions' %>"
+    }<% } %>
   ]
 }

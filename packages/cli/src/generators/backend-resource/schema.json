@@ -49,6 +49,11 @@
       "description": "With changelog: a partition of changelog.change of its own (a migration of @dafne/backend-database-changelog). `dafne g backend-resource` asks.",
       "default": false
     },
+    "permissions": {
+      "type": "boolean",
+      "description": "Its writes need its permissions: <Singular> (create, update, delete) in the catalog of @dafne/contracts, their labels in the user groups' page, @Can on the routes, and a migration of @dafne/backend-database-auth giving them to the group of all users. --no-permissions leaves them out.",
+      "default": true
+    },
     "force": { "type": "boolean", "description": "Overwrite files that already exist.", "default": false }
   },
   "required": ["name"]

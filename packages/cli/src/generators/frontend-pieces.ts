@@ -9,6 +9,7 @@ import { dataFiles } from '../sync/frontend.ts';
 import { loggedFields } from '../wiring/changelog.ts';
 import { hasChangelogFrontend, wireChangelogFrontend } from '../wiring/frontend.ts';
 import { resourceMessages, syncMessages } from '../wiring/messages.ts';
+import { frontendPermissions, wirePermissionsFrontend } from '../wiring/permissions.ts';
 import { runGenerator } from './run.ts';
 
 export interface FrontendPieceSchema extends Partial<FrontendOptions> {
@@ -70,11 +71,16 @@ export function generateFrontendPieces(tree: Tree, options: FrontendPieceSchema,
     // A logged resource gets its history, if the frontend's changelog lib is there.
     const logged = pieces.some((piece) => piece !== 'nav') ? loggedFields(changes, names) : undefined;
     const changelog = logged && hasChangelogFrontend(changes) ? logged : undefined;
-    const ctx = { changes, names, app, target, options: frontendOptions(options), changelog };
+    // A resource with permissions gets its buttons in <Can>, where the app checks them.
+    const can = frontendPermissions(changes, names, app);
+    const ctx = { changes, names, app, target, options: frontendOptions(options), changelog, can };
     const dependencies = generatePieces(frontendPieces, pieces, ctx);
     // After the pieces: a new lib's package.json is theirs.
     if (changelog) {
       wireChangelogFrontend(changes, target);
+    }
+    if (can) {
+      wirePermissionsFrontend(changes, target);
     }
     const pages = [...pieces, ...dependencies].some((piece) => piece !== 'nav');
     syncMessages(changes, { frontend: pages ? resourceMessages(names).frontend : undefined, app });

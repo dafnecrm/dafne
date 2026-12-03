@@ -72,13 +72,23 @@ export function serviceFile(changes: Changes, { p }: ResourceNames): string {
  * Renders templates/backend/<template>.ejs for a resource (serial id unless
  * `id` says otherwise), in `area` (its schema package, database-<area>;
  * `database`: whether the area has one, which a new lib depends on).
+ * `permissions`: its writes need its permissions (@Can, PermissionsModule).
  */
-export const renderBackend = (template: string, names: ResourceNames, id?: IdSpec, area = DEFAULT_AREA, database = area !== PLATFORM_AREA) =>
-  render(`backend/${template}`, { ...names, id: idTemplate(id), area, database });
+export const renderBackend = (
+  template: string,
+  names: ResourceNames,
+  id?: IdSpec,
+  area = DEFAULT_AREA,
+  database = area !== PLATFORM_AREA,
+  permissions = true,
+) => render(`backend/${template}`, { ...names, id: idTemplate(id), area, database, permissions });
 
 const create = (ctx: Ctx, path: string, template: string) => {
   const area = ctxArea(ctx);
-  ctx.changes.create(path, renderBackend(template, ctx.names, ctx.id, area, ctx.changes.exists(`${databaseLib(area)}/package.json`)));
+  ctx.changes.create(
+    path,
+    renderBackend(template, ctx.names, ctx.id, area, ctx.changes.exists(`${databaseLib(area)}/package.json`), ctx.permissions ?? true),
+  );
 };
 
 /** The area of a resource's code: its lib's, when the lib exists, else the one asked. */
@@ -158,7 +168,7 @@ function addToLib(ctx: Ctx, lib: string) {
     throw new Error(`${lib} isn't a backend lib: pick an existing one, or leave out --lib for a lib of its own.`);
   }
   create(ctx, `${resourceSrc(changes, names, lib)}/${names.p.kebab}.module.ts`, 'module.ts');
-  const template = JSON.parse(renderBackend('package.json', names, ctx.id, ctxArea(ctx))) as Record<string, Record<string, string> | undefined>;
+  const template = JSON.parse(renderBackend('package.json', names, ctx.id, ctxArea(ctx), undefined, ctx.permissions ?? true)) as Record<string, Record<string, string> | undefined>;
   for (const field of ['dependencies', 'devDependencies'] as const) {
     for (const [dep, version] of Object.entries(template[field] ?? {})) {
       ensureDependency(changes, libJson, dep, version, field);

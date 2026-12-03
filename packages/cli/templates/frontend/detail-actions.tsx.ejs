@@ -5,7 +5,8 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { Button } from "@dafne/frontend-ui/components/button";
-import {
+<% if (can) { %>import { Can } from "@dafne/frontend-permissions";
+<% } %>import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuGroup,
@@ -42,16 +43,19 @@ export function <%= s.pascal %>DetailActions({ <%= s.camel %> }: { <%= s.camel %
         <DropdownMenuContent align="end">
           <DropdownMenuGroup>
             <DropdownMenuLabel>{t("common.actions")}</DropdownMenuLabel>
-            <DropdownMenuItem render={<Link href={`${href}/edit`} />}>
+<% if (can?.includes("update")) { %>            <Can I="update" a="<%= s.pascal %>">
+<% } %>            <DropdownMenuItem render={<Link href={`${href}/edit`} />}>
               <PencilIcon />
               {t("common.edit")}
             </DropdownMenuItem>
-          </DropdownMenuGroup>
+<% if (can?.includes("update")) { %>            </Can>
+<% } %>          </DropdownMenuGroup>
 <% if (changelog) { %>          <DropdownMenuSeparator />
           <DropdownMenuItem onClick={() => setHistory(true)}>
             <HistoryIcon />
             {t("changelog.open")}
           </DropdownMenuItem>
+<% } %><% if (can?.includes("delete")) { %>          <Can I="delete" a="<%= s.pascal %>">
 <% } %>          <DropdownMenuSeparator />
           <DropdownMenuItem
             variant="destructive"
@@ -60,7 +64,8 @@ export function <%= s.pascal %>DetailActions({ <%= s.camel %> }: { <%= s.camel %
             <Trash2Icon />
             {t("common.delete")}
           </DropdownMenuItem>
-        </DropdownMenuContent>
+<% if (can?.includes("delete")) { %>          </Can>
+<% } %>        </DropdownMenuContent>
       </DropdownMenu>
       {/* Outside the menu, which closes when an item is clicked. */}
 <% if (changelog) { %>      <<%= s.pascal %>ChangelogSheet

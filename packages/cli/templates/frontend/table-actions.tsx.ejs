@@ -10,7 +10,8 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { Button } from "@dafne/frontend-ui/components/button";
-import {
+<% if (can) { %>import { Can } from "@dafne/frontend-permissions";
+<% } %>import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
@@ -44,11 +45,14 @@ export function <%= s.pascal %>TableActions({ <%= s.camel %> }: { <%= s.camel %>
             <EyeIcon />
             {t("common.viewDetails")}
           </DropdownMenuItem>
-          <DropdownMenuItem render={<Link href={`${href}/edit`} />}>
+<% if (can?.includes("update")) { %>          <Can I="update" a="<%= s.pascal %>">
+<% } %>          <DropdownMenuItem render={<Link href={`${href}/edit`} />}>
             <PencilIcon />
             {t("common.edit")}
           </DropdownMenuItem>
-          <DropdownMenuSeparator />
+<% if (can?.includes("update")) { %>          </Can>
+<% } %><% if (can?.includes("delete")) { %>          <Can I="delete" a="<%= s.pascal %>">
+<% } %>          <DropdownMenuSeparator />
           <DropdownMenuItem
             variant="destructive"
             onClick={() => setDeleting(true)}
@@ -56,7 +60,8 @@ export function <%= s.pascal %>TableActions({ <%= s.camel %> }: { <%= s.camel %>
             <Trash2Icon />
             {t("common.delete")}
           </DropdownMenuItem>
-        </DropdownMenuContent>
+<% if (can?.includes("delete")) { %>          </Can>
+<% } %>        </DropdownMenuContent>
       </DropdownMenu>
       {/* Outside the menu, which closes when an item is clicked. */}
       {deleting && (
