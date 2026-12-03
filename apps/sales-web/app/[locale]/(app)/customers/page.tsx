@@ -1,4 +1,4 @@
-import { PlusIcon } from "lucide-react";
+import { PlusIcon, RefreshCcw } from "lucide-react";
 import type { Metadata } from "next";
 import { Can } from "@dafne/frontend-permissions";
 import Link from "next/link";
@@ -42,12 +42,20 @@ export default function CustomersPage({
               variant="outline"
               size="sm"
               nativeButton={false}
-              render={<Link href="/customers/new" />}
+              render={<Link href={`${customersTable.path}/new`} />}
             >
               <PlusIcon data-icon="inline-start" />
               {t("customers.new")}
             </Button>
           </Can>
+          <Button
+            variant="outline"
+            size="icon-sm"
+            nativeButton={false}
+            render={<Link href={`${customersTable.path}`} />}
+          >
+            <RefreshCcw />
+          </Button>
         </PageContentAction>
       </PageContentHeader>
       <PageContentBody>

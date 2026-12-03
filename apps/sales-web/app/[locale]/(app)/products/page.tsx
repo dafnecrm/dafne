@@ -1,6 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { useTranslations } from "next-intl";
-import { PlusIcon } from "lucide-react";
+import { PlusIcon, RefreshCcw } from "lucide-react";
 import type { Metadata } from "next";
 import { Can } from "@dafne/frontend-permissions";
 import Link from "next/link";
@@ -48,6 +48,14 @@ export default function ProductsPage({
               {t("products.new")}
             </Button>
           </Can>
+          <Button
+            variant="outline"
+            size="icon-sm"
+            nativeButton={false}
+            render={<Link href={`${productsTable.path}`} />}
+          >
+            <RefreshCcw />
+          </Button>
         </PageContentAction>
       </PageContentHeader>
       <PageContentBody>
