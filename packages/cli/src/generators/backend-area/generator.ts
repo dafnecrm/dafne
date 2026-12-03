@@ -77,7 +77,7 @@ export default async function backendAreaGenerator(tree: Tree, options: BackendA
   });
 }
 
-/** Adds `<area>: [uses…]` at the end of BACKEND_AREAS, in the file's quotes. */
+/** Adds `<area>: [uses…]` at the end of AREA_RULES, in the file's quotes. */
 function addAreaRule(changes: Changes, area: string, uses: string[]) {
   changes.update(BOUNDARIES, (source) =>
     editSource(BOUNDARIES, source, (file) => {

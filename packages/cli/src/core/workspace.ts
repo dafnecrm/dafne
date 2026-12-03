@@ -1,4 +1,4 @@
-import { BOUNDARIES, parseBackendAreas } from './areas.ts';
+import { BOUNDARIES, parseAreas } from './areas.ts';
 
 /* The layout of a Dafne workspace, relative to its root (the Nx workspace root). */
 
@@ -46,7 +46,7 @@ export interface WorkspaceFiles {
 }
 
 /** The areas of tools/boundaries.mjs, each with the areas it may use (in order). */
-export const areaRules = (files: WorkspaceFiles) => parseBackendAreas(files.read(BOUNDARIES));
+export const areaRules = (files: WorkspaceFiles) => parseAreas(files.read(BOUNDARIES));
 
 /** The areas a backend lib may go into (tools/boundaries.mjs), in order. */
 export const knownAreas = (files: WorkspaceFiles) => [...areaRules(files).keys()];

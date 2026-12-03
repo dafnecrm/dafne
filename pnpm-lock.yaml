@@ -1035,67 +1035,67 @@ importers:
         version: link:../../packages/contracts
       '@dafne/frontend-activities':
         specifier: workspace:*
-        version: link:../../packages/frontend/activities
+        version: link:../../packages/frontend/core/activities
       '@dafne/frontend-api':
         specifier: workspace:*
-        version: link:../../packages/frontend/api
+        version: link:../../packages/frontend/platform/api
       '@dafne/frontend-assistant':
         specifier: workspace:*
-        version: link:../../packages/frontend/assistant
+        version: link:../../packages/frontend/core/assistant
       '@dafne/frontend-auth':
         specifier: workspace:*
-        version: link:../../packages/frontend/auth
+        version: link:../../packages/frontend/auth/auth
       '@dafne/frontend-changelog':
         specifier: workspace:*
-        version: link:../../packages/frontend/changelog
+        version: link:../../packages/frontend/platform/changelog
       '@dafne/frontend-customers':
         specifier: workspace:*
-        version: link:../../packages/frontend/customers
+        version: link:../../packages/frontend/core/customers
       '@dafne/frontend-data-table':
         specifier: workspace:*
-        version: link:../../packages/frontend/data-table
+        version: link:../../packages/frontend/platform/data-table
       '@dafne/frontend-documents':
         specifier: workspace:*
-        version: link:../../packages/frontend/documents
+        version: link:../../packages/frontend/core/documents
       '@dafne/frontend-forms':
         specifier: workspace:*
-        version: link:../../packages/frontend/forms
+        version: link:../../packages/frontend/platform/forms
       '@dafne/frontend-geo':
         specifier: workspace:*
-        version: link:../../packages/frontend/geo
+        version: link:../../packages/frontend/core/geo
       '@dafne/frontend-invoices':
         specifier: workspace:*
-        version: link:../../packages/frontend/invoices
+        version: link:../../packages/frontend/sales/invoices
       '@dafne/frontend-logger':
         specifier: workspace:*
-        version: link:../../packages/frontend/logger
+        version: link:../../packages/frontend/platform/logger
       '@dafne/frontend-notifications':
         specifier: workspace:*
-        version: link:../../packages/frontend/notifications
+        version: link:../../packages/frontend/notifications/notifications
       '@dafne/frontend-payment-terms':
         specifier: workspace:*
-        version: link:../../packages/frontend/payment-terms
+        version: link:../../packages/frontend/core/payment-terms
       '@dafne/frontend-permissions':
         specifier: workspace:*
-        version: link:../../packages/frontend/permissions
+        version: link:../../packages/frontend/auth/permissions
       '@dafne/frontend-products':
         specifier: workspace:*
-        version: link:../../packages/frontend/products
+        version: link:../../packages/frontend/core/products
       '@dafne/frontend-sales-orders':
         specifier: workspace:*
-        version: link:../../packages/frontend/sales-orders
+        version: link:../../packages/frontend/sales/sales-orders
       '@dafne/frontend-tasks':
         specifier: workspace:*
-        version: link:../../packages/frontend/tasks
+        version: link:../../packages/frontend/tasks/tasks
       '@dafne/frontend-ui':
         specifier: workspace:*
-        version: link:../../packages/frontend/ui
+        version: link:../../packages/frontend/platform/ui
       '@dafne/frontend-user-groups':
         specifier: workspace:*
-        version: link:../../packages/frontend/user-groups
+        version: link:../../packages/frontend/auth/user-groups
       '@dafne/frontend-users':
         specifier: workspace:*
-        version: link:../../packages/frontend/users
+        version: link:../../packages/frontend/auth/users
       '@dafne/permissions':
         specifier: workspace:*
         version: link:../../packages/permissions
@@ -3075,164 +3075,18 @@ importers:
         specifier: 'catalog:'
         version: 4.1.12(@opentelemetry/api@1.10.0)(@types/node@26.6.6)(@vitest/coverage-v8@4.1.12)(vite@8.3.5(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.0))
 
-  packages/frontend/activities:
+  packages/frontend/auth/auth:
     dependencies:
       '@dafne/contracts':
         specifier: workspace:*
-        version: link:../../contracts
-      '@dafne/frontend-api':
-        specifier: workspace:*
-        version: link:../api
-      '@dafne/frontend-changelog':
-        specifier: workspace:*
-        version: link:../changelog
-      '@dafne/frontend-customers':
-        specifier: workspace:*
-        version: link:../customers
-      '@dafne/frontend-data-table':
-        specifier: workspace:*
-        version: link:../data-table
-      '@dafne/frontend-forms':
-        specifier: workspace:*
-        version: link:../forms
-      '@dafne/frontend-geo':
-        specifier: workspace:*
-        version: link:../geo
-      '@dafne/frontend-permissions':
-        specifier: workspace:*
-        version: link:../permissions
-      '@dafne/frontend-ui':
-        specifier: workspace:*
-        version: link:../ui
-      '@dafne/frontend-users':
-        specifier: workspace:*
-        version: link:../users
-      '@tanstack/react-form-nextjs':
-        specifier: 'catalog:'
-        version: 1.33.5(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
-      lucide-react:
-        specifier: 'catalog:'
-        version: 1.82.0(@types/react@19.3.0)(react@19.3.0)
-      zod:
-        specifier: 'catalog:'
-        version: 4.6.7
-    devDependencies:
-      '@types/react':
-        specifier: 'catalog:'
-        version: 19.3.0
-      eslint:
-        specifier: 'catalog:'
-        version: 9.39.5(jiti@2.7.0)(supports-color@7.2.0)
-      next:
-        specifier: 'catalog:'
-        version: 16.4.6(@babel/core@7.29.7(supports-color@7.2.0))(@opentelemetry/api@1.10.0)(@types/node@26.6.6)(babel-plugin-macros@3.1.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
-      next-intl:
-        specifier: 'catalog:'
-        version: 4.14.9(@swc/helpers@0.5.23)(@types/react@19.3.0)(next@16.4.6(@babel/core@7.29.7(supports-color@7.2.0))(@opentelemetry/api@1.10.0)(@types/node@26.6.6)(babel-plugin-macros@3.1.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react@19.3.0)
-      react:
-        specifier: 'catalog:'
-        version: 19.3.0
-      react-dom:
-        specifier: 'catalog:'
-        version: 19.3.0(react@19.3.0)
-      typescript:
-        specifier: 'catalog:'
-        version: 6.0.3
-      vitest:
-        specifier: 'catalog:'
-        version: 4.1.12(@opentelemetry/api@1.10.0)(@types/node@26.6.6)(@vitest/coverage-v8@4.1.12)(vite@8.3.5(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.0))
-
-  packages/frontend/api:
-    devDependencies:
-      '@types/react':
-        specifier: 'catalog:'
-        version: 19.3.0
-      eslint:
-        specifier: 'catalog:'
-        version: 9.39.5(jiti@2.7.0)(supports-color@7.2.0)
-      next:
-        specifier: 'catalog:'
-        version: 16.4.6(@babel/core@7.29.7(supports-color@7.2.0))(@opentelemetry/api@1.10.0)(@types/node@26.6.6)(babel-plugin-macros@3.1.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
-      next-intl:
-        specifier: 'catalog:'
-        version: 4.14.9(@swc/helpers@0.5.23)(@types/react@19.3.0)(next@16.4.6(@babel/core@7.29.7(supports-color@7.2.0))(@opentelemetry/api@1.10.0)(@types/node@26.6.6)(babel-plugin-macros@3.1.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react@19.3.0)
-      react:
-        specifier: 'catalog:'
-        version: 19.3.0
-      react-dom:
-        specifier: 'catalog:'
-        version: 19.3.0(react@19.3.0)
-      typescript:
-        specifier: 'catalog:'
-        version: 6.0.3
-      vitest:
-        specifier: 'catalog:'
-        version: 4.1.12(@opentelemetry/api@1.10.0)(@types/node@26.6.6)(@vitest/coverage-v8@4.1.12)(vite@8.3.5(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.0))
-
-  packages/frontend/assistant:
-    dependencies:
-      '@dafne/contracts':
-        specifier: workspace:*
-        version: link:../../contracts
-      '@dafne/frontend-api':
-        specifier: workspace:*
-        version: link:../api
-      '@dafne/frontend-data-table':
-        specifier: workspace:*
-        version: link:../data-table
-      '@dafne/frontend-forms':
-        specifier: workspace:*
-        version: link:../forms
-      '@dafne/frontend-ui':
-        specifier: workspace:*
-        version: link:../ui
-      '@tanstack/react-form-nextjs':
-        specifier: 'catalog:'
-        version: 1.33.5(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
-      lucide-react:
-        specifier: 'catalog:'
-        version: 1.82.0(@types/react@19.3.0)(react@19.3.0)
-      zod:
-        specifier: 'catalog:'
-        version: 4.6.7
-    devDependencies:
-      '@types/react':
-        specifier: 'catalog:'
-        version: 19.3.0
-      eslint:
-        specifier: 'catalog:'
-        version: 9.39.5(jiti@2.7.0)(supports-color@7.2.0)
-      next:
-        specifier: 'catalog:'
-        version: 16.4.6(@babel/core@7.29.7(supports-color@7.2.0))(@opentelemetry/api@1.10.0)(@types/node@26.6.6)(babel-plugin-macros@3.1.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
-      next-intl:
-        specifier: 'catalog:'
-        version: 4.14.9(@swc/helpers@0.5.23)(@types/react@19.3.0)(next@16.4.6(@babel/core@7.29.7(supports-color@7.2.0))(@opentelemetry/api@1.10.0)(@types/node@26.6.6)(babel-plugin-macros@3.1.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react@19.3.0)
-      react:
-        specifier: 'catalog:'
-        version: 19.3.0
-      react-dom:
-        specifier: 'catalog:'
-        version: 19.3.0(react@19.3.0)
-      typescript:
-        specifier: 'catalog:'
-        version: 6.0.3
-      vitest:
-        specifier: 'catalog:'
-        version: 4.1.12(@opentelemetry/api@1.10.0)(@types/node@26.6.6)(@vitest/coverage-v8@4.1.12)(vite@8.3.5(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.0))
-
-  packages/frontend/auth:
-    dependencies:
-      '@dafne/contracts':
-        specifier: workspace:*
-        version: link:../../contracts
+        version: link:../../../contracts
       better-auth:
         specifier: 'catalog:'
         version: 1.7.12(@opentelemetry/api@1.10.0)(drizzle-kit@1.0.0-rc.5(drizzle-orm@1.0.0-rc.5(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(mysql2@3.24.6(@types/node@26.6.6))(pg@8.23.1)(zod@4.6.7)))(drizzle-orm@1.0.0-rc.5(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(mysql2@3.24.6(@types/node@26.6.6))(pg@8.23.1)(zod@4.6.7))(mysql2@3.24.6(@types/node@26.6.6))(next@16.4.6(@babel/core@7.29.7(supports-color@7.2.0))(@opentelemetry/api@1.10.0)(@types/node@26.6.6)(babel-plugin-macros@3.1.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(pg@8.23.1)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(vitest@4.1.12)
     devDependencies:
       '@dafne/auth-options':
         specifier: workspace:*
-        version: link:../../auth-options
+        version: link:../../../auth-options
       '@types/react':
         specifier: 'catalog:'
         version: 19.3.0
@@ -3258,17 +3112,17 @@ importers:
         specifier: 'catalog:'
         version: 4.1.12(@opentelemetry/api@1.10.0)(@types/node@26.6.6)(@vitest/coverage-v8@4.1.12)(vite@8.3.5(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.0))
 
-  packages/frontend/changelog:
+  packages/frontend/auth/permissions:
     dependencies:
       '@dafne/contracts':
         specifier: workspace:*
-        version: link:../../contracts
-      '@dafne/frontend-ui':
+        version: link:../../../contracts
+      '@dafne/frontend-api':
         specifier: workspace:*
-        version: link:../ui
-      lucide-react:
-        specifier: 'catalog:'
-        version: 1.82.0(@types/react@19.3.0)(react@19.3.0)
+        version: link:../../platform/api
+      '@dafne/permissions':
+        specifier: workspace:*
+        version: link:../../../permissions
     devDependencies:
       '@types/react':
         specifier: 'catalog:'
@@ -3279,9 +3133,6 @@ importers:
       next:
         specifier: 'catalog:'
         version: 16.4.6(@babel/core@7.29.7(supports-color@7.2.0))(@opentelemetry/api@1.10.0)(@types/node@26.6.6)(babel-plugin-macros@3.1.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
-      next-intl:
-        specifier: 'catalog:'
-        version: 4.14.9(@swc/helpers@0.5.23)(@types/react@19.3.0)(next@16.4.6(@babel/core@7.29.7(supports-color@7.2.0))(@opentelemetry/api@1.10.0)(@types/node@26.6.6)(babel-plugin-macros@3.1.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react@19.3.0)
       react:
         specifier: 'catalog:'
         version: 19.3.0
@@ -3295,35 +3146,23 @@ importers:
         specifier: 'catalog:'
         version: 4.1.12(@opentelemetry/api@1.10.0)(@types/node@26.6.6)(@vitest/coverage-v8@4.1.12)(vite@8.3.5(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.0))
 
-  packages/frontend/customers:
+  packages/frontend/auth/user-groups:
     dependencies:
       '@dafne/contracts':
         specifier: workspace:*
-        version: link:../../contracts
+        version: link:../../../contracts
       '@dafne/frontend-api':
         specifier: workspace:*
-        version: link:../api
-      '@dafne/frontend-changelog':
-        specifier: workspace:*
-        version: link:../changelog
+        version: link:../../platform/api
       '@dafne/frontend-data-table':
         specifier: workspace:*
-        version: link:../data-table
+        version: link:../../platform/data-table
       '@dafne/frontend-forms':
         specifier: workspace:*
-        version: link:../forms
-      '@dafne/frontend-geo':
-        specifier: workspace:*
-        version: link:../geo
-      '@dafne/frontend-permissions':
-        specifier: workspace:*
-        version: link:../permissions
+        version: link:../../platform/forms
       '@dafne/frontend-ui':
         specifier: workspace:*
-        version: link:../ui
-      '@dafne/frontend-users':
-        specifier: workspace:*
-        version: link:../users
+        version: link:../../platform/ui
       '@tanstack/react-form-nextjs':
         specifier: 'catalog:'
         version: 1.33.5(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
@@ -3359,7 +3198,566 @@ importers:
         specifier: 'catalog:'
         version: 4.1.12(@opentelemetry/api@1.10.0)(@types/node@26.6.6)(@vitest/coverage-v8@4.1.12)(vite@8.3.5(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.0))
 
-  packages/frontend/data-table:
+  packages/frontend/auth/users:
+    dependencies:
+      '@dafne/contracts':
+        specifier: workspace:*
+        version: link:../../../contracts
+      '@dafne/frontend-api':
+        specifier: workspace:*
+        version: link:../../platform/api
+      '@dafne/frontend-changelog':
+        specifier: workspace:*
+        version: link:../../platform/changelog
+      '@dafne/frontend-data-table':
+        specifier: workspace:*
+        version: link:../../platform/data-table
+      '@dafne/frontend-forms':
+        specifier: workspace:*
+        version: link:../../platform/forms
+      '@dafne/frontend-ui':
+        specifier: workspace:*
+        version: link:../../platform/ui
+      '@tanstack/react-form-nextjs':
+        specifier: 'catalog:'
+        version: 1.33.5(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
+      lucide-react:
+        specifier: 'catalog:'
+        version: 1.82.0(@types/react@19.3.0)(react@19.3.0)
+    devDependencies:
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.0
+      eslint:
+        specifier: 'catalog:'
+        version: 9.39.5(jiti@2.7.0)(supports-color@7.2.0)
+      next:
+        specifier: 'catalog:'
+        version: 16.4.6(@babel/core@7.29.7(supports-color@7.2.0))(@opentelemetry/api@1.10.0)(@types/node@26.6.6)(babel-plugin-macros@3.1.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
+      next-intl:
+        specifier: 'catalog:'
+        version: 4.14.9(@swc/helpers@0.5.23)(@types/react@19.3.0)(next@16.4.6(@babel/core@7.29.7(supports-color@7.2.0))(@opentelemetry/api@1.10.0)(@types/node@26.6.6)(babel-plugin-macros@3.1.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react@19.3.0)
+      react:
+        specifier: 'catalog:'
+        version: 19.3.0
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.0(react@19.3.0)
+      typescript:
+        specifier: 'catalog:'
+        version: 6.0.3
+      vitest:
+        specifier: 'catalog:'
+        version: 4.1.12(@opentelemetry/api@1.10.0)(@types/node@26.6.6)(@vitest/coverage-v8@4.1.12)(vite@8.3.5(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.0))
+
+  packages/frontend/core/activities:
+    dependencies:
+      '@dafne/contracts':
+        specifier: workspace:*
+        version: link:../../../contracts
+      '@dafne/frontend-api':
+        specifier: workspace:*
+        version: link:../../platform/api
+      '@dafne/frontend-changelog':
+        specifier: workspace:*
+        version: link:../../platform/changelog
+      '@dafne/frontend-customers':
+        specifier: workspace:*
+        version: link:../customers
+      '@dafne/frontend-data-table':
+        specifier: workspace:*
+        version: link:../../platform/data-table
+      '@dafne/frontend-forms':
+        specifier: workspace:*
+        version: link:../../platform/forms
+      '@dafne/frontend-geo':
+        specifier: workspace:*
+        version: link:../geo
+      '@dafne/frontend-permissions':
+        specifier: workspace:*
+        version: link:../../auth/permissions
+      '@dafne/frontend-ui':
+        specifier: workspace:*
+        version: link:../../platform/ui
+      '@dafne/frontend-users':
+        specifier: workspace:*
+        version: link:../../auth/users
+      '@tanstack/react-form-nextjs':
+        specifier: 'catalog:'
+        version: 1.33.5(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
+      lucide-react:
+        specifier: 'catalog:'
+        version: 1.82.0(@types/react@19.3.0)(react@19.3.0)
+      zod:
+        specifier: 'catalog:'
+        version: 4.6.7
+    devDependencies:
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.0
+      eslint:
+        specifier: 'catalog:'
+        version: 9.39.5(jiti@2.7.0)(supports-color@7.2.0)
+      next:
+        specifier: 'catalog:'
+        version: 16.4.6(@babel/core@7.29.7(supports-color@7.2.0))(@opentelemetry/api@1.10.0)(@types/node@26.6.6)(babel-plugin-macros@3.1.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
+      next-intl:
+        specifier: 'catalog:'
+        version: 4.14.9(@swc/helpers@0.5.23)(@types/react@19.3.0)(next@16.4.6(@babel/core@7.29.7(supports-color@7.2.0))(@opentelemetry/api@1.10.0)(@types/node@26.6.6)(babel-plugin-macros@3.1.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react@19.3.0)
+      react:
+        specifier: 'catalog:'
+        version: 19.3.0
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.0(react@19.3.0)
+      typescript:
+        specifier: 'catalog:'
+        version: 6.0.3
+      vitest:
+        specifier: 'catalog:'
+        version: 4.1.12(@opentelemetry/api@1.10.0)(@types/node@26.6.6)(@vitest/coverage-v8@4.1.12)(vite@8.3.5(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.0))
+
+  packages/frontend/core/assistant:
+    dependencies:
+      '@dafne/contracts':
+        specifier: workspace:*
+        version: link:../../../contracts
+      '@dafne/frontend-api':
+        specifier: workspace:*
+        version: link:../../platform/api
+      '@dafne/frontend-data-table':
+        specifier: workspace:*
+        version: link:../../platform/data-table
+      '@dafne/frontend-forms':
+        specifier: workspace:*
+        version: link:../../platform/forms
+      '@dafne/frontend-ui':
+        specifier: workspace:*
+        version: link:../../platform/ui
+      '@tanstack/react-form-nextjs':
+        specifier: 'catalog:'
+        version: 1.33.5(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
+      lucide-react:
+        specifier: 'catalog:'
+        version: 1.82.0(@types/react@19.3.0)(react@19.3.0)
+      zod:
+        specifier: 'catalog:'
+        version: 4.6.7
+    devDependencies:
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.0
+      eslint:
+        specifier: 'catalog:'
+        version: 9.39.5(jiti@2.7.0)(supports-color@7.2.0)
+      next:
+        specifier: 'catalog:'
+        version: 16.4.6(@babel/core@7.29.7(supports-color@7.2.0))(@opentelemetry/api@1.10.0)(@types/node@26.6.6)(babel-plugin-macros@3.1.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
+      next-intl:
+        specifier: 'catalog:'
+        version: 4.14.9(@swc/helpers@0.5.23)(@types/react@19.3.0)(next@16.4.6(@babel/core@7.29.7(supports-color@7.2.0))(@opentelemetry/api@1.10.0)(@types/node@26.6.6)(babel-plugin-macros@3.1.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react@19.3.0)
+      react:
+        specifier: 'catalog:'
+        version: 19.3.0
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.0(react@19.3.0)
+      typescript:
+        specifier: 'catalog:'
+        version: 6.0.3
+      vitest:
+        specifier: 'catalog:'
+        version: 4.1.12(@opentelemetry/api@1.10.0)(@types/node@26.6.6)(@vitest/coverage-v8@4.1.12)(vite@8.3.5(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.0))
+
+  packages/frontend/core/customers:
+    dependencies:
+      '@dafne/contracts':
+        specifier: workspace:*
+        version: link:../../../contracts
+      '@dafne/frontend-api':
+        specifier: workspace:*
+        version: link:../../platform/api
+      '@dafne/frontend-changelog':
+        specifier: workspace:*
+        version: link:../../platform/changelog
+      '@dafne/frontend-data-table':
+        specifier: workspace:*
+        version: link:../../platform/data-table
+      '@dafne/frontend-forms':
+        specifier: workspace:*
+        version: link:../../platform/forms
+      '@dafne/frontend-geo':
+        specifier: workspace:*
+        version: link:../geo
+      '@dafne/frontend-permissions':
+        specifier: workspace:*
+        version: link:../../auth/permissions
+      '@dafne/frontend-ui':
+        specifier: workspace:*
+        version: link:../../platform/ui
+      '@dafne/frontend-users':
+        specifier: workspace:*
+        version: link:../../auth/users
+      '@tanstack/react-form-nextjs':
+        specifier: 'catalog:'
+        version: 1.33.5(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
+      lucide-react:
+        specifier: 'catalog:'
+        version: 1.82.0(@types/react@19.3.0)(react@19.3.0)
+      zod:
+        specifier: 'catalog:'
+        version: 4.6.7
+    devDependencies:
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.0
+      eslint:
+        specifier: 'catalog:'
+        version: 9.39.5(jiti@2.7.0)(supports-color@7.2.0)
+      next:
+        specifier: 'catalog:'
+        version: 16.4.6(@babel/core@7.29.7(supports-color@7.2.0))(@opentelemetry/api@1.10.0)(@types/node@26.6.6)(babel-plugin-macros@3.1.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
+      next-intl:
+        specifier: 'catalog:'
+        version: 4.14.9(@swc/helpers@0.5.23)(@types/react@19.3.0)(next@16.4.6(@babel/core@7.29.7(supports-color@7.2.0))(@opentelemetry/api@1.10.0)(@types/node@26.6.6)(babel-plugin-macros@3.1.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react@19.3.0)
+      react:
+        specifier: 'catalog:'
+        version: 19.3.0
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.0(react@19.3.0)
+      typescript:
+        specifier: 'catalog:'
+        version: 6.0.3
+      vitest:
+        specifier: 'catalog:'
+        version: 4.1.12(@opentelemetry/api@1.10.0)(@types/node@26.6.6)(@vitest/coverage-v8@4.1.12)(vite@8.3.5(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.0))
+
+  packages/frontend/core/documents:
+    dependencies:
+      '@dafne/contracts':
+        specifier: workspace:*
+        version: link:../../../contracts
+      '@dafne/frontend-api':
+        specifier: workspace:*
+        version: link:../../platform/api
+      '@dafne/frontend-data-table':
+        specifier: workspace:*
+        version: link:../../platform/data-table
+      '@dafne/frontend-forms':
+        specifier: workspace:*
+        version: link:../../platform/forms
+      '@dafne/frontend-permissions':
+        specifier: workspace:*
+        version: link:../../auth/permissions
+      '@dafne/frontend-ui':
+        specifier: workspace:*
+        version: link:../../platform/ui
+      '@tanstack/react-form-nextjs':
+        specifier: 'catalog:'
+        version: 1.33.5(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
+      lucide-react:
+        specifier: 'catalog:'
+        version: 1.82.0(@types/react@19.3.0)(react@19.3.0)
+    devDependencies:
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.0
+      eslint:
+        specifier: 'catalog:'
+        version: 9.39.5(jiti@2.7.0)(supports-color@7.2.0)
+      next:
+        specifier: 'catalog:'
+        version: 16.4.6(@babel/core@7.29.7(supports-color@7.2.0))(@opentelemetry/api@1.10.0)(@types/node@26.6.6)(babel-plugin-macros@3.1.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
+      next-intl:
+        specifier: 'catalog:'
+        version: 4.14.9(@swc/helpers@0.5.23)(@types/react@19.3.0)(next@16.4.6(@babel/core@7.29.7(supports-color@7.2.0))(@opentelemetry/api@1.10.0)(@types/node@26.6.6)(babel-plugin-macros@3.1.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react@19.3.0)
+      react:
+        specifier: 'catalog:'
+        version: 19.3.0
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.0(react@19.3.0)
+      typescript:
+        specifier: 'catalog:'
+        version: 6.0.3
+      vitest:
+        specifier: 'catalog:'
+        version: 4.1.12(@opentelemetry/api@1.10.0)(@types/node@26.6.6)(@vitest/coverage-v8@4.1.12)(vite@8.3.5(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.0))
+
+  packages/frontend/core/geo:
+    dependencies:
+      '@base-ui/react':
+        specifier: 'catalog:'
+        version: 1.9.0(@date-fns/tz@1.5.0)(@types/react@19.3.0)(date-fns@4.4.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
+      '@dafne/contracts':
+        specifier: workspace:*
+        version: link:../../../contracts
+      '@dafne/frontend-api':
+        specifier: workspace:*
+        version: link:../../platform/api
+      '@dafne/frontend-forms':
+        specifier: workspace:*
+        version: link:../../platform/forms
+      '@dafne/frontend-ui':
+        specifier: workspace:*
+        version: link:../../platform/ui
+      cn:
+        specifier: 'catalog:'
+        version: 0.5.2
+      lucide-react:
+        specifier: 'catalog:'
+        version: 1.82.0(@types/react@19.3.0)(react@19.3.0)
+    devDependencies:
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.0
+      eslint:
+        specifier: 'catalog:'
+        version: 9.39.5(jiti@2.7.0)(supports-color@7.2.0)
+      next:
+        specifier: 'catalog:'
+        version: 16.4.6(@babel/core@7.29.7(supports-color@7.2.0))(@opentelemetry/api@1.10.0)(@types/node@26.6.6)(babel-plugin-macros@3.1.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
+      next-intl:
+        specifier: 'catalog:'
+        version: 4.14.9(@swc/helpers@0.5.23)(@types/react@19.3.0)(next@16.4.6(@babel/core@7.29.7(supports-color@7.2.0))(@opentelemetry/api@1.10.0)(@types/node@26.6.6)(babel-plugin-macros@3.1.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react@19.3.0)
+      react:
+        specifier: 'catalog:'
+        version: 19.3.0
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.0(react@19.3.0)
+      typescript:
+        specifier: 'catalog:'
+        version: 6.0.3
+      vitest:
+        specifier: 'catalog:'
+        version: 4.1.12(@opentelemetry/api@1.10.0)(@types/node@26.6.6)(@vitest/coverage-v8@4.1.12)(vite@8.3.5(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.0))
+
+  packages/frontend/core/payment-terms:
+    dependencies:
+      '@dafne/contracts':
+        specifier: workspace:*
+        version: link:../../../contracts
+      '@dafne/frontend-api':
+        specifier: workspace:*
+        version: link:../../platform/api
+      '@dafne/frontend-changelog':
+        specifier: workspace:*
+        version: link:../../platform/changelog
+      '@dafne/frontend-data-table':
+        specifier: workspace:*
+        version: link:../../platform/data-table
+      '@dafne/frontend-forms':
+        specifier: workspace:*
+        version: link:../../platform/forms
+      '@dafne/frontend-ui':
+        specifier: workspace:*
+        version: link:../../platform/ui
+      '@tanstack/react-form-nextjs':
+        specifier: 'catalog:'
+        version: 1.33.5(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
+      lucide-react:
+        specifier: 'catalog:'
+        version: 1.82.0(@types/react@19.3.0)(react@19.3.0)
+    devDependencies:
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.0
+      eslint:
+        specifier: 'catalog:'
+        version: 9.39.5(jiti@2.7.0)(supports-color@7.2.0)
+      next:
+        specifier: 'catalog:'
+        version: 16.4.6(@babel/core@7.29.7(supports-color@7.2.0))(@opentelemetry/api@1.10.0)(@types/node@26.6.6)(babel-plugin-macros@3.1.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
+      next-intl:
+        specifier: 'catalog:'
+        version: 4.14.9(@swc/helpers@0.5.23)(@types/react@19.3.0)(next@16.4.6(@babel/core@7.29.7(supports-color@7.2.0))(@opentelemetry/api@1.10.0)(@types/node@26.6.6)(babel-plugin-macros@3.1.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react@19.3.0)
+      react:
+        specifier: 'catalog:'
+        version: 19.3.0
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.0(react@19.3.0)
+      typescript:
+        specifier: 'catalog:'
+        version: 6.0.3
+      vitest:
+        specifier: 'catalog:'
+        version: 4.1.12(@opentelemetry/api@1.10.0)(@types/node@26.6.6)(@vitest/coverage-v8@4.1.12)(vite@8.3.5(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.0))
+
+  packages/frontend/core/products:
+    dependencies:
+      '@dafne/contracts':
+        specifier: workspace:*
+        version: link:../../../contracts
+      '@dafne/frontend-api':
+        specifier: workspace:*
+        version: link:../../platform/api
+      '@dafne/frontend-changelog':
+        specifier: workspace:*
+        version: link:../../platform/changelog
+      '@dafne/frontend-data-table':
+        specifier: workspace:*
+        version: link:../../platform/data-table
+      '@dafne/frontend-forms':
+        specifier: workspace:*
+        version: link:../../platform/forms
+      '@dafne/frontend-permissions':
+        specifier: workspace:*
+        version: link:../../auth/permissions
+      '@dafne/frontend-ui':
+        specifier: workspace:*
+        version: link:../../platform/ui
+      '@tanstack/react-form-nextjs':
+        specifier: 'catalog:'
+        version: 1.33.5(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
+      lucide-react:
+        specifier: 'catalog:'
+        version: 1.82.0(@types/react@19.3.0)(react@19.3.0)
+    devDependencies:
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.0
+      eslint:
+        specifier: 'catalog:'
+        version: 9.39.5(jiti@2.7.0)(supports-color@7.2.0)
+      next:
+        specifier: 'catalog:'
+        version: 16.4.6(@babel/core@7.29.7(supports-color@7.2.0))(@opentelemetry/api@1.10.0)(@types/node@26.6.6)(babel-plugin-macros@3.1.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
+      next-intl:
+        specifier: 'catalog:'
+        version: 4.14.9(@swc/helpers@0.5.23)(@types/react@19.3.0)(next@16.4.6(@babel/core@7.29.7(supports-color@7.2.0))(@opentelemetry/api@1.10.0)(@types/node@26.6.6)(babel-plugin-macros@3.1.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react@19.3.0)
+      react:
+        specifier: 'catalog:'
+        version: 19.3.0
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.0(react@19.3.0)
+      typescript:
+        specifier: 'catalog:'
+        version: 6.0.3
+      vitest:
+        specifier: 'catalog:'
+        version: 4.1.12(@opentelemetry/api@1.10.0)(@types/node@26.6.6)(@vitest/coverage-v8@4.1.12)(vite@8.3.5(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.0))
+
+  packages/frontend/notifications/notifications:
+    dependencies:
+      '@dafne/contracts':
+        specifier: workspace:*
+        version: link:../../../contracts
+      '@dafne/frontend-api':
+        specifier: workspace:*
+        version: link:../../platform/api
+      '@dafne/frontend-data-table':
+        specifier: workspace:*
+        version: link:../../platform/data-table
+      '@dafne/frontend-forms':
+        specifier: workspace:*
+        version: link:../../platform/forms
+      '@dafne/frontend-permissions':
+        specifier: workspace:*
+        version: link:../../auth/permissions
+      '@dafne/frontend-ui':
+        specifier: workspace:*
+        version: link:../../platform/ui
+      '@tanstack/react-form-nextjs':
+        specifier: 'catalog:'
+        version: 1.33.5(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
+      lucide-react:
+        specifier: 'catalog:'
+        version: 1.82.0(@types/react@19.3.0)(react@19.3.0)
+    devDependencies:
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.0
+      eslint:
+        specifier: 'catalog:'
+        version: 9.39.5(jiti@2.7.0)(supports-color@7.2.0)
+      next:
+        specifier: 'catalog:'
+        version: 16.4.6(@babel/core@7.29.7(supports-color@7.2.0))(@opentelemetry/api@1.10.0)(@types/node@26.6.6)(babel-plugin-macros@3.1.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
+      next-intl:
+        specifier: 'catalog:'
+        version: 4.14.9(@swc/helpers@0.5.23)(@types/react@19.3.0)(next@16.4.6(@babel/core@7.29.7(supports-color@7.2.0))(@opentelemetry/api@1.10.0)(@types/node@26.6.6)(babel-plugin-macros@3.1.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react@19.3.0)
+      react:
+        specifier: 'catalog:'
+        version: 19.3.0
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.0(react@19.3.0)
+      typescript:
+        specifier: 'catalog:'
+        version: 6.0.3
+      vitest:
+        specifier: 'catalog:'
+        version: 4.1.12(@opentelemetry/api@1.10.0)(@types/node@26.6.6)(@vitest/coverage-v8@4.1.12)(vite@8.3.5(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.0))
+
+  packages/frontend/platform/api:
+    devDependencies:
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.0
+      eslint:
+        specifier: 'catalog:'
+        version: 9.39.5(jiti@2.7.0)(supports-color@7.2.0)
+      next:
+        specifier: 'catalog:'
+        version: 16.4.6(@babel/core@7.29.7(supports-color@7.2.0))(@opentelemetry/api@1.10.0)(@types/node@26.6.6)(babel-plugin-macros@3.1.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
+      next-intl:
+        specifier: 'catalog:'
+        version: 4.14.9(@swc/helpers@0.5.23)(@types/react@19.3.0)(next@16.4.6(@babel/core@7.29.7(supports-color@7.2.0))(@opentelemetry/api@1.10.0)(@types/node@26.6.6)(babel-plugin-macros@3.1.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react@19.3.0)
+      react:
+        specifier: 'catalog:'
+        version: 19.3.0
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.0(react@19.3.0)
+      typescript:
+        specifier: 'catalog:'
+        version: 6.0.3
+      vitest:
+        specifier: 'catalog:'
+        version: 4.1.12(@opentelemetry/api@1.10.0)(@types/node@26.6.6)(@vitest/coverage-v8@4.1.12)(vite@8.3.5(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.0))
+
+  packages/frontend/platform/changelog:
+    dependencies:
+      '@dafne/contracts':
+        specifier: workspace:*
+        version: link:../../../contracts
+      '@dafne/frontend-ui':
+        specifier: workspace:*
+        version: link:../ui
+      lucide-react:
+        specifier: 'catalog:'
+        version: 1.82.0(@types/react@19.3.0)(react@19.3.0)
+    devDependencies:
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.0
+      eslint:
+        specifier: 'catalog:'
+        version: 9.39.5(jiti@2.7.0)(supports-color@7.2.0)
+      next:
+        specifier: 'catalog:'
+        version: 16.4.6(@babel/core@7.29.7(supports-color@7.2.0))(@opentelemetry/api@1.10.0)(@types/node@26.6.6)(babel-plugin-macros@3.1.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
+      next-intl:
+        specifier: 'catalog:'
+        version: 4.14.9(@swc/helpers@0.5.23)(@types/react@19.3.0)(next@16.4.6(@babel/core@7.29.7(supports-color@7.2.0))(@opentelemetry/api@1.10.0)(@types/node@26.6.6)(babel-plugin-macros@3.1.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react@19.3.0)
+      react:
+        specifier: 'catalog:'
+        version: 19.3.0
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.0(react@19.3.0)
+      typescript:
+        specifier: 'catalog:'
+        version: 6.0.3
+      vitest:
+        specifier: 'catalog:'
+        version: 4.1.12(@opentelemetry/api@1.10.0)(@types/node@26.6.6)(@vitest/coverage-v8@4.1.12)(vite@8.3.5(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.0))
+
+  packages/frontend/platform/data-table:
     dependencies:
       '@dafne/frontend-ui':
         specifier: workspace:*
@@ -3396,63 +3794,11 @@ importers:
         specifier: 'catalog:'
         version: 4.1.12(@opentelemetry/api@1.10.0)(@types/node@26.6.6)(@vitest/coverage-v8@4.1.12)(vite@8.3.5(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.0))
 
-  packages/frontend/documents:
+  packages/frontend/platform/forms:
     dependencies:
       '@dafne/contracts':
         specifier: workspace:*
-        version: link:../../contracts
-      '@dafne/frontend-api':
-        specifier: workspace:*
-        version: link:../api
-      '@dafne/frontend-data-table':
-        specifier: workspace:*
-        version: link:../data-table
-      '@dafne/frontend-forms':
-        specifier: workspace:*
-        version: link:../forms
-      '@dafne/frontend-permissions':
-        specifier: workspace:*
-        version: link:../permissions
-      '@dafne/frontend-ui':
-        specifier: workspace:*
-        version: link:../ui
-      '@tanstack/react-form-nextjs':
-        specifier: 'catalog:'
-        version: 1.33.5(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
-      lucide-react:
-        specifier: 'catalog:'
-        version: 1.82.0(@types/react@19.3.0)(react@19.3.0)
-    devDependencies:
-      '@types/react':
-        specifier: 'catalog:'
-        version: 19.3.0
-      eslint:
-        specifier: 'catalog:'
-        version: 9.39.5(jiti@2.7.0)(supports-color@7.2.0)
-      next:
-        specifier: 'catalog:'
-        version: 16.4.6(@babel/core@7.29.7(supports-color@7.2.0))(@opentelemetry/api@1.10.0)(@types/node@26.6.6)(babel-plugin-macros@3.1.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
-      next-intl:
-        specifier: 'catalog:'
-        version: 4.14.9(@swc/helpers@0.5.23)(@types/react@19.3.0)(next@16.4.6(@babel/core@7.29.7(supports-color@7.2.0))(@opentelemetry/api@1.10.0)(@types/node@26.6.6)(babel-plugin-macros@3.1.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react@19.3.0)
-      react:
-        specifier: 'catalog:'
-        version: 19.3.0
-      react-dom:
-        specifier: 'catalog:'
-        version: 19.3.0(react@19.3.0)
-      typescript:
-        specifier: 'catalog:'
-        version: 6.0.3
-      vitest:
-        specifier: 'catalog:'
-        version: 4.1.12(@opentelemetry/api@1.10.0)(@types/node@26.6.6)(@vitest/coverage-v8@4.1.12)(vite@8.3.5(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.0))
-
-  packages/frontend/forms:
-    dependencies:
-      '@dafne/contracts':
-        specifier: workspace:*
-        version: link:../../contracts
+        version: link:../../../contracts
       '@dafne/frontend-ui':
         specifier: workspace:*
         version: link:../ui
@@ -3494,129 +3840,7 @@ importers:
         specifier: 'catalog:'
         version: 4.1.12(@opentelemetry/api@1.10.0)(@types/node@26.6.6)(@vitest/coverage-v8@4.1.12)(vite@8.3.5(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.0))
 
-  packages/frontend/geo:
-    dependencies:
-      '@base-ui/react':
-        specifier: 'catalog:'
-        version: 1.9.0(@date-fns/tz@1.5.0)(@types/react@19.3.0)(date-fns@4.4.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
-      '@dafne/contracts':
-        specifier: workspace:*
-        version: link:../../contracts
-      '@dafne/frontend-api':
-        specifier: workspace:*
-        version: link:../api
-      '@dafne/frontend-forms':
-        specifier: workspace:*
-        version: link:../forms
-      '@dafne/frontend-ui':
-        specifier: workspace:*
-        version: link:../ui
-      cn:
-        specifier: 'catalog:'
-        version: 0.5.2
-      lucide-react:
-        specifier: 'catalog:'
-        version: 1.82.0(@types/react@19.3.0)(react@19.3.0)
-    devDependencies:
-      '@types/react':
-        specifier: 'catalog:'
-        version: 19.3.0
-      eslint:
-        specifier: 'catalog:'
-        version: 9.39.5(jiti@2.7.0)(supports-color@7.2.0)
-      next:
-        specifier: 'catalog:'
-        version: 16.4.6(@babel/core@7.29.7(supports-color@7.2.0))(@opentelemetry/api@1.10.0)(@types/node@26.6.6)(babel-plugin-macros@3.1.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
-      next-intl:
-        specifier: 'catalog:'
-        version: 4.14.9(@swc/helpers@0.5.23)(@types/react@19.3.0)(next@16.4.6(@babel/core@7.29.7(supports-color@7.2.0))(@opentelemetry/api@1.10.0)(@types/node@26.6.6)(babel-plugin-macros@3.1.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react@19.3.0)
-      react:
-        specifier: 'catalog:'
-        version: 19.3.0
-      react-dom:
-        specifier: 'catalog:'
-        version: 19.3.0(react@19.3.0)
-      typescript:
-        specifier: 'catalog:'
-        version: 6.0.3
-      vitest:
-        specifier: 'catalog:'
-        version: 4.1.12(@opentelemetry/api@1.10.0)(@types/node@26.6.6)(@vitest/coverage-v8@4.1.12)(vite@8.3.5(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.0))
-
-  packages/frontend/invoices:
-    dependencies:
-      '@dafne/contracts':
-        specifier: workspace:*
-        version: link:../../contracts
-      '@dafne/frontend-api':
-        specifier: workspace:*
-        version: link:../api
-      '@dafne/frontend-changelog':
-        specifier: workspace:*
-        version: link:../changelog
-      '@dafne/frontend-customers':
-        specifier: workspace:*
-        version: link:../customers
-      '@dafne/frontend-data-table':
-        specifier: workspace:*
-        version: link:../data-table
-      '@dafne/frontend-documents':
-        specifier: workspace:*
-        version: link:../documents
-      '@dafne/frontend-forms':
-        specifier: workspace:*
-        version: link:../forms
-      '@dafne/frontend-logger':
-        specifier: workspace:*
-        version: link:../logger
-      '@dafne/frontend-payment-terms':
-        specifier: workspace:*
-        version: link:../payment-terms
-      '@dafne/frontend-permissions':
-        specifier: workspace:*
-        version: link:../permissions
-      '@dafne/frontend-products':
-        specifier: workspace:*
-        version: link:../products
-      '@dafne/frontend-sales-orders':
-        specifier: workspace:*
-        version: link:../sales-orders
-      '@dafne/frontend-ui':
-        specifier: workspace:*
-        version: link:../ui
-      '@tanstack/react-form-nextjs':
-        specifier: 'catalog:'
-        version: 1.33.5(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
-      lucide-react:
-        specifier: 'catalog:'
-        version: 1.82.0(@types/react@19.3.0)(react@19.3.0)
-    devDependencies:
-      '@types/react':
-        specifier: 'catalog:'
-        version: 19.3.0
-      eslint:
-        specifier: 'catalog:'
-        version: 9.39.5(jiti@2.7.0)(supports-color@7.2.0)
-      next:
-        specifier: 'catalog:'
-        version: 16.4.6(@babel/core@7.29.7(supports-color@7.2.0))(@opentelemetry/api@1.10.0)(@types/node@26.6.6)(babel-plugin-macros@3.1.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
-      next-intl:
-        specifier: 'catalog:'
-        version: 4.14.9(@swc/helpers@0.5.23)(@types/react@19.3.0)(next@16.4.6(@babel/core@7.29.7(supports-color@7.2.0))(@opentelemetry/api@1.10.0)(@types/node@26.6.6)(babel-plugin-macros@3.1.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react@19.3.0)
-      react:
-        specifier: 'catalog:'
-        version: 19.3.0
-      react-dom:
-        specifier: 'catalog:'
-        version: 19.3.0(react@19.3.0)
-      typescript:
-        specifier: 'catalog:'
-        version: 6.0.3
-      vitest:
-        specifier: 'catalog:'
-        version: 4.1.12(@opentelemetry/api@1.10.0)(@types/node@26.6.6)(@vitest/coverage-v8@4.1.12)(vite@8.3.5(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.0))
-
-  packages/frontend/logger:
+  packages/frontend/platform/logger:
     dependencies:
       '@grafana/faro-web-sdk':
         specifier: 'catalog:'
@@ -3659,313 +3883,7 @@ importers:
         specifier: 'catalog:'
         version: 4.1.12(@opentelemetry/api@1.10.0)(@types/node@24.19.2)(@vitest/coverage-v8@4.1.12)(vite@8.3.5(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.0))
 
-  packages/frontend/notifications:
-    dependencies:
-      '@dafne/contracts':
-        specifier: workspace:*
-        version: link:../../contracts
-      '@dafne/frontend-api':
-        specifier: workspace:*
-        version: link:../api
-      '@dafne/frontend-data-table':
-        specifier: workspace:*
-        version: link:../data-table
-      '@dafne/frontend-forms':
-        specifier: workspace:*
-        version: link:../forms
-      '@dafne/frontend-permissions':
-        specifier: workspace:*
-        version: link:../permissions
-      '@dafne/frontend-ui':
-        specifier: workspace:*
-        version: link:../ui
-      '@tanstack/react-form-nextjs':
-        specifier: 'catalog:'
-        version: 1.33.5(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
-      lucide-react:
-        specifier: 'catalog:'
-        version: 1.82.0(@types/react@19.3.0)(react@19.3.0)
-    devDependencies:
-      '@types/react':
-        specifier: 'catalog:'
-        version: 19.3.0
-      eslint:
-        specifier: 'catalog:'
-        version: 9.39.5(jiti@2.7.0)(supports-color@7.2.0)
-      next:
-        specifier: 'catalog:'
-        version: 16.4.6(@babel/core@7.29.7(supports-color@7.2.0))(@opentelemetry/api@1.10.0)(@types/node@26.6.6)(babel-plugin-macros@3.1.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
-      next-intl:
-        specifier: 'catalog:'
-        version: 4.14.9(@swc/helpers@0.5.23)(@types/react@19.3.0)(next@16.4.6(@babel/core@7.29.7(supports-color@7.2.0))(@opentelemetry/api@1.10.0)(@types/node@26.6.6)(babel-plugin-macros@3.1.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react@19.3.0)
-      react:
-        specifier: 'catalog:'
-        version: 19.3.0
-      react-dom:
-        specifier: 'catalog:'
-        version: 19.3.0(react@19.3.0)
-      typescript:
-        specifier: 'catalog:'
-        version: 6.0.3
-      vitest:
-        specifier: 'catalog:'
-        version: 4.1.12(@opentelemetry/api@1.10.0)(@types/node@26.6.6)(@vitest/coverage-v8@4.1.12)(vite@8.3.5(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.0))
-
-  packages/frontend/payment-terms:
-    dependencies:
-      '@dafne/contracts':
-        specifier: workspace:*
-        version: link:../../contracts
-      '@dafne/frontend-api':
-        specifier: workspace:*
-        version: link:../api
-      '@dafne/frontend-changelog':
-        specifier: workspace:*
-        version: link:../changelog
-      '@dafne/frontend-data-table':
-        specifier: workspace:*
-        version: link:../data-table
-      '@dafne/frontend-forms':
-        specifier: workspace:*
-        version: link:../forms
-      '@dafne/frontend-ui':
-        specifier: workspace:*
-        version: link:../ui
-      '@tanstack/react-form-nextjs':
-        specifier: 'catalog:'
-        version: 1.33.5(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
-      lucide-react:
-        specifier: 'catalog:'
-        version: 1.82.0(@types/react@19.3.0)(react@19.3.0)
-    devDependencies:
-      '@types/react':
-        specifier: 'catalog:'
-        version: 19.3.0
-      eslint:
-        specifier: 'catalog:'
-        version: 9.39.5(jiti@2.7.0)(supports-color@7.2.0)
-      next:
-        specifier: 'catalog:'
-        version: 16.4.6(@babel/core@7.29.7(supports-color@7.2.0))(@opentelemetry/api@1.10.0)(@types/node@26.6.6)(babel-plugin-macros@3.1.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
-      next-intl:
-        specifier: 'catalog:'
-        version: 4.14.9(@swc/helpers@0.5.23)(@types/react@19.3.0)(next@16.4.6(@babel/core@7.29.7(supports-color@7.2.0))(@opentelemetry/api@1.10.0)(@types/node@26.6.6)(babel-plugin-macros@3.1.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react@19.3.0)
-      react:
-        specifier: 'catalog:'
-        version: 19.3.0
-      react-dom:
-        specifier: 'catalog:'
-        version: 19.3.0(react@19.3.0)
-      typescript:
-        specifier: 'catalog:'
-        version: 6.0.3
-      vitest:
-        specifier: 'catalog:'
-        version: 4.1.12(@opentelemetry/api@1.10.0)(@types/node@26.6.6)(@vitest/coverage-v8@4.1.12)(vite@8.3.5(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.0))
-
-  packages/frontend/permissions:
-    dependencies:
-      '@dafne/contracts':
-        specifier: workspace:*
-        version: link:../../contracts
-      '@dafne/frontend-api':
-        specifier: workspace:*
-        version: link:../api
-      '@dafne/permissions':
-        specifier: workspace:*
-        version: link:../../permissions
-    devDependencies:
-      '@types/react':
-        specifier: 'catalog:'
-        version: 19.3.0
-      eslint:
-        specifier: 'catalog:'
-        version: 9.39.5(jiti@2.7.0)(supports-color@7.2.0)
-      next:
-        specifier: 'catalog:'
-        version: 16.4.6(@babel/core@7.29.7(supports-color@7.2.0))(@opentelemetry/api@1.10.0)(@types/node@26.6.6)(babel-plugin-macros@3.1.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
-      react:
-        specifier: 'catalog:'
-        version: 19.3.0
-      react-dom:
-        specifier: 'catalog:'
-        version: 19.3.0(react@19.3.0)
-      typescript:
-        specifier: 'catalog:'
-        version: 6.0.3
-      vitest:
-        specifier: 'catalog:'
-        version: 4.1.12(@opentelemetry/api@1.10.0)(@types/node@26.6.6)(@vitest/coverage-v8@4.1.12)(vite@8.3.5(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.0))
-
-  packages/frontend/products:
-    dependencies:
-      '@dafne/contracts':
-        specifier: workspace:*
-        version: link:../../contracts
-      '@dafne/frontend-api':
-        specifier: workspace:*
-        version: link:../api
-      '@dafne/frontend-changelog':
-        specifier: workspace:*
-        version: link:../changelog
-      '@dafne/frontend-data-table':
-        specifier: workspace:*
-        version: link:../data-table
-      '@dafne/frontend-forms':
-        specifier: workspace:*
-        version: link:../forms
-      '@dafne/frontend-permissions':
-        specifier: workspace:*
-        version: link:../permissions
-      '@dafne/frontend-ui':
-        specifier: workspace:*
-        version: link:../ui
-      '@tanstack/react-form-nextjs':
-        specifier: 'catalog:'
-        version: 1.33.5(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
-      lucide-react:
-        specifier: 'catalog:'
-        version: 1.82.0(@types/react@19.3.0)(react@19.3.0)
-    devDependencies:
-      '@types/react':
-        specifier: 'catalog:'
-        version: 19.3.0
-      eslint:
-        specifier: 'catalog:'
-        version: 9.39.5(jiti@2.7.0)(supports-color@7.2.0)
-      next:
-        specifier: 'catalog:'
-        version: 16.4.6(@babel/core@7.29.7(supports-color@7.2.0))(@opentelemetry/api@1.10.0)(@types/node@26.6.6)(babel-plugin-macros@3.1.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
-      next-intl:
-        specifier: 'catalog:'
-        version: 4.14.9(@swc/helpers@0.5.23)(@types/react@19.3.0)(next@16.4.6(@babel/core@7.29.7(supports-color@7.2.0))(@opentelemetry/api@1.10.0)(@types/node@26.6.6)(babel-plugin-macros@3.1.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react@19.3.0)
-      react:
-        specifier: 'catalog:'
-        version: 19.3.0
-      react-dom:
-        specifier: 'catalog:'
-        version: 19.3.0(react@19.3.0)
-      typescript:
-        specifier: 'catalog:'
-        version: 6.0.3
-      vitest:
-        specifier: 'catalog:'
-        version: 4.1.12(@opentelemetry/api@1.10.0)(@types/node@26.6.6)(@vitest/coverage-v8@4.1.12)(vite@8.3.5(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.0))
-
-  packages/frontend/sales-orders:
-    dependencies:
-      '@dafne/contracts':
-        specifier: workspace:*
-        version: link:../../contracts
-      '@dafne/frontend-api':
-        specifier: workspace:*
-        version: link:../api
-      '@dafne/frontend-changelog':
-        specifier: workspace:*
-        version: link:../changelog
-      '@dafne/frontend-customers':
-        specifier: workspace:*
-        version: link:../customers
-      '@dafne/frontend-data-table':
-        specifier: workspace:*
-        version: link:../data-table
-      '@dafne/frontend-documents':
-        specifier: workspace:*
-        version: link:../documents
-      '@dafne/frontend-forms':
-        specifier: workspace:*
-        version: link:../forms
-      '@dafne/frontend-logger':
-        specifier: workspace:*
-        version: link:../logger
-      '@dafne/frontend-payment-terms':
-        specifier: workspace:*
-        version: link:../payment-terms
-      '@dafne/frontend-permissions':
-        specifier: workspace:*
-        version: link:../permissions
-      '@dafne/frontend-products':
-        specifier: workspace:*
-        version: link:../products
-      '@dafne/frontend-ui':
-        specifier: workspace:*
-        version: link:../ui
-      '@dafne/frontend-users':
-        specifier: workspace:*
-        version: link:../users
-      '@tanstack/react-form-nextjs':
-        specifier: 'catalog:'
-        version: 1.33.5(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
-      lucide-react:
-        specifier: 'catalog:'
-        version: 1.82.0(@types/react@19.3.0)(react@19.3.0)
-    devDependencies:
-      '@types/react':
-        specifier: 'catalog:'
-        version: 19.3.0
-      eslint:
-        specifier: 'catalog:'
-        version: 9.39.5(jiti@2.7.0)(supports-color@7.2.0)
-      next:
-        specifier: 'catalog:'
-        version: 16.4.6(@babel/core@7.29.7(supports-color@7.2.0))(@opentelemetry/api@1.10.0)(@types/node@26.6.6)(babel-plugin-macros@3.1.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
-      next-intl:
-        specifier: 'catalog:'
-        version: 4.14.9(@swc/helpers@0.5.23)(@types/react@19.3.0)(next@16.4.6(@babel/core@7.29.7(supports-color@7.2.0))(@opentelemetry/api@1.10.0)(@types/node@26.6.6)(babel-plugin-macros@3.1.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react@19.3.0)
-      react:
-        specifier: 'catalog:'
-        version: 19.3.0
-      react-dom:
-        specifier: 'catalog:'
-        version: 19.3.0(react@19.3.0)
-      typescript:
-        specifier: 'catalog:'
-        version: 6.0.3
-      vitest:
-        specifier: 'catalog:'
-        version: 4.1.12(@opentelemetry/api@1.10.0)(@types/node@26.6.6)(@vitest/coverage-v8@4.1.12)(vite@8.3.5(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.0))
-
-  packages/frontend/tasks:
-    dependencies:
-      '@dafne/contracts':
-        specifier: workspace:*
-        version: link:../../contracts
-      '@dafne/frontend-api':
-        specifier: workspace:*
-        version: link:../api
-      '@dafne/frontend-ui':
-        specifier: workspace:*
-        version: link:../ui
-      lucide-react:
-        specifier: 'catalog:'
-        version: 1.82.0(@types/react@19.3.0)(react@19.3.0)
-    devDependencies:
-      '@types/react':
-        specifier: 'catalog:'
-        version: 19.3.0
-      eslint:
-        specifier: 'catalog:'
-        version: 9.39.5(jiti@2.7.0)(supports-color@7.2.0)
-      next:
-        specifier: 'catalog:'
-        version: 16.4.6(@babel/core@7.29.7(supports-color@7.2.0))(@opentelemetry/api@1.10.0)(@types/node@26.6.6)(babel-plugin-macros@3.1.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
-      next-intl:
-        specifier: 'catalog:'
-        version: 4.14.9(@swc/helpers@0.5.23)(@types/react@19.3.0)(next@16.4.6(@babel/core@7.29.7(supports-color@7.2.0))(@opentelemetry/api@1.10.0)(@types/node@26.6.6)(babel-plugin-macros@3.1.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react@19.3.0)
-      react:
-        specifier: 'catalog:'
-        version: 19.3.0
-      react-dom:
-        specifier: 'catalog:'
-        version: 19.3.0(react@19.3.0)
-      typescript:
-        specifier: 'catalog:'
-        version: 6.0.3
-      vitest:
-        specifier: 'catalog:'
-        version: 4.1.12(@opentelemetry/api@1.10.0)(@types/node@26.6.6)(@vitest/coverage-v8@4.1.12)(vite@8.3.5(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.0))
-
-  packages/frontend/ui:
+  packages/frontend/platform/ui:
     dependencies:
       '@base-ui/react':
         specifier: 'catalog:'
@@ -4047,32 +3965,53 @@ importers:
         specifier: 'catalog:'
         version: 4.1.12(@opentelemetry/api@1.10.0)(@types/node@26.6.6)(@vitest/coverage-v8@4.1.12)(vite@8.3.5(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.0))
 
-  packages/frontend/user-groups:
+  packages/frontend/sales/invoices:
     dependencies:
       '@dafne/contracts':
         specifier: workspace:*
-        version: link:../../contracts
+        version: link:../../../contracts
       '@dafne/frontend-api':
         specifier: workspace:*
-        version: link:../api
+        version: link:../../platform/api
+      '@dafne/frontend-changelog':
+        specifier: workspace:*
+        version: link:../../platform/changelog
+      '@dafne/frontend-customers':
+        specifier: workspace:*
+        version: link:../../core/customers
       '@dafne/frontend-data-table':
         specifier: workspace:*
-        version: link:../data-table
+        version: link:../../platform/data-table
+      '@dafne/frontend-documents':
+        specifier: workspace:*
+        version: link:../../core/documents
       '@dafne/frontend-forms':
         specifier: workspace:*
-        version: link:../forms
+        version: link:../../platform/forms
+      '@dafne/frontend-logger':
+        specifier: workspace:*
+        version: link:../../platform/logger
+      '@dafne/frontend-payment-terms':
+        specifier: workspace:*
+        version: link:../../core/payment-terms
+      '@dafne/frontend-permissions':
+        specifier: workspace:*
+        version: link:../../auth/permissions
+      '@dafne/frontend-products':
+        specifier: workspace:*
+        version: link:../../core/products
+      '@dafne/frontend-sales-orders':
+        specifier: workspace:*
+        version: link:../sales-orders
       '@dafne/frontend-ui':
         specifier: workspace:*
-        version: link:../ui
+        version: link:../../platform/ui
       '@tanstack/react-form-nextjs':
         specifier: 'catalog:'
         version: 1.33.5(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
       lucide-react:
         specifier: 'catalog:'
         version: 1.82.0(@types/react@19.3.0)(react@19.3.0)
-      zod:
-        specifier: 'catalog:'
-        version: 4.6.7
     devDependencies:
       '@types/react':
         specifier: 'catalog:'
@@ -4099,29 +4038,90 @@ importers:
         specifier: 'catalog:'
         version: 4.1.12(@opentelemetry/api@1.10.0)(@types/node@26.6.6)(@vitest/coverage-v8@4.1.12)(vite@8.3.5(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.0))
 
-  packages/frontend/users:
+  packages/frontend/sales/sales-orders:
     dependencies:
       '@dafne/contracts':
         specifier: workspace:*
-        version: link:../../contracts
+        version: link:../../../contracts
       '@dafne/frontend-api':
         specifier: workspace:*
-        version: link:../api
+        version: link:../../platform/api
       '@dafne/frontend-changelog':
         specifier: workspace:*
-        version: link:../changelog
+        version: link:../../platform/changelog
+      '@dafne/frontend-customers':
+        specifier: workspace:*
+        version: link:../../core/customers
       '@dafne/frontend-data-table':
         specifier: workspace:*
-        version: link:../data-table
+        version: link:../../platform/data-table
+      '@dafne/frontend-documents':
+        specifier: workspace:*
+        version: link:../../core/documents
       '@dafne/frontend-forms':
         specifier: workspace:*
-        version: link:../forms
+        version: link:../../platform/forms
+      '@dafne/frontend-logger':
+        specifier: workspace:*
+        version: link:../../platform/logger
+      '@dafne/frontend-payment-terms':
+        specifier: workspace:*
+        version: link:../../core/payment-terms
+      '@dafne/frontend-permissions':
+        specifier: workspace:*
+        version: link:../../auth/permissions
+      '@dafne/frontend-products':
+        specifier: workspace:*
+        version: link:../../core/products
       '@dafne/frontend-ui':
         specifier: workspace:*
-        version: link:../ui
+        version: link:../../platform/ui
+      '@dafne/frontend-users':
+        specifier: workspace:*
+        version: link:../../auth/users
       '@tanstack/react-form-nextjs':
         specifier: 'catalog:'
         version: 1.33.5(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
+      lucide-react:
+        specifier: 'catalog:'
+        version: 1.82.0(@types/react@19.3.0)(react@19.3.0)
+    devDependencies:
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.0
+      eslint:
+        specifier: 'catalog:'
+        version: 9.39.5(jiti@2.7.0)(supports-color@7.2.0)
+      next:
+        specifier: 'catalog:'
+        version: 16.4.6(@babel/core@7.29.7(supports-color@7.2.0))(@opentelemetry/api@1.10.0)(@types/node@26.6.6)(babel-plugin-macros@3.1.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
+      next-intl:
+        specifier: 'catalog:'
+        version: 4.14.9(@swc/helpers@0.5.23)(@types/react@19.3.0)(next@16.4.6(@babel/core@7.29.7(supports-color@7.2.0))(@opentelemetry/api@1.10.0)(@types/node@26.6.6)(babel-plugin-macros@3.1.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react@19.3.0)
+      react:
+        specifier: 'catalog:'
+        version: 19.3.0
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.0(react@19.3.0)
+      typescript:
+        specifier: 'catalog:'
+        version: 6.0.3
+      vitest:
+        specifier: 'catalog:'
+        version: 4.1.12(@opentelemetry/api@1.10.0)(@types/node@26.6.6)(@vitest/coverage-v8@4.1.12)(vite@8.3.5(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.0))
+
+  packages/frontend/tasks/tasks:
+    dependencies:
+      '@dafne/contracts':
+        specifier: workspace:*
+        version: link:../../../contracts
+      '@dafne/frontend-api':
+        specifier: workspace:*
+        version: link:../../platform/api
+      '@dafne/frontend-ui':
+        specifier: workspace:*
+        version: link:../../platform/ui
       lucide-react:
         specifier: 'catalog:'
         version: 1.82.0(@types/react@19.3.0)(react@19.3.0)
@@ -15165,7 +15165,7 @@ snapshots:
       immer: 11.2.9
       redux: 5.0.1
       redux-thunk: 3.1.0(redux@5.0.1)
-      reselect: 5.3.0
+      reselect: 5.1.1
     optionalDependencies:
       '@types/react': 19.3.0
       react: 19.3.0

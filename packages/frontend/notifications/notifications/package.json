@@ -1,0 +1,50 @@
+{
+  "name": "@dafne/frontend-notifications",
+  "version": "0.0.1",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./email-templates": "./src/email-templates/index.ts",
+    "./email-templates/actions": "./src/email-templates/actions.ts",
+    "./email-templates/schema": "./src/email-templates/schema.ts",
+    "./email-templates/server": "./src/email-templates/server.ts",
+    "./email-templates/components/*": "./src/email-templates/components/*.tsx"
+  },
+  "scripts": {
+    "lint": "eslint src",
+    "test": "vitest run --passWithNoTests"
+  },
+  "peerDependencies": {
+    "next": "catalog:",
+    "react": "catalog:",
+    "next-intl": "catalog:"
+  },
+  "devDependencies": {
+    "@types/react": "catalog:",
+    "eslint": "catalog:",
+    "next": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:",
+    "next-intl": "catalog:"
+  },
+  "nx": {
+    "tags": [
+      "scope:frontend",
+      "area:notifications"
+    ]
+  },
+  "dependencies": {
+    "@dafne/contracts": "workspace:*",
+    "@dafne/frontend-api": "workspace:*",
+    "@dafne/frontend-data-table": "workspace:*",
+    "@dafne/frontend-forms": "workspace:*",
+    "@dafne/frontend-permissions": "workspace:*",
+    "@dafne/frontend-ui": "workspace:*",
+    "@tanstack/react-form-nextjs": "catalog:",
+    "lucide-react": "catalog:"
+  }
+}

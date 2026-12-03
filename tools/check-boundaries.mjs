@@ -4,8 +4,9 @@
  * (tools/boundaries.mjs). It reads the Nx project graph, so it sees both
  * the imports and the dependencies in package.json, for every project:
  * ESLint covers the frontend's imports, this covers the rest (the backend
- * lints with oxlint, which has no such rule). The backend libs
- * (packages/backend/<area>/<lib>) are checked by area too. Run:
+ * lints with oxlint, which has no such rule). The libs of both sides
+ * (packages/backend/<area>/<lib>, packages/frontend/<area>/<lib>) are
+ * checked by area too. Run:
  * `pnpm boundaries`.
  */
 import { execFileSync } from "node:child_process";
@@ -27,14 +28,16 @@ try {
   };
 
   const areaOf = (name) => (graph.nodes[name]?.data.tags ?? []).filter((tag) => AREAS.includes(tag));
+  /** A lib in an area folder: packages/backend/<area>/<lib> or packages/frontend/<area>/<lib>. */
+  const inAreaFolder = (root) => /^packages\/(backend|frontend)\//.test(root);
 
   for (const name of Object.keys(graph.nodes)) {
     const root = graph.nodes[name].data.root ?? "";
     const areas = areaOf(name);
-    if (root.startsWith("packages/backend/") && areas.length !== 1) {
+    if (inAreaFolder(root) && areas.length !== 1) {
       problems.push(`${name}: needs exactly one of ${AREAS.join(", ")} in nx.tags, the folder it is in (has ${areas.join(", ") || "none"})`);
     } else if (areas.length === 1) {
-      if (root.startsWith("packages/backend/") && root.split("/")[2] !== areas[0].slice("area:".length)) {
+      if (inAreaFolder(root) && root.split("/")[2] !== areas[0].slice("area:".length)) {
         problems.push(`${name}: tagged ${areas[0]} but in ${root}`);
       }
       const allowed = AREA_CONSTRAINTS.find((c) => c.sourceTag === areas[0]).onlyDependOnLibsWithTags;
