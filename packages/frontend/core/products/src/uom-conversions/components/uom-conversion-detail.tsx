@@ -12,6 +12,7 @@ import CopyButton from "@dafne/frontend-ui/components/copy-button";
 import { Detail, DetailSection } from "@dafne/frontend-ui/components/detail";
 import { LocalDate } from "@dafne/frontend-ui/components/local-date";
 import type { UomConversionDetail } from "../types.ts";
+import { UserHoverCard } from "@dafne/frontend-users/components/user-text";
 
 /** The details of an uom conversion: its fields, then who created and updated it. */
 export function UomConversionDetails({
@@ -57,13 +58,13 @@ export function UomConversionDetails({
           <LocalDate value={uomConversion.createdAt} format="dateTime" />
         </Detail>
         <Detail icon={UserPlusIcon} label={t("common.record.createdBy")}>
-          {uomConversion.createdBy?.name ?? "—"}
+          <UserHoverCard user={uomConversion.createdBy} />
         </Detail>
         <Detail icon={HistoryIcon} label={t("common.record.updated")}>
           <LocalDate value={uomConversion.updatedAt} format="dateTime" />
         </Detail>
         <Detail icon={UserPenIcon} label={t("common.record.updatedBy")}>
-          {uomConversion.updatedBy?.name ?? "—"}
+          <UserHoverCard user={uomConversion.updatedBy} />
         </Detail>
       </DetailSection>
     </>

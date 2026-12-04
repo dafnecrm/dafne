@@ -10,23 +10,18 @@ import {
   CalendarClockIcon,
   TextIcon,
   UserCheck2Icon,
-  LinkIcon,
   UserRoundArrowLeftIcon,
 } from "lucide-react";
 import CopyButton from "@dafne/frontend-ui/components/copy-button";
 import { Detail, DetailSection } from "@dafne/frontend-ui/components/detail";
 import { LocalDate } from "@dafne/frontend-ui/components/local-date";
 import { TextEditorContent } from "@dafne/frontend-ui/components/text-editor";
+import { UserHoverCard } from "@dafne/frontend-users/components/user-text";
 import { ACTIVITY_TYPE_OPTIONS } from "../activity-type-options";
 import { ActivityDetail } from "../types";
 import { ActivityStatusBadge } from "./activity-status-badge";
-
 /** The details of an activity: its fields, then who created and updated it. */
-export function ActivityDetails({ 
-  activity
-}: { 
-  activity: ActivityDetail
-}) {
+export function ActivityDetails({ activity }: { activity: ActivityDetail }) {
   const t = useTranslations();
   const optionLabel = useOptionLabel();
 
@@ -46,12 +41,11 @@ export function ActivityDetails({
           <ActivityStatusBadge status={activity.status} />
         </Detail>
 
-        <Detail icon={UserRoundArrowLeftIcon} label={t("activities.fields.assignedToId")}>
-          {activity.assignedToId ? (
-            activity.assignedTo?.name
-          ) : (
-            "—"
-          )}
+        <Detail
+          icon={UserRoundArrowLeftIcon}
+          label={t("activities.fields.assignedToId")}
+        >
+          <UserHoverCard user={activity.assignedTo} />
         </Detail>
 
         <Detail icon={CalendarClockIcon} label={t("activities.fields.dueDate")}>
@@ -76,11 +70,7 @@ export function ActivityDetails({
           icon={UserCheck2Icon}
           label={t("activities.fields.completedBy")}
         >
-          {activity.completedById ? (
-            activity.completedBy?.name
-          ) : (
-            "—"
-          )}
+          <UserHoverCard user={activity.completedBy} />
         </Detail>
         <Detail icon={TextIcon} label={t("activities.fields.notes")} wide>
           {activity.notes ? (
@@ -105,13 +95,13 @@ export function ActivityDetails({
           <LocalDate value={activity.createdAt} format="dateTime" />
         </Detail>
         <Detail icon={UserPlusIcon} label={t("common.record.createdBy")}>
-          {activity.createdBy?.name ?? "—"}
+          <UserHoverCard user={activity.createdBy} />
         </Detail>
         <Detail icon={HistoryIcon} label={t("common.record.updated")}>
           <LocalDate value={activity.updatedAt} format="dateTime" />
         </Detail>
         <Detail icon={UserPenIcon} label={t("common.record.updatedBy")}>
-          {activity.updatedBy?.name ?? "—"}
+          <UserHoverCard user={activity.updatedBy} />
         </Detail>
       </DetailSection>
     </>

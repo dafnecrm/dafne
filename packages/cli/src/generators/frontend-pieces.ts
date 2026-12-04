@@ -7,7 +7,7 @@ import { FRONTEND_RESOURCE, frontendOptions, frontendPieces, type FrontendOption
 import { generatePieces } from '../pieces/pieces.ts';
 import { dataFiles } from '../sync/frontend.ts';
 import { loggedFields } from '../wiring/changelog.ts';
-import { hasChangelogFrontend, wireChangelogFrontend } from '../wiring/frontend.ts';
+import { hasChangelogFrontend, wireChangelogFrontend, wireUsersFrontend } from '../wiring/frontend.ts';
 import { resourceMessages, syncMessages } from '../wiring/messages.ts';
 import { frontendPermissions, wirePermissionsFrontend } from '../wiring/permissions.ts';
 import { runGenerator } from './run.ts';
@@ -81,6 +81,10 @@ export function generateFrontendPieces(tree: Tree, options: FrontendPieceSchema,
     }
     if (can) {
       wirePermissionsFrontend(changes, target);
+    }
+    // The detail shows who created and updated the record with UserHoverCard.
+    if ([...pieces, ...dependencies].includes('detail')) {
+      wireUsersFrontend(changes, target);
     }
     const pages = [...pieces, ...dependencies].some((piece) => piece !== 'nav');
     syncMessages(changes, { frontend: pages ? resourceMessages(names).frontend : undefined, app });

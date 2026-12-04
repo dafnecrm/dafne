@@ -14,6 +14,7 @@ import CopyButton from "@dafne/frontend-ui/components/copy-button";
 import { Detail, DetailSection } from "@dafne/frontend-ui/components/detail";
 import { LocalDate } from "@dafne/frontend-ui/components/local-date";
 import type { AssistantAgentDetail } from "../types.ts";
+import { UserHoverCard } from "@dafne/frontend-users/components/user-text";
 
 /** The details of an assistant agent: its fields, then who created and updated it. */
 export function AssistantAgentDetails({
@@ -87,13 +88,13 @@ export function AssistantAgentDetails({
           <LocalDate value={assistantAgent.createdAt} format="dateTime" />
         </Detail>
         <Detail icon={UserPlusIcon} label={t("common.record.createdBy")}>
-          {assistantAgent.createdBy?.name ?? "—"}
+          <UserHoverCard user={assistantAgent.createdBy} />
         </Detail>
         <Detail icon={HistoryIcon} label={t("common.record.updated")}>
           <LocalDate value={assistantAgent.updatedAt} format="dateTime" />
         </Detail>
         <Detail icon={UserPenIcon} label={t("common.record.updatedBy")}>
-          {assistantAgent.updatedBy?.name ?? "—"}
+          <UserHoverCard user={assistantAgent.updatedBy} />
         </Detail>
       </DetailSection>
     </>

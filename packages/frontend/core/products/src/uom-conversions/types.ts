@@ -7,7 +7,6 @@ import type { Json } from "@dafne/contracts";
  */
 export type ListedUomConversion = Json<contracts.ListedUomConversion>;
 export type UomConversionsList = Json<contracts.UomConversionsList>;
-export type UomConversionUser = Json<contracts.UomConversionUser>;
 export type UomConversionDetail = Json<contracts.UomConversionDetail>;
 
 /** A unit another one converts to: 1 `uomId` = `factor` × that unit. */

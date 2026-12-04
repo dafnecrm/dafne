@@ -22,6 +22,7 @@ import { formatCurrency } from "@dafne/frontend-ui/lib/currencies";
 import { SalesOrderItemTable } from "@dafne/frontend-sales-orders/components/sales-order-items-table";
 import type { QuotationDetail } from "../types.ts";
 import { QuotationStatusBadge } from "./quotation-status-badge.tsx";
+import { UserHoverCard } from "@dafne/frontend-users/components/user-text";
 
 /** @dafne-ignore: customerId, typeId, itemsCount */
 
@@ -66,11 +67,7 @@ export function QuotationDetails({
           <QuotationStatusBadge status={quotation.status} />
         </Detail>
         <Detail icon={LinkIcon} label={t("quotations.fields.assignedToId")}>
-          {quotation.assignedToId ? (
-            quotation.assignedTo?.name
-          ) : (
-            "—"
-          )}
+          <UserHoverCard user={quotation.assignedTo} />
         </Detail>
         <Detail icon={EuroIcon} label={t("quotations.fields.total")}>
           {formatCurrency(
@@ -97,7 +94,7 @@ export function QuotationDetails({
             "—"
           )}
         </Detail>
-        
+
       </DetailSection>
 
       <DetailSection title={t("quotations.sections.dates")} groupVariant="grid">
@@ -158,13 +155,13 @@ export function QuotationDetails({
           <LocalDate value={quotation.createdAt} format="dateTime" />
         </Detail>
         <Detail icon={UserPlusIcon} label={t("common.record.createdBy")}>
-          {quotation.createdBy?.name ?? "—"}
+          <UserHoverCard user={quotation.createdBy} />
         </Detail>
         <Detail icon={HistoryIcon} label={t("common.record.updated")}>
           <LocalDate value={quotation.updatedAt} format="dateTime" />
         </Detail>
         <Detail icon={UserPenIcon} label={t("common.record.updatedBy")}>
-          {quotation.updatedBy?.name ?? "—"}
+          <UserHoverCard user={quotation.updatedBy} />
         </Detail>
       </DetailSection>
     </>

@@ -8,6 +8,7 @@ import {
   type Page,
 } from './common.ts';
 import { msg } from './messages/index.ts';
+import { UserInfo } from './users.ts';
 
 /* ---------- Requests ---------- */
 
@@ -80,12 +81,6 @@ export type ListActivitiesQuery = z.output<typeof listActivitiesQuerySchema>;
 
 /* ---------- Responses (dates as Date; clients get Json<T>) ---------- */
 
-/** A user who created or last updated a activity; null if since removed. */
-export interface ActivityUser {
-  id: string;
-  name: string;
-}
-
 /** A activity in GET /activities. */
 export interface ListedActivity {
   id: number;
@@ -96,7 +91,7 @@ export interface ListedActivity {
   status: ActivityStatus;
   completedById: string | null;
   assignedToId: string | null;
-  assignedTo?: ActivityUser | null;
+  assignedTo?: UserInfo | null;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -106,9 +101,9 @@ export type ActivitiesList = Page<ListedActivity>;
 
 /** Response of GET /activities/:id, POST /activities and PUT /activities/:id. */
 export interface ActivityDetail extends ListedActivity {
-  createdBy: ActivityUser | null;
-  updatedBy: ActivityUser | null;
-  completedBy: ActivityUser | null;
+  createdBy: UserInfo | null;
+  updatedBy: UserInfo | null;
+  completedBy: UserInfo | null;
   notes: string | null;
   /** Always null: deleted activities aren't returned. */
   deletedAt: Date | null;

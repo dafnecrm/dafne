@@ -9,6 +9,7 @@ import {
   type TranslationLanguage,
 } from "./common.ts";
 import { msg } from "./messages/index.ts";
+import type { UserInfo } from "./users.ts";
 
 /* ---------- Requests ---------- */
 
@@ -115,12 +116,6 @@ export interface ListedUom {
 /** Response of GET /uoms. */
 export type UomsList = Page<ListedUom>;
 
-/** A user who created or last updated an uom; null if since removed. */
-export interface UomUser {
-  id: string;
-  name: string;
-}
-
 /** A unit as other records show it; `name` in the request's language. */
 export interface UomSummary {
   id: string;
@@ -160,8 +155,8 @@ export interface UomTranslation {
  */
 export interface UomDetail extends ListedUom {
   translations: UomTranslation[];
-  createdBy: UomUser | null;
-  updatedBy: UomUser | null;
+  createdBy: UserInfo | null;
+  updatedBy: UserInfo | null;
   /** The conversions this unit is the `from` of (/uom-conversions edits them). */
   conversions: UomConversion[];
   /** The conversions this unit is the `to` of. */

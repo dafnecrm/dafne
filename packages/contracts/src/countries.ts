@@ -12,11 +12,5 @@ export interface CountriesList {
   countries: ListedCountry[];
 }
 
-/** A user who created or last updated a country; null if since removed. */
-export interface CountryUser {
-  id: string;
-  name: string;
-}
-
 /** Response of GET /countries/:id, POST /countries and PUT /countries/:id. */
 export interface CountryDetail extends ListedCountry {}

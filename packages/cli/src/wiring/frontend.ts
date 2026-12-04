@@ -4,7 +4,7 @@ import type { Changes } from '../core/changes.ts';
 import { libMessagesDir, type FrontendTarget, type LibTarget } from '../core/frontend-target.ts';
 import { casings, words, type ResourceNames } from '../core/names.ts';
 import { render } from '../core/templates.ts';
-import { frontendApp, frontendLib, frontendLibPath, frontendPackage, PLATFORM_AREA } from '../core/workspace.ts';
+import { frontendApp, frontendAreaOf, frontendLib, frontendLibPath, frontendPackage, PLATFORM_AREA } from '../core/workspace.ts';
 import {
   appendToList,
   arrayProperty,
@@ -385,4 +385,27 @@ export function wireChangelogFrontend(changes: Changes, target: FrontendTarget) 
     ensureDependency(changes, `${target.root}/package.json`, pkg, 'workspace:*');
   }
   wireMessages(changes, target.app, { ns: 'changelog', value: 'CHANGELOG_MESSAGES', type: 'ChangelogMessages', pkg });
+}
+
+/** The frontend's users lib: `UserHoverCard`, for a detail's created/updated by. */
+export const USERS_FRONTEND_LIB = 'users';
+
+/**
+ * Sets up what a detail component needs for its users (idempotent):
+ * @dafne/frontend-users registered in the app (as `wireFrontendLib`) with
+ * its texts under `users` (the roles `UserHoverCard` shows), and a
+ * dependency of the resource's lib when the code is in one. Warns when the
+ * workspace has no users lib.
+ */
+export function wireUsersFrontend(changes: Changes, target: FrontendTarget) {
+  const pkg = frontendPackage(USERS_FRONTEND_LIB);
+  if (!frontendAreaOf(changes, USERS_FRONTEND_LIB)) {
+    changes.warn(`${pkg} not found: the detail's created/updated by import its UserHoverCard.`);
+    return;
+  }
+  wireFrontendLib(changes, USERS_FRONTEND_LIB, target.app);
+  if (target.kind === 'lib' && target.lib !== USERS_FRONTEND_LIB) {
+    ensureDependency(changes, `${target.root}/package.json`, pkg, 'workspace:*');
+  }
+  wireMessages(changes, target.app, { ns: 'users', value: 'USERS_MESSAGES', type: 'UsersMessages', pkg });
 }

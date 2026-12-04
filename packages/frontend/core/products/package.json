@@ -34,6 +34,7 @@
     "@dafne/frontend-forms": "workspace:*",
     "@dafne/frontend-permissions": "workspace:*",
     "@dafne/frontend-ui": "workspace:*",
+    "@dafne/frontend-users": "workspace:*",
     "@tanstack/react-form-nextjs": "catalog:",
     "lucide-react": "catalog:"
   },

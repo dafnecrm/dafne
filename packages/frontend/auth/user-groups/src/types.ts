@@ -9,7 +9,6 @@ import type { Json, Permission } from "@dafne/contracts";
  */
 export type ListedUserGroup = Json<contracts.ListedUserGroup>;
 export type UserGroupsList = Json<contracts.UserGroupsList>;
-export type UserGroupUser = Json<contracts.UserGroupUser>;
 /** A group of the signed-in user (apps/auth's GET /me/user-groups). */
 export type MyUserGroup = Json<contracts.MyUserGroup>;
 /** A group (apps/auth) with its permissions in this app. */

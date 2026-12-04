@@ -15,6 +15,7 @@ import { LocalDate } from "@dafne/frontend-ui/components/local-date";
 import type { AssistantProviderDetail } from "../types.ts";
 import { ASSISTANT_PROVIDER_KIND_OPTIONS } from "../assistant-providers-table.ts";
 import { useOptionLabel } from "@dafne/frontend-ui/hooks/use-option-labels";
+import { UserHoverCard } from "@dafne/frontend-users/components/user-text";
 
 /** The details of an assistant provider: its fields, then who created and updated it. */
 export function AssistantProviderDetails({
@@ -72,13 +73,13 @@ export function AssistantProviderDetails({
           <LocalDate value={assistantProvider.createdAt} format="dateTime" />
         </Detail>
         <Detail icon={UserPlusIcon} label={t("common.record.createdBy")}>
-          {assistantProvider.createdBy?.name ?? "—"}
+          <UserHoverCard user={assistantProvider.createdBy} />
         </Detail>
         <Detail icon={HistoryIcon} label={t("common.record.updated")}>
           <LocalDate value={assistantProvider.updatedAt} format="dateTime" />
         </Detail>
         <Detail icon={UserPenIcon} label={t("common.record.updatedBy")}>
-          {assistantProvider.updatedBy?.name ?? "—"}
+          <UserHoverCard user={assistantProvider.updatedBy} />
         </Detail>
       </DetailSection>
     </>

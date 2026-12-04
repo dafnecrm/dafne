@@ -15,6 +15,7 @@ import { LocalDate } from "@dafne/frontend-ui/components/local-date";
 import { Currency } from "@dafne/frontend-ui/components/currency";
 import type { ProductDetail } from "../types.ts";
 import { TextEditorContent } from "@dafne/frontend-ui/components/text-editor";
+import { UserHoverCard } from "@dafne/frontend-users/components/user-text";
 
 /**
  * The details of a product: its fields (in the user's language, the
@@ -81,13 +82,13 @@ export function ProductDetails({ product }: { product: ProductDetail }) {
           <LocalDate value={product.createdAt} format="dateTime" />
         </Detail>
         <Detail icon={UserPlusIcon} label={t("common.record.createdBy")}>
-          {product.createdBy?.name ?? "—"}
+          <UserHoverCard user={product.createdBy} />
         </Detail>
         <Detail icon={HistoryIcon} label={t("common.record.updated")}>
           <LocalDate value={product.updatedAt} format="dateTime" />
         </Detail>
         <Detail icon={UserPenIcon} label={t("common.record.updatedBy")}>
-          {product.updatedBy?.name ?? "—"}
+          <UserHoverCard user={product.updatedBy} />
         </Detail>
       </DetailSection>
     </>

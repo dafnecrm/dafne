@@ -18,6 +18,9 @@
   ],
   "references": [
     {
+      "path": "../../auth/users"
+    },
+    {
       "path": "../../platform/ui"
     },
     {

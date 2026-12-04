@@ -66,8 +66,8 @@ const EXACT_FILTERS: Partial<
 /** Document templates that haven't been deleted. */
 const notDeleted = isNull(documentTemplate.deletedAt);
 
-/** Only the user's ID and name, for "created by" / "updated by". */
-const userSummary = { columns: { id: true, name: true } } as const;
+/** The user's ID, name, email and role, for "created by" / "updated by". */
+const userSummary = { columns: { id: true, name: true, email: true, role: true } } as const;
 
 /** An uploaded file, as FileInterceptor (multer, in memory) gives it. */
 export interface UploadedTemplate {

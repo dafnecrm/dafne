@@ -9,6 +9,7 @@ import {
   type Page,
 } from './common.ts';
 import { msg } from './messages/index.ts';
+import { UserInfo } from './users.ts';
 
 /* ---------- Requests ---------- */
 
@@ -171,7 +172,7 @@ export interface ListedCustomer {
   phone: string | null;
   /** A user with the salesrep role: they see the customer and its records. */
   salesRepId: string | null;
-  salesRep: CustomerUser | null;
+  salesRep: UserInfo | null;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -201,18 +202,12 @@ export interface CustomerPaymentTerm {
   description: string | null;
 }
 
-/** A user who created or last updated a customer; null if since removed. */
-export interface CustomerUser {
-  id: string;
-  name: string;
-}
-
 /** Response of GET /customers/:id, POST /customers and PUT /customers/:id. */
 export interface CustomerDetail extends ListedCustomer {
   /** In display order. */
   addresses: CustomerAddress[];
-  createdBy: CustomerUser | null;
-  updatedBy: CustomerUser | null;
+  createdBy: UserInfo | null;
+  updatedBy: UserInfo | null;
   birthDate: Date | null;
   fiscalCode: string | null;
   vatNumber: string | null;

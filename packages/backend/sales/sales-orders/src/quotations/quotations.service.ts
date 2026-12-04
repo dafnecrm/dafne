@@ -66,8 +66,8 @@ async function assertCustomer(db: Pick<Database, 'select'>, customerId: number) 
   }
 }
 
-/** Only the user's ID and name, for "created by" / "updated by". */
-const userSummary = { columns: { id: true, name: true } } as const;
+/** The user's ID, name, email and role, for "created by" / "updated by". */
+const userSummary = { columns: { id: true, name: true, email: true, role: true } } as const;
 
 /** An item's product (its base unit and price of today) and unit, their names in `locale`. */
 const itemWith = (locale: string) =>
@@ -154,7 +154,7 @@ export class QuotationsService
           customer: { id: customer.id, name: customer.name },
           type: { id: salesOrderType.id, description: salesOrderTypeDescription(currentLocale())(salesOrderType) },
           itemsCount: db.$count(quotationItem, eq(quotationItem.quotationId, quotation.id)),
-          assignedTo: { name: user.name }
+          assignedTo: { name: user.name, role: user.role, email: user.email, id: user.id }
         })
         .from(quotation)
         .innerJoin(customer, eq(customer.id, quotation.customerId))
@@ -187,7 +187,7 @@ export class QuotationsService
         type: salesOrderTypeSummary(locale),
         items: { columns: { quotationId: false }, with: itemWith(locale), orderBy: { position: 'asc' } },
         salesOrder: { columns: { id: true, status: true }, where: { deletedAt: { isNull: true } } },
-        assignedTo: { columns: { name: true } }
+        assignedTo: userSummary
       },
     });
 

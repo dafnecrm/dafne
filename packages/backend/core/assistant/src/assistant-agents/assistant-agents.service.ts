@@ -64,8 +64,8 @@ const EXACT_FILTERS: Partial<
 /** Assistant agents that haven't been deleted. */
 const notDeleted = isNull(assistantAgent.deletedAt);
 
-/** Only the user's ID and name, for "created by" / "updated by". */
-const userSummary = { columns: { id: true, name: true } } as const;
+/** The user's ID, name, email and role, for "created by" / "updated by". */
+const userSummary = { columns: { id: true, name: true, email: true, role: true } } as const;
 
 @Injectable()
 export class AssistantAgentsService implements CrudService<

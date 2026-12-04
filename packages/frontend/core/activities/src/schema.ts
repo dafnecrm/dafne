@@ -1,12 +1,13 @@
 import { formOptions } from "@tanstack/react-form-nextjs";
 import {
   activityBodySchema,
+  UserRole,
   type ActivityBody,
   type ActivityStatus,
   type ActivityType,
 } from "@dafne/contracts";
 import { formSchema } from "@dafne/frontend-forms";
-import type { ActivityDetail } from "./types";
+import type { ActivityDetail, UserWithRole } from "./types";
 import { type ActivitiesMessageKey } from "./messages/index.ts";
 import { CircleCheckIcon, CircleIcon, type LucideIcon } from "lucide-react";
 
@@ -53,7 +54,8 @@ export const STATUS_ICONS: Record<ActivityStatus, LucideIcon> = {
 export const EDITABLE_STATUSES: ReadonlySet<ActivityStatus> = new Set<ActivityStatus>(["open"]);
 
 /** Form values for a new activity, or for editing `activity`. */
-export function activityFormOpts(activity?: ActivityDetail) {
+export function activityFormOpts(user: UserWithRole, activity?: ActivityDetail) {
+  const defaultUserRoles: UserRole[] = ["backoffice", "salesrep"];
   return formOptions({
     defaultValues: {
       name: activity?.name ?? "",
@@ -61,7 +63,7 @@ export function activityFormOpts(activity?: ActivityDetail) {
       notes: activity?.notes ?? "",
       dueDate: activity?.dueDate ?? "",
       status: activity?.status ?? "open",
-      assignedToId: activity?.assignedToId ?? "",
+      assignedToId: activity?.assignedToId ?? (defaultUserRoles.includes(user.role as UserRole) ? user.id : ""),
     } satisfies ActivityFormValues as ActivityFormValues,
   });
 }

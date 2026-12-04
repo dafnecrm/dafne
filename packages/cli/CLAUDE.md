@@ -121,7 +121,11 @@ erasable syntax (no enums, namespaces or constructor parameter properties;
     `frontendPermissions`), gets `FrontendCtx.can` (the templates' `can`,
     its actions, else null): the New, Edit and Delete buttons go in
     `<Can>`, and a lib depends on `@dafne/frontend-permissions`
-    (`wirePermissionsFrontend`). `addHistory` puts the History item after
+    (`wirePermissionsFrontend`). The detail shows created/updated by
+    (`UserInfo` in the contract) with `UserHoverCard` of
+    `@dafne/frontend-users`: `wireUsersFrontend` wires it into the app
+    (texts under `users`) and the lib, and warns when it's missing.
+    `addHistory` puts the History item after
     the `<Can>` around Edit. Existing pages: `historyOfPages`
     (`sync/history.ts`, run by `backend-changelog` on the default app and
     by `frontend-resource-sync`) adds what they lack with `addHistory`

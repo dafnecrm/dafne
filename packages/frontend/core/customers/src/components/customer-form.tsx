@@ -18,7 +18,7 @@ import {
   CopyIcon,
   CalendarClockIcon,
 } from "lucide-react";
-import { LANGUAGES, UserRole } from "@dafne/contracts";
+import { LANGUAGES } from "@dafne/contracts";
 import { useState } from "react";
 import Link from "next/link";
 import { Button } from "@dafne/frontend-ui/components/button";
@@ -26,7 +26,7 @@ import { FieldGroup } from "@dafne/frontend-ui/components/field";
 import { setServerError } from "@dafne/frontend-forms/client";
 import { useAppForm } from "./form-hook.ts";
 import { useResetOnLeave } from "@dafne/frontend-forms/client";
-import type { CustomerDetail } from "../types.ts";
+import type { CustomerDetail, UserWithRole } from "../types.ts";
 import { CUSTOMER_TYPE_OPTIONS } from "../customers-table.ts";
 import { saveCustomer } from "../actions.ts";
 import { CustomerAddressSheet } from "./customer-address-drawer.tsx";
@@ -62,7 +62,7 @@ export function CustomerForm({
   customer?: CustomerDetail;
   path: string;
   /** current user */
-  user: { id: string; role: UserRole };
+  user: UserWithRole;
   /** The payment terms the customer can have (the app loads them). */
   paymentTerms?: readonly { id: string; description: string }[];
 }) {

@@ -10,6 +10,7 @@ import {
 } from './common.ts';
 import { msg } from './messages/index.ts';
 import type { UomSummary } from './uoms.ts';
+import type { UserInfo } from './users.ts';
 
 /* ---------- Requests ---------- */
 
@@ -139,12 +140,6 @@ export interface ListedSalesOrder {
 /** Response of GET /sales-orders. */
 export type SalesOrdersList = Page<ListedSalesOrder>;
 
-/** A user who created or last updated a sales order; null if since removed. */
-export interface SalesOrderUser {
-  id: string;
-  name: string;
-}
-
 /** The sales order customer */
 export interface SalesOrderCustomer {
   id: number;
@@ -189,8 +184,8 @@ export interface SalesOrderDetail extends Omit<ListedSalesOrder, 'itemsCount'> {
   items: SalesOrderDetailItem[];
   completedAt: Date | null;
   openAt: Date | null;
-  createdBy: SalesOrderUser | null;
-  updatedBy: SalesOrderUser | null;
+  createdBy: UserInfo | null;
+  updatedBy: UserInfo | null;
   /** Always null: deleted sales orders aren't returned. */
   deletedAt: Date | null;
   customerId: number;

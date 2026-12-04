@@ -107,8 +107,8 @@ export const hasUninvoicedItem = exists(
     ),
 );
 
-/** Only the user's ID and name, for "created by" / "updated by". */
-const userSummary = { columns: { id: true, name: true } } as const;
+/** The user's ID, name, email and role, for "created by" / "updated by". */
+const userSummary = { columns: { id: true, name: true, email: true, role: true } } as const;
 
 /** An item's product and unit, their names in `locale`. */
 const itemWith = (locale: string) =>

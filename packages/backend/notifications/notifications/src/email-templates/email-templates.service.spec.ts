@@ -44,9 +44,18 @@ describe('EmailTemplatesService', () => {
     delete: vi.fn(),
   };
   // A row of get's query, and the detail it becomes.
-  const user = { createdById: 'u1', createdByName: 'Ann', updatedById: null, updatedByName: null };
+  const user = {
+    createdById: 'u1',
+    createdByName: 'Ann',
+    createdByEmail: 'ann@example.com',
+    createdByRole: 'admin',
+    updatedById: null,
+    updatedByName: null,
+    updatedByEmail: null,
+    updatedByRole: null,
+  };
   let getRows: object[];
-  const found = { id: 1, createdBy: { id: 'u1', name: 'Ann' }, updatedBy: null };
+  const found = { id: 1, createdBy: { id: 'u1', name: 'Ann', email: 'ann@example.com', role: 'admin' }, updatedBy: null };
 
   beforeEach(async () => {
     vi.resetAllMocks();

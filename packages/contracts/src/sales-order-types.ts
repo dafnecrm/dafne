@@ -8,6 +8,7 @@ import {
   type TranslationLanguage,
 } from './common.ts';
 import { msg } from './messages/index.ts';
+import type { UserInfo } from './users.ts';
 
 /* ---------- Requests ---------- */
 
@@ -86,12 +87,6 @@ export interface ListedSalesOrderType {
 /** Response of GET /sales-order-types. */
 export type SalesOrderTypesList = Page<ListedSalesOrderType>;
 
-/** A user who created or last updated a sales order type; null if since removed. */
-export interface SalesOrderTypeUser {
-  id: string;
-  name: string;
-}
-
 /** The sales order type's description in another language. */
 export interface SalesOrderTypeTranslation {
   language: TranslationLanguage;
@@ -105,8 +100,8 @@ export interface SalesOrderTypeTranslation {
  */
 export interface SalesOrderTypeDetail extends ListedSalesOrderType {
   translations: SalesOrderTypeTranslation[];
-  createdBy: SalesOrderTypeUser | null;
-  updatedBy: SalesOrderTypeUser | null;
+  createdBy: UserInfo | null;
+  updatedBy: UserInfo | null;
   /** Always null: deleted sales order types aren't returned. */
     deletedAt: Date | null;
 }

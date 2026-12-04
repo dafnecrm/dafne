@@ -21,6 +21,7 @@ import { LocalDate } from "@dafne/frontend-ui/components/local-date";
 import type { UomDetail } from "../types.ts";
 import { UOM_KIND_OPTIONS } from "../uoms-table.ts";
 import { useOptionLabel } from "@dafne/frontend-ui/hooks/use-option-labels";
+import { UserHoverCard } from "@dafne/frontend-users/components/user-text";
 
 /**
  * The details of a unit: its fields, its conversions (pages under
@@ -125,13 +126,13 @@ export function UomDetails({
           <LocalDate value={uom.createdAt} format="dateTime" />
         </Detail>
         <Detail icon={UserPlusIcon} label={t("common.record.createdBy")}>
-          {uom.createdBy?.name ?? "—"}
+          <UserHoverCard user={uom.createdBy} />
         </Detail>
         <Detail icon={HistoryIcon} label={t("common.record.updated")}>
           <LocalDate value={uom.updatedAt} format="dateTime" />
         </Detail>
         <Detail icon={UserPenIcon} label={t("common.record.updatedBy")}>
-          {uom.updatedBy?.name ?? "—"}
+          <UserHoverCard user={uom.updatedBy} />
         </Detail>
       </DetailSection>
     </>
