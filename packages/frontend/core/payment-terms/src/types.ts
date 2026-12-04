@@ -7,7 +7,6 @@ import type { Json } from "@dafne/contracts";
  */
 export type ListedPaymentTerm = Json<contracts.ListedPaymentTerm>;
 export type PaymentTermsList = Json<contracts.PaymentTermsList>;
-export type PaymentTermUser = Json<contracts.PaymentTermUser>;
 export type PaymentTermDetail = Json<contracts.PaymentTermDetail>;
 
 /** A payment term as the pickers show it (e.g. the customer form's). */

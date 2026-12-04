@@ -2,6 +2,7 @@ import { z } from "zod";
 import { pageQuery, SORT_DIRECTIONS, type Page } from "./common.ts";
 import { msg } from "./messages/index.ts";
 import { uomFactor, uomId, type UomSummary } from "./uoms.ts";
+import type { UserInfo } from "./users.ts";
 
 /* ---------- Requests ---------- */
 
@@ -88,16 +89,10 @@ export interface ListedUomConversion {
 /** Response of GET /uom-conversions. */
 export type UomConversionsList = Page<ListedUomConversion>;
 
-/** A user who created or last updated an uom conversion; null if since removed. */
-export interface UomConversionUser {
-  id: string;
-  name: string;
-}
-
 /** Response of GET /uom-conversions/:id, POST /uom-conversions and PUT /uom-conversions/:id. */
 export interface UomConversionDetail extends ListedUomConversion {
-  createdBy: UomConversionUser | null;
-  updatedBy: UomConversionUser | null;
+  createdBy: UserInfo | null;
+  updatedBy: UserInfo | null;
   /** Always null: deleted uom conversions aren't returned. */
   deletedAt: Date | null;
 }

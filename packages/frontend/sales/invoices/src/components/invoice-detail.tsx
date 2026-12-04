@@ -19,6 +19,7 @@ import type { InvoiceDetail } from "../types.ts";
 import { useOptionLabel } from "@dafne/frontend-ui/hooks/use-option-labels";
 import { InvoiceItemTable } from "./invoice-items-table.tsx";
 import { InvoiceStatusBadge } from "./invoice-status-badge.tsx";
+import { UserHoverCard } from "@dafne/frontend-users/components/user-text";
 
 /**
  * The details of an invoice: its fields, then who created and updated it.
@@ -118,13 +119,13 @@ export function InvoiceDetails({
           <LocalDate value={invoice.createdAt} format="dateTime" />
         </Detail>
         <Detail icon={UserPlusIcon} label={t("common.record.createdBy")}>
-          {invoice.createdBy?.name ?? "—"}
+          <UserHoverCard user={invoice.createdBy} />
         </Detail>
         <Detail icon={HistoryIcon} label={t("common.record.updated")}>
           <LocalDate value={invoice.updatedAt} format="dateTime" />
         </Detail>
         <Detail icon={UserPenIcon} label={t("common.record.updatedBy")}>
-          {invoice.updatedBy?.name ?? "—"}
+          <UserHoverCard user={invoice.updatedBy} />
         </Detail>
       </DetailSection>
     </>

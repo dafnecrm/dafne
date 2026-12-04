@@ -8,6 +8,7 @@ import {
 } from "./common.ts";
 import { msg } from "./messages/index.ts";
 import { assistantModelOptionsSchema, type AssistantModelOptions } from "./assistant.ts";
+import type { UserInfo } from "./users.ts";
 
 /* ---------- Requests ---------- */
 
@@ -100,16 +101,10 @@ export interface ListedAssistantModel {
 /** Response of GET /assistant-models. */
 export type AssistantModelsList = Page<ListedAssistantModel>;
 
-/** A user who created or last updated an assistant model; null if since removed. */
-export interface AssistantModelUser {
-  id: string;
-  name: string;
-}
-
 /** Response of GET /assistant-models/:id, POST /assistant-models and PUT /assistant-models/:id. */
 export interface AssistantModelDetail extends ListedAssistantModel {
-  createdBy: AssistantModelUser | null;
-  updatedBy: AssistantModelUser | null;
+  createdBy: UserInfo | null;
+  updatedBy: UserInfo | null;
   /** Always null: deleted assistant models aren't returned. */
   deletedAt: Date | null;
 }

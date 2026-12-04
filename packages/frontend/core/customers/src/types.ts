@@ -8,5 +8,6 @@ import type { Json } from "@dafne/contracts";
 export type ListedCustomer = Json<contracts.ListedCustomer>;
 export type CustomersList = Json<contracts.CustomersList>;
 export type CustomerAddress = Json<contracts.CustomerAddress>;
-export type CustomerUser = Json<contracts.CustomerUser>;
+export type UserInfo = Json<contracts.UserInfo>;
 export type CustomerDetail = Json<contracts.CustomerDetail>;
+export type UserWithRole = Json<contracts.UserWithRole>;

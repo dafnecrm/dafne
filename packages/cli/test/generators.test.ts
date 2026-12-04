@@ -767,6 +767,46 @@ describe('frontend-resource', () => {
   });
 });
 
+describe('frontend-resource and the users lib', () => {
+  /** @dafne/frontend-users, as in the workspace (the fixture has no such lib). */
+  const addUsersLib = () => {
+    mkdirSync(join(root, 'packages/frontend/auth/users'), { recursive: true });
+    writeFileSync(join(root, 'packages/frontend/auth/users/package.json'), '{ "name": "@dafne/frontend-users" }\n');
+  };
+
+  it('shows created/updated by with UserHoverCard, and wires @dafne/frontend-users', async () => {
+    addUsersLib();
+    await generate(backendResourceGenerator, { name: 'invoice' });
+    expect(read('packages/contracts/src/invoices.ts')).toContain('createdBy: UserInfo | null;');
+    expect(read('packages/contracts/src/invoices.ts')).not.toContain('InvoiceUser');
+    await generate(frontendResourceGenerator, { name: 'invoice' });
+    const detail = read(`${PAGES}/invoice-detail.tsx`);
+    expect(detail).toContain('import { UserHoverCard } from "@dafne/frontend-users/components/user-text";');
+    expect(detail).toContain('<UserHoverCard user={invoice.createdBy} />');
+    expect(detail).toContain('<UserHoverCard user={invoice.updatedBy} />');
+    expect(read('apps/sales-web/package.json')).toContain('"@dafne/frontend-users": "workspace:*"');
+    expect(read('apps/sales-web/next.config.ts')).toContain('"@dafne/frontend-users"');
+    expect(read('apps/sales-web/i18n/request.ts')).toMatch(/users: USERS_MESSAGES\[\w+\]/);
+    expect(read('apps/sales-web/i18n/global.d.ts')).toContain('users: UsersMessages;');
+  });
+
+  it('in a lib too, which depends on @dafne/frontend-users', async () => {
+    addUsersLib();
+    await generate(backendResourceGenerator, { name: 'note' });
+    await generate(frontendResourceGenerator, { name: 'note', lib: 'notes' });
+    expect(read('packages/frontend/sales/notes/package.json')).toContain('"@dafne/frontend-users": "workspace:*"');
+    expect(read('packages/frontend/sales/notes/src/components/note-detail.tsx')).toContain('<UserHoverCard user={note.createdBy} />');
+  });
+
+  it('warns when the workspace has no users lib', async () => {
+    await generate(backendResourceGenerator, { name: 'invoice' });
+    const warn = vi.spyOn(logger, 'warn').mockImplementation(() => {});
+    await generate(frontendResourceGenerator, { name: 'invoice' });
+    expect(warn.mock.calls.flat().join('\n')).toContain('@dafne/frontend-users not found');
+    warn.mockRestore();
+  });
+});
+
 describe('frontend-resource with a change log', () => {
   const FIELDS = ['number:string:length=20:required', 'notes:text'];
   /** @dafne/frontend-changelog, as in the workspace (the fixture has no frontend libs). */

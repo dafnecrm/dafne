@@ -50,6 +50,7 @@
     "@dafne/frontend-products": "workspace:*",
     "@dafne/frontend-sales-orders": "workspace:*",
     "@dafne/frontend-ui": "workspace:*",
+    "@dafne/frontend-users": "workspace:*",
     "@tanstack/react-form-nextjs": "catalog:",
     "lucide-react": "catalog:"
   }

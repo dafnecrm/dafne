@@ -15,6 +15,7 @@ import { Detail, DetailSection } from "@dafne/frontend-ui/components/detail";
 import { DetailTranslations } from "@dafne/frontend-ui/components/detail-translations";
 import { LocalDate } from "@dafne/frontend-ui/components/local-date";
 import type { PaymentTermDetail } from "../types.ts";
+import { UserHoverCard } from "@dafne/frontend-users/components/user-text";
 
 /** The details of a payment term: its fields, then who created and updated it. */
 export function PaymentTermDetails({
@@ -63,13 +64,13 @@ export function PaymentTermDetails({
           <LocalDate value={paymentTerm.createdAt} format="dateTime" />
         </Detail>
         <Detail icon={UserPlusIcon} label={t("common.record.createdBy")}>
-          {paymentTerm.createdBy?.name ?? "—"}
+          <UserHoverCard user={paymentTerm.createdBy} />
         </Detail>
         <Detail icon={HistoryIcon} label={t("common.record.updated")}>
           <LocalDate value={paymentTerm.updatedAt} format="dateTime" />
         </Detail>
         <Detail icon={UserPenIcon} label={t("common.record.updatedBy")}>
-          {paymentTerm.updatedBy?.name ?? "—"}
+          <UserHoverCard user={paymentTerm.updatedBy} />
         </Detail>
       </DetailSection>
     </>

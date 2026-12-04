@@ -23,6 +23,7 @@ import { SalesOrderItemTable } from "./sales-order-items-table.tsx";
 import CopyButton from "@dafne/frontend-ui/components/copy-button";
 import { formatCurrency } from "@dafne/frontend-ui/lib/currencies";
 import { SalesOrderStatusBadge } from "./sales-order-status-badge.tsx";
+import { UserHoverCard } from "@dafne/frontend-users/components/user-text";
 
 /** @dafne-ignore: customerId, typeId */
 
@@ -151,13 +152,13 @@ export function SalesOrderDetails({
           <LocalDate value={salesOrder.createdAt} format="dateTime" />
         </Detail>
         <Detail icon={UserPlusIcon} label={t("common.record.createdBy")}>
-          {salesOrder.createdBy?.name ?? "—"}
+          <UserHoverCard user={salesOrder.createdBy} />
         </Detail>
         <Detail icon={HistoryIcon} label={t("common.record.updated")}>
           <LocalDate value={salesOrder.updatedAt} format="dateTime" />
         </Detail>
         <Detail icon={UserPenIcon} label={t("common.record.updatedBy")}>
-          {salesOrder.updatedBy?.name ?? "—"}
+          <UserHoverCard user={salesOrder.updatedBy} />
         </Detail>
       </DetailSection>
     </>

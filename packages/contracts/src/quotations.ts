@@ -16,8 +16,8 @@ import {
   type SalesOrderDetailItem,
   type SalesOrderStatus,
   type SalesOrderTypeSummary,
-  type SalesOrderUser,
 } from './sales-orders.ts';
+import type { UserInfo } from './users.ts';
 
 /*
  * A quotation is an offer: the items of a sales order (same body, same
@@ -117,7 +117,7 @@ export interface ListedQuotation {
   type: SalesOrderTypeSummary;
   validUntil: Date;
   assignedToId: string | null;
-  assignedTo: { name: string } | null,
+  assignedTo: UserInfo | null,
   createdAt: Date;
   updatedAt: Date;
   itemsCount: number;
@@ -125,9 +125,6 @@ export interface ListedQuotation {
 
 /** Response of GET /quotations. */
 export type QuotationsList = Page<ListedQuotation>;
-
-/** A user who created or last updated a quotation; null if since removed. */
-export type QuotationUser = SalesOrderUser;
 
 /** An item of a quotation: the same as a sales order's. */
 export type QuotationDetailItem = SalesOrderDetailItem;
@@ -140,8 +137,8 @@ export interface QuotationSalesOrder {
 
 /** Response of GET /quotations/:id, POST /quotations and PUT /quotations/:id. */
 export interface QuotationDetail extends Omit<ListedQuotation, 'itemsCount'> {
-  createdBy: QuotationUser | null;
-  updatedBy: QuotationUser | null;
+  createdBy: UserInfo | null;
+  updatedBy: UserInfo | null;
   notes: string | null;
   acceptedAt: Date | null;
   rejectedAt: Date | null;

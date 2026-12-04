@@ -10,6 +10,7 @@ import {
 } from './common.ts';
 import { msg } from './messages/index.ts';
 import { uomId, type UomSummary } from './uoms.ts';
+import type { UserInfo } from './users.ts';
 
 /* ---------- Requests ---------- */
 
@@ -125,12 +126,6 @@ export interface ListedProduct {
 /** Response of GET /products. */
 export type ProductsList = Page<ListedProduct>;
 
-/** A user who created or last updated a product; null if since removed. */
-export interface ProductUser {
-  id: string;
-  name: string;
-}
-
 /** The product's name and description in another language. */
 export interface ProductTranslation {
   language: TranslationLanguage;
@@ -145,8 +140,8 @@ export interface ProductTranslation {
  */
 export interface ProductDetail extends ListedProduct {
   translations: ProductTranslation[];
-  createdBy: ProductUser | null;
-  updatedBy: ProductUser | null;
+  createdBy: UserInfo | null;
+  updatedBy: UserInfo | null;
   description: string | null;
   uom: UomSummary;
   /** The units the product is also sold in, besides the base one. */

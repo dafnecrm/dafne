@@ -9,7 +9,7 @@ import {
   UserRole,
 } from "@dafne/contracts";
 import { formSchema } from "@dafne/frontend-forms";
-import type { CustomerDetail } from "./types.ts";
+import type { CustomerDetail, UserWithRole } from "./types.ts";
 import { CUSTOMER_ADDRESS_TYPE_OPTIONS } from "./customers-table.ts";
 import { type CustomersMessageKey } from "./messages/index.ts";
 
@@ -78,7 +78,7 @@ export const TYPE_OPTIONS = [
 ] satisfies { value: CustomerType; label: CustomersMessageKey }[];
 
 /** Form values for a new customer, or for editing `customer`. */
-export function customerFormOpts(user: { id: string; role: UserRole }, customer?: CustomerDetail) {
+export function customerFormOpts(user: UserWithRole, customer?: CustomerDetail) {
   const defaultUserRoles: UserRole[] = ["salesrep"];
   return formOptions({
     defaultValues: {
@@ -101,7 +101,7 @@ export function customerFormOpts(user: { id: string; role: UserRole }, customer?
       notes: customer?.notes ?? "",
       language: customer?.language ?? "",
       paymentTermId: customer?.paymentTermId ?? "",
-      salesRepId: customer?.salesRepId ?? (defaultUserRoles.includes(user.role) ? user.id : ""),
+      salesRepId: customer?.salesRepId ?? (defaultUserRoles.includes(user.role as UserRole) ? user.id : ""),
     } satisfies CustomerFormValues as CustomerFormValues,
   });
 }

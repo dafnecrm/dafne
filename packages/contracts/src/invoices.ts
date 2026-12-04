@@ -3,6 +3,7 @@ import { pageQuery, SORT_DIRECTIONS, requiredId, type Page, requiredNumber, requ
 import { msg } from "./messages/index.ts";
 import { documentItemsSchema, type SalesOrderDetailItem, type SalesOrderTypeSummary } from "./sales-orders.ts";
 import { CustomerPaymentTerm } from "./customers.ts";
+import type { UserInfo } from "./users.ts";
 
 /* ---------- Requests ---------- */
 
@@ -133,12 +134,6 @@ export interface ListedInvoice {
 /** Response of GET /invoices. */
 export type InvoicesList = Page<ListedInvoice>;
 
-/** A user who created or last updated an invoice; null if since removed. */
-export interface InvoiceUser {
-  id: string;
-  name: string;
-}
-
 /**
  * An invoice's item: a sales order's, without the base quantity (invoice
  * items keep the quantity in its unit, and the price).
@@ -148,8 +143,8 @@ export type InvoiceDetailItem = Omit<SalesOrderDetailItem, "baseQuantity">;
 /** Response of GET /invoices/:id, POST /invoices and PUT /invoices/:id. */
 export interface InvoiceDetail extends ListedInvoice {
   items: InvoiceDetailItem[];
-  createdBy: InvoiceUser | null;
-  updatedBy: InvoiceUser | null;
+  createdBy: UserInfo | null;
+  updatedBy: UserInfo | null;
   paymentTermId: string | null;
   sentAt: Date | null;
   paidAt: Date | null;

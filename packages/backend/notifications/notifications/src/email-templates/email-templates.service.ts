@@ -51,8 +51,12 @@ const createdBy = alias(user, 'created_by');
 const updatedBy = alias(user, 'updated_by');
 
 /** A user's id and name, or null when there's none (or since removed). */
-const userOrNull = (id: string | null, name: string | null) =>
-  id && name !== null ? { id, name } : null;
+const userOrNull = (
+  id: string | null,
+  name: string | null,
+  email: string | null,
+  role: string | null,
+) => (id && name !== null && email !== null ? { id, name, email, role } : null);
 
 /** A second template for the same event and language becomes a 409. */
 const rethrowDuplicate = rethrowPostgresError([
@@ -155,8 +159,12 @@ export class EmailTemplatesService implements CrudService<
         deletedAt: emailTemplate.deletedAt,
         createdById: createdBy.id,
         createdByName: createdBy.name,
+        createdByEmail: createdBy.email,
+        createdByRole: createdBy.role,
         updatedById: updatedBy.id,
         updatedByName: updatedBy.name,
+        updatedByEmail: updatedBy.email,
+        updatedByRole: updatedBy.role,
       })
       .from(emailTemplate)
       .leftJoin(createdBy, eq(createdBy.id, emailTemplate.createdById))
@@ -165,11 +173,21 @@ export class EmailTemplatesService implements CrudService<
     if (!found) {
       throw new NotFoundException(msg('emailTemplates.notFound'));
     }
-    const { createdById, createdByName, updatedById, updatedByName, ...template } = found;
+    const {
+      createdById,
+      createdByName,
+      createdByEmail,
+      createdByRole,
+      updatedById,
+      updatedByName,
+      updatedByEmail,
+      updatedByRole,
+      ...template
+    } = found;
     return {
       ...template,
-      createdBy: userOrNull(createdById, createdByName),
-      updatedBy: userOrNull(updatedById, updatedByName),
+      createdBy: userOrNull(createdById, createdByName, createdByEmail, createdByRole),
+      updatedBy: userOrNull(updatedById, updatedByName, updatedByEmail, updatedByRole),
     };
   }
 

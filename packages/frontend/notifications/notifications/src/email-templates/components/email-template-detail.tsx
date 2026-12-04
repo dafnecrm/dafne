@@ -19,6 +19,7 @@ import {
   EMAIL_TEMPLATE_LANGUAGE_OPTIONS,
 } from "../email-templates-table.ts";
 import { useOptionLabel } from "@dafne/frontend-ui/hooks/use-option-labels";
+import { UserHoverCard } from "@dafne/frontend-users/components/user-text";
 
 /** The details of an email template: its fields, then who created and updated it. */
 export function EmailTemplateDetails({
@@ -69,13 +70,13 @@ export function EmailTemplateDetails({
           <LocalDate value={emailTemplate.createdAt} format="dateTime" />
         </Detail>
         <Detail icon={UserPlusIcon} label={t("common.record.createdBy")}>
-          {emailTemplate.createdBy?.name ?? "—"}
+          <UserHoverCard user={emailTemplate.createdBy} />
         </Detail>
         <Detail icon={HistoryIcon} label={t("common.record.updated")}>
           <LocalDate value={emailTemplate.updatedAt} format="dateTime" />
         </Detail>
         <Detail icon={UserPenIcon} label={t("common.record.updatedBy")}>
-          {emailTemplate.updatedBy?.name ?? "—"}
+          <UserHoverCard user={emailTemplate.updatedBy} />
         </Detail>
       </DetailSection>
     </>

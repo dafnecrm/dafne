@@ -15,19 +15,19 @@ import {
   STATUS_OPTIONS,
   TYPE_OPTIONS,
 } from "../schema.ts";
-import { ActivityDetail } from "../types";
+import { ActivityDetail, UserWithRole } from "../types";
 import { DetailSection } from "@dafne/frontend-ui/components/detail";
 import { InputGroupAddon } from "@dafne/frontend-ui/components/input-group";
 import { CalendarClockIcon, TagIcon, TextIcon } from "lucide-react";
 import { useAppForm } from "../form-hook.ts";
 
 /** Creates a activity, or edits `activity`. Saving opens its page. */
-export function ActivityForm({ activity }: { activity?: ActivityDetail }) {
+export function ActivityForm({ activity, user }: { user: UserWithRole, activity?: ActivityDetail }) {
   const t = useTranslations();
   const statusOptions = useOptionLabels(STATUS_OPTIONS);
   const typeOptions = useOptionLabels(TYPE_OPTIONS);
   const form = useAppForm({
-    ...activityFormOpts(activity),
+    ...activityFormOpts(user, activity),
     // Validate on submit, then on every change.
     validationLogic: revalidateLogic(),
     validators: { onDynamic: activitySchema },

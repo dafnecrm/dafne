@@ -7,5 +7,4 @@ import type { Json } from "@dafne/contracts";
  */
 export type ListedEmailTemplate = Json<contracts.ListedEmailTemplate>;
 export type EmailTemplatesList = Json<contracts.EmailTemplatesList>;
-export type EmailTemplateUser = Json<contracts.EmailTemplateUser>;
 export type EmailTemplateDetail = Json<contracts.EmailTemplateDetail>;

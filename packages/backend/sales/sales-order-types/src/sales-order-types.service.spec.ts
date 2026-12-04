@@ -210,8 +210,8 @@ describe('SalesOrderTypesService', () => {
         id: 'id-1',
         deletedAt: { isNull: true },
       });
-      expect(options.with.createdBy.columns).toEqual({ id: true, name: true });
-      expect(options.with.updatedBy.columns).toEqual({ id: true, name: true });
+      expect(options.with.createdBy.columns).toEqual({ id: true, name: true, email: true, role: true });
+      expect(options.with.updatedBy.columns).toEqual({ id: true, name: true, email: true, role: true });
     });
 
     it('throws 404 when the sales order type does not exist or is deleted', async () => {

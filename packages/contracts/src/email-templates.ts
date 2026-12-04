@@ -9,6 +9,7 @@ import {
   type Page,
 } from "./common.ts";
 import { msg } from "./messages/index.ts";
+import type { UserInfo } from "./users.ts";
 
 /* ---------- Requests ---------- */
 
@@ -122,16 +123,10 @@ export interface ListedEmailTemplate {
 /** Response of GET /email-templates. */
 export type EmailTemplatesList = Page<ListedEmailTemplate>;
 
-/** A user who created or last updated an email template; null if since removed. */
-export interface EmailTemplateUser {
-  id: string;
-  name: string;
-}
-
 /** Response of GET /email-templates/:id, POST /email-templates and PUT /email-templates/:id. */
 export interface EmailTemplateDetail extends ListedEmailTemplate {
-  createdBy: EmailTemplateUser | null;
-  updatedBy: EmailTemplateUser | null;
+  createdBy: UserInfo | null;
+  updatedBy: UserInfo | null;
   /** Always null: deleted email templates aren't returned. */
   deletedAt: Date | null;
 }

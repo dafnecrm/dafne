@@ -7,6 +7,7 @@ import {
   type Page,
 } from "./common.ts";
 import { msg } from "./messages/index.ts";
+import type { UserInfo } from "./users.ts";
 
 /* ---------- Requests ---------- */
 
@@ -106,16 +107,10 @@ export interface ListedDocumentTemplate {
 /** Response of GET /document-templates. */
 export type DocumentTemplatesList = Page<ListedDocumentTemplate>;
 
-/** A user who created or last updated a document template; null if since removed. */
-export interface DocumentTemplateUser {
-  id: string;
-  name: string;
-}
-
 /** Response of GET /document-templates/:id, POST /document-templates and PUT /document-templates/:id. */
 export interface DocumentTemplateDetail extends ListedDocumentTemplate {
-  createdBy: DocumentTemplateUser | null;
-  updatedBy: DocumentTemplateUser | null;
+  createdBy: UserInfo | null;
+  updatedBy: UserInfo | null;
   /** Always null: deleted document templates aren't returned. */
   deletedAt: Date | null;
 }

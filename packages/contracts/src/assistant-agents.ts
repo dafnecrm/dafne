@@ -9,6 +9,7 @@ import {
 } from "./common.ts";
 import { msg } from "./messages/index.ts";
 import { assistantToolsSchema, type AssistantToolName } from "./assistant.ts";
+import type { UserInfo } from "./users.ts";
 
 /* ---------- Requests ---------- */
 
@@ -127,16 +128,10 @@ export interface ListedAssistantAgent {
 /** Response of GET /assistant-agents. */
 export type AssistantAgentsList = Page<ListedAssistantAgent>;
 
-/** A user who created or last updated an assistant agent; null if since removed. */
-export interface AssistantAgentUser {
-  id: string;
-  name: string;
-}
-
 /** Response of GET /assistant-agents/:id, POST /assistant-agents and PUT /assistant-agents/:id. */
 export interface AssistantAgentDetail extends ListedAssistantAgent {
-  createdBy: AssistantAgentUser | null;
-  updatedBy: AssistantAgentUser | null;
+  createdBy: UserInfo | null;
+  updatedBy: UserInfo | null;
   /** Always null: deleted assistant agents aren't returned. */
   deletedAt: Date | null;
 }

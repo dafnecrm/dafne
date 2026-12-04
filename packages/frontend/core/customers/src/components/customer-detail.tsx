@@ -27,6 +27,7 @@ import type { CustomerDetail } from "../types.ts";
 import { CUSTOMER_TYPE_OPTIONS } from "../customers-table.ts";
 import { CustomerAddressTable } from "./customer-address-table.tsx";
 import { TextEditorContent } from "@dafne/frontend-ui/components/text-editor";
+import { UserHoverCard } from "@dafne/frontend-users/components/user-text";
 
 /**
  * The details of a customer: type and tax data, contact, addresses, then
@@ -87,9 +88,9 @@ export function CustomerDetails({
         <Detail icon={LinkIcon} label={t("customers.fields.paymentTermId")}>
           {customer.paymentTerm?.description ?? "-"}
         </Detail>
-        
+
         <Detail icon={UserRoundIcon} label={t("customers.fields.salesRepId")}>
-          {customer.salesRep?.name ?? "—"}
+          <UserHoverCard user={customer.salesRep} />
         </Detail>
 
         <Detail icon={TextIcon} label={t("customers.fields.notes")} wide>
@@ -164,13 +165,13 @@ export function CustomerDetails({
           <LocalDate value={customer.createdAt} format="dateTime" />
         </Detail>
         <Detail icon={UserPlusIcon} label={t("common.record.createdBy")}>
-          {customer.createdBy?.name ?? "—"}
+          <UserHoverCard user={customer.createdBy} />
         </Detail>
         <Detail icon={HistoryIcon} label={t("common.record.updated")}>
           <LocalDate value={customer.updatedAt} format="dateTime" />
         </Detail>
         <Detail icon={UserPenIcon} label={t("common.record.updatedBy")}>
-          {customer.updatedBy?.name ?? "—"}
+          <UserHoverCard user={customer.updatedBy} />
         </Detail>
       </DetailSection>
     </>

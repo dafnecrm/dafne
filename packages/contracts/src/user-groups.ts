@@ -7,6 +7,7 @@ import {
   type Page,
 } from "./common.ts";
 import { msg } from "./messages/index.ts";
+import type { UserInfo } from "./users.ts";
 
 /* ---------- Requests ---------- */
 
@@ -99,12 +100,6 @@ export type UserGroupsList = Page<ListedUserGroup>;
  */
 export type MyUserGroup = Pick<ListedUserGroup, "id" | "name" | "description">;
 
-/** A user who created or last updated an user group; null if since removed. */
-export interface UserGroupUser {
-  id: string;
-  name: string;
-}
-
 /** A user in a group. */
 export interface UserGroupMember {
   id: string;
@@ -117,8 +112,8 @@ export interface UserGroupMember {
 export interface UserGroupDetail extends ListedUserGroup {
   /** By name. */
   members: UserGroupMember[];
-  createdBy: UserGroupUser | null;
-  updatedBy: UserGroupUser | null;
+  createdBy: UserInfo | null;
+  updatedBy: UserInfo | null;
   /** Always null: deleted user groups aren't returned. */
   deletedAt: Date | null;
 }

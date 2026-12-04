@@ -7,6 +7,7 @@ import {
   type Page,
 } from "./common.ts";
 import { msg } from "./messages/index.ts";
+import type { UserInfo } from "./users.ts";
 
 /* ---------- Requests ---------- */
 
@@ -133,16 +134,10 @@ export interface ListedAssistantProvider {
 /** Response of GET /assistant-providers. */
 export type AssistantProvidersList = Page<ListedAssistantProvider>;
 
-/** A user who created or last updated an assistant provider; null if since removed. */
-export interface AssistantProviderUser {
-  id: string;
-  name: string;
-}
-
 /** Response of GET /assistant-providers/:id, POST /assistant-providers and PUT /assistant-providers/:id. */
 export interface AssistantProviderDetail extends ListedAssistantProvider {
-  createdBy: AssistantProviderUser | null;
-  updatedBy: AssistantProviderUser | null;
+  createdBy: UserInfo | null;
+  updatedBy: UserInfo | null;
   /** Always null: deleted assistant providers aren't returned. */
   deletedAt: Date | null;
 }

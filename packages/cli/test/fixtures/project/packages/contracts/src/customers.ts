@@ -5,6 +5,7 @@ import {
   requiredText,
   SORT_DIRECTIONS,
 } from './common.ts';
+import { UserInfo } from './users.ts';
 
 /* ---------- Requests ---------- */
 
@@ -108,18 +109,12 @@ export interface CustomerAddress {
   country: string;
 }
 
-/** A user who created or last updated a customer; null if since removed. */
-export interface CustomerUser {
-  id: string;
-  name: string;
-}
-
 /** Response of GET /customers/:id, POST /customers and PUT /customers/:id. */
 export interface CustomerDetail extends ListedCustomer {
   /** In display order. */
   addresses: CustomerAddress[];
-  createdBy: CustomerUser | null;
-  updatedBy: CustomerUser | null;
+  createdBy: UserInfo | null;
+  updatedBy: UserInfo | null;
   /** Always null: deleted customers aren't returned. */
   deletedAt: Date | null;
 }

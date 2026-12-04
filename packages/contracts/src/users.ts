@@ -157,6 +157,20 @@ export interface UserOption {
   role: string | null;
 }
 
+/** User info */
+export interface UserInfo {
+  id: string;
+  name: string;
+  role?: string | null;
+  email: string;
+}
+
+/** User with role */
+export interface UserWithRole {
+  id: string;
+  role?: string | null;
+}
+
 /** A Better Auth account: one way the user signs in. */
 export interface UserAccount {
   id: string;

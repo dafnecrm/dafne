@@ -13,6 +13,7 @@ import { Detail, DetailSection } from "@dafne/frontend-ui/components/detail";
 import { LocalDate } from "@dafne/frontend-ui/components/local-date";
 import { Badge } from "@dafne/frontend-ui/components/badge";
 import type { UserGroupDetail } from "../types.ts";
+import { UserHoverCard } from "@dafne/frontend-users/components/user-text";
 
 /** The details of an user group: its fields, then who created and updated it. */
 export function UserGroupDetails({
@@ -88,13 +89,13 @@ export function UserGroupDetails({
           <LocalDate value={userGroup.createdAt} format="dateTime" />
         </Detail>
         <Detail icon={UserPlusIcon} label={t("common.record.createdBy")}>
-          {userGroup.createdBy?.name ?? "—"}
+          <UserHoverCard user={userGroup.createdBy} />
         </Detail>
         <Detail icon={HistoryIcon} label={t("common.record.updated")}>
           <LocalDate value={userGroup.updatedAt} format="dateTime" />
         </Detail>
         <Detail icon={UserPenIcon} label={t("common.record.updatedBy")}>
-          {userGroup.updatedBy?.name ?? "—"}
+          <UserHoverCard user={userGroup.updatedBy} />
         </Detail>
       </DetailSection>
     </>

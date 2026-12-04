@@ -7,5 +7,4 @@ import type { Json } from "@dafne/contracts";
  */
 export type ListedAssistantProvider = Json<contracts.ListedAssistantProvider>;
 export type AssistantProvidersList = Json<contracts.AssistantProvidersList>;
-export type AssistantProviderUser = Json<contracts.AssistantProviderUser>;
 export type AssistantProviderDetail = Json<contracts.AssistantProviderDetail>;

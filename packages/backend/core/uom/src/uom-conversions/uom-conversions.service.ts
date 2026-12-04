@@ -32,8 +32,8 @@ const toUom = alias(uom, 'to_uom');
 /** Uom conversions that haven't been deleted. */
 const notDeleted = isNull(uomConversion.deletedAt);
 
-/** Only the user's ID and name, for "created by" / "updated by". */
-const userSummary = { columns: { id: true, name: true } } as const;
+/** The user's ID, name, email and role, for "created by" / "updated by". */
+const userSummary = { columns: { id: true, name: true, email: true, role: true } } as const;
 
 /** A pair that already has a live conversion (either way) becomes a 409. */
 const rethrowTakenPair = rethrowPostgresError([

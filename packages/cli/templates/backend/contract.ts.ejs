@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { pageQuery, SORT_DIRECTIONS, type Page } from './common.ts';
+import type { UserInfo } from './users.ts';
 
 /* ---------- Requests ---------- */
 
@@ -49,16 +50,10 @@ export interface Listed<%= s.pascal %> {
 /** Response of GET /<%= p.kebab %>. */
 export type <%= p.pascal %>List = Page<Listed<%= s.pascal %>>;
 
-/** A user who created or last updated <%= s.a %>; null if since removed. */
-export interface <%= s.pascal %>User {
-  id: string;
-  name: string;
-}
-
 /** Response of GET /<%= p.kebab %>/:id, POST /<%= p.kebab %> and PUT /<%= p.kebab %>/:id. */
 export interface <%= s.pascal %>Detail extends Listed<%= s.pascal %> {
-  createdBy: <%= s.pascal %>User | null;
-  updatedBy: <%= s.pascal %>User | null;
+  createdBy: UserInfo | null;
+  updatedBy: UserInfo | null;
   /** Always null: deleted <%= p.lower %> aren't returned. */
   deletedAt: Date | null;
 }

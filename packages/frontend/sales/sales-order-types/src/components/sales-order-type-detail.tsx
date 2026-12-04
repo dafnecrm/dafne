@@ -20,6 +20,7 @@ import {
   AlertDescription,
   AlertTitle,
 } from "@dafne/frontend-ui/components/alert";
+import { UserHoverCard } from "@dafne/frontend-users/components/user-text";
 
 /** The details of a sales order type: its fields, then who created and updated it. */
 export function SalesOrderTypeDetails({
@@ -88,13 +89,13 @@ export function SalesOrderTypeDetails({
           <LocalDate value={salesOrderType.createdAt} format="dateTime" />
         </Detail>
         <Detail icon={UserPlusIcon} label={t("common.record.createdBy")}>
-          {salesOrderType.createdBy?.name ?? "—"}
+          <UserHoverCard user={salesOrderType.createdBy} />
         </Detail>
         <Detail icon={HistoryIcon} label={t("common.record.updated")}>
           <LocalDate value={salesOrderType.updatedAt} format="dateTime" />
         </Detail>
         <Detail icon={UserPenIcon} label={t("common.record.updatedBy")}>
-          {salesOrderType.updatedBy?.name ?? "—"}
+          <UserHoverCard user={salesOrderType.updatedBy} />
         </Detail>
       </DetailSection>
     </>

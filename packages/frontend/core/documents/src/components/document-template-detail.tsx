@@ -17,6 +17,7 @@ import type { DocumentPlaceholder, DocumentTemplateDetail } from "../types.ts";
 import { DocumentTemplateFile } from "./document-template-file.tsx";
 import { DocumentTemplatePlaceholders } from "./document-template-placeholders.tsx";
 import { useResourceLabel } from "./use-resource-label.ts";
+import { UserHoverCard } from "@dafne/frontend-users/components/user-text";
 
 /**
  * The details of a document template: its fields, its Word file, the tags
@@ -78,13 +79,13 @@ export function DocumentTemplateDetails({
           <LocalDate value={documentTemplate.createdAt} format="dateTime" />
         </Detail>
         <Detail icon={UserPlusIcon} label={t("common.record.createdBy")}>
-          {documentTemplate.createdBy?.name ?? "—"}
+          <UserHoverCard user={documentTemplate.createdBy} />
         </Detail>
         <Detail icon={HistoryIcon} label={t("common.record.updated")}>
           <LocalDate value={documentTemplate.updatedAt} format="dateTime" />
         </Detail>
         <Detail icon={UserPenIcon} label={t("common.record.updatedBy")}>
-          {documentTemplate.updatedBy?.name ?? "—"}
+          <UserHoverCard user={documentTemplate.updatedBy} />
         </Detail>
       </DetailSection>
     </>

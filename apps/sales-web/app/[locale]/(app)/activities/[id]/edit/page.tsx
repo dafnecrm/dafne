@@ -12,6 +12,7 @@ import { BreadcrumbLabel } from "@/components/page-breadcrumb";
 import { Skeleton } from "@dafne/frontend-ui/components/skeleton";
 import { loadActivity } from "../load-activity";
 import { ActivityForm } from "@dafne/frontend-activities/components/activity-form";
+import { requireUser } from "@/lib/session";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("activities");
@@ -32,7 +33,10 @@ async function EditActivity({
   params,
 }: Pick<PageProps<"/[locale]/activities/[id]/edit">, "params">) {
   const activity = await loadActivity((await params).id);
-  const t = await getTranslations();
+  const [t, user] = await Promise.all([
+    getTranslations(),
+    requireUser(),
+  ]);
 
   return (
     <PageContent>
@@ -49,7 +53,7 @@ async function EditActivity({
         </PageContentDescription>
       </PageContentHeader>
       <PageContentBody>
-        <ActivityForm activity={activity} />
+        <ActivityForm activity={activity} user={user} />
       </PageContentBody>
     </PageContent>
   );

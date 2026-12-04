@@ -8,6 +8,7 @@ import {
   type TranslationLanguage,
 } from "./common.ts";
 import { msg } from "./messages/index.ts";
+import type { UserInfo } from "./users.ts";
 
 /* ---------- Requests ---------- */
 
@@ -97,12 +98,6 @@ export interface ListedPaymentTerm {
 /** Response of GET /payment-terms. */
 export type PaymentTermsList = Page<ListedPaymentTerm>;
 
-/** A user who created or last updated a payment term; null if since removed. */
-export interface PaymentTermUser {
-  id: string;
-  name: string;
-}
-
 /** The payment term's description in another language. */
 export interface PaymentTermTranslation {
   language: TranslationLanguage;
@@ -116,8 +111,8 @@ export interface PaymentTermTranslation {
  */
 export interface PaymentTermDetail extends ListedPaymentTerm {
   translations: PaymentTermTranslation[];
-  createdBy: PaymentTermUser | null;
-  updatedBy: PaymentTermUser | null;
+  createdBy: UserInfo | null;
+  updatedBy: UserInfo | null;
   /** Always null: deleted payment terms aren't returned. */
   deletedAt: Date | null;
 }

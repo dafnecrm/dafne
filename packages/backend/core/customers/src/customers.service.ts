@@ -103,8 +103,8 @@ const rethrowConstraint = rethrowPostgresError([
   },
 ]);
 
-/** Only the user's ID and name, for "created by" / "updated by". */
-const userSummary = { columns: { id: true, name: true } } as const;
+/** The user's ID, name, email and role, for "created by" / "updated by". */
+const userSummary = { columns: { id: true, name: true, role: true, email: true } } as const;
 
 @Injectable()
 export class CustomersService
@@ -175,7 +175,7 @@ export class CustomersService
           email: customer.email,
           phone: customer.phone,
           salesRepId: customer.salesRepId,
-          salesRep: { id: user.id, name: user.name },
+          salesRep: { id: user.id, name: user.name, role: user.role, email: user.email },
           createdAt: customer.createdAt,
           updatedAt: customer.updatedAt,
         })
