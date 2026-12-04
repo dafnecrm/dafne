@@ -35,7 +35,8 @@ export const en = {
     total: "Total",
     typeId: "Type",
     validUntil: "Valid until",
-    assignedToId: 'Assigned to'
+    assignedToId: 'Assignee',
+    sentAt: 'Sent at'
   },
   fromQuotation: "From quotation {id}",
   new: "New quotation",

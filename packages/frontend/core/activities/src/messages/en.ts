@@ -30,7 +30,7 @@ export const en = {
     status: "Status",
     type: "Type",
     completedById: 'Completed by',
-    assignedToId: 'Assigned to',
+    assignedToId: 'Assignee',
     customerId: 'Customer'
   },
   new: "New activity",

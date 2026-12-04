@@ -44,7 +44,7 @@ export const salesOrder = salesSchema.table(
       .references(() => salesOrderType.id, { onDelete: 'restrict' }),
     /**
      * The quotation it was made from, when accepted; null for an order
-     * entered on its own. @api readonly detail
+     * entered on its own. @api readonly
      */
     quotationId: integer('quotation_id').references(() => quotation.id, {
       onDelete: 'restrict',

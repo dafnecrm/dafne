@@ -127,7 +127,7 @@ export function SalesOrderSelect({
         setQuery(text);
         setSearching(true);
       }}
-      itemToStringLabel={(salesOrder: SalesOrderOption) => `${salesOrder.id}`}
+      itemToStringLabel={(salesOrder: SalesOrderOption) => `${salesOrder.id} - ${salesOrder.customer.name}`}
       isItemEqualToValue={(a: SalesOrderOption, b: SalesOrderOption) =>
         a.id === b.id
       }
@@ -155,7 +155,8 @@ export function SalesOrderSelect({
         <ComboboxList>
           {(salesOrder: SalesOrderOption) => (
             <ComboboxItem key={salesOrder.id} value={salesOrder}>
-              {salesOrder.id}
+              <span>{salesOrder.id}</span>
+              <span className="text-muted-foreground">{salesOrder.customer.name}</span>
             </ComboboxItem>
           )}
         </ComboboxList>

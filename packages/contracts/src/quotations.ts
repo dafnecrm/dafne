@@ -140,6 +140,7 @@ export interface QuotationDetail extends Omit<ListedQuotation, 'itemsCount'> {
   createdBy: UserInfo | null;
   updatedBy: UserInfo | null;
   notes: string | null;
+  sentAt: Date | null;
   acceptedAt: Date | null;
   rejectedAt: Date | null;
   items: QuotationDetailItem[];

@@ -33,7 +33,8 @@ export const it: QuotationsMessages = {
     total: "Totale",
     typeId: "Tipo",
     validUntil: "Valida fino al",
-    assignedToId: "Assegnata a"
+    assignedToId: "Assegnatario",
+    sentAt: "Sent at"
   },
   fromQuotation: "Dall'offerta {id}",
   new: "Nuova offerta",

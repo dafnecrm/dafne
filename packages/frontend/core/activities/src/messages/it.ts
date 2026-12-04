@@ -29,7 +29,7 @@ export const it: ActivitiesMessages = {
     status: "Stato",
     type: "Tipo",
     completedById: "Completato da",
-    assignedToId: "Assegnato a",
+    assignedToId: "Assegnatario",
     customerId: "Cliente"
   },
   new: "Nuova attività",
