@@ -27,7 +27,7 @@ export const activity = coreSchema.table(
       precision: 3,
       withTimezone: true,
     }),
-    /** @api readonly */
+    /** @api readonly, detail */
     completedById: varchar('completed_by_id', { length: 36 }).references(
       () => user.id,
       { onDelete: 'set null' },

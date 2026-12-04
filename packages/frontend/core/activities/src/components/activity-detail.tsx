@@ -24,7 +24,7 @@ import { ActivityStatusBadge } from "./activity-status-badge";
 
 /**
  * The details of an activity: its fields, then who created and updated it.
- * @dafne-ignore: customerId, completedById
+ * @dafne-ignore: customerId, completedById, assignedToId
  * */
 export function ActivityDetails({ activity }: { activity: ActivityDetail }) {
   const t = useTranslations();

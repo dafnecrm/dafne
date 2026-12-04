@@ -59,7 +59,7 @@ export type ActivitySortField = (typeof ACTIVITY_SORT_FIELDS)[number];
  * its own. Filters combine with AND and match text the field contains
  * (the id matches exactly).
  */
-export const ACTIVITY_FILTER_FIELDS = ['id', 'name', 'type', 'status', 'completedById', 'customerId', 'assignedToId'] as const;
+export const ACTIVITY_FILTER_FIELDS = ['id', 'name', 'type', 'status', 'customerId', 'assignedToId'] as const;
 export type ActivityFilterField = (typeof ACTIVITY_FILTER_FIELDS)[number];
 
 /** Query string of GET /activities. Deleted activities are never listed. */
@@ -72,7 +72,6 @@ export const listActivitiesQuerySchema = z.strictObject({
   name: z.string().max(255).optional(),
   type: z.enum(ACTIVITY_TYPES).optional(),
   status: z.enum(ACTIVITY_STATUSES).optional(),
-  completedById: z.string().max(36).optional(),
   customerId: z.string().regex(/^\s*\d{0,9}\s*$/).optional(),
   assignedToId: z.string().max(36).optional(),
   /** Defaults to id. */
@@ -96,7 +95,6 @@ export interface ListedActivity {
   dueDate: Date | null;
   completedAt: Date | null;
   status: ActivityStatus;
-  completedById: string | null;
   customerId: number | null;
   customer?: ActivityCustomer | null,
   assignedToId: string | null;
@@ -113,6 +111,7 @@ export interface ActivityDetail extends ListedActivity {
   createdBy: UserInfo | null;
   updatedBy: UserInfo | null;
   completedBy: UserInfo | null;
+  completedById: string | null;
   notes: string | null;
   /** Always null: deleted activities aren't returned. */
   deletedAt: Date | null;
