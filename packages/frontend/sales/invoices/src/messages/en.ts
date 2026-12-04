@@ -29,7 +29,7 @@ export const en = {
     createdAt: "Added",
     id: "Invoice ID",
     customerId: "Customer id",
-    salesOrderId: "Sales order id",
+    salesOrderId: "Sales order",
     customer: "Customer",
     salesOrder: "Sales order",
     status: "Status",

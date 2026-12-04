@@ -26,7 +26,7 @@ import { UserHoverCard } from "@dafne/frontend-users/components/user-text";
  * The customer links to `<customersPath>/<id>`, the sales order to
  * `<salesOrdersPath>/<id>` (the app's pages).
  *
- * @dafne-ignore: customerId, salesOrderId
+ * @dafne-ignore: customerId
  */
 export function InvoiceDetails({
   invoice,
@@ -56,7 +56,7 @@ export function InvoiceDetails({
             href={`${salesOrdersPath}/${encodeURIComponent(invoice.salesOrder.id)}`}
             className="hover:underline"
           >
-            {invoice.salesOrder.id}
+            {t("invoices.fields.salesOrderId")} {invoice.salesOrder.id}
           </Link>
         </Detail>
         <Detail icon={TagIcon} label={t("invoices.fields.status")}>

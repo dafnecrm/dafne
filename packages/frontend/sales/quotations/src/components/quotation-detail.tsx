@@ -24,13 +24,13 @@ import type { QuotationDetail } from "../types.ts";
 import { QuotationStatusBadge } from "./quotation-status-badge.tsx";
 import { UserHoverCard } from "@dafne/frontend-users/components/user-text";
 
-/** @dafne-ignore: customerId, typeId, itemsCount */
-
 /**
  * The details of a quotation: its fields, its items, then who created and
  * updated it. The customer links to `<customersPath>/<id>`, the items'
  * products to `<productsPath>/<id>`, its sales order (once accepted) to
  * `<salesOrdersPath>/<id>`.
+ *
+ * @dafne-ignore: customerId, typeId, itemsCount, assignedToId
  */
 export function QuotationDetails({
   quotation,
@@ -94,7 +94,6 @@ export function QuotationDetails({
             "—"
           )}
         </Detail>
-
       </DetailSection>
 
       <DetailSection title={t("quotations.sections.dates")} groupVariant="grid">
@@ -109,16 +108,23 @@ export function QuotationDetails({
             "—"
           )}
         </Detail>
+        <Detail icon={CalendarIcon} label={t("quotations.fields.sentAt")}>
+          {quotation.sentAt ? (
+            <LocalDate value={quotation.sentAt} format="dateTime" />
+          ) : (
+            "—"
+          )}
+        </Detail>
         <Detail icon={CalendarIcon} label={t("quotations.fields.acceptedAt")}>
           {quotation.acceptedAt ? (
-            <LocalDate value={quotation.acceptedAt} format="longDate" />
+            <LocalDate value={quotation.acceptedAt} format="dateTime" />
           ) : (
             "—"
           )}
         </Detail>
         <Detail icon={CalendarIcon} label={t("quotations.fields.rejectedAt")}>
           {quotation.rejectedAt ? (
-            <LocalDate value={quotation.rejectedAt} format="longDate" />
+            <LocalDate value={quotation.rejectedAt} format="dateTime" />
           ) : (
             "—"
           )}

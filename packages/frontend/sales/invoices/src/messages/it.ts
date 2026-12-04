@@ -27,7 +27,7 @@ export const it: InvoicesMessages = {
     createdAt: "Creato il",
     id: "ID",
     customerId: "ID Cliente",
-    salesOrderId: "ID ordine di vendita",
+    salesOrderId: "Ordine di vendita",
     customer: "Cliente",
     salesOrder: "Ordine di vendita",
     status: "Stato",

@@ -48,6 +48,7 @@ const EXACT_FILTERS: Partial<Record<SalesOrderFilterField, (value: string) => nu
   id: Number,
   customerId: Number,
   typeId: String,
+  quotationId: Number,
 };
 
 /** Sales orders that haven't been deleted. */
@@ -199,8 +200,7 @@ export class SalesOrdersService
           status: salesOrder.status,
           customerId: salesOrder.customerId,
           typeId: salesOrder.typeId,
-          completedAt: salesOrder.completedAt,
-          openAt: salesOrder.openAt,
+          quotationId: salesOrder.quotationId,
           createdAt: salesOrder.createdAt,
           updatedAt: salesOrder.updatedAt,
           customer: {

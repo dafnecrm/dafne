@@ -41,11 +41,12 @@ export const it: SalesOrdersMessages = {
     items: "Items",
     itemsCount: "Num. item",
     notes: "Note",
-    status: "Status",
+    status: "Stato",
     type: "Tipo",
     typeId: "Type id",
     completedAt: "Completed at",
-    openAt: "Open at"
+    openAt: "Open at",
+    quotationId: "Quotation id"
   },
   items: {
     add: "Aggiungi",
@@ -88,6 +89,11 @@ export const it: SalesOrdersMessages = {
     confirm: "Apri l'ordine",
   },
   placeholder: "Scegli un ordine di vendita",
+  quotationSelect: {
+    loading: "Caricamento offerte",
+    noneFound: "Nessuna offerta trovata",
+    placeholder: "Scegli un'offerta",
+  },
   saveChangesAndUpdatePrices: "Salva le modifiche e aggiorna i prezzi",
   sections: {
     dates: "Date",
@@ -96,7 +102,7 @@ export const it: SalesOrdersMessages = {
   },
   singular: "Ordine di vendita",
   status: { cancelled: "Cancelled", completed: "Completed", draft: "Draft", open: "Open", rejected: "Rejected" },
-  statusChanged: "Status dell'ordine di vendita aggiornato.",
+  statusChanged: "Stato dell'ordine di vendita aggiornato.",
   title: "Ordini di vendita",
   totalPrice: "Prezzo totale"
 };

@@ -81,7 +81,7 @@ export type SalesOrderBodyInput = z.input<typeof salesOrderBodySchema>;
 export type SalesOrderBody = z.output<typeof salesOrderBodySchema>;
 
 /** Sales order fields the list can be sorted by. */
-export const SALES_ORDER_SORT_FIELDS = ['id', 'status', 'completedAt', 'openAt', 'createdAt', 'updatedAt'] as const;
+export const SALES_ORDER_SORT_FIELDS = ['id', 'status', 'createdAt', 'updatedAt'] as const;
 export type SalesOrderSortField = (typeof SALES_ORDER_SORT_FIELDS)[number];
 
 export const SALES_ORDER_ITEM_SORT_FIELDS = ['position', 'createdAt', 'updatedAt'] as const;
@@ -92,7 +92,7 @@ export type SalesOrderItemSortField = (typeof SALES_ORDER_ITEM_SORT_FIELDS)[numb
  * its own. Filters combine with AND and match text the field contains
  * (the id matches exactly).
  */
-export const SALES_ORDER_FILTER_FIELDS = ['id', 'status', 'customerId', 'typeId'] as const;
+export const SALES_ORDER_FILTER_FIELDS = ['id', 'status', 'customerId', 'typeId', 'quotationId'] as const;
 export type SalesOrderFilterField = (typeof SALES_ORDER_FILTER_FIELDS)[number];
 
 /** Query string of GET /sales-orders. Deleted sales orders are never listed. */
@@ -105,6 +105,7 @@ export const listSalesOrdersQuerySchema = z.strictObject({
   status: z.enum(SALES_ORDER_STATUSES).optional(),
   customerId: z.string().regex(/^\s*\d{0,9}\s*$/).optional(),
   typeId: z.string().max(5).optional(),
+  quotationId: z.string().regex(/^\s*\d{0,9}\s*$/).optional(),
   /**
    * `true`: only orders with an item no invoice holds yet (invoices hold
    * their order's items by position; deleted and cancelled ones don't
@@ -129,6 +130,7 @@ export interface ListedSalesOrder {
   status: SalesOrderStatus;
   customerId: number;
   typeId: string;
+  quotationId: number | null;
   customer: SalesOrderCustomer,
   type: SalesOrderTypeSummary,
   createdAt: Date;

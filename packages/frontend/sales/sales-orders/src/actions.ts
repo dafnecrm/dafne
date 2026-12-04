@@ -8,7 +8,16 @@ import { salesOrderSchema, type SalesOrderFormValues } from "./schema.ts";
 import { getSalesOrder, getSalesOrderItem, listSalesOrderChanges, listSalesOrders } from "./server.ts";
 import type { ChangesPage } from "@dafne/frontend-changelog";
 import type { ListedSalesOrder, SalesOrderDetail, SalesOrdersList } from "./types.ts";
-import { SALES_ORDER_STATUSES, type SalesOrderItem, type SalesOrderStatus } from "@dafne/contracts";
+import {
+  SALES_ORDER_STATUSES,
+  type Json,
+  type ListedQuotation,
+  type QuotationDetail,
+  type QuotationStatus,
+  type QuotationsList,
+  type SalesOrderItem,
+  type SalesOrderStatus,
+} from "@dafne/contracts";
 
 /*
  * Sales order mutations shared by the apps. The backend checks the session (forwarded by
@@ -104,7 +113,7 @@ export async function deleteSalesOrder(id: number): Promise<ActionError | null> 
 }
 
 /** A sales order as a picker shows it: enough to name it. */
-export type SalesOrderOption = Pick<ListedSalesOrder, "id" | "type">;
+export type SalesOrderOption = Pick<ListedSalesOrder, "id" | "type" | "customer">;
 
 /**
  * The sales orders whose id is equal to `id` (all when blank), sorted by
@@ -139,7 +148,7 @@ export async function searchSalesOrders({
       ...(status && { status }),
     }
   });
-  return list.items.map(({ id, type }) => ({ id, type }));
+  return list.items.map(({ id, type, customer }) => ({ id, type, customer }));
 }
 
 /**
@@ -148,8 +157,8 @@ export async function searchSalesOrders({
  */
 export async function getSalesOrderOption(id: string): Promise<SalesOrderOption | null> {
   try {
-    const { type } = await getSalesOrder(id);
-    return { id: Number(id), type };
+    const { type, customer } = await getSalesOrder(id);
+    return { id: Number(id), type, customer };
   } catch (error) {
     if (error instanceof BackendError && error.status === 404) {
       return null;
@@ -244,5 +253,61 @@ export async function changeSalesOrderStatus(
     return (await res.json()) as SalesOrderDetail;
   } catch (error) {
     return await actionError(error);
+  }
+}
+
+/*
+ * The quotation picker's reads. They live here, not in
+ * @dafne/frontend-quotations, since that package depends on this one: the
+ * sales order form picks the quotation an order comes from.
+ */
+
+/** A quotation as a picker shows it: enough to name it. */
+export type QuotationOption = Pick<Json<ListedQuotation>, "id" | "type" | "customer">;
+
+/**
+ * The quotations whose id is equal to `search` (all when blank), in the
+ * list's default order: the first `limit`, for a picker that searches as
+ * the user types (QuotationSelect).
+ */
+export async function searchQuotations({
+  search = "",
+  customerId,
+  status,
+  limit = 20,
+}: {
+  search: string;
+  customerId?: string | null;
+  /** Only the quotations in this status. */
+  status?: QuotationStatus;
+  limit?: number;
+}): Promise<QuotationOption[]> {
+  const query = new URLSearchParams({
+    // The backend allows up to 100.
+    limit: String(Math.min(Math.max(limit, 1), 100)),
+    offset: "0",
+    id: search.trim(),
+    customerId: customerId ?? "",
+    ...(status && { status }),
+  });
+  const res = await backendFetch(`/quotations?${query}`);
+  const list = (await res.json()) as Json<QuotationsList>;
+  return list.items.map(({ id, type, customer }) => ({ id, type, customer }));
+}
+
+/**
+ * The quotation with this `id`, for a picker that already has a value;
+ * null when it doesn't exist or was deleted.
+ */
+export async function getQuotationOption(id: string): Promise<QuotationOption | null> {
+  try {
+    const res = await backendFetch(`/quotations/${encodeURIComponent(id)}`);
+    const { type, customer } = (await res.json()) as Json<QuotationDetail>;
+    return { id: Number(id), type, customer };
+  } catch (error) {
+    if (error instanceof BackendError && error.status === 404) {
+      return null;
+    }
+    throw error;
   }
 }

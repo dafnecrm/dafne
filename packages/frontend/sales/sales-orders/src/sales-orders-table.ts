@@ -16,12 +16,14 @@ export const SALES_ORDERS_DEFAULT_SORT = { id: "id", desc: true };
 export type SalesOrdersTableConfig = DataTableConfig & {
   path: string;
   customersPath: string;
+  quotationsPath: string;
 };
 
 export interface SalesOrdersTableOptions {
   /** Path of the app's sales orders list page, e.g. "/sales-orders". */
   path: string;
   customersPath: string;
+  quotationsPath: string;
 }
 
 /**
@@ -35,6 +37,7 @@ export interface SalesOrdersTableOptions {
 export function defineSalesOrdersTable({
   path,
   customersPath,
+  quotationsPath,
 }: SalesOrdersTableOptions): SalesOrdersTableConfig {
   const config = defineDataTable({
     path,
@@ -43,8 +46,6 @@ export function defineSalesOrdersTable({
     sortable: [
       "id",
       "status",
-      "completedAt",
-      "openAt",
       "createdAt",
       "updatedAt",
     ] satisfies SalesOrderSortField[],
@@ -67,7 +68,11 @@ export function defineSalesOrdersTable({
         label: "salesOrders.fields.status" satisfies SalesOrdersMessageKey,
         options: STATUS_OPTIONS,
       },
+      {
+        field: "quotationId" satisfies SalesOrderFilterField,
+        label: "salesOrders.fields.quotationId" satisfies SalesOrdersMessageKey,
+      },
     ],
   });
-  return { ...config, path, customersPath };
+  return { ...config, path, customersPath, quotationsPath };
 }

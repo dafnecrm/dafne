@@ -48,7 +48,8 @@ export const en = {
     type: "Type",
     typeId: 'Type id',
     completedAt: 'Completed at',
-    openAt: 'Open at'
+    openAt: 'Open at',
+    quotationId: 'Quotation id'
   },
   items: {
     add: "Add",
@@ -91,6 +92,11 @@ export const en = {
     confirm: "Open the order",
   },
   placeholder: "Choose a sales order",
+  quotationSelect: {
+    loading: "Loading quotations",
+    noneFound: "No quotation found",
+    placeholder: "Choose a quotation",
+  },
   saveChangesAndUpdatePrices: "Save changes and update prices",
   sections: {
     dates: "Dates",
