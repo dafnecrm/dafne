@@ -63,10 +63,6 @@ export function defineActivitiesTable({
         options: STATUS_OPTIONS,
       },
       {
-        field: "completedById" satisfies ActivityFilterField,
-        label: "activities.fields.completedById" satisfies ActivitiesMessageKey,
-      },
-      {
         field: "assignedToId" satisfies ActivityFilterField,
         label: "activities.fields.assignedToId" satisfies ActivitiesMessageKey,
       },

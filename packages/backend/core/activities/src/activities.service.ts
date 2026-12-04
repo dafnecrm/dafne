@@ -43,7 +43,6 @@ const EXACT_FILTERS: Partial<
   Record<ActivityFilterField, (value: string) => number | string>
 > = {
   id: Number,
-  completedById: String,
   customerId: Number,
   assignedToId: String,
 };
@@ -130,7 +129,6 @@ export class ActivitiesService
           type: activity.type,
           dueDate: activity.dueDate,
           completedAt: activity.completedAt,
-          completedById: activity.completedById,
           customerId: activity.customerId,
           customer: {
             name: customer.name
