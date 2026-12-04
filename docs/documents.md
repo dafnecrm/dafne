@@ -81,7 +81,7 @@ bodies of at most 1 MB.
 In the resource's lib, add a provider that implements `DocumentSource` and
 mark it with `@DocumentSourceFor('<resource>')`. Then add the provider to
 the resource's module, and add `DocumentsModule` to the module's imports
-(see `packages/backend/sales/sales-orders/src/quotations/quotation.document.ts`):
+(see `packages/backend/sales/quotations/src/quotation.document.ts`):
 
 - `load(id, { actor, locale })` gives the record's data, the PDF's file
   name and, when the record has one, its `language` (e.g. its customer's),

@@ -5,6 +5,7 @@ import {
   SORT_DIRECTIONS,
   optionalText,
   optionalDate,
+  optionalId,
   type Page,
 } from './common.ts';
 import { msg } from './messages/index.ts';
@@ -40,6 +41,7 @@ export const activityBodySchema = z.strictObject({
    * fields: a new activity is open, and another status is a status change.
    */
   status: z.enum(ACTIVITY_STATUSES, { error: msg('activities.status.required') }).optional(),
+  customerId: optionalId(msg('activities.customerId.required')),
   assignedToId: optionalText(z.string().max(36)),
 });
 
@@ -57,7 +59,7 @@ export type ActivitySortField = (typeof ACTIVITY_SORT_FIELDS)[number];
  * its own. Filters combine with AND and match text the field contains
  * (the id matches exactly).
  */
-export const ACTIVITY_FILTER_FIELDS = ['id', 'name', 'type', 'status', 'completedById', 'assignedToId'] as const;
+export const ACTIVITY_FILTER_FIELDS = ['id', 'name', 'type', 'status', 'completedById', 'customerId', 'assignedToId'] as const;
 export type ActivityFilterField = (typeof ACTIVITY_FILTER_FIELDS)[number];
 
 /** Query string of GET /activities. Deleted activities are never listed. */
@@ -71,6 +73,7 @@ export const listActivitiesQuerySchema = z.strictObject({
   type: z.enum(ACTIVITY_TYPES).optional(),
   status: z.enum(ACTIVITY_STATUSES).optional(),
   completedById: z.string().max(36).optional(),
+  customerId: z.string().regex(/^\s*\d{0,9}\s*$/).optional(),
   assignedToId: z.string().max(36).optional(),
   /** Defaults to id. */
     sortBy: z.enum(ACTIVITY_SORT_FIELDS).optional(),
@@ -81,6 +84,10 @@ export type ListActivitiesQuery = z.output<typeof listActivitiesQuerySchema>;
 
 /* ---------- Responses (dates as Date; clients get Json<T>) ---------- */
 
+export interface ActivityCustomer {
+  name: string;
+}
+
 /** A activity in GET /activities. */
 export interface ListedActivity {
   id: number;
@@ -90,6 +97,8 @@ export interface ListedActivity {
   completedAt: Date | null;
   status: ActivityStatus;
   completedById: string | null;
+  customerId: number | null;
+  customer?: ActivityCustomer | null,
   assignedToId: string | null;
   assignedTo?: UserInfo | null;
   createdAt: Date;

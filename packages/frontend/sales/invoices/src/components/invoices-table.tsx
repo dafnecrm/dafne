@@ -6,6 +6,7 @@ import { useCallback, useMemo } from "react";
 import {
   createDataTableColumnHelper,
   DataTable,
+  DataTableFilterControls,
   useDescribeFilters,
 } from "@dafne/frontend-data-table/table";
 import { LocalDate } from "@dafne/frontend-ui/components/local-date";
@@ -25,6 +26,8 @@ import type { ListedInvoice } from "../types.ts";
 import { InvoiceTableActions } from "./invoice-table-actions.tsx";
 import Link from "next/link";
 import { InvoiceStatusBadge } from "./invoice-status-badge.tsx";
+import { CustomerSelect } from "@dafne/frontend-customers/components/customer-select";
+import { SalesOrderSelect } from "@dafne/frontend-sales-orders/components/sales-order-select";
 
 /*
  * Columns of the invoices table. Column ids double as the backend's
@@ -43,8 +46,6 @@ function useInvoiceColumns({
   salesOrdersPath,
 }: Pick<InvoicesTableConfig, "path" | "customersPath" | "salesOrdersPath">) {
   const t = useTranslations();
-  // Labels of enum values, for their columns.
-  const optionLabel = useOptionLabel();
   return useMemo(
     () =>
       col.columns([
@@ -106,9 +107,33 @@ function useInvoiceColumns({
           ),
         }),
       ]),
-    [t, optionLabel, path, customersPath, salesOrdersPath],
+    [t, path, customersPath, salesOrdersPath],
   );
 }
+
+/** The customer filter picks a customer by name; the URL keeps its id. */
+const filterControls: DataTableFilterControls = {
+  customerId: ({ value, onValueChange, label, placeholder, disabled }) => (
+    <CustomerSelect
+      value={value}
+      onValueChange={onValueChange}
+      placeholder={placeholder}
+      aria-label={label}
+      disabled={disabled}
+      className="w-52"
+    />
+  ),
+  salesOrderId: ({ value, onValueChange, label, placeholder, disabled }) => (
+    <SalesOrderSelect
+      value={value}
+      onValueChange={onValueChange}
+      placeholder={placeholder}
+      aria-label={label}
+      disabled={disabled}
+      className="w-52"
+    />
+  ),
+};
 
 const getRowId = (invoice: ListedInvoice) => String(invoice.id);
 
@@ -144,6 +169,7 @@ export function InvoicesTable({
       getRowId={getRowId}
       config={config}
       rowActions={invoiceActions}
+      filterControls={filterControls}
       params={params}
       total={total}
       noun={t("invoices.noun")}

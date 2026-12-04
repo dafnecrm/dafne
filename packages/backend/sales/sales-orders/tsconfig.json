@@ -12,9 +12,6 @@
       "path": "../../../contracts"
     },
     {
-      "path": "../../tasks/tasks"
-    },
-    {
       "path": "../../auth/session"
     },
     {
@@ -22,9 +19,6 @@
     },
     {
       "path": "../../auth/permissions"
-    },
-    {
-      "path": "../../notifications/notifications"
     },
     {
       "path": "../invoices"

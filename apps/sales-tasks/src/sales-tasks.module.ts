@@ -13,7 +13,7 @@ import { SessionModule } from '@dafne/backend-session';
 import { TasksModule } from '@dafne/backend-tasks';
 import { EmailsWorkerModule } from '@dafne/backend-notifications';
 import { ActivitiesTasksModule } from '@dafne/backend-activities/tasks';
-import { QuotationsTasksModule } from '@dafne/backend-sales-orders/tasks';
+import { QuotationsTasksModule } from '@dafne/backend-quotations/tasks';
 import { NotificationsTasksModule } from '@dafne/backend-notifications/tasks';
 import { SalesTasksController } from './sales-tasks.controller.js';
 

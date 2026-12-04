@@ -1,7 +1,8 @@
 import { defineRelationsPart } from 'drizzle-orm';
-import { index, timestamp, varchar, text, serial } from 'drizzle-orm/pg-core';
+import { index, timestamp, varchar, text, serial, integer } from 'drizzle-orm/pg-core';
 import { coreSchema } from './core.js';
 import { user } from '../auth.js';
+import { customer } from './customers.js';
 
 /**
  * A activity managed by the users. Deletion is logical: `deletedAt` is
@@ -33,6 +34,10 @@ export const activity = coreSchema.table(
     ),
     /** @api detail @form editor */
     notes: text('notes'),
+    customerId: integer().references(
+      () => customer.id,
+      { onDelete: 'set null' }
+    ),
     assignedToId: varchar('assigned_to_id', { length: 36 }).references(
       () => user.id,
       { onDelete: 'set null' },
@@ -60,11 +65,12 @@ export const activity = coreSchema.table(
     index('activity_name_idx').on(table.name),
     index('activity_completedById_idx').on(table.completedById),
     index('activity_assignedToId_idx').on(table.assignedToId),
+    index('activity_customerId_idx').on(table.customerId),
   ],
 );
 
 export const activityRelations = defineRelationsPart(
-  { user, activity },
+  { user, activity, customer },
   (r) => ({
     activity: {
       createdBy: r.one.user({
@@ -87,6 +93,11 @@ export const activityRelations = defineRelationsPart(
         to: r.user.id,
         alias: 'activityAssignedTo',
       }),
+      customer: r.one.customer({
+        from: r.activity.customerId,
+        to: r.customer.id,
+        alias: 'activityCustomer'
+      })
     },
     user: {
       activities: r.many.activity({

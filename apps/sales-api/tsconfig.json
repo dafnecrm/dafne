@@ -103,6 +103,9 @@
     },
     {
       "path": "../../packages/backend/core/activities"
+    },
+    {
+      "path": "../../packages/backend/sales/quotations"
     }
   ]
 }

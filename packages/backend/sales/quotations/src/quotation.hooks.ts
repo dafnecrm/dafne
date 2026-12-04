@@ -1,15 +1,17 @@
 import type { TransitionContext, TransitionHook, TransitionHookResult } from '@dafne/backend-fsm';
-import { DEFAULT_LANGUAGE, msg, type QuotationBody, type QuotationDetail, type QuotationStatus } from '@dafne/contracts';
+import { DEFAULT_LANGUAGE, msg, UserRole, type QuotationBody, type QuotationDetail, type QuotationStatus } from '@dafne/contracts';
 import { ConflictException, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { randomUUID } from 'node:crypto';
-import { draftOnlyHook } from '../items/document-hooks.js';
-import { SalesOrdersService } from '../sales-orders.service.js';
+import { draftOnlyHook } from '@dafne/backend-sales-orders/items';
+import { SalesOrdersService } from '@dafne/backend-sales-orders';
 import { QUOTATION_CHANGELOG } from './quotation.changelog.js';
 import { EmailsClient, EmailTemplateResolver } from '@dafne/backend-notifications';
 import { documentFilters, DocumentsService } from '@dafne/backend-documents';
 import { QUOTATION_DOCUMENT } from './quotation.document.js';
-import type { Transaction } from '@dafne/backend-database-sales';
+import { schema, type Transaction } from '@dafne/backend-database-sales';
+import { CrudHook, CrudHookContext, CrudHookResult } from '@dafne/backend-crud';
+import { and, eq } from 'drizzle-orm';
 
 /**
  * Pre hook of update: a quotation that isn't a draft may change only its
@@ -145,6 +147,42 @@ export class SendQuotationPdfToCustomer implements TransitionHook<QuotationStatu
     } catch (error) {
       this.logger.error(`Quotation ${id}: email not queued: ${error instanceof Error ? error.message : String(error)}`);
       throw new ConflictException(msg('notifications.emailNotSent'));
+    }
+  }
+}
+
+/**
+ * Check the assignee have a back office or sales role. If assignee is a sales rep then
+ * he should also be the customer sales rep.
+ */
+@Injectable()
+export class CheckQuotationAssignment implements CrudHook<number, QuotationBody, QuotationDetail> {
+  async run(context: CrudHookContext<number, QuotationBody, QuotationDetail>): Promise<CrudHookResult> {
+    if (!context.body?.customerId || !context.body.assignedToId) {
+      return;
+    }
+
+    const tx = context.tx as Transaction;
+
+    const assignedToUser = await tx.query.user.findFirst({
+      columns: { id: true, role: true },
+      where: { id: context.body.assignedToId },
+    });
+    const roles: UserRole[] = ['backoffice', 'salesrep'];
+
+    if (!roles.includes(assignedToUser?.role as UserRole)) {
+      return msg('quotations.assignee.invalidRole');
+    }
+
+    if (assignedToUser?.role === 'salesrep') {
+      const count = await tx.$count(schema.customer, and(
+        eq(schema.customer.id, context.body.customerId),
+        eq(schema.customer.salesRepId, assignedToUser.id)
+      ));
+
+      if (count <= 0) {
+        return msg('quotations.assignee.notCustomerSalesRep');
+      }
     }
   }
 }

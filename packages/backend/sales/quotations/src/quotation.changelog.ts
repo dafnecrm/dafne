@@ -1,6 +1,6 @@
 import { changelogTransitionHook, type ChangelogOptions } from '@dafne/backend-changelog';
 import type { QuotationDetail } from '@dafne/contracts';
-import { loggedItems } from '../items/document-hooks.js';
+import { loggedItems } from '@dafne/backend-sales-orders/items';
 
 /** The resource's name in the change log (and in CrudHooks). */
 export const QUOTATIONS_RESOURCE = 'quotations';

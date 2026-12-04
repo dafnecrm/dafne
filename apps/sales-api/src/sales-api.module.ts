@@ -17,7 +17,7 @@ import { ActivitiesModule } from '@dafne/backend-activities';
 import { GeoModule } from '@dafne/backend-geo';
 import { ProductsModule } from '@dafne/backend-products';
 import { CurrentUserInterceptor, SessionModule } from '@dafne/backend-session';
-import { SalesOrdersModule, QuotationsModule } from '@dafne/backend-sales-orders';
+import { SalesOrdersModule } from '@dafne/backend-sales-orders';
 import { SalesOrderTypesModule } from '@dafne/backend-sales-order-types';
 import { AssistantModule, AssistantProvidersModule, AssistantModelsModule, AssistantAgentsModule } from '@dafne/backend-assistant';
 import { AssistantSalesModule } from '@dafne/backend-assistant-sales';
@@ -29,6 +29,7 @@ import { TasksClientModule } from '@dafne/backend-tasks';
 import { InvoicesModule } from '@dafne/backend-invoices';
 import { DashboardModule } from '@dafne/backend-dashboard';
 import { EmailTemplatesModule } from '@dafne/backend-notifications';
+import { QuotationsModule } from '@dafne/backend-quotations';
 
 @Module({
   imports: [

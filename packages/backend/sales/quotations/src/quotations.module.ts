@@ -8,13 +8,13 @@ import { PermissionsModule } from '@dafne/backend-permissions';
 import { ProductsModule } from '@dafne/backend-products';
 import type { QuotationDetail, QuotationStatus } from '@dafne/contracts';
 import { Module } from '@nestjs/common';
-import { SalesOrdersModule } from '../sales-orders.module.js';
+import { SalesOrdersModule } from '@dafne/backend-sales-orders';
 import { QuotationsService } from './quotations.service.js';
 import { QuotationsController } from './quotations.controller.js';
 import { QuotationTransition } from './quotation.transition.js';
 import { QUOTATION_STATE_MACHINE, QUOTATION_STATES } from './quotation.states.js';
 import { QUOTATIONS_RESOURCE, QUOTATION_CHANGELOG, QuotationStatusChangelog } from './quotation.changelog.js';
-import { QuotationIsDraftHook } from './quotation.hooks.js';
+import { CheckQuotationAssignment, QuotationIsDraftHook } from './quotation.hooks.js';
 import { QuotationDocumentSource } from './quotation.document.js';
 
 /**
@@ -30,8 +30,11 @@ import { QuotationDocumentSource } from './quotation.document.js';
     ProductsModule,
     CrudHooksModule,
     CrudHooksModule.forFeature(QUOTATIONS_RESOURCE, {
+      create: {
+        pre: [CheckQuotationAssignment]
+      },
       update: {
-        pre: [QuotationIsDraftHook],
+        pre: [QuotationIsDraftHook, CheckQuotationAssignment],
       },
     }),
     // The change log: the CRUD writes, and (below) every status change.

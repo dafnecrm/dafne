@@ -7,6 +7,7 @@ import {
   createDataTableColumnHelper,
   useDescribeFilters,
   DataTable,
+  DataTableFilterControls,
 } from "@dafne/frontend-data-table/table";
 import { LocalDate } from "@dafne/frontend-ui/components/local-date";
 
@@ -26,6 +27,8 @@ import { ACTIVITY_TYPE_OPTIONS } from "../activity-type-options";
 import { STATUS_OPTIONS } from "../schema.ts";
 import { ActivitiesTableConfig } from "../activities-table";
 import { ActivityStatusBadge } from "./activity-status-badge";
+import { CustomerSelect } from "@dafne/frontend-customers/components/customer-select";
+import { UserSelect } from "@dafne/frontend-users/components/user-select";
 
 /*
  * Columns of the activities table. Column ids double as the backend's
@@ -86,6 +89,13 @@ function useActivityColumns() {
             );
           },
         }),
+        col.accessor("customer", {
+          header: t("activities.fields.customerId"),
+          cell: (info) => {
+            const value = info.getValue();
+            return value?.name ?? "—";
+          },
+        }),
         col.accessor("dueDate", {
           header: t("activities.fields.dueDate"),
           cell: (info) => {
@@ -115,6 +125,30 @@ function useActivityColumns() {
     [t, optionLabel],
   );
 }
+
+/** The activities filter picks a customer by name, a user by name */
+const filterControls: DataTableFilterControls = {
+  customerId: ({ value, onValueChange, label, placeholder, disabled }) => (
+    <CustomerSelect
+      value={value}
+      onValueChange={onValueChange}
+      placeholder={placeholder}
+      aria-label={label}
+      disabled={disabled}
+      className="w-52"
+    />
+  ),
+  assignedToId: ({ value, onValueChange, label, placeholder, disabled }) => (
+    <UserSelect
+      value={value}
+      onValueChange={onValueChange}
+      placeholder={placeholder}
+      aria-label={label}
+      disabled={disabled}
+      className="w-52"
+    />
+  ),
+};
 
 const getRowId = (activity: ListedActivity) => String(activity.id);
 
@@ -159,6 +193,7 @@ export function ActivitiesTable({
       getRowId={getRowId}
       config={config}
       rowActions={rowActions ?? defaultActions}
+      filterControls={filterControls}
       params={params}
       total={total}
       noun={t("noun")}

@@ -35,7 +35,7 @@
     "@dafne/backend-logger": "workspace:*",
     "@dafne/backend-migrator": "workspace:*",
     "@dafne/backend-notifications": "workspace:*",
-    "@dafne/backend-sales-orders": "workspace:*",
+    "@dafne/backend-quotations": "workspace:*",
     "@dafne/backend-session": "workspace:*",
     "@dafne/backend-tasks": "workspace:*",
     "@dafne/backend-telemetry": "workspace:*",

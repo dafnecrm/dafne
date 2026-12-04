@@ -30,7 +30,7 @@ import { schema, visibleActivity, type Database, type Executor } from '@dafne/ba
 
 export const ACTIVITIES_DEFAULT_PAGE_SIZE = 20;
 
-const { activity, user } = schema;
+const { activity, user, customer } = schema;
 
 /** Escapes LIKE wildcards so the value is matched literally. */
 const escapeLike = (value: string) => value.replace(/[\\%_]/g, '\\$&');
@@ -44,6 +44,7 @@ const EXACT_FILTERS: Partial<
 > = {
   id: Number,
   completedById: String,
+  customerId: Number,
   assignedToId: String,
 };
 
@@ -130,6 +131,10 @@ export class ActivitiesService
           dueDate: activity.dueDate,
           completedAt: activity.completedAt,
           completedById: activity.completedById,
+          customerId: activity.customerId,
+          customer: {
+            name: customer.name
+          },
           assignedToId: activity.assignedToId,
           assignedTo: {
             id: user.id,
@@ -143,6 +148,7 @@ export class ActivitiesService
         })
         .from(activity)
         .leftJoin(user, eq(activity.assignedToId, user.id))
+        .leftJoin(customer, eq(activity.customerId, customer.id))
         .where(where)
         .orderBy(direction(activity[sortBy]), asc(activity.id))
         .limit(limit)
@@ -159,13 +165,14 @@ export class ActivitiesService
    */
   async get(id: number, db: Executor = this.db): Promise<ActivityDetail> {
     const found = await db.query.activity.findFirst({
-      where: { id, deletedAt: { isNull: true }, ...rawScope() },
       columns: { createdById: false, updatedById: false },
+      where: { id, deletedAt: { isNull: true }, ...rawScope() },
       with: {
         createdBy: userSummary,
         updatedBy: userSummary,
         assignedTo: userSummary,
         completedBy: userSummary,
+        customer: { columns: { name: true } }
       },
     });
     if (!found) {
@@ -192,6 +199,7 @@ export class ActivitiesService
           type: body.type,
           dueDate: body.dueDate,
           notes: body.notes,
+          customerId: body.customerId,
           assignedToId: body.assignedToId,
           createdAt: now,
           updatedAt: now,
@@ -231,6 +239,7 @@ export class ActivitiesService
           type: body.type,
           dueDate: body.dueDate,
           notes: body.notes,
+          customerId: body.customerId,
           assignedToId: body.assignedToId,
           updatedById: actor.id,
           // The time of this change.

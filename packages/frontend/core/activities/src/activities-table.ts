@@ -1,7 +1,4 @@
-import type {
-  ActivityFilterField,
-  ActivitySortField,
-} from "@dafne/contracts";
+import type { ActivityFilterField, ActivitySortField } from "@dafne/contracts";
 import {
   defineDataTable,
   type DataTableConfig,
@@ -72,6 +69,10 @@ export function defineActivitiesTable({
       {
         field: "assignedToId" satisfies ActivityFilterField,
         label: "activities.fields.assignedToId" satisfies ActivitiesMessageKey,
+      },
+      {
+        field: "customerId" satisfies ActivityFilterField,
+        label: "activities.fields.customerId" satisfies ActivitiesMessageKey,
       },
     ],
   });

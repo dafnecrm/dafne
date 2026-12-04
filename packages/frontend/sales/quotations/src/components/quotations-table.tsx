@@ -6,6 +6,7 @@ import { useCallback, useMemo } from "react";
 import {
   createDataTableColumnHelper,
   DataTable,
+  DataTableFilterControls,
   useDescribeFilters,
 } from "@dafne/frontend-data-table/table";
 import { LocalDate } from "@dafne/frontend-ui/components/local-date";
@@ -23,6 +24,9 @@ import type { ListedQuotation } from "../types.ts";
 import { QuotationTableActions } from "./quotation-table-actions.tsx";
 import Link from "next/link";
 import { QuotationStatusBadge } from "./quotation-status-badge.tsx";
+import { CustomerSelect } from "@dafne/frontend-customers/components/customer-select";
+import { SalesOrderTypeSelect } from "@dafne/frontend-sales-order-types/components/sales-order-type-select";
+import { UserSelect } from "@dafne/frontend-users/components/user-select";
 
 /*
  * Columns of the quotations table. Column ids double as the backend's
@@ -37,8 +41,6 @@ const col = createDataTableColumnHelper<ListedQuotation>();
  */
 function useQuotationColumns(path: string) {
   const t = useTranslations();
-  // Labels of enum values, for their columns.
-  const optionLabel = useOptionLabel();
   return useMemo(
     () =>
       col.columns([
@@ -93,9 +95,43 @@ function useQuotationColumns(path: string) {
           cell: ({ row }) => row.original.itemsCount ?? 0,
         }),
       ]),
-    [t, optionLabel, path],
+    [t, path],
   );
 }
+
+/** The customer filter picks a customer by name; the URL keeps its id. */
+const filterControls: DataTableFilterControls = {
+  customerId: ({ value, onValueChange, label, placeholder, disabled }) => (
+    <CustomerSelect
+      value={value}
+      onValueChange={onValueChange}
+      placeholder={placeholder}
+      aria-label={label}
+      disabled={disabled}
+      className="w-52"
+    />
+  ),
+  typeId: ({ value, onValueChange, label, placeholder, disabled }) => (
+    <SalesOrderTypeSelect
+      value={value}
+      onValueChange={onValueChange}
+      placeholder={placeholder}
+      aria-label={label}
+      disabled={disabled}
+      className="w-52"
+    />
+  ),
+  assignedToId: ({ value, onValueChange, label, placeholder, disabled }) => (
+    <UserSelect
+      value={value}
+      onValueChange={onValueChange}
+      placeholder={placeholder}
+      aria-label={label}
+      disabled={disabled}
+      className="w-52"
+    />
+  ),
+};
 
 const getRowId = (quotation: ListedQuotation) => String(quotation.id);
 
@@ -131,6 +167,7 @@ export function QuotationsTable({
       getRowId={getRowId}
       config={config}
       rowActions={quotationActions}
+      filterControls={filterControls}
       params={params}
       total={total}
       noun={t("quotations.noun")}

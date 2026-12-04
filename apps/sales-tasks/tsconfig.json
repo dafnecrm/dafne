@@ -21,7 +21,7 @@
       "path": "../../packages/backend/auth/session"
     },
     {
-      "path": "../../packages/backend/sales/sales-orders"
+      "path": "../../packages/backend/sales/quotations"
     },
     {
       "path": "../../packages/backend/notifications/notifications"

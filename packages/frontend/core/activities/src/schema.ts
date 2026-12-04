@@ -51,10 +51,14 @@ export const STATUS_ICONS: Record<ActivityStatus, LucideIcon> = {
 };
 
 /** Statuses an activity can be edited from. Whether it can be closed or reopened comes from its `nextStatuses` (the state machine). */
-export const EDITABLE_STATUSES: ReadonlySet<ActivityStatus> = new Set<ActivityStatus>(["open"]);
+export const EDITABLE_STATUSES: ReadonlySet<ActivityStatus> =
+  new Set<ActivityStatus>(["open"]);
 
 /** Form values for a new activity, or for editing `activity`. */
-export function activityFormOpts(user: UserWithRole, activity?: ActivityDetail) {
+export function activityFormOpts(
+  user: UserWithRole,
+  activity?: ActivityDetail,
+) {
   const defaultUserRoles: UserRole[] = ["backoffice", "salesrep"];
   return formOptions({
     defaultValues: {
@@ -63,7 +67,10 @@ export function activityFormOpts(user: UserWithRole, activity?: ActivityDetail) 
       notes: activity?.notes ?? "",
       dueDate: activity?.dueDate ?? "",
       status: activity?.status ?? "open",
-      assignedToId: activity?.assignedToId ?? (defaultUserRoles.includes(user.role as UserRole) ? user.id : ""),
+      assignedToId:
+        activity?.assignedToId ??
+        (defaultUserRoles.includes(user.role as UserRole) ? user.id : ""),
+      customerId: activity?.customerId?.toString() ?? "",
     } satisfies ActivityFormValues as ActivityFormValues,
   });
 }

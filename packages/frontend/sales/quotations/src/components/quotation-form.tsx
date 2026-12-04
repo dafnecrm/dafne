@@ -12,7 +12,7 @@ import { FieldGroup } from "@dafne/frontend-ui/components/field";
 import { InputGroupAddon } from "@dafne/frontend-ui/components/input-group";
 import { useOptionLabels } from "@dafne/frontend-ui/hooks/use-option-labels";
 import { setServerError, useResetOnLeave } from "@dafne/frontend-forms/client";
-import { useAppForm } from "@dafne/frontend-sales-orders/form-hook";
+import { useAppForm } from "../form-hook";
 import {
   DocumentItemsSection,
   hasOutdatedPrices,

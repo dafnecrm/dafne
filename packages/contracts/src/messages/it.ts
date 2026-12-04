@@ -3,12 +3,17 @@ import type { ContractMessages } from './en.ts';
 /** Italian texts of the contracts' message keys (see en.ts). */
 export const it: ContractMessages = {
   activities: {
+    assignee: {
+      invalidRole: "Ruolo assegnatario invalido. Validi: back office, agente",
+      notCustomerSalesRep: "L'assegnatario non è l'agente assegnato al cliente scelto."
+    },
     name: { required: 'Inserisci il nome' },
     notClosed: 'Attività non trovata o non chiusa',
     notFound: 'Attività non trovata',
     notOpen: 'Attività non trovata o chiusa',
     status: { required: 'Scegli lo stato' },
     type: { required: 'Scegli il tipo' },
+    customerId: { required: 'Enter the customer id' },
   },
   assistant: {
     action: { notFound: 'Azione non trovata', notPending: 'Questa azione è già stata decisa' },
@@ -148,6 +153,10 @@ export const it: ContractMessages = {
     used: 'Il prodotto è utilizzato.',
   },
   quotations: {
+    assignee: {
+      invalidRole: "Ruolo assegnatario invalido. Validi: back office, agente",
+      notCustomerSalesRep: "L'agente assegnato all'attività non è quello assegnato al cliente scelto."
+    },
     customerId: {
       noAddress: 'Il cliente non ha indirizzi',
       notFound: "Scegli un cliente dall'elenco",

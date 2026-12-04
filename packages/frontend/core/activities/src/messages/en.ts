@@ -29,8 +29,9 @@ export const en = {
     notes: "Notes",
     status: "Status",
     type: "Type",
-    completedById: 'Completed by id',
-    assignedToId: 'Assigned to'
+    completedById: 'Completed by',
+    assignedToId: 'Assigned to',
+    customerId: 'Customer'
   },
   new: "New activity",
   newDescription: "Only the name is required.",

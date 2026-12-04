@@ -11,6 +11,7 @@ import {
   TextIcon,
   UserCheck2Icon,
   UserRoundArrowLeftIcon,
+  LinkIcon,
 } from "lucide-react";
 import CopyButton from "@dafne/frontend-ui/components/copy-button";
 import { Detail, DetailSection } from "@dafne/frontend-ui/components/detail";
@@ -20,7 +21,11 @@ import { UserHoverCard } from "@dafne/frontend-users/components/user-text";
 import { ACTIVITY_TYPE_OPTIONS } from "../activity-type-options";
 import { ActivityDetail } from "../types";
 import { ActivityStatusBadge } from "./activity-status-badge";
-/** The details of an activity: its fields, then who created and updated it. */
+
+/**
+ * The details of an activity: its fields, then who created and updated it.
+ * @dafne-ignore: customerId, completedById
+ * */
 export function ActivityDetails({ activity }: { activity: ActivityDetail }) {
   const t = useTranslations();
   const optionLabel = useOptionLabel();
@@ -40,14 +45,15 @@ export function ActivityDetails({ activity }: { activity: ActivityDetail }) {
         <Detail icon={TagIcon} label={t("activities.fields.status")}>
           <ActivityStatusBadge status={activity.status} />
         </Detail>
-
         <Detail
           icon={UserRoundArrowLeftIcon}
           label={t("activities.fields.assignedToId")}
         >
           <UserHoverCard user={activity.assignedTo} />
         </Detail>
-
+        <Detail icon={LinkIcon} label={t("activities.fields.customerId")}>
+          {activity.customer?.name ?? "—"}
+        </Detail>
         <Detail icon={CalendarClockIcon} label={t("activities.fields.dueDate")}>
           {activity.dueDate ? (
             <LocalDate value={activity.dueDate} format="dateTime" />
@@ -68,7 +74,7 @@ export function ActivityDetails({ activity }: { activity: ActivityDetail }) {
         </Detail>
         <Detail
           icon={UserCheck2Icon}
-          label={t("activities.fields.completedBy")}
+          label={t("activities.fields.completedById")}
         >
           <UserHoverCard user={activity.completedBy} />
         </Detail>

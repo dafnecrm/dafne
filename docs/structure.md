@@ -108,7 +108,8 @@ with its tables, their relations, its migrations and its `Database` type.
 | ------------------------------ | --------------------------------------------------------------------------------------------------- |
 | `@dafne/backend-database-sales` | The `sales` schema: sales order types, quotations, sales orders, invoices; re-exports the core package, and its `relations` hold the core and auth tables too |
 | `@dafne/backend-sales-order-types` | Sales order types (translated descriptions)                                                     |
-| `@dafne/backend-sales-orders`  | Quotations and sales orders                                                                         |
+| `@dafne/backend-sales-orders`  | Sales orders; `/items`: the hooks a document with items shares (draft-only updates, logged items)   |
+| `@dafne/backend-quotations`    | Quotations (accepting one creates its sales order); `/tasks`: the expiry task, for `apps/sales-tasks` |
 | `@dafne/backend-invoices`      | Invoices                                                                                            |
 | `@dafne/backend-dashboard`     | The dashboard's figures                                                                             |
 | `@dafne/backend-assistant-sales` | The assistant's sales tools (quotations, orders, invoices), a toolkit                             |

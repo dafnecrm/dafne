@@ -12,6 +12,9 @@
       "path": "../sales-orders"
     },
     {
+      "path": "../quotations"
+    },
+    {
       "path": "../sales-order-types"
     },
     {

@@ -33,7 +33,7 @@ export const it: QuotationsMessages = {
     total: "Totale",
     typeId: "Tipo",
     validUntil: "Valida fino al",
-    assignedToId: "Assigned to id"
+    assignedToId: "Assegnata a"
   },
   fromQuotation: "Dall'offerta {id}",
   new: "Nuova offerta",
@@ -47,7 +47,7 @@ export const it: QuotationsMessages = {
     description: "Il cliente ha rifiutato l'offerta.",
     title: "Rifiutare l'offerta?",
   },
-  sections: { 
+  sections: {
     dates: "Date",
     details: "Dettagli",
     items: "Righe",

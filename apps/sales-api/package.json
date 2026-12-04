@@ -57,6 +57,7 @@
     "@dafne/backend-notifications": "workspace:*",
     "@dafne/backend-permissions": "workspace:*",
     "@dafne/backend-products": "workspace:*",
+    "@dafne/backend-quotations": "workspace:*",
     "@dafne/backend-sales-order-types": "workspace:*",
     "@dafne/backend-sales-orders": "workspace:*",
     "@dafne/backend-session": "workspace:*",

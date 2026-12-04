@@ -2,7 +2,8 @@ import { Module } from '@nestjs/common';
 import { AssistantToolsModule } from '@dafne/backend-assistant';
 import { CustomersModule } from '@dafne/backend-customers';
 import { ProductsModule } from '@dafne/backend-products';
-import { QuotationsModule, SalesOrdersModule } from '@dafne/backend-sales-orders';
+import { QuotationsModule } from '@dafne/backend-quotations';
+import { SalesOrdersModule } from '@dafne/backend-sales-orders';
 import { SalesOrderTypesModule } from '@dafne/backend-sales-order-types';
 import { SalesAssistantToolkit } from './sales-toolkit.js';
 

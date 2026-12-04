@@ -16,7 +16,8 @@ import {
 } from '@dafne/backend-assistant';
 import { CustomersService } from '@dafne/backend-customers';
 import { ProductsService } from '@dafne/backend-products';
-import { QuotationsService, SalesOrdersService } from '@dafne/backend-sales-orders';
+import { QuotationsService } from '@dafne/backend-quotations';
+import { SalesOrdersService } from '@dafne/backend-sales-orders';
 import { SalesOrderTypesService } from '@dafne/backend-sales-order-types';
 import {
   listQuotationsQuerySchema,

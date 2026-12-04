@@ -24,7 +24,13 @@
       "path": "../../platform/ui"
     },
     {
+      "path": "../sales-order-types"
+    },
+    {
       "path": "../sales-orders"
+    },
+    {
+      "path": "../../core/products"
     },
     {
       "path": "../../auth/permissions"
@@ -37,6 +43,9 @@
     },
     {
       "path": "../../platform/data-table"
+    },
+    {
+      "path": "../../core/customers"
     },
     {
       "path": "../../platform/changelog"
