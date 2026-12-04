@@ -154,7 +154,7 @@ export class QuotationsService
           customer: { id: customer.id, name: customer.name },
           type: { id: salesOrderType.id, description: salesOrderTypeDescription(currentLocale())(salesOrderType) },
           itemsCount: db.$count(quotationItem, eq(quotationItem.quotationId, quotation.id)),
-          assignedTo: { name: user.name }
+          assignedTo: { name: user.name, role: user.role, email: user.email, id: user.id }
         })
         .from(quotation)
         .innerJoin(customer, eq(customer.id, quotation.customerId))
@@ -187,7 +187,7 @@ export class QuotationsService
         type: salesOrderTypeSummary(locale),
         items: { columns: { quotationId: false }, with: itemWith(locale), orderBy: { position: 'asc' } },
         salesOrder: { columns: { id: true, status: true }, where: { deletedAt: { isNull: true } } },
-        assignedTo: { columns: { name: true, email: true, role: true, id: true } }
+        assignedTo: userSummary
       },
     });
 
