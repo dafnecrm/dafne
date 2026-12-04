@@ -6,12 +6,17 @@
  */
 export const en = {
   activities: {
+    assignee: {
+      invalidRole: "Invalid assigned role. Valid: Back office, Sales rep",
+      notCustomerSalesRep: "The sales rep is not the chosen customer's sales rep."
+    },
     name: { required: 'Enter the name' },
     notClosed: 'Activity not found or not closed',
     notFound: 'Activity not found',
     notOpen: 'Activity not found or closed',
     status: { required: 'Choose the status' },
     type: { required: 'Choose the type' },
+    customerId: { required: 'Enter the customer id' }
   },
   assistant: {
     action: { notFound: 'Action not found', notPending: 'This action was already decided' },
@@ -151,6 +156,10 @@ export const en = {
     used: 'Product is used.',
   },
   quotations: {
+    assignee: {
+      invalidRole: "Invalid assigned role. Valid: Back office, Sales rep",
+      notCustomerSalesRep: "The sales rep assigned to the activity is not the chosen customer's sales rep."
+    },
     customerId: {
       noAddress: 'Customer has no address',
       notFound: 'Choose a customer from the list',

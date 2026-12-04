@@ -35,7 +35,7 @@ export const en = {
     total: "Total",
     typeId: "Type",
     validUntil: "Valid until",
-    assignedToId: 'Assigned to id'
+    assignedToId: 'Assigned to'
   },
   fromQuotation: "From quotation {id}",
   new: "New quotation",
@@ -49,8 +49,8 @@ export const en = {
     description: "The customer rejected the quotation.",
     title: "Reject the quotation?",
   },
-  sections: { 
-    dates: "Dates", 
+  sections: {
+    dates: "Dates",
     details: "Details",
     items: "Items",
   },

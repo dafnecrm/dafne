@@ -9,12 +9,21 @@ import { ActivitiesService } from './activities.service.js';
 import { ACTIVITIES_RESOURCE, ACTIVITY_CHANGELOG, ActivityStatusChangelog } from './activity.changelog.js';
 import { ACTIVITY_STATE_MACHINE, ACTIVITY_STATES } from './activity.states.js';
 import { ActivityTransition } from './activity.transition.js';
+import { CheckActivityAssignment } from './activities.hook.js';
 
 @Module({
   imports: [
     // @Can() on the controller: AbilityGuard and the permissions.
     PermissionsModule,
     CrudHooksModule,
+    CrudHooksModule.forFeature(ACTIVITIES_RESOURCE, {
+      create: {
+        pre: [CheckActivityAssignment]
+      },
+      update: {
+        pre: [CheckActivityAssignment]
+      }
+    }),
     // The change log: the CRUD writes, and (below) every status change.
     ChangelogModule,
     ChangelogModule.forFeature<ActivityDetail>(ACTIVITIES_RESOURCE, ACTIVITY_CHANGELOG),

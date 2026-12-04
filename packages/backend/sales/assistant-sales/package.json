@@ -19,6 +19,7 @@
     "@dafne/backend-customers": "workspace:*",
     "@dafne/backend-products": "workspace:*",
     "@dafne/backend-sales-order-types": "workspace:*",
+    "@dafne/backend-quotations": "workspace:*",
     "@dafne/backend-sales-orders": "workspace:*",
     "@dafne/contracts": "workspace:*",
     "@dafne/permissions": "workspace:*",

@@ -18,11 +18,17 @@ import {
 import { ActivityDetail, UserWithRole } from "../types";
 import { DetailSection } from "@dafne/frontend-ui/components/detail";
 import { InputGroupAddon } from "@dafne/frontend-ui/components/input-group";
-import { CalendarClockIcon, TagIcon, TextIcon } from "lucide-react";
+import { CalendarClockIcon, TagIcon, TextIcon, LinkIcon } from "lucide-react";
 import { useAppForm } from "../form-hook.ts";
 
 /** Creates a activity, or edits `activity`. Saving opens its page. */
-export function ActivityForm({ activity, user }: { user: UserWithRole, activity?: ActivityDetail }) {
+export function ActivityForm({
+  activity,
+  user,
+}: {
+  user: UserWithRole;
+  activity?: ActivityDetail;
+}) {
   const t = useTranslations();
   const statusOptions = useOptionLabels(STATUS_OPTIONS);
   const typeOptions = useOptionLabels(TYPE_OPTIONS);
@@ -87,6 +93,25 @@ export function ActivityForm({ activity, user }: { user: UserWithRole, activity?
                 </field.SelectField>
               )}
             </form.AppField>
+            <form.AppField name="status">
+              {(field) => (
+                <field.SelectField
+                  label={t("activities.fields.status")}
+                  options={statusOptions}
+                >
+                  <InputGroupAddon>
+                    <TagIcon />
+                  </InputGroupAddon>
+                </field.SelectField>
+              )}
+            </form.AppField>
+            <form.AppField name="customerId">
+              {(field) => (
+                <field.CustomerSelectField
+                  label={t("activities.fields.customerId")}
+                />
+              )}
+            </form.AppField>
             <form.AppField name="assignedToId">
               {(field) => (
                 <field.UserSelectField
@@ -109,18 +134,6 @@ export function ActivityForm({ activity, user }: { user: UserWithRole, activity?
                   label={t("activities.fields.notes")}
                   className="col-span-full"
                 />
-              )}
-            </form.AppField>
-            <form.AppField name="status">
-              {(field) => (
-                <field.SelectField
-                  label={t("activities.fields.status")}
-                  options={statusOptions}
-                >
-                  <InputGroupAddon>
-                    <TagIcon />
-                  </InputGroupAddon>
-                </field.SelectField>
               )}
             </form.AppField>
           </DetailSection>

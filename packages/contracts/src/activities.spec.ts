@@ -18,6 +18,7 @@ describe('activityBodySchema', () => {
       dueDate: null,
       notes: null,
       assignedToId: null,
+      customerId: null,
     });
   });
 

@@ -190,6 +190,9 @@
     },
     {
       "path": "./packages/frontend/sales/quotations"
+    },
+    {
+      "path": "./packages/backend/sales/quotations"
     }
   ]
 }

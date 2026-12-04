@@ -6,7 +6,7 @@ import type { CrudHookContext } from '@dafne/backend-crud';
 import type { TransitionContext } from '@dafne/backend-fsm';
 import type { QuotationBody, QuotationDetail, QuotationStatus } from '@dafne/contracts';
 import type { SessionUser } from '@dafne/backend-session';
-import type { SalesOrdersService } from '../sales-orders.service.js';
+import type { SalesOrdersService } from '@dafne/backend-sales-orders';
 import { CreateSalesOrderFromQuotation, QuotationIsDraftHook, SendQuotationPdfToCustomer } from './quotation.hooks.js';
 import { QUOTATION_STATES } from './quotation.states.js';
 import { CustomerHasAddressGuard, QuotationHasItemsGuard } from './quotation.guards.js';

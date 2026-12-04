@@ -49,8 +49,6 @@ export function useSalesOrderColumns({
   customersPath?: string;
 }) {
   const t = useTranslations();
-  const optionLabel = useOptionLabel();
-
   return useMemo(
     () =>
       col.columns([
@@ -115,7 +113,7 @@ export function useSalesOrderColumns({
           cell: ({ row }) => row.original.itemsCount ?? 0,
         }),
       ]),
-    [t, path, customersPath, optionLabel],
+    [t, path, customersPath],
   );
 }
 
