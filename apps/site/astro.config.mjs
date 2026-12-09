@@ -12,6 +12,7 @@ export default defineConfig({
   integrations: [
     starlight({
       title: "Dafne",
+      customCss: ["./src/styles/custom.css"],
       description: "Dafne CRM: the monorepo, its platform and the dafne CLI.",
       social: [{ icon: "github", label: "GitHub", href: repo }],
       lastUpdated: false,

@@ -1,0 +1,15 @@
+/* The accent (links, current page, buttons): black in the light theme and
+   white in the dark one, not Starlight's blue. */
+:root,
+::backdrop {
+  --sl-color-accent-low: #27272a;
+  --sl-color-accent: #fff;
+  --sl-color-accent-high: #fff;
+}
+
+:root[data-theme="light"],
+[data-theme="light"] ::backdrop {
+  --sl-color-accent-low: #e4e4e7;
+  --sl-color-accent: #000;
+  --sl-color-accent-high: #000;
+}
