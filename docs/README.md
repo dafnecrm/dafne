@@ -1,4 +1,4 @@
-# Dafne monorepo documentation
+# Dafne
 
 Dafne is a set of business apps (the sales app is the first) built in one
 monorepo: pnpm workspaces for the packages, Nx for tasks and caching, NestJS
@@ -8,6 +8,42 @@ These pages describe **how the monorepo works**: its structure, the shared
 platform (sign-in, databases, migrations, boundaries) and the `dafne` CLI.
 They don't describe the features of the individual apps: for those, see each
 app's `README.md`.
+
+## How Dafne is built
+
+🧩 **A modular monorepo.** Small libraries, grouped by area: platform,
+auth, tasks, notifications, core, sales. Each area depends only on the ones
+before it, and CI enforces those boundaries. Each area also has its own
+PostgreSQL schema. The API contracts are Zod schemas that the backends and
+the frontend share, so both sides agree on every request and response
+([Monorepo structure](structure.md), [Project boundaries](boundaries.md),
+[Databases and migrations](databases.md)).
+
+🏗️ **One way to build a resource.** Every backend resource implements the same
+CRUD interface. Its writes run in one transaction through hooks that other
+libraries can add to. On top of that a resource can have a state machine for
+its workflow, a change log, labels translated into several languages, and data
+scoping, so sales reps see only their own records
+([Architecture](architecture.md)).
+
+🔐 **Shared platform services.** One sign-in app (Better Auth) serves every app,
+with permissions by user group and by app. Scheduled jobs run on
+BullMQ and Redis and are managed from an admin page. The platform also sends
+emails, and it produces PDFs from Word templates that admins upload, through
+Gotenberg ([Scheduled tasks](tasks.md), [Documents](documents.md)).
+
+🤖 **An AI assistant.** It is built on the Vercel AI SDK and works with
+several providers (Anthropic, Ollama…). It acts through domain tools, asks
+the user to confirm before it writes anything, and includes an evaluation
+harness for comparing models ([The AI assistant](assistant.md)).
+
+🛠️ **Tooling and operations.** The `dafne` CLI generates a resource across the
+stack (table, contract, API, pages). It keeps those parts in sync when the
+schema changes, and it runs the migrations and the local services.
+OpenTelemetry and pino send logs, traces and browser telemetry to Grafana
+(Loki, Tempo, Faro). CI checks only the projects a pull request affects
+([The `dafne` CLI](cli.md), [Logs and observability](observability.md),
+[CI and contributing](contributing.md)).
 
 ## Pages
 
