@@ -56,6 +56,25 @@ libs, frontend libs, CLI, CI and monorepo config). A change to
 **`packages/contracts`** needs **both the backend and the frontend owners**,
 since both sides depend on it.
 
+## The documentation site
+
+`docs/*.md` is published at <https://dafnecrm.github.io/dafne/> by
+`apps/site` (Astro Starlight). The pages stay here, in `docs/`: the site's
+`scripts/sync-docs.mjs` copies them at build time (the first `# Title`
+becomes the page title, links between pages point to the site, links
+leaving `docs/` to GitHub). A new page goes in the sidebar of
+`apps/site/astro.config.mjs` too.
+
+```sh
+pnpm --filter @dafne/site dev        # http://localhost:4321/dafne/, follows docs/ edits
+pnpm nx build @dafne/site            # apps/site/dist, what Pages serves
+pnpm --filter @dafne/site preview    # serves that build
+```
+
+`.github/workflows/pages.yml` builds and deploys it on every push to `main`
+that touches `docs/` or `apps/site/` (or by hand, *Run workflow*). It needs
+Settings → Pages → Source: **GitHub Actions**.
+
 ## Rules of thumb
 
 - New backend libs, apps, contracts and frontend libs come from the

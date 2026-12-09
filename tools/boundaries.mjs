@@ -26,6 +26,11 @@ export const DEP_CONSTRAINTS = [
     sourceTag: "scope:tooling",
     onlyDependOnLibsWithTags: ["scope:tooling"],
   },
+  // The documentation site (apps/site): reads docs/, depends on no project.
+  {
+    sourceTag: "scope:docs",
+    onlyDependOnLibsWithTags: [],
+  },
 ];
 
 /** The scopes a project must have exactly one of. */

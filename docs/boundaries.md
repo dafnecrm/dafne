@@ -11,6 +11,7 @@ Every project declares **exactly one scope tag** in its `package.json`
 | `scope:backend`  | `apps/auth`, `apps/sales-api`, `apps/sales-tasks`, `packages/backend/*/*` | backend, shared |
 | `scope:shared`   | `@dafne/contracts`, `@dafne/auth-options`    | shared only                |
 | `scope:tooling`  | `@dafne/cli`                                 | tooling only               |
+| `scope:docs`     | `apps/site` (the documentation site)         | nothing                    |
 
 ## The main rule: only the backend reaches the database
 

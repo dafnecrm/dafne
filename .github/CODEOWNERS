@@ -12,6 +12,7 @@
 # Shared by the backend and the frontend: both owners.
 /packages/contracts/ @lula
 /packages/cli/       @lula
+/apps/site/          @lula
 
 # Monorepo setup and CI.
 /.github/            @lula

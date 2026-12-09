@@ -11,6 +11,7 @@ keep it in line when these rules change. Each project has its own
 | `apps/sales-tasks`         | `@dafne/sales-tasks`     | Scheduled tasks of the sales app (BullMQ worker, admin API) |
 | `packages/backend/<area>/*` | `@dafne/backend-*` | The backend's Nest libs, by area: `platform`, `auth`, `tasks`, `notifications`, `core`, `sales` |
 | `apps/sales-web`      | `@dafne/sales-web`  | Next.js app                                       |
+| `apps/site`          | `@dafne/site`      | Documentation site (Astro Starlight, `docs/*.md`), on GitHub Pages |
 | `packages/frontend/<area>/*` | `@dafne/frontend-*` | The frontend's libs, by area as the backend's (auth, customers, sales-orders…), TypeScript sources compiled by Next |
 | `packages/contracts` | `@dafne/contracts` | API schemas (Zod) and response types, shared      |
 | `packages/auth-options` | `@dafne/auth-options` | Better Auth options (no Nest, no DB), shared |
@@ -89,7 +90,8 @@ keep it in line when these rules change. Each project has its own
   `apps/sales-api/node_modules` at runtime.
 - **Project boundaries**: every project has one scope tag (`nx.tags`):
   `scope:frontend`, `scope:backend`, `scope:shared` (contracts,
-  auth-options) or `scope:tooling` (the CLIs). The frontend depends only on
+  auth-options), `scope:tooling` (the CLIs) or `scope:docs` (the
+  documentation site, `apps/site`, depending on nothing). The frontend depends only on
   frontend and shared packages, the backend on backend and shared ones,
   shared packages only on shared ones. Backend and frontend libs also
   have one area tag (`area:<area>`, their folder `packages/backend/<area>`
