@@ -1,0 +1,4 @@
+dist
+.astro
+# Copied from docs/ by scripts/sync-docs.mjs.
+src/content/docs

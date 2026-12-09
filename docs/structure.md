@@ -7,7 +7,8 @@ dafne/
 ├── apps/                 what runs or is deployed
 │   ├── auth/             sign-in, users, app access (shared by every app)
 │   ├── sales-api/        the sales app's NestJS API
-│   └── sales-web/        the sales app's Next.js frontend
+│   ├── sales-web/        the sales app's Next.js frontend
+│   └── site/             the documentation site (these pages, on GitHub Pages)
 ├── packages/             what is shared or published
 │   ├── backend/<area>/*  Nest libs of the backend (@dafne/backend-*), by area
 │   ├── frontend/<area>/* libs of the frontend (@dafne/frontend-*), by area
@@ -38,6 +39,7 @@ Each project has one scope tag (see [Project boundaries](boundaries.md)).
 | `@dafne/sales-api` | `apps/sales-api` | backend  | The sales app's NestJS API: composes the backend libs, on the `sales` schema.          |
 | `@dafne/sales-tasks` | `apps/sales-tasks` | backend | The sales app's scheduled tasks: BullMQ worker, schedules and admin API, on the `tasks` schema: see [Scheduled tasks](tasks.md). |
 | `@dafne/sales-web` | `apps/sales-web` | frontend | The sales app's Next.js frontend: talks to the APIs over HTTP.                         |
+| `@dafne/site` | `apps/site` | docs | The documentation site: these pages (`docs/*.md`) with Astro Starlight, published on GitHub Pages: see [CI and contributing](contributing.md#the-documentation-site). |
 
 ### Backend libs (`packages/backend/<area>/*`)
 
