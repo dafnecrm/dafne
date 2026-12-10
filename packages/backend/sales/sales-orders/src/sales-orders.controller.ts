@@ -33,6 +33,9 @@ import {
   type SalesOrderDetailItem,
   type SalesOrdersList,
   type ListSalesOrdersQuery,
+  priceItemsBodySchema,
+  type PriceItemsBody,
+  type PricedDocumentItem,
 } from '@dafne/contracts';
 import { ChangelogService } from '@dafne/backend-changelog';
 import { SalesOrdersService } from './sales-orders.service.js';
@@ -134,6 +137,18 @@ export class SalesOrdersController
     @Session() session: UserSession,
   ): Promise<SalesOrderDetail> {
     return this.salesOrdersService.changeSalesOrderStatus(id, body.status, session.user);
+  }
+
+  /**
+   * The items priced as saving them would (list price, discount, net
+   * price), without saving: for the forms of orders and quotations.
+   */
+  @Post('price-items')
+  @HttpCode(HttpStatus.OK)
+  priceItems(
+    @Body(new ZodValidationPipe(priceItemsBodySchema)) body: PriceItemsBody,
+  ): Promise<PricedDocumentItem[]> {
+    return this.salesOrdersService.priceItems(body);
   }
 
   /** The statuses an order in the body's `status` can move to (see SALES_ORDER_STATES). */

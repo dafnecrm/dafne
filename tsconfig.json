@@ -193,6 +193,18 @@
     },
     {
       "path": "./packages/backend/sales/quotations"
+    },
+    {
+      "path": "./packages/backend/core/pricing"
+    },
+    {
+      "path": "./packages/backend/sales/sales-pricing"
+    },
+    {
+      "path": "./packages/frontend/core/pricing"
+    },
+    {
+      "path": "./packages/frontend/sales/sales-pricing"
     }
   ]
 }

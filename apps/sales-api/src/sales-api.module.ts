@@ -30,6 +30,8 @@ import { InvoicesModule } from '@dafne/backend-invoices';
 import { DashboardModule } from '@dafne/backend-dashboard';
 import { EmailTemplatesModule } from '@dafne/backend-notifications';
 import { QuotationsModule } from '@dafne/backend-quotations';
+import { PricingModule, PriceConditionsModule } from '@dafne/backend-pricing';
+import { SalesPricingModule, SalesPriceConditionsModule } from '@dafne/backend-sales-pricing';
 
 @Module({
   imports: [
@@ -81,6 +83,10 @@ import { QuotationsModule } from '@dafne/backend-quotations';
     PaymentTermsModule,
     DashboardModule,
     EmailTemplatesModule,
+    PricingModule,
+    PriceConditionsModule,
+    SalesPricingModule,
+    SalesPriceConditionsModule,
   ],
   controllers: [ApiController],
   providers: [

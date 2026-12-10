@@ -35,7 +35,11 @@ export interface SalesOrderItemRow {
   baseUomId?: string;
   /** The product's price, of one base unit (not converted), when known. */
   basePrice?: number;
-  /** The item's price (the product's × the base quantity), when known. */
+  /** The product's price × the base quantity, before the discount, when known. */
+  listPrice?: number;
+  /** The discount in percent, once the backend priced the item. */
+  discountPercent?: number;
+  /** The item's net price (the list price less the discount), when known. */
   price?: number;
 }
 
@@ -89,16 +93,29 @@ function useSalesOrderItemColumns({ productsPath }: { productsPath?: string }) {
               ? "—"
               : `${formatCurrency(row.original.basePrice, locale)} / ${row.original.baseUomId ?? ""}`.trim(),
         }),
+        col.accessor("listPrice", {
+          header: t("salesOrders.items.fields.listPrice"),
+          meta: { className: "text-right" },
+          cell: ({ row }) =>
+            row.original.listPrice == null ? "—" : formatCurrency(row.original.listPrice, locale),
+        }),
+        col.accessor("discountPercent", {
+          header: t("salesOrders.items.fields.discountPercent"),
+          meta: { className: "text-right" },
+          cell: ({ row }) =>
+            row.original.discountPercent ? `${row.original.discountPercent} %` : "—",
+        }),
         col.accessor("price", {
           header: t("salesOrders.items.fields.price"),
           meta: { className: "text-right", mobile: "aside" },
           cell: ({ row }) => row.original.price == null
             ? "—"
             : <div className="flex items-center justify-end gap-2">
-              {/* The kept price differs from today's (the product's price changed). */}
+              {/* The kept list price differs from today's (the product's price changed). */}
               {row.original.basePrice != null &&
                 row.original.baseQuantity != null &&
-                multiplyDecimal(row.original.basePrice, row.original.baseQuantity, 2) !== row.original.price && (
+                row.original.listPrice != null &&
+                multiplyDecimal(row.original.basePrice, row.original.baseQuantity, 2) !== row.original.listPrice && (
                   <Tooltip>
                     <TooltipTrigger>
                       <CircleAlertIcon className="size-4 text-destructive" />

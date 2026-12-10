@@ -5,11 +5,13 @@ import * as salesOrderTypes from './tables/sales-order-types.js';
 import * as salesOrders from './tables/sales-orders.js';
 import * as quotations from './tables/quotations.js';
 import * as invoices from './tables/invoices.js';
+import * as salesPriceConditions from './tables/sales-price-conditions.js';
 
 const { salesOrderTypeRelations, ...salesOrderTypeTables } = salesOrderTypes;
 const { salesOrderRelations, salesOrderItemRelations, ...salesOrderTables } = salesOrders;
 const { quotationRelations, quotationItemRelations, ...quotationTables } = quotations;
 const { invoiceRelations, ...invoiceTables } = invoices;
+const { salesPriceConditionRelations, ...salesPriceConditionTables } = salesPriceConditions;
 
 /** The sales tables, and the core and auth ones they point to. */
 export const schema = {
@@ -18,6 +20,7 @@ export const schema = {
   ...salesOrderTables,
   ...quotationTables,
   ...invoiceTables,
+  ...salesPriceConditionTables,
 };
 
 // Tables plus the relations defined next to them, core's included.
@@ -30,6 +33,7 @@ export const relations = mergeRelations(
   quotationRelations,
   quotationItemRelations,
   invoiceRelations,
+  salesPriceConditionRelations,
 );
 
 /** The sales app's database: the sales, core and auth tables. */

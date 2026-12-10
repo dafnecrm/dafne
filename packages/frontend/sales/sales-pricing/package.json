@@ -1,0 +1,55 @@
+{
+  "name": "@dafne/frontend-sales-pricing",
+  "version": "0.0.1",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./sales-price-conditions": "./src/sales-price-conditions/index.ts",
+    "./sales-price-conditions/actions": "./src/sales-price-conditions/actions.ts",
+    "./sales-price-conditions/schema": "./src/sales-price-conditions/schema.ts",
+    "./sales-price-conditions/server": "./src/sales-price-conditions/server.ts",
+    "./sales-price-conditions/components/*": "./src/sales-price-conditions/components/*.tsx"
+  },
+  "scripts": {
+    "lint": "eslint src",
+    "test": "vitest run --passWithNoTests"
+  },
+  "peerDependencies": {
+    "next": "catalog:",
+    "react": "catalog:",
+    "next-intl": "catalog:"
+  },
+  "devDependencies": {
+    "@types/react": "catalog:",
+    "eslint": "catalog:",
+    "next": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:",
+    "next-intl": "catalog:"
+  },
+  "nx": {
+    "tags": [
+      "scope:frontend",
+      "area:sales"
+    ]
+  },
+  "dependencies": {
+    "@dafne/contracts": "workspace:*",
+    "@dafne/frontend-api": "workspace:*",
+    "@dafne/frontend-customers": "workspace:*",
+    "@dafne/frontend-data-table": "workspace:*",
+    "@dafne/frontend-forms": "workspace:*",
+    "@dafne/frontend-permissions": "workspace:*",
+    "@dafne/frontend-pricing": "workspace:*",
+    "@dafne/frontend-products": "workspace:*",
+    "@dafne/frontend-sales-order-types": "workspace:*",
+    "@dafne/frontend-ui": "workspace:*",
+    "@dafne/frontend-users": "workspace:*",
+    "@tanstack/react-form-nextjs": "catalog:",
+    "lucide-react": "catalog:"
+  }
+}

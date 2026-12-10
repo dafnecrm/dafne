@@ -17,6 +17,7 @@ import { currentLocale, PostgresErrorCode, rethrowPostgresError } from '@dafne/b
 import { CrudHooksRegistry, type Actor, type CrudHooks, type CrudService } from '@dafne/backend-crud';
 import { InjectStateMachine, StateMachine } from '@dafne/backend-fsm';
 import { priceItems, ProductsService, type PricedItem } from '@dafne/backend-products';
+import { PricingService } from '@dafne/backend-pricing';
 import { ownDataUserId, type SessionUser } from '@dafne/backend-session';
 import { QUOTATIONS_RESOURCE } from './quotation.changelog.js';
 import { QUOTATION_STATE_MACHINE } from './quotation.transition.js';
@@ -117,6 +118,7 @@ export class QuotationsService
     private readonly stateMachine: StateMachine<QuotationStatus, number>,
     registry: CrudHooksRegistry,
     private readonly products: ProductsService,
+    private readonly pricing: PricingService,
   ) {
     this.hooks = registry.for(QUOTATIONS_RESOURCE, { db, load: (id, tx) => this.get(id, tx) });
   }
@@ -237,7 +239,7 @@ export class QuotationsService
           })
           .returning({ id: quotation.id });
 
-        await this.insertQuotationItems(tx, id, body.items);
+        await this.insertQuotationItems(tx, id, body);
 
         // After the items: the guards see the quotation as saved.
         if (body.status && body.status !== 'draft') {
@@ -292,11 +294,14 @@ export class QuotationsService
                 uomId: quotationItem.uomId,
                 quantity: quotationItem.quantity,
                 price: quotationItem.price,
+                listPrice: quotationItem.listPrice,
+                discountPercent: quotationItem.discountPercent,
+                priceConditionId: quotationItem.priceConditionId,
               })
               .from(quotationItem)
               .where(eq(quotationItem.quotationId, id));
         await tx.delete(quotationItem).where(eq(quotationItem.quotationId, id));
-        await this.insertQuotationItems(tx, id, body.items, previous);
+        await this.insertQuotationItems(tx, id, body, previous);
 
         // After the items: the guards see the quotation as saved.
         if (body.status) {
@@ -341,17 +346,21 @@ export class QuotationsService
     return this.stateMachine.nextStatuses(status);
   }
 
-  /** Inserts the items of a quotation, priced as a sales order's (`priceItems`). */
+  /**
+   * Inserts the items of a quotation, priced as a sales order's
+   * (`priceItems`, with the price conditions of its customer and type).
+   */
   async insertQuotationItems(
     tx: Transaction,
     quotationId: number,
-    items: SalesOrderItemBody[],
+    { items, customerId, typeId }: Pick<QuotationBody, 'items' | 'customerId' | 'typeId'>,
     previous: PricedItem[] = [],
   ) {
     if (!items.length) {
       return;
     }
-    const rows = await priceItems(this.products, tx, items, previous);
+    const pricer = await this.pricing.pricer({ customerId, attributes: { salesOrderTypeId: typeId } }, tx);
+    const rows = await priceItems(this.products, tx, items, previous, pricer);
     await tx.insert(quotationItem).values(rows.map((row) => ({ ...row, quotationId })));
   }
 }

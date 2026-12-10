@@ -23,6 +23,8 @@ export const PERMISSIONS = {
   Quotation: ['create', 'update', 'delete', 'changeStatus'],
   DocumentTemplate: ['create', 'update', 'delete'],
   EmailTemplate: ['create', 'update', 'delete'],
+  PriceCondition: ['create', 'update', 'delete'],
+  SalesPriceCondition: ['create', 'update', 'delete'],
 } as const;
 
 export type PermissionSubject = keyof typeof PERMISSIONS;

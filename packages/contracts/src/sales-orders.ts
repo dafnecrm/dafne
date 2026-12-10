@@ -3,6 +3,7 @@ import {
   SORT_DIRECTIONS,
   optionalText,
   pageQuery,
+  optionalId,
   requiredId,
   requiredInt,
   requiredNumber,
@@ -40,6 +41,29 @@ export const documentItemsSchema = z
   .refine((items) => new Set(items.map((item) => item.position)).size === items.length, {
     error: msg('salesOrders.items.position.duplicate'),
   });
+
+/**
+ * Body of POST /sales-orders/price-items: items to price as a document of
+ * `customerId` and `typeId` would be today (either may be left out: only
+ * the conditions that don't need it apply), without saving anything.
+ */
+export const priceItemsBodySchema = z.strictObject({
+  customerId: optionalId(msg('salesOrders.customerId.required')),
+  typeId: optionalText(z.string().max(5)),
+  items: documentItemsSchema,
+});
+export type PriceItemsBodyInput = z.input<typeof priceItemsBodySchema>;
+export type PriceItemsBody = z.output<typeof priceItemsBodySchema>;
+
+/** An item of POST /sales-orders/price-items' response, as saving it would price it. */
+export interface PricedDocumentItem {
+  position: number;
+  baseQuantity: number;
+  listPrice: number;
+  discountPercent: number;
+  priceConditionId: number | null;
+  price: number;
+}
 
 /** Values of sales order status. */
 export const SALES_ORDER_STATUSES = ['draft', 'open', 'completed', 'cancelled', 'rejected'] as const;
@@ -174,9 +198,15 @@ export interface SalesOrderDetailItem {
   /** The quantity in the product's base unit. */
   baseQuantity: number;
   /**
-   * The item's price: the product's price × the base quantity, as it was
-   * when the item was set (rounded to 2 decimals).
+   * The item's list price: the product's price × the base quantity, as it
+   * was when the item was priced (rounded to 2 decimals).
    */
+  listPrice: number;
+  /** The discount, in percent of `listPrice` (0: none). */
+  discountPercent: number;
+  /** The price condition that gave the discount (docs/pricing.md), if any. */
+  priceConditionId: number | null;
+  /** The item's net price: `listPrice` less the discount. */
   price: number;
 }
 export interface SalesOrderDetail extends Omit<ListedSalesOrder, 'itemsCount'> {
@@ -207,6 +237,13 @@ export interface SalesOrderItem {
   quantity: number;
   uomId: string;
   baseQuantity: number;
+  /** The product's price × the base quantity, when the item was priced. */
+  listPrice: number;
+  /** In percent of `listPrice` (0: none). */
+  discountPercent: number;
+  /** The price condition that gave the discount (docs/pricing.md), if any. */
+  priceConditionId: number | null;
+  /** The net price: `listPrice` less the discount. */
   price: number;
   position: number;
 }

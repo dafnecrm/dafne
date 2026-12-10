@@ -13,7 +13,7 @@ import {
 } from 'drizzle-orm/pg-core';
 import { salesSchema } from './sales.js';
 import { user } from '../auth.js';
-import { customer, product, uom } from '../core.js';
+import { customer, priceCondition, product, uom } from '../core.js';
 import { salesOrderType } from './sales-order-types.js';
 import { quotation } from './quotations.js';
 
@@ -112,9 +112,19 @@ export const salesOrderItem = salesSchema.table(
       mode: 'number',
     }).notNull(),
     /**
-     * The item's price: the product's price (of its base unit) × the base
-     * quantity, when the item was set. @api readonly
+     * The item's list price: the product's price (of its base unit) × the
+     * base quantity, when the item was priced. @api readonly
      */
+    listPrice: numeric('list_price', { precision: 14, scale: 2, mode: 'number' }).notNull(),
+    /** The discount of `priceConditionId`, in percent of the list price. @api readonly */
+    discountPercent: numeric('discount_percent', { precision: 5, scale: 2, mode: 'number' })
+      .notNull()
+      .default(0),
+    /** The price condition that gave the discount, if any (docs/pricing.md). @api readonly */
+    priceConditionId: integer('price_condition_id').references(() => priceCondition.id, {
+      onDelete: 'set null',
+    }),
+    /** The item's net price: the list price less the discount. @api readonly */
     price: numeric('price', { precision: 14, scale: 2, mode: 'number' }).notNull(),
     /** Chosen by the user, not the list's order. @api input */
     position: integer('position').notNull(),
@@ -123,6 +133,7 @@ export const salesOrderItem = salesSchema.table(
     primaryKey({ columns: [table.orderId, table.position] }),
     index('sales_order_item_productId_idx').on(table.productId),
     index('sales_order_item_uomId_idx').on(table.uomId),
+    index('sales_order_item_priceConditionId_idx').on(table.priceConditionId),
   ],
 );
 

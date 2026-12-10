@@ -154,13 +154,19 @@ export function SalesOrderForm({
            */}
           <form.AppField name="items">
             {(items) => (
-              <DocumentItemsSection
-                items={items.state.value}
-                savedItems={salesOrder?.items}
-                onAdd={(item) => items.pushValue(item)}
-                onReplace={(index, item) => items.replaceValue(index, item)}
-                onRemove={(index) => items.removeValue(index)}
-              />
+              <form.Subscribe selector={(state) => [state.values.customerId, state.values.typeId] as const}>
+                {([customerId, typeId]) => (
+                  <DocumentItemsSection
+                    items={items.state.value}
+                    savedItems={salesOrder?.items}
+                    // New and changed items are priced with this customer's and type's conditions.
+                    pricing={{ customerId, typeId }}
+                    onAdd={(item) => items.pushValue(item)}
+                    onReplace={(index, item) => items.replaceValue(index, item)}
+                    onRemove={(index) => items.removeValue(index)}
+                  />
+                )}
+              </form.Subscribe>
             )}
           </form.AppField>
 
@@ -172,13 +178,14 @@ export function SalesOrderForm({
             >
               {t("common.cancel")}
             </Button>
-            {hasOutdatedPrices(salesOrder?.items) && (
+            {salesOrder?.items.length ? (
               <form.SubmitButton
-                variant="destructive"
+                // Stressed when a product's price changed; the price conditions may have too.
+                variant={hasOutdatedPrices(salesOrder.items) ? "destructive" : "outline"}
                 label={t("salesOrders.saveChangesAndUpdatePrices")}
                 submitMeta={{ reprice: true }}
               />
-            )}
+            ) : null}
             <form.SubmitButton
               label={t(
                 salesOrder ? "common.saveChanges" : "salesOrders.create",

@@ -54,9 +54,11 @@ export const it: SalesOrdersMessages = {
     edit: "Modifica",
     fields: {
       basePrice: "Prezzo unitario",
+      listPrice: "Prezzo di listino",
+      discountPercent: "Sconto",
       baseQuantity: "Nell'unità di base",
       position: "Posizione",
-      price: "Prezzo",
+      price: "Prezzo netto",
       productId: "Prodotto",
       quantity: "Quantità",
       uomId: "Unità"

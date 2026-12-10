@@ -22,6 +22,8 @@ import type { TasksMessages } from "@dafne/frontend-tasks";
 import type { InvoicesMessages } from "@dafne/frontend-invoices";
 import type { PaymentTermsMessages } from "@dafne/frontend-payment-terms";
 import type { EmailTemplatesMessages } from "@dafne/frontend-notifications/email-templates";
+import type { PriceConditionsMessages } from "@dafne/frontend-pricing/price-conditions";
+import type { SalesPriceConditionsMessages } from "@dafne/frontend-sales-pricing/sales-price-conditions";
 
 /**
  * Typed messages: t("customers.title") only compiles if the key exists in
@@ -57,6 +59,8 @@ declare module "next-intl" {
       invoices: InvoicesMessages;
       paymentTerms: PaymentTermsMessages;
       emailTemplates: EmailTemplatesMessages;
+      priceConditions: PriceConditionsMessages;
+      salesPriceConditions: SalesPriceConditionsMessages;
     };
   }
 }

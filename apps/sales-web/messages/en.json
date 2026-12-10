@@ -275,7 +275,9 @@
     "users": "Users",
     "invoices": "Invoices",
     "paymentTerms": "Payment terms",
-    "emailTemplates": "Email templates"
+    "emailTemplates": "Email templates",
+    "priceConditions": "All price conditions",
+    "salesPriceConditions": "Price conditions"
   },
   "sidebar": {
     "description": "Displays the mobile sidebar.",

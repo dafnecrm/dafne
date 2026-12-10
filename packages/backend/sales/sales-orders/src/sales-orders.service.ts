@@ -12,10 +12,13 @@ import {
   type ListSalesOrdersQuery,
   msg,
   type SalesOrderItemBody,
+  type PriceItemsBody,
+  type PricedDocumentItem,
 } from '@dafne/contracts';
 import { currentLocale, PostgresErrorCode, rethrowPostgresError } from '@dafne/backend-common';
 import { InjectStateMachine, StateMachine } from '@dafne/backend-fsm';
 import { priceItems, ProductsService, type PricedItem } from '@dafne/backend-products';
+import { PricingService } from '@dafne/backend-pricing';
 import { ownDataUserId, type SessionUser } from '@dafne/backend-session';
 import type { SalesOrderStatus } from '@dafne/contracts';
 import { SALES_ORDER_STATE_MACHINE } from './sales-order.states.js';
@@ -167,6 +170,7 @@ export class SalesOrdersService
     private readonly stateMachine: StateMachine<SalesOrderStatus, number>,
     registry: CrudHooksRegistry,
     private readonly products: ProductsService,
+    private readonly pricing: PricingService,
   ) {
     this.hooks = registry.for(SALES_ORDERS_RESOURCE, { db, load: (id, tx) => this.get(id, tx) });
   }
@@ -305,7 +309,7 @@ export class SalesOrdersService
           })
           .returning({ id: salesOrder.id });
 
-        await this.insertSalesOrderItems(tx, id, body.items, prices);
+        await this.insertSalesOrderItems(tx, id, body, prices);
 
         // After the items, as in update: the guards see the order as saved.
         if (body.status) {
@@ -357,11 +361,14 @@ export class SalesOrdersService
               uomId: salesOrderItem.uomId,
               quantity: salesOrderItem.quantity,
               price: salesOrderItem.price,
+              listPrice: salesOrderItem.listPrice,
+              discountPercent: salesOrderItem.discountPercent,
+              priceConditionId: salesOrderItem.priceConditionId,
             })
             .from(salesOrderItem)
             .where(eq(salesOrderItem.orderId, id));
       await tx.delete(salesOrderItem).where(eq(salesOrderItem.orderId, id));
-      await this.insertSalesOrderItems(tx, id, body.items, previous);
+      await this.insertSalesOrderItems(tx, id, body, previous);
       
       // After the items: the guards see the order as saved.
       if (body.status) {
@@ -405,20 +412,46 @@ export class SalesOrdersService
   }
 
   /**
-   * Inserts the items of an order, priced by `priceItems` (an item of
-   * `previous` that comes back unchanged keeps its price). 400 when the
+   * Prices items as saving them in a new document of `customerId` and
+   * `typeId` would, today, without writing anything: the forms show the
+   * discounts before saving. 400 when a product doesn't exist or can't be
+   * sold in its unit, or when the customer is outside the user's scope.
+   */
+  async priceItems({ customerId, typeId, items }: PriceItemsBody): Promise<PricedDocumentItem[]> {
+    return this.db.transaction(async (tx) => {
+      if (customerId !== null) {
+        await assertCustomer(tx, customerId);
+      }
+      const pricer = await this.pricing.pricer({ customerId, attributes: { salesOrderTypeId: typeId } }, tx);
+      const rows = await priceItems(this.products, tx, items, [], pricer);
+      return rows.map(({ position, baseQuantity, listPrice, discountPercent, priceConditionId, price }) => ({
+        position,
+        baseQuantity,
+        listPrice,
+        discountPercent,
+        priceConditionId,
+        price,
+      }));
+    });
+  }
+
+  /**
+   * Inserts the items of an order, priced by `priceItems` with the price
+   * conditions of its customer and type, today (an item of `previous` that
+   * comes back unchanged keeps its price and discount). 400 when the
    * product doesn't exist or can't be sold in that unit.
    */
   async insertSalesOrderItems(
     tx: Transaction,
     salesOrderId: number,
-    items: SalesOrderItemBody[],
+    { items, customerId, typeId }: Pick<SalesOrderBody, 'items' | 'customerId' | 'typeId'>,
     previous: PricedItem[] = [],
   ) {
     if (!items.length) {
       return;
     }
-    const rows = await priceItems(this.products, tx, items, previous);
+    const pricer = await this.pricing.pricer({ customerId, attributes: { salesOrderTypeId: typeId } }, tx);
+    const rows = await priceItems(this.products, tx, items, previous, pricer);
     await tx.insert(salesOrderItem).values(rows.map((row) => ({ ...row, orderId: salesOrderId })));
   }
 }

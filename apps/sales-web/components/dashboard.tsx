@@ -37,6 +37,7 @@ import type { DashboardSummary } from "@/lib/dashboard";
 import { invoicesTable } from "@/lib/invoices-table";
 import { quotationsTable } from "@/lib/quotations-table";
 import { salesOrdersTable } from "@/lib/sales-orders-table";
+import { cn } from "cn";
 
 const DAY = 24 * 60 * 60 * 1000;
 
@@ -217,7 +218,7 @@ export async function Dashboard() {
                   </Link>
                 </TableCell>
                 <TableCell>{t(`activities.type.${activity.type}`)}</TableCell>
-                <TableCell className={overdue ? "text-destructive" : undefined}>
+                <TableCell className={cn('text-right', overdue ? "text-destructive" : undefined)}>
                   {activity.dueDate === null ? (
                     <span className="text-muted-foreground">{t("dashboard.lists.noDueDate")}</span>
                   ) : (

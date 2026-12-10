@@ -1,0 +1,594 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "14a19d36-e021-4a5c-8e3a-681438aa9587",
+  "prevIds": [
+    "a5ed4d7f-c9e8-4fd9-a55e-315e51635cdf"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "sales",
+        "sales_price_condition"
+      ],
+      "writes": [
+        "s|tbl|sales.sales_price_condition",
+        "n|tbl|sales.sales_price_condition",
+        "e|tbl|sales.sales_price_condition",
+        "n|rel|sales.sales_price_condition",
+        "n|type|sales.sales_price_condition",
+        "n|rel|sales.sales_price_condition_pkey"
+      ],
+      "reads": [
+        "n|sch|sales"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "sales",
+        "quotation_item",
+        "list_price"
+      ],
+      "writes": [
+        "s|col|sales.quotation_item.list_price",
+        "n|col|sales.quotation_item.list_price",
+        "e|col|sales.quotation_item.list_price"
+      ],
+      "reads": [
+        "n|tbl|sales.quotation_item",
+        "n|sch|sales"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "sales",
+        "quotation_item",
+        "discount_percent"
+      ],
+      "writes": [
+        "s|col|sales.quotation_item.discount_percent",
+        "n|col|sales.quotation_item.discount_percent",
+        "e|col|sales.quotation_item.discount_percent"
+      ],
+      "reads": [
+        "n|tbl|sales.quotation_item",
+        "n|sch|sales"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "sales",
+        "quotation_item",
+        "price_condition_id"
+      ],
+      "writes": [
+        "s|col|sales.quotation_item.price_condition_id",
+        "n|col|sales.quotation_item.price_condition_id",
+        "e|col|sales.quotation_item.price_condition_id"
+      ],
+      "reads": [
+        "n|tbl|sales.quotation_item",
+        "n|sch|sales"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "sales",
+        "sales_order_item",
+        "list_price"
+      ],
+      "writes": [
+        "s|col|sales.sales_order_item.list_price",
+        "n|col|sales.sales_order_item.list_price",
+        "e|col|sales.sales_order_item.list_price"
+      ],
+      "reads": [
+        "n|tbl|sales.sales_order_item",
+        "n|sch|sales"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "sales",
+        "sales_order_item",
+        "discount_percent"
+      ],
+      "writes": [
+        "s|col|sales.sales_order_item.discount_percent",
+        "n|col|sales.sales_order_item.discount_percent",
+        "e|col|sales.sales_order_item.discount_percent"
+      ],
+      "reads": [
+        "n|tbl|sales.sales_order_item",
+        "n|sch|sales"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "sales",
+        "sales_order_item",
+        "price_condition_id"
+      ],
+      "writes": [
+        "s|col|sales.sales_order_item.price_condition_id",
+        "n|col|sales.sales_order_item.price_condition_id",
+        "e|col|sales.sales_order_item.price_condition_id"
+      ],
+      "reads": [
+        "n|tbl|sales.sales_order_item",
+        "n|sch|sales"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "sales",
+        "quotation_item",
+        "quotation_item_priceConditionId_idx"
+      ],
+      "writes": [
+        "s|idx|sales.quotation_item_priceConditionId_idx",
+        "n|idx|sales.quotation_item_priceConditionId_idx",
+        "e|idx|sales.quotation_item_priceConditionId_idx",
+        "n|rel|sales.quotation_item_priceConditionId_idx"
+      ],
+      "reads": [
+        "n|tbl|sales.quotation_item",
+        "n|sch|sales",
+        "n|col|sales.quotation_item.price_condition_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "sales",
+        "sales_order_item",
+        "sales_order_item_priceConditionId_idx"
+      ],
+      "writes": [
+        "s|idx|sales.sales_order_item_priceConditionId_idx",
+        "n|idx|sales.sales_order_item_priceConditionId_idx",
+        "e|idx|sales.sales_order_item_priceConditionId_idx",
+        "n|rel|sales.sales_order_item_priceConditionId_idx"
+      ],
+      "reads": [
+        "n|tbl|sales.sales_order_item",
+        "n|sch|sales",
+        "n|col|sales.sales_order_item.price_condition_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "sales",
+        "sales_price_condition",
+        "sales_price_condition_salesOrderTypeId_idx"
+      ],
+      "writes": [
+        "s|idx|sales.sales_price_condition_salesOrderTypeId_idx",
+        "n|idx|sales.sales_price_condition_salesOrderTypeId_idx",
+        "e|idx|sales.sales_price_condition_salesOrderTypeId_idx",
+        "n|rel|sales.sales_price_condition_salesOrderTypeId_idx"
+      ],
+      "reads": [
+        "n|tbl|sales.sales_price_condition",
+        "n|sch|sales",
+        "n|col|sales.sales_price_condition.sales_order_type_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "sales",
+        "quotation_item"
+      ],
+      "writes": [
+        "s|fk|sales.quotation_item.quotation_item_price_condition_id_price_condition_id_fkey",
+        "n|fk|sales.quotation_item.quotation_item_price_condition_id_price_condition_id_fkey",
+        "e|fk|sales.quotation_item.quotation_item_price_condition_id_price_condition_id_fkey",
+        "n|con|sales.quotation_item.quotation_item_price_condition_id_price_condition_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|sales.quotation_item",
+        "n|sch|sales",
+        "n|tbl|core.price_condition",
+        "n|sch|core",
+        "n|col|sales.quotation_item.price_condition_id",
+        "n|col|core.price_condition.id",
+        "e|uniqueness|core.price_condition.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "sales",
+        "sales_order_item"
+      ],
+      "writes": [
+        "s|fk|sales.sales_order_item.sales_order_item_price_condition_id_price_condition_id_fkey",
+        "n|fk|sales.sales_order_item.sales_order_item_price_condition_id_price_condition_id_fkey",
+        "e|fk|sales.sales_order_item.sales_order_item_price_condition_id_price_condition_id_fkey",
+        "n|con|sales.sales_order_item.sales_order_item_price_condition_id_price_condition_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|sales.sales_order_item",
+        "n|sch|sales",
+        "n|tbl|core.price_condition",
+        "n|sch|core",
+        "n|col|sales.sales_order_item.price_condition_id",
+        "n|col|core.price_condition.id",
+        "e|uniqueness|core.price_condition.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "sales",
+        "sales_price_condition"
+      ],
+      "writes": [
+        "s|fk|sales.sales_price_condition.sales_price_condition_condition_id_price_condition_id_fkey",
+        "n|fk|sales.sales_price_condition.sales_price_condition_condition_id_price_condition_id_fkey",
+        "e|fk|sales.sales_price_condition.sales_price_condition_condition_id_price_condition_id_fkey",
+        "n|con|sales.sales_price_condition.sales_price_condition_condition_id_price_condition_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|sales.sales_price_condition",
+        "n|sch|sales",
+        "n|tbl|core.price_condition",
+        "n|sch|core",
+        "n|col|sales.sales_price_condition.condition_id",
+        "n|col|core.price_condition.id",
+        "e|uniqueness|core.price_condition.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "sales",
+        "sales_price_condition"
+      ],
+      "writes": [
+        "s|fk|sales.sales_price_condition.sales_price_condition_type_fkey",
+        "n|fk|sales.sales_price_condition.sales_price_condition_type_fkey",
+        "e|fk|sales.sales_price_condition.sales_price_condition_type_fkey",
+        "n|con|sales.sales_price_condition.sales_price_condition_type_fkey"
+      ],
+      "reads": [
+        "n|tbl|sales.sales_price_condition",
+        "n|sch|sales",
+        "n|tbl|sales.sales_order_type",
+        "n|sch|sales",
+        "n|col|sales.sales_price_condition.sales_order_type_id",
+        "n|col|sales.sales_order_type.id",
+        "e|uniqueness|sales.sales_order_type.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "sales",
+        "name": "sales_price_condition",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "sales",
+        "table": "quotation_item",
+        "name": "list_price",
+        "type": "numeric(14,2)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "sales",
+        "table": "quotation_item",
+        "name": "discount_percent",
+        "type": "numeric(5,2)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'0'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "sales",
+        "table": "quotation_item",
+        "name": "price_condition_id",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "sales",
+        "table": "sales_order_item",
+        "name": "list_price",
+        "type": "numeric(14,2)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "sales",
+        "table": "sales_order_item",
+        "name": "discount_percent",
+        "type": "numeric(5,2)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'0'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "sales",
+        "table": "sales_order_item",
+        "name": "price_condition_id",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "sales",
+        "table": "sales_price_condition",
+        "name": "condition_id",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "sales",
+        "table": "sales_price_condition",
+        "name": "sales_order_type_id",
+        "type": "varchar(5)",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "sales",
+        "table": "quotation_item",
+        "name": "quotation_item_priceConditionId_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "price_condition_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "sales",
+        "table": "sales_order_item",
+        "name": "sales_order_item_priceConditionId_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "price_condition_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "sales",
+        "table": "sales_price_condition",
+        "name": "sales_price_condition_salesOrderTypeId_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "sales_order_type_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "sales",
+        "table": "quotation_item",
+        "name": "quotation_item_price_condition_id_price_condition_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "price_condition_id"
+        ],
+        "schemaTo": "core",
+        "tableTo": "price_condition",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "SET NULL",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "sales",
+        "table": "sales_order_item",
+        "name": "sales_order_item_price_condition_id_price_condition_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "price_condition_id"
+        ],
+        "schemaTo": "core",
+        "tableTo": "price_condition",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "SET NULL",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "sales",
+        "table": "sales_price_condition",
+        "name": "sales_price_condition_condition_id_price_condition_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "condition_id"
+        ],
+        "schemaTo": "core",
+        "tableTo": "price_condition",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "sales",
+        "table": "sales_price_condition",
+        "name": "sales_price_condition_type_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "sales_order_type_id"
+        ],
+        "schemaTo": "sales",
+        "tableTo": "sales_order_type",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "RESTRICT",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "sales",
+        "table": "sales_price_condition",
+        "name": "sales_price_condition_pkey",
+        "columns": [
+          "condition_id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    }
+  ]
+}

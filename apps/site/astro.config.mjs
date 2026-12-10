@@ -25,7 +25,7 @@ export default defineConfig({
         },
         {
           label: "Platform",
-          items: ["architecture", "databases", "documents", "observability", "tasks", "assistant"],
+          items: ["architecture", "databases", "documents", "observability", "pricing", "tasks", "assistant"],
         },
         {
           label: "CLI",

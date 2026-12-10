@@ -108,7 +108,7 @@ keep it in line when these rules change. Each project has its own
 - **Database**: one PostgreSQL database per environment (`dafne`), one
   schema per area: `sales` (`<app>` for a new scenario), `core` (the data
   every scenario shares: customers, products, units, countries, payment
-  terms, document templates, activities, the assistant's), `auth` (users, sessions, user groups, their members and
+  terms, document templates, activities, price conditions, the assistant's), `auth` (users, sessions, user groups, their members and
   their permissions, by app: `user_group_permission.app`),
   `changelog` (the change log, written only by `@dafne/backend-changelog`,
   depending only on `auth`), `tasks` (the scheduled tasks' settings and runs, written

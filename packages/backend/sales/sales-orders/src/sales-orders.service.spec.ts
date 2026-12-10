@@ -10,6 +10,7 @@ import { PgDialect } from 'drizzle-orm/pg-core';
 import { hasUninvoicedItem, SalesOrdersService } from './sales-orders.service.js';
 import { SALES_ORDER_STATE_MACHINE } from './sales-order.states.js';
 import { CrudHooksRegistry, type Actor } from '@dafne/backend-crud';
+import { PricingService } from '@dafne/backend-pricing';
 import { ProductsService } from '@dafne/backend-products';
 import { schema, visibleViaCustomer } from '@dafne/backend-database-sales';
 
@@ -58,9 +59,12 @@ describe('SalesOrdersService', () => {
   const detail = { ...found, nextStatuses: ['open'] };
   const stateMachine = { transition: vi.fn(), nextStatuses: vi.fn() };
   const products = { units: vi.fn() };
+  // No price condition applies unless a test says so.
+  const pricing = { pricer: vi.fn() };
 
   beforeEach(async () => {
     vi.resetAllMocks();
+    pricing.pricer.mockResolvedValue(async () => null);
     db.select.mockReturnValue(select);
     select.from.mockReturnValue(select);
     select.innerJoin.mockReturnValue(select);
@@ -93,6 +97,7 @@ describe('SalesOrdersService', () => {
         CrudHooksRegistry,
         { provide: getStateMachineToken(SALES_ORDER_STATE_MACHINE), useValue: stateMachine },
         { provide: ProductsService, useValue: products },
+        { provide: PricingService, useValue: pricing },
       ],
     }).compile();
 
@@ -233,7 +238,7 @@ describe('SalesOrdersService', () => {
       expect(db.transaction).not.toHaveBeenCalled();
       expect(insert.values.mock.calls[0][0]).toMatchObject({ quotationId: 7 });
       expect(insert.values.mock.calls[1][0]).toEqual([
-        { orderId: 1, productId: 4, quantity: 10, uomId: 'pc', baseQuantity: 10, price: 19.9, position: 1 },
+        { orderId: 1, productId: 4, quantity: 10, uomId: 'pc', baseQuantity: 10, listPrice: 19.9, discountPercent: 0, priceConditionId: null, price: 19.9, position: 1 },
       ]);
     });
 
@@ -257,8 +262,32 @@ describe('SalesOrdersService', () => {
       );
 
       expect(insert.values.mock.calls[1][0]).toEqual([
-        { orderId: 1, productId: 4, quantity: 10, uomId: 'pc', baseQuantity: 10, price: 25, position: 1 },
-        { orderId: 1, productId: 3, quantity: 9, uomId: 'pc', baseQuantity: 9, price: 22.5, position: 2 },
+        { orderId: 1, productId: 4, quantity: 10, uomId: 'pc', baseQuantity: 10, listPrice: 25, discountPercent: 0, priceConditionId: null, price: 25, position: 1 },
+        { orderId: 1, productId: 3, quantity: 9, uomId: 'pc', baseQuantity: 9, listPrice: 22.5, discountPercent: 0, priceConditionId: null, price: 22.5, position: 2 },
+      ]);
+    });
+
+    it("discounts the items with the price conditions of the order's customer and type", async () => {
+      // 10% on product 4 only.
+      pricing.pricer.mockResolvedValue(async ({ productId }: { productId: number }) =>
+        productId === 4 ? { conditionId: 7, discountPercent: 10 } : null,
+      );
+      await service.create(
+        body({
+          customerId: 1,
+          typeId: 'T1',
+          items: [
+            { productId: 4, quantity: 10, position: 1 },
+            { productId: 3, quantity: 9, position: 2 },
+          ],
+        }),
+        u1,
+      );
+
+      expect(pricing.pricer).toHaveBeenCalledWith({ customerId: 1, attributes: { salesOrderTypeId: 'T1' } }, db);
+      expect(insert.values.mock.calls[1][0]).toEqual([
+        { orderId: 1, productId: 4, quantity: 10, uomId: 'pc', baseQuantity: 10, listPrice: 25, discountPercent: 10, priceConditionId: 7, price: 22.5, position: 1 },
+        { orderId: 1, productId: 3, quantity: 9, uomId: 'pc', baseQuantity: 9, listPrice: 22.5, discountPercent: 0, priceConditionId: null, price: 22.5, position: 2 },
       ]);
     });
 
@@ -273,7 +302,7 @@ describe('SalesOrdersService', () => {
       );
 
       expect(insert.values.mock.calls[1][0]).toEqual([
-        { orderId: 1, productId: 4, quantity: 2.5, uomId: 'box', baseQuantity: 30, price: 75, position: 1 },
+        { orderId: 1, productId: 4, quantity: 2.5, uomId: 'box', baseQuantity: 30, listPrice: 75, discountPercent: 0, priceConditionId: null, price: 75, position: 1 },
       ]);
       expect(products.units).toHaveBeenCalledWith(4, db);
     });
@@ -344,8 +373,8 @@ describe('SalesOrdersService', () => {
       );
 
       expect(insert.values.mock.calls[0][0]).toEqual([
-        { orderId: 1, productId: 4, quantity: 10, uomId: 'pc', baseQuantity: 10, price: 20, position: 1 },
-        { orderId: 1, productId: 3, quantity: 1, uomId: 'box', baseQuantity: 12, price: 30, position: 2 },
+        { orderId: 1, productId: 4, quantity: 10, uomId: 'pc', baseQuantity: 10, listPrice: 20, discountPercent: 0, priceConditionId: null, price: 20, position: 1 },
+        { orderId: 1, productId: 3, quantity: 1, uomId: 'box', baseQuantity: 12, listPrice: 30, discountPercent: 0, priceConditionId: null, price: 30, position: 2 },
       ]);
     });
 
@@ -366,8 +395,22 @@ describe('SalesOrdersService', () => {
 
       // The saved items aren't even read: none keeps its price.
       expect(insert.values.mock.calls[0][0]).toEqual([
-        { orderId: 1, productId: 4, quantity: 10, uomId: 'pc', baseQuantity: 10, price: 25, position: 1 },
-        { orderId: 1, productId: 3, quantity: 1, uomId: 'box', baseQuantity: 12, price: 30, position: 2 },
+        { orderId: 1, productId: 4, quantity: 10, uomId: 'pc', baseQuantity: 10, listPrice: 25, discountPercent: 0, priceConditionId: null, price: 25, position: 1 },
+        { orderId: 1, productId: 3, quantity: 1, uomId: 'box', baseQuantity: 12, listPrice: 30, discountPercent: 0, priceConditionId: null, price: 30, position: 2 },
+      ]);
+    });
+
+    it('gives a reprice the discounts of the conditions in force today', async () => {
+      pricing.pricer.mockResolvedValue(async () => ({ conditionId: 9, discountPercent: 20 }));
+      await service.update(
+        1,
+        body({ customerId: 1, typeId: 'T1', items: [{ productId: 4, quantity: 10, uomId: 'pc', position: 1 }] }),
+        u2,
+        { reprice: true },
+      );
+
+      expect(insert.values.mock.calls[0][0]).toEqual([
+        { orderId: 1, productId: 4, quantity: 10, uomId: 'pc', baseQuantity: 10, listPrice: 25, discountPercent: 20, priceConditionId: 9, price: 20, position: 1 },
       ]);
     });
 
@@ -422,6 +465,35 @@ describe('SalesOrdersService', () => {
       await expect(service.changeSalesOrderStatus(1, 'open', {} as never)).rejects.toThrow(NotFoundException);
       // Read once before (the scope check), not after.
       expect(findFirst).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('priceItems', () => {
+    it('prices the items as saving them would, discounts included, writing nothing', async () => {
+      pricing.pricer.mockResolvedValue(async ({ productId }: { productId: number }) =>
+        productId === 4 ? { conditionId: 7, discountPercent: 10 } : null,
+      );
+
+      await expect(
+        service.priceItems({
+          customerId: 1,
+          typeId: 'T1',
+          items: [
+            { productId: 4, quantity: 10, uomId: null, position: 1 },
+            { productId: 3, quantity: 1, uomId: 'box', position: 2 },
+          ],
+        }),
+      ).resolves.toEqual([
+        { position: 1, baseQuantity: 10, listPrice: 25, discountPercent: 10, priceConditionId: 7, price: 22.5 },
+        { position: 2, baseQuantity: 12, listPrice: 30, discountPercent: 0, priceConditionId: null, price: 30 },
+      ]);
+      expect(pricing.pricer).toHaveBeenCalledWith({ customerId: 1, attributes: { salesOrderTypeId: 'T1' } }, db);
+      expect(db.insert).not.toHaveBeenCalled();
+    });
+
+    it('prices without a customer or type: only the conditions needing neither apply', async () => {
+      await service.priceItems({ customerId: null, typeId: null, items: [] });
+      expect(pricing.pricer).toHaveBeenCalledWith({ customerId: null, attributes: { salesOrderTypeId: null } }, db);
     });
   });
 
