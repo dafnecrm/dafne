@@ -117,9 +117,9 @@ Then:
 - add libs with `pnpm dafne g backend-lib <name> --app worker` or
   `pnpm dafne g backend-resource <name> --app worker`;
 - if it needs signed-in users, add `SessionModule.forRoot({ app: 'worker' })`
-  to its root module (see [Architecture](architecture.md#sessions-in-the-apps-apis-dafnebackend-session));
+  to its root module (see [Sessions in the apps' APIs](auth-sessions.md));
 - if it needs its own tables, they go in its own schema, `worker`
-  (see [Databases](databases.md#one-schema-per-app)).
+  (see [Databases](databases.md#schemas)).
 
 ## Add a contract
 

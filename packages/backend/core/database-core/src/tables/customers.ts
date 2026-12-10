@@ -52,7 +52,7 @@ export const customer = coreSchema.table(
     /**
      * The sales rep who follows the customer (a user with the salesrep
      * role): they see it and its quotations, orders and invoices
-     * (docs/architecture.md, "Data scope").
+     * (docs/auth-data-scope.md).
      */
     salesRepId: varchar('sales_rep_id', { length: 36 }).references(
       () => user.id,

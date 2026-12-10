@@ -32,7 +32,7 @@ const { customer, customerAddress, user } = schema;
 
 /**
  * The customers the current user may see (all of them, unless they see
- * only their own: docs/architecture.md, "Data scope").
+ * only their own: docs/auth-data-scope.md).
  */
 const scope = () => {
   const me = ownDataUserId();

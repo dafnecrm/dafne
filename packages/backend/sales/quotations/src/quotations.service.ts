@@ -46,7 +46,7 @@ const notDeleted = isNull(quotation.deletedAt);
 
 /**
  * The quotations the current user may see (all of them, unless they see
- * only their own: docs/architecture.md, "Data scope").
+ * only their own: docs/auth-data-scope.md).
  */
 const scope = () => {
   const me = ownDataUserId();

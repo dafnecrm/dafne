@@ -5,7 +5,7 @@ reads and proposes quotations, sales orders and invoices, with the sales
 services. `AssistantSalesModule` adds it to the assistant
 (`AssistantToolsModule.forFeature`); sales-api imports it. The assistant
 itself, and core's toolkit, are in `@dafne/backend-assistant`. See
-`docs/assistant.md`.
+`docs/sales-assistant.md` (and `docs/assistant.md` for the assistant).
 
 ```sh
 pnpm nx test @dafne/backend-assistant-sales

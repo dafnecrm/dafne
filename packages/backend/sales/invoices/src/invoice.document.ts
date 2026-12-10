@@ -148,7 +148,7 @@ export class InvoiceDocumentSource implements DocumentSource<InvoiceDocumentData
         : await withLocale(language, () => this.invoices.get(found.id));
     return {
       data: invoiceDocumentData(invoice, customer),
-      fileName: `sales-order-${invoice.id}`,
+      fileName: `invoice-${invoice.id}`,
       // Its template and formats follow the customer's language.
       language: customer.language,
     };

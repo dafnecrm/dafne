@@ -17,7 +17,7 @@ drizzle-kit.
 | `<app>`  | the app's schema package                      | One per new scenario                                  |
 | `changelog` | `@dafne/backend-database-changelog`        | The change log of the CRUD resources ([below](#the-change-log)) |
 | `tasks`  | `@dafne/backend-database-tasks` (`apps/sales-tasks`) | The scheduled tasks' settings, runs and logs ([Scheduled tasks](tasks.md)) |
-| `notifications` | `@dafne/backend-database-notifications` | The emails enqueued with `EmailsClient`, one row per key, and their outcome; the email templates (each event's Resend template, by language) ([Scheduled tasks](tasks.md#sending-emails-from-a-task)) |
+| `notifications` | `@dafne/backend-database-notifications` | The emails enqueued with `EmailsClient`, one row per key, and their outcome; the email templates (each event's Resend template, by language) ([Notifications](notifications.md)) |
 
 Rules:
 
@@ -231,55 +231,11 @@ language without a row shows the default text.
 
 ## The change log
 
-`changelog.change` records the changes of the CRUD resources that turn it
-on (`ChangelogModule.forFeature`, in `@dafne/backend-changelog`; see
-[Architecture](architecture.md#change-log)): one row per create, update,
-delete or status change, with the fields that changed (`changes`, jsonb:
-`{ "notes": { "from": "a", "to": "b" } }`), who made it (`actor_id` →
-`auth.user`) and when. It is written in the transaction of the write
-(the users, written by Better Auth, right after it: see
-[Architecture](architecture.md#change-log)).
-Only `@dafne/backend-changelog` writes it. It depends only on `auth`, so
-any app can log to it.
-
-The table is **partitioned by resource** (`PARTITION BY LIST (resource)`),
-so it can grow without one huge index:
-
-- `change_default` (DEFAULT) takes every resource without a partition of
-  its own, so **a new resource needs no migration**;
-- `change_sales_orders` takes `sales-orders`.
-
-drizzle-kit can't create partitioned tables, so the package's
-`src/change.ts` defines the table for queries only (drizzle-kit doesn't
-see it), and its migrations are written by hand:
-`pnpm dafne db generate @dafne/backend-database-changelog --custom --name <name>`.
-
-**A resource of its own partition.** `dafne g backend-changelog
-<resource> --partition` (or `dafne g backend-resource <name> --changelog
---partition`) writes the migration below, the right one of the two: the
-CLI asks for it when the flag is left out. By hand: if the resource has no rows yet
-(e.g. in the migration that comes with its first `forFeature`), it's one
-statement:
-
-```sql
-CREATE TABLE "changelog"."change_invoices" PARTITION OF "changelog"."change" FOR VALUES IN ('invoices');
-```
-
-If `change_default` already holds its rows, Postgres refuses that. Move
-them in the same migration (it runs in a transaction, and locks the table
-while it runs):
-
-```sql
-ALTER TABLE "changelog"."change" DETACH PARTITION "changelog"."change_default";
---> statement-breakpoint
-CREATE TABLE "changelog"."change_invoices" PARTITION OF "changelog"."change" FOR VALUES IN ('invoices');
---> statement-breakpoint
-INSERT INTO "changelog"."change" SELECT * FROM "changelog"."change_default" WHERE "resource" = 'invoices';
---> statement-breakpoint
-DELETE FROM "changelog"."change_default" WHERE "resource" = 'invoices';
---> statement-breakpoint
-ALTER TABLE "changelog"."change" ATTACH PARTITION "changelog"."change_default" DEFAULT;
-```
+`changelog.change` records the changes of the resources that turn it on,
+written only by `@dafne/backend-changelog`. It is partitioned by resource
+(`change_default` takes those without a partition of their own), so
+drizzle-kit can't create it: its migrations are written by hand. Details:
+[Change log](changelog.md#the-table).
 
 ## Migrations in production
 
@@ -315,7 +271,6 @@ so inserting needs `USAGE` on the sequences too.
 
 ```sql
 CREATE ROLE dafne_auth LOGIN PASSWORD '…';
-CREATE ROLE dafne_sales LOGIN PASSWORD '…';
 
 -- apps/auth: the auth schema (Better Auth: users, sessions, accounts,
 -- verification, app_access).
@@ -327,64 +282,29 @@ ALTER DEFAULT PRIVILEGES FOR ROLE dafne IN SCHEMA auth
 ALTER DEFAULT PRIVILEGES FOR ROLE dafne IN SCHEMA auth
   GRANT USAGE ON SEQUENCES TO dafne_auth;
 
--- apps/sales-api: the core and sales schemas (it runs the core libs too),
--- the users and groups they point to, and the groups' permissions for
--- the sales app, which its admins edit.
-GRANT USAGE ON SCHEMA core TO dafne_sales;
-GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA core TO dafne_sales;
-GRANT USAGE ON ALL SEQUENCES IN SCHEMA core TO dafne_sales;
-ALTER DEFAULT PRIVILEGES FOR ROLE dafne IN SCHEMA core
-  GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO dafne_sales;
-ALTER DEFAULT PRIVILEGES FOR ROLE dafne IN SCHEMA core
-  GRANT USAGE ON SEQUENCES TO dafne_sales;
-GRANT USAGE ON SCHEMA sales TO dafne_sales;
-GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA sales TO dafne_sales;
-GRANT USAGE ON ALL SEQUENCES IN SCHEMA sales TO dafne_sales;
-ALTER DEFAULT PRIVILEGES FOR ROLE dafne IN SCHEMA sales
-  GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO dafne_sales;
-ALTER DEFAULT PRIVILEGES FOR ROLE dafne IN SCHEMA sales
-  GRANT USAGE ON SEQUENCES TO dafne_sales;
-GRANT USAGE ON SCHEMA auth TO dafne_sales;
-GRANT SELECT ON auth."user", auth.user_group, auth.user_group_member TO dafne_sales;
-GRANT SELECT, INSERT, DELETE ON auth.user_group_permission TO dafne_sales;
-
--- Both: the change log, written and read, never changed (the users'
--- changes are logged by apps/auth, the records' by the APIs).
-GRANT USAGE ON SCHEMA changelog TO dafne_auth, dafne_sales;
-GRANT SELECT, INSERT ON ALL TABLES IN SCHEMA changelog TO dafne_auth, dafne_sales;
-GRANT USAGE ON ALL SEQUENCES IN SCHEMA changelog TO dafne_auth, dafne_sales;
+-- The change log, written and read, never changed (the users' changes
+-- are logged by apps/auth, the records' by the apps' APIs).
+GRANT USAGE ON SCHEMA changelog TO dafne_auth;
+GRANT SELECT, INSERT ON ALL TABLES IN SCHEMA changelog TO dafne_auth;
+GRANT USAGE ON ALL SEQUENCES IN SCHEMA changelog TO dafne_auth;
 ALTER DEFAULT PRIVILEGES FOR ROLE dafne IN SCHEMA changelog
-  GRANT SELECT, INSERT ON TABLES TO dafne_auth, dafne_sales;
+  GRANT SELECT, INSERT ON TABLES TO dafne_auth;
 ALTER DEFAULT PRIVILEGES FOR ROLE dafne IN SCHEMA changelog
-  GRANT USAGE ON SEQUENCES TO dafne_auth, dafne_sales;
-
--- apps/sales-tasks connects as dafne_sales (its tasks work on the sales
--- data); it and apps/sales-api (TasksClient) write the tasks schema.
-GRANT USAGE ON SCHEMA tasks TO dafne_sales;
-GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA tasks TO dafne_sales;
-GRANT USAGE ON ALL SEQUENCES IN SCHEMA tasks TO dafne_sales;
-ALTER DEFAULT PRIVILEGES FOR ROLE dafne IN SCHEMA tasks
-  GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO dafne_sales;
-ALTER DEFAULT PRIVILEGES FOR ROLE dafne IN SCHEMA tasks
-  GRANT USAGE ON SEQUENCES TO dafne_sales;
-
--- The emails' log: EmailsClient (any sales backend) inserts and frees a
--- key, EmailsWorker (apps/sales-tasks) records the outcome.
-GRANT USAGE ON SCHEMA notifications TO dafne_sales;
-GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA notifications TO dafne_sales;
-GRANT USAGE ON ALL SEQUENCES IN SCHEMA notifications TO dafne_sales;
-ALTER DEFAULT PRIVILEGES FOR ROLE dafne IN SCHEMA notifications
-  GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO dafne_sales;
-ALTER DEFAULT PRIVILEGES FOR ROLE dafne IN SCHEMA notifications
-  GRANT USAGE ON SEQUENCES TO dafne_sales;
+  GRANT USAGE ON SEQUENCES TO dafne_auth;
 ```
 
+**Each app has a role of its own** (its API and its tasks app share it),
+with every right on its schema and on `core` (it runs the core libs too),
+`SELECT` on the auth tables it points to (`auth.user`, `auth.user_group`,
+`auth.user_group_member`), `SELECT, INSERT, DELETE` on
+`auth.user_group_permission`, `SELECT, INSERT` on the change log, and every
+right on `tasks` and `notifications`. The sales app's grants are in
+[The sales app](sales.md#database-role).
+
 The foreign keys to `auth.user` and `core` need no grant at runtime:
-Postgres checks them as the owner of the tables. A new app gets the same
-block for its own schema, plus `core`, the auth tables above and the change
-log. `auth.user_group_permission` holds every app's rows (`app`): an app's
-role can write the others' too, the API only touches its own
-(`SessionModule.forRoot({ app })`).
+Postgres checks them as the owner of the tables. `auth.user_group_permission`
+holds every app's rows (`app`): an app's role can write the others' too,
+the API only touches its own (`SessionModule.forRoot({ app })`).
 
 ## See also
 

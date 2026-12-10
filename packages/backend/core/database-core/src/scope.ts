@@ -6,7 +6,7 @@ import { customer } from './tables/customers.js';
 /*
  * The data scope of users who see only their own sales records
  * (OWN_DATA_ROLES in @dafne/contracts, ownDataUserId() in
- * @dafne/backend-session): docs/architecture.md, "Data scope". Each helper
+ * @dafne/backend-session): docs/auth-data-scope.md. Each helper
  * takes the table (the one a select names, or the one a relational query's
  * `RAW: (t) => …` hands over, aliased) and the user's id.
  */

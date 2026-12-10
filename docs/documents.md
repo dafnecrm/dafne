@@ -1,10 +1,10 @@
 # Documents (PDFs from Word templates)
 
-`@dafne/backend-documents` turns a record (a quotation, later a sales order
-or an invoice) into a PDF:
+`@dafne/backend-documents` turns a record of any app (a quotation, an
+invoice…) into a PDF:
 
 1. **The template is a Word file an admin uploads.** It is stored in
-   `sales.document_template` (`content bytea`). Templates are never part of
+   `core.document_template` (`content bytea`). Templates are never part of
    the repo or of the deploy.
 2. [docxtemplater](https://docxtemplater.com) fills the template with the
    record's data, using the angular-expressions parser: a template can only
@@ -12,6 +12,9 @@ or an invoice) into a PDF:
 3. [Gotenberg](https://gotenberg.dev) converts the filled `.docx` to PDF.
    It is LibreOffice behind HTTP, at `GOTENBERG_URL`; in development it is
    the `gotenberg` service of `compose.yaml`.
+
+This page describes what every app shares; the resources an app gives
+documents, and its pages, are in its page ([Sales documents](sales-documents.md)).
 
 ## Writing a template (in Word)
 
@@ -35,8 +38,7 @@ and currencies. A resource has at most one default template **per
 language**: "Quotation IT" and "Quotation EN" can both be defaults.
 
 A record's PDF uses the default in the record's language: the `language`
-its source's `load` returns (a quotation's and a sales order's is their
-customer's `language`), else the user's (`Accept-Language`). When there is
+its source's `load` returns (e.g. its customer's `language`), else the user's (`Accept-Language`). When there is
 no default in that language it falls back to the default in `en`
 (`DEFAULT_LOCALE`), then to any default. A template asked for with
 `?template=` is used whatever its language, and is filled in its own.
@@ -45,7 +47,7 @@ template's language.
 
 The data's labels follow the same language: a source whose customer has
 another language than the user's reads its record again in it
-(`withLocale`), so product and unit names, order types… are translated
+(`withLocale`), so product and unit names… are translated
 ([Translated labels](databases.md#translated-labels)).
 
 ## The API
@@ -58,8 +60,7 @@ another language than the user's reads its record again in it
 | `PUT /document-templates/:id/file`             | `DocumentTemplate.update`   | Upload the `.docx` (multipart `file`, up to 5 MB).           |
 | `GET /document-templates/:id/file`, `/preview` | signed-in users             | The `.docx`; the PDF filled with sample data.                |
 
-The `DocumentTemplate.*` permissions aren't seeded into the all-users
-group (`NOT_SEEDED` in `packages/backend/sales/database-sales/src/permission-seed.spec.ts`):
+The `DocumentTemplate.*` permissions aren't given to the all-users group:
 only admins, or a group given them on purpose, manage templates. Each
 resource has at most one default template per language: marking one as
 default clears the others of its language.
@@ -81,7 +82,7 @@ bodies of at most 1 MB.
 In the resource's lib, add a provider that implements `DocumentSource` and
 mark it with `@DocumentSourceFor('<resource>')`. Then add the provider to
 the resource's module, and add `DocumentsModule` to the module's imports
-(see `packages/backend/sales/quotations/src/quotation.document.ts`):
+(e.g. `QuotationDocumentSource`, [Sales documents](sales-documents.md)):
 
 - `load(id, { actor, locale })` gives the record's data, the PDF's file
   name and, when the record has one, its `language` (e.g. its customer's),

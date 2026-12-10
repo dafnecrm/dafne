@@ -1,6 +1,6 @@
 # @dafne/sales-tasks
 
-The sales app's scheduled tasks (see `../../docs/tasks.md`): a NestJS app
+The sales app's scheduled tasks (see `../../docs/sales-tasks.md`, and `../../docs/tasks.md` for the platform): a NestJS app
 (port 3002, `https://sales-tasks.dafne.localhost` under `dafne dev`) that
 runs the BullMQ worker of `@dafne/backend-tasks` (`TasksModule`), keeps
 the tasks' schedules in Redis and serves the admins' API (`/tasks`,
