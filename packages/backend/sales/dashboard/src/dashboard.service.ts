@@ -39,7 +39,7 @@ const lastMonthStart = sql`date_trunc('month', now()) - interval '1 month'`;
 
 /**
  * What the current user may see of a table (everything, unless they see
- * only their own records: docs/architecture.md, "Data scope"), so their
+ * only their own records: docs/auth-data-scope.md), so their
  * figures are their own.
  */
 const ownInvoices = () => scopeVia(invoice);

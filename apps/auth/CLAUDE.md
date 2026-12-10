@@ -1,6 +1,6 @@
 # dafne auth
 
-The shared sign-in service (see `README.md` and `../../CLAUDE.md`). NestJS,
+The shared sign-in service (see `README.md`, `../../docs/auth.md` and `../../CLAUDE.md`). NestJS,
 built like `../sales-api` (rspack, vitest with SWC, oxlint), with no feature
 code of its own: it composes `@dafne/backend-auth`, `@dafne/backend-users`,
 `@dafne/backend-user-groups` and `@dafne/backend-database-auth`.

@@ -1,27 +1,29 @@
 # Scheduled tasks
 
-`apps/sales-tasks` runs the sales app's background jobs: on a schedule
-(cron), when an admin starts one, or when another backend (`apps/sales-api`)
-asks. Admins see them in the frontend under **Admin › Scheduled tasks**
-(`/admin/tasks`): settings, runs, logs and errors.
+`@dafne/backend-tasks` runs an app's background jobs on BullMQ: on a
+schedule (cron), when an admin starts one, or when another backend asks.
+Each app hosts them in a tasks app of its own, which runs the worker, keeps
+the schedules and serves the admins' API; admins see the tasks in the
+frontend: settings, runs, logs and errors. This page describes what every
+tasks app shares; the apps are in their own pages
+([Sales tasks](sales-tasks.md)).
 
 ## Pieces
 
-| Piece                                          | What                                                                                  |
-| ---------------------------------------------- | ------------------------------------------------------------------------------------- |
-| `apps/sales-tasks` (port 3002)                 | The BullMQ worker, the schedules and the admins' API (`/tasks`, `/task-runs/:id`)       |
-| `@dafne/backend-tasks`                         | `@Task`, `TaskHandler`, `TasksModule` (the tasks app's side), `TasksClientModule` / `TasksClient` (any backend) |
+| Piece                                            | What                                                                                  |
+| ------------------------------------------------ | ------------------------------------------------------------------------------------- |
+| `@dafne/backend-tasks`                           | `@Task`, `TaskHandler`, `TasksModule` (the tasks app's side: worker, schedules, admins' API), `TasksClientModule` / `TasksClient` (any backend) |
 | `@dafne/backend-database-tasks` (schema `tasks`) | `task` (settings), `task_run` (runs), `task_run_log` (their log lines)                |
-| `@dafne/contracts` (`tasks.ts`)                | The API's bodies, queries and responses                                               |
-| `@dafne/frontend-tasks`                        | The admin pages' components, reads (`./server`, `tasksFetch`, `TASKS_URL`) and actions |
-| Redis (`REDIS_URL`)                            | The queue (`dafne:sales-tasks:*`) and the cron schedules (BullMQ job schedulers)       |
+| `@dafne/contracts` (`tasks.ts`)                  | The API's bodies, queries and responses                                               |
+| `@dafne/frontend-tasks`                          | The admin pages' components, reads (`./server`, `tasksFetch`, `TASKS_URL`) and actions |
+| Redis (`REDIS_URL`)                              | The queue (`TASKS_QUEUE`, keys prefixed `dafne:`) and the cron schedules (BullMQ job schedulers) |
 
 ## How a run goes
 
 ```
-schedule (cron, in Redis) ──┐
+schedule (cron, in Redis) ───┐
 admin: POST /tasks/:key/run ─┼─▶ task_run (queued) ─▶ queue ─▶ worker ─▶ running ─▶ succeeded | failed
-sales-api: TasksClient ──────┘
+a backend: TasksClient ──────┘
 ```
 
 - **One run of a task at a time.** A partial unique index,
@@ -42,8 +44,8 @@ sales-api: TasksClient ──────┘
   job is gone or over are failed (`tasks.run.workerLost`), so the task can
   run again. A stalled job (the worker died) is retried by BullMQ and the
   run starts over.
-- **Several instances** of `apps/sales-tasks` are fine: a schedule fires
-  once (Redis), and the index keeps one run per task.
+- **Several instances** of a tasks app are fine: a schedule fires once
+  (Redis), and the index keeps one run per task.
 
 ## Settings and schedules
 
@@ -66,36 +68,34 @@ belongs to:
 ```ts
 import { Task, type TaskContext, type TaskHandler } from '@dafne/backend-tasks';
 
-@Task({ key: 'quotations.expire', cron: '0 2 * * *', timeoutSeconds: 600 })
+@Task({ key: 'invoices.remind', cron: '0 2 * * *', timeoutSeconds: 600 })
 @Injectable()
-export class ExpireQuotationsTask implements TaskHandler<{ before?: string }, { expired: number }> {
+export class RemindInvoicesTask implements TaskHandler<{ before?: string }, { reminded: number }> {
   constructor(@InjectDrizzle() private readonly db: Database) {}
 
   async run(ctx: TaskContext<{ before?: string }>) {
-    await ctx.log.info('Expiring quotations');
-    const expired = 0; // …the work, checking ctx.signal between steps
-    return { expired };
+    await ctx.log.info('Reminding invoices');
+    const reminded = 0; // …the work, checking ctx.signal between steps
+    return { reminded };
   }
 }
 ```
 
 - **Key**: dot-separated lowercase words, unique; checked at startup with
   the cron pattern, time zone and timeout.
-- **Register it** in a tasks-only module of its lib (e.g.
-  `ActivitiesTasksModule`, in `src/tasks/`), exported from a `./tasks`
-  entry of the lib's `package.json` (`@dafne/backend-activities/tasks`),
-  and import that module in `SalesTasksModule`: the worker finds every
-  `@Task` provider of the app. The entry keeps the lib's controllers and
-  their modules out of the tasks app. The app must list the lib, and the
-  runtime dependencies of what the entry imports.
+- **Register it** in a tasks-only module of its lib (in `src/tasks/`),
+  exported from a `./tasks` entry of the lib's `package.json`
+  (`@dafne/backend-<lib>/tasks`). The entry keeps the lib's controllers
+  and their modules out of the tasks app. Then the tasks app imports that
+  module: its worker finds every `@Task` provider of the app (see the
+  app's page, e.g. [Sales tasks](sales-tasks.md#adding-a-task)).
 - **Writes go the usual way**: a status change through the record's state
   machine (the change log, the row locked), not a bulk `UPDATE`. A tasks
   module can build a state machine of its own with only the transitions
-  it makes (`QuotationsTasksModule`: `sent → expired`), reusing the
-  resource's `StateTransition` and change-log hook.
+  it makes, reusing the resource's `StateTransition` and change-log hook.
 - **Name it** in `@dafne/frontend-tasks` (`src/messages/en.ts` and
-  `it.ts`, `names.<key>.name` and `.description`, `quotations.expire` →
-  `names.quotations.expire`); without them the pages show the key.
+  `it.ts`, `names.<key>.name` and `.description`, `invoices.remind` →
+  `names.invoices.remind`); without them the pages show the key.
 - `ctx.log.debug|info|warn|error(message, data?)` writes the run's log (the
   admins see it) and the app's log. Log ids, never customer data.
 - `ctx.payload` is what the trigger passed; `ctx.trigger`,
@@ -105,71 +105,29 @@ export class ExpireQuotationsTask implements TaskHandler<{ before?: string }, { 
 
 A task doesn't call Resend: it enqueues each email with `EmailsClient`
 (`@dafne/backend-notifications`, `EmailsClientModule`; `TasksModule`
-imports it), and `EmailsWorker` sends them, in `apps/sales-tasks` too
-(`EmailsWorkerModule`). The emails' queue (`dafne:emails:*`) is apart from
-the tasks' one: each email is retried on its own (6 attempts, exponential
-backoff from 30 s; a 4xx from Resend other than 429 fails at once), sent
-within Resend's rate limit, and outlives the run's timeout.
+imports it), and `EmailsWorker` sends them, in the app that hosts it.
+The email's `key` makes a run again send nothing twice:
 
 ```ts
 await this.emails.enqueue({
-  key: `activities.reminder/${activity.id}/${activity.dueDate.toISOString()}`,
+  key: `invoices.remind/${invoice.id}/${invoice.dueDate.toISOString()}`,
   to: user.email,
   templateId,
   variables: { name: user.name },
 });
 ```
 
-**Which template**: the admins set each event's Resend template, by
-language, under Settings → Email templates (`notifications.email_template`,
-the `EmailTemplate` permissions; subject and body stay in Resend). A
-sender asks `EmailTemplateResolver.templateIdFor(event, language)`
-(provided by `EmailsClientModule`): the template in that language, else
-in the default one (`en`), else null, and then falls back to its env var
-(`EMAIL_TEMPLATE_QUOTATION_SENT`, `EMAIL_TEMPLATE_ACTIVITY_REMINDER`). A
-new event goes in `EMAIL_TEMPLATE_EVENTS` (`@dafne/contracts`, with the
-variables it sends) and in the frontend's event labels.
-
-**Variables** are strings the template shows as they are: the sender
-formats dates and amounts in the recipient's language (`documentFilters`
-of `@dafne/backend-documents`, as the PDFs), so a Resend template needs no
-formatting. Each event's list is in `EMAIL_TEMPLATE_EVENTS`' comment.
-**Sender**: `EMAIL_FROM` (sales-tasks, e.g. `Dafne <noreply@example.com>`,
-its domain verified in Resend) when set, else the template's own.
-
-The `key` names the email for good: `enqueue` records it in
-`notifications.email` first (unique), so a key already sent, or whose job
-is still waiting or running, is skipped (`enqueue` returns `false`) and a
-task run again sends nothing twice. A key whose email failed (or whose job
-finished without sending it) is queued again, with the new data: running
-the task again retries what it couldn't send, e.g. once a Resend template
-is fixed (not from a transaction: there it's skipped). It's also the job's id and Resend's Idempotency-Key. The
-worker writes each attempt's outcome on that row (`queued`, `sent`,
-`failed`, Resend's id, the last error): the run's result says how many
-were enqueued, the table how many were delivered.
-
-**From a transaction** (a state machine's hook, a CRUD hook), pass it:
-`enqueue(email, { tx })`. The row is then part of the caller's writes and
-the job waits 2 s; the worker sends only an email whose row is there, so
-it waits for the commit (retrying) and drops the email if the transaction
-rolled back. `SendQuotationPdfToCustomer` (draft → sent) does this, with
-the quotation's PDF, rendered in `sales-api` with the user's rules, as a
-base64 attachment (it sits in Redis until sent: keep attachments small).
-
-**Housekeeping**: `notifications.cleanup` (daily at 3:30, in
-`@dafne/backend-notifications/tasks`) fails the queued emails older than a
-day whose job is gone, and deletes the rows of emails sent or failed more
-than `NOTIFICATIONS_RETENTION_DAYS` (default 90) ago. A deleted key can be
-enqueued again: keep the retention longer than any task looks back.
+Templates, keys, retries, the outcome and the cleanup are in
+[Notifications](notifications.md).
 
 ## Starting a task from another backend
 
-Import `TasksClientModule` (`apps/sales-api` does) and inject `TasksClient`:
+Import `TasksClientModule` and inject `TasksClient`:
 
 ```ts
-const { runId, skipped } = await this.tasks.trigger('quotations.expire', {
+const { runId, skipped } = await this.tasks.trigger('invoices.remind', {
   actor: session.user, // or none
-  source: 'sales',
+  source: 'invoices',
   payload: { before: '2026-01-01' },
 });
 ```
@@ -178,10 +136,11 @@ It records the run and queues it; it doesn't wait for it. A 404 for an
 unknown task (the tasks app writes the rows when it starts), a 409 for one
 turned off.
 
-## The admins' API (`apps/sales-tasks`)
+## The admins' API
 
-Admins of the sales app (`app_access` role `admin`) or global admins, with
-the session cookie (`SessionModule.forRoot({ app: 'sales' })`):
+`TasksModule` serves it, to the admins of the tasks app's app (`app_access`
+role `admin` for the app of its `SessionModule.forRoot({ app })`) and to
+global admins, with the session cookie:
 
 | Route                     | What                                                       |
 | ------------------------- | ---------------------------------------------------------- |
@@ -193,10 +152,11 @@ the session cookie (`SessionModule.forRoot({ app: 'sales' })`):
 | `GET /tasks/:key/runs`    | Its runs, newest first (`limit`, `offset`, `status`)       |
 | `GET /task-runs/:id`      | A run with its payload, result, error and log              |
 
-The frontend calls it from the server with `tasksFetch` (`TASKS_URL`,
-default `http://localhost:3002`).
+The frontend calls it from the server with `@dafne/frontend-tasks`'
+`tasksFetch`, at `TASKS_URL`.
 
 ## Housekeeping
 
-`tasks.cleanup` (daily at 3:00) fails lost runs and deletes finished runs
-older than `TASKS_RETENTION_DAYS` (default 30) with their logs.
+`tasks.cleanup` (part of `TasksModule`, daily at 3:00) fails lost runs and
+deletes finished runs older than `TASKS_RETENTION_DAYS` (default 30) with
+their logs.

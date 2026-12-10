@@ -35,9 +35,9 @@ Each project has one scope tag (see [Project boundaries](boundaries.md)).
 
 | Package          | Folder          | Scope   | Role                                                                                   |
 | ---------------- | --------------- | ------- | -------------------------------------------------------------------------------------- |
-| `@dafne/auth`    | `apps/auth`     | backend | Sign-in (Better Auth), users, app access, on the `auth` schema. Shared by every app.  |
-| `@dafne/sales-api` | `apps/sales-api` | backend  | The sales app's NestJS API: composes the backend libs, on the `sales` schema.          |
-| `@dafne/sales-tasks` | `apps/sales-tasks` | backend | The sales app's scheduled tasks: BullMQ worker, schedules and admin API, on the `tasks` schema: see [Scheduled tasks](tasks.md). |
+| `@dafne/auth`    | `apps/auth`     | backend | Sign-in (Better Auth), users, app access, on the `auth` schema. Shared by every app: see [The auth app](auth.md). |
+| `@dafne/sales-api` | `apps/sales-api` | backend  | The sales app's NestJS API: composes the backend libs, on the `sales` schema: see [The sales app](sales.md). |
+| `@dafne/sales-tasks` | `apps/sales-tasks` | backend | The sales app's scheduled tasks: BullMQ worker, schedules and admin API, on the `tasks` schema: see [Sales tasks](sales-tasks.md). |
 | `@dafne/sales-web` | `apps/sales-web` | frontend | The sales app's Next.js frontend: talks to the APIs over HTTP.                         |
 | `@dafne/site` | `apps/site` | docs | The documentation site: these pages (`docs/*.md`) with Astro Starlight, published on GitHub Pages: see [CI and contributing](contributing.md#the-documentation-site). |
 
@@ -52,7 +52,7 @@ only on the ones before it (see [Project boundaries](boundaries.md#backend-areas
 | `platform`      | `changelog`     | Infrastructure every area uses: CRUD, state machines, change log, logging, telemetry, migrations, the database connection |
 | `auth`          | `auth`          | Users, groups, sessions, app access and the groups' permissions   |
 | `tasks`         | `tasks`         | Scheduled tasks                                                   |
-| `notifications` | `notifications` | Emails                                                            |
+| `notifications` | `notifications` | Emails and their templates ([Notifications](notifications.md))  |
 | `core`          | `core`          | Data every scenario shares: customers, products, units, countries… |
 | `sales`         | `sales`         | The sales scenario: quotations, sales orders, invoices            |
 
@@ -92,7 +92,7 @@ with its tables, their relations, its migrations and its `Database` type.
 | `@dafne/backend-database-tasks` | The `tasks` schema: task settings, runs and their logs, migrations |
 | `@dafne/backend-tasks`         | Scheduled tasks (BullMQ): `@Task` handlers, `TasksModule` (worker, schedules, admin API), `TasksClient` to start them from any backend |
 | `@dafne/backend-database-notifications` | The `notifications` schema: the emails enqueued, by key, and their outcome, migrations |
-| `@dafne/backend-notifications` | Emails (Resend) through a BullMQ queue: `EmailsClient` (any backend), `EmailsWorker` (`apps/sales-tasks`) |
+| `@dafne/backend-notifications` | Emails (Resend) through a BullMQ queue: `EmailsClient` (any backend), `EmailsWorker` (`apps/sales-tasks`), the email templates' API ([Notifications](notifications.md)) |
 
 **core**
 
@@ -146,7 +146,7 @@ Some of them:
 
 | Package                | Scope   | Role                                                                     |
 | ---------------------- | ------- | ------------------------------------------------------------------------ |
-| `@dafne/contracts`     | shared  | Zod request schemas, response types, validation messages (en, it)        |
+| `@dafne/contracts`     | shared  | Zod request schemas, response types, validation messages (en, it): see [Contracts](contracts.md) |
 | `@dafne/auth-options`  | shared  | Better Auth options without database or environment (user fields, plugins) |
 | `@dafne/cli`           | tooling | The `dafne` command and the Nx generators ([CLI](cli.md))                |
 

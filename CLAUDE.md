@@ -114,7 +114,7 @@ keep it in line when these rules change. Each project has its own
   depending only on `auth`), `tasks` (the scheduled tasks' settings and runs, written
   only by `@dafne/backend-tasks`; `docs/tasks.md`), `notifications` (the
   emails enqueued and their outcome, and the email templates, written only by
-  `@dafne/backend-notifications`). Names are fixed. A table is
+  `@dafne/backend-notifications`; `docs/notifications.md`). Names are fixed. A table is
   born in the schema of the app that creates it (or in `core`, `dafne g
   backend-resource --area core`) and moves to `core` when another app must
   read it or reference it (`ALTER TABLE … SET SCHEMA`).
@@ -155,7 +155,7 @@ keep it in line when these rules change. Each project has its own
   one transaction with pre hooks, the write, post hooks, then after-commit
   hooks. Other libs add hooks with `CrudHooksModule.forFeature`, not by
   editing the resource. Who may call stays with Nest guards: its writes
-  need its permissions (`@Can`, `docs/architecture.md` "Permissions"),
+  need its permissions (`@Can`, `docs/auth-permissions.md`),
   which `dafne g backend-resource` sets up (catalog, labels, `@Can`, a
   migration giving them to all users; `--no-permissions` to skip) and
   `dafne g backend-fsm` extends with `changeStatus`.
@@ -167,7 +167,7 @@ keep it in line when these rules change. Each project has its own
   machine (`@dafne/backend-fsm`: status column, states, transition,
   `POST :id/status`) comes from `dafne g backend-fsm <resource>
   --statuses a,b,c`.
-- **Data scope** (`docs/architecture.md`, "Data scope"): users with an
+- **Data scope** (`docs/auth-data-scope.md`): users with an
   `OWN_DATA_ROLES` role (`salesrep`) see only their own sales records
   (customers, quotations, orders, invoices, activities). Their services add
   `ownDataUserId()` (`@dafne/backend-session`) and the conditions of

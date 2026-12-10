@@ -5,7 +5,7 @@ import { priceCondition } from '../core.js';
 import { salesOrderType } from './sales-order-types.js';
 
 /**
- * The sales dimensions of a price condition (docs/pricing.md): its key is
+ * The sales dimensions of a price condition (docs/sales-pricing.md): its key is
  * the core condition's, which holds the rest (dates, customer, product,
  * quantity, discount) and who created, updated or deleted it. A condition
  * with a row here applies only to the sales documents it matches; one

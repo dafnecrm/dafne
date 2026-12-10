@@ -46,7 +46,7 @@ used by the apps: enqueue with `EmailsClient`.
   limiter), Resend's default limit.
 - Log keys and ids, never addresses.
 
-See `docs/tasks.md`, "Sending emails from a task".
+See `docs/notifications.md`.
 
 ## Tasks
 

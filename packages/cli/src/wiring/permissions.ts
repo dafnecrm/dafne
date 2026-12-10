@@ -20,7 +20,7 @@ import { ensureDependency, ensureReference } from './backend.ts';
 import { addCustomMigration, migrationFolders } from './migrations.ts';
 
 /*
- * A resource's permissions (docs/architecture.md, "Permissions"): its
+ * A resource's permissions (docs/auth-permissions.md): its
  * subject and actions in the catalog (@dafne/contracts' PERMISSIONS), their
  * labels in the user groups' page, a migration giving them to the group of
  * all users (so nothing changes for anyone until an admin says so), and

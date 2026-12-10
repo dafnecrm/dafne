@@ -25,7 +25,36 @@ export default defineConfig({
         },
         {
           label: "Platform",
-          items: ["architecture", "databases", "documents", "observability", "pricing", "tasks", "assistant"],
+          items: ["architecture", "databases", "contracts", "crud", "fsm", "changelog", "observability"],
+        },
+        {
+          label: "Features",
+          items: ["core-data", "pricing", "documents", "notifications", "tasks", "assistant"],
+        },
+        {
+          label: "Apps",
+          items: [
+            "apps",
+            {
+              label: "Auth",
+              items: ["auth", "auth-sign-in", "auth-sessions", "auth-users", "auth-user-groups", "auth-permissions", "auth-data-scope"],
+            },
+            {
+              label: "Sales",
+              items: [
+                "sales",
+                "sales-data-scope",
+                "sales-quotations",
+                "sales-orders",
+                "sales-invoices",
+                "sales-pricing",
+                "sales-documents",
+                "sales-notifications",
+                "sales-tasks",
+                "sales-assistant",
+              ],
+            },
+          ],
         },
         {
           label: "CLI",

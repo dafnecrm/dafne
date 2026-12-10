@@ -1,6 +1,6 @@
 # @dafne/contracts
 
-The API contracts, shared by the backend (`apps/sales-api`, `packages/backend/*`)
+The API contracts (see `docs/contracts.md`), shared by the backend (`apps/sales-api`, `packages/backend/*`)
 and the frontend (`apps/sales-web`): request schemas (Zod) and response
 types. So the two sides can't drift.
 
