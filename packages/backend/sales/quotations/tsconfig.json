@@ -18,10 +18,16 @@
       "path": "../../auth/session"
     },
     {
+      "path": "../sales-pricing"
+    },
+    {
       "path": "../sales-orders"
     },
     {
       "path": "../../core/products"
+    },
+    {
+      "path": "../../core/pricing"
     },
     {
       "path": "../../auth/permissions"

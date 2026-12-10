@@ -24,7 +24,8 @@ import {
   BoxDashedIcon,
   SettingsIcon,
   ReceiptIcon,
-  MailIcon
+  MailIcon,
+  PercentIcon
 } from "lucide-react";
 
 /**
@@ -98,7 +99,10 @@ export const NAV_SECTIONS: NavItem<NavTitle, NavVisibility>[] = [
         icon: BriefcaseBusinessIcon,
         children: [
           { label: "salesOrderTypes", url: "/admin/sales-order-types", icon: BoxesLinkedIcon },
-          { label: "paymentTerms", url: "/payment-terms", icon: CalendarClockIcon }
+          { label: "paymentTerms", url: "/payment-terms", icon: CalendarClockIcon },
+          { label: "salesPriceConditions", url: "/sales-price-conditions", icon: PercentIcon },
+          // Every area's conditions: those without area fields apply to all.
+          { label: "priceConditions", url: "/price-conditions", icon: PercentIcon }
         ]
       },
       {

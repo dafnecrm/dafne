@@ -8,4 +8,5 @@ export {
   product,
   uom,
   paymentTerm,
+  priceCondition,
 } from '@dafne/backend-database-core';

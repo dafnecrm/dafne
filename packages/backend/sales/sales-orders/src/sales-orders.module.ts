@@ -3,6 +3,7 @@ import { CrudHooksModule } from '@dafne/backend-crud';
 import { FsmModule } from '@dafne/backend-fsm';
 import type { SalesOrderDetail, SalesOrderStatus } from '@dafne/contracts';
 import { Module } from '@nestjs/common';
+import { SalesPricingModule } from '@dafne/backend-sales-pricing';
 import { PermissionsModule } from '@dafne/backend-permissions';
 import { ProductsModule, PRODUCTS_RESOURCE } from '@dafne/backend-products';
 import { SalesOrdersService } from './sales-orders.service.js';
@@ -23,6 +24,8 @@ import { InvoicesModule } from '@dafne/backend-invoices';
     PermissionsModule,
     // ProductsService: the units an item's product is sold in.
     ProductsModule,
+    // PricingService, with the sales dimensions: the items' discounts.
+    SalesPricingModule,
     CrudHooksModule,
     CrudHooksModule.forFeature(SALES_ORDERS_RESOURCE, {
       update: {

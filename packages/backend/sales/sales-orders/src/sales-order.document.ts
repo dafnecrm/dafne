@@ -25,7 +25,7 @@ export interface SalesOrderDocumentAddress {
 /**
  * What a quotation's templates can use, e.g. `{customer.name}`,
  * `{validUntil | date}`, `{total | currency}`, and the items' table row
- * `{#items}{position} {product} {quantity | number:2} {uom} {unitPrice | currency} {price | currency}{/items}`.
+ * `{#items}{position} {product} {quantity | number:2} {uom} {unitPrice | currency} {listPrice | currency} {discountPercent | number:2} {price | currency}{/items}`.
  * Values are raw (numbers, dates): the template's filters format them.
  */
 export interface SalesOrderDocumentData {
@@ -52,8 +52,13 @@ export interface SalesOrderDocumentData {
     product: string;
     quantity: number;
     uom: string;
-    /** The price of one unit of `uom`. */
+    /** The net price of one unit of `uom`. */
     unitPrice: number;
+    /** Before the discount. */
+    listPrice: number;
+    /** In percent of `listPrice` (0: none). */
+    discountPercent: number;
+    /** The net price: `listPrice` less the discount. */
     price: number;
   }[];
   /** The sum of the items' prices. */
@@ -93,6 +98,8 @@ export function salesOrderDocumentData(salesOrder: SalesOrderDetail, customer: C
     quantity: item.quantity,
     uom: item.uom.name,
     unitPrice: item.quantity ? round2(item.price / item.quantity) : 0,
+    listPrice: item.listPrice,
+    discountPercent: item.discountPercent,
     price: item.price,
   }));
   return {
@@ -169,10 +176,10 @@ export class SalesOrderDocumentSource implements DocumentSource<SalesOrderDocume
         shippingAddress: { street: 'Via Larga 1', postalCode: '20121', city: 'Milano', region: 'MI', countryCode: 'IT' },
       },
       items: [
-        { position: 1, product: 'Widget', quantity: 10, uom: 'Piece', unitPrice: 12.5, price: 125 },
-        { position: 2, product: 'Gadget', quantity: 2.5, uom: 'Kilogram', unitPrice: 40, price: 100 },
+        { position: 1, product: 'Widget', quantity: 10, uom: 'Piece', unitPrice: 12.5, listPrice: 125, discountPercent: 0, price: 125 },
+        { position: 2, product: 'Gadget', quantity: 2.5, uom: 'Kilogram', unitPrice: 36, listPrice: 100, discountPercent: 10, price: 90 },
       ],
-      total: 225,
+      total: 215,
     };
   }
 }

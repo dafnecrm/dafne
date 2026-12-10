@@ -15,6 +15,9 @@
   ],
   "references": [
     {
+      "path": "../../packages/permissions"
+    },
+    {
       "path": "../../packages/contracts"
     },
     {
@@ -39,7 +42,13 @@
       "path": "../../packages/backend/sales/sales-order-types"
     },
     {
+      "path": "../../packages/backend/sales/quotations"
+    },
+    {
       "path": "../../packages/backend/core/products"
+    },
+    {
+      "path": "../../packages/backend/core/pricing"
     },
     {
       "path": "../../packages/backend/auth/permissions"
@@ -111,7 +120,7 @@
       "path": "../../packages/backend/core/activities"
     },
     {
-      "path": "../../packages/backend/sales/quotations"
+      "path": "../../packages/backend/sales/sales-pricing"
     }
   ]
 }

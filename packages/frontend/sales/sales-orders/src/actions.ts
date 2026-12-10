@@ -10,7 +10,9 @@ import type { ChangesPage } from "@dafne/frontend-changelog";
 import type { ListedSalesOrder, SalesOrderDetail, SalesOrdersList } from "./types.ts";
 import {
   SALES_ORDER_STATUSES,
+  priceItemsBodySchema,
   type Json,
+  type PricedDocumentItem,
   type ListedQuotation,
   type QuotationDetail,
   type QuotationStatus,
@@ -309,5 +311,31 @@ export async function getQuotationOption(id: string): Promise<QuotationOption | 
       return null;
     }
     throw error;
+  }
+}
+
+/**
+ * Prices a form's items as saving them would (POST /sales-orders/price-items):
+ * list price, discount and net price, for a document of `customerId` and
+ * `typeId` ("" when not chosen yet). Null when it fails (e.g. a unit the
+ * product isn't sold in): the form then shows the list prices.
+ */
+export async function priceDocumentItems(body: {
+  customerId: string;
+  typeId: string;
+  items: { productId: number; quantity: number; uomId: string; position: number }[];
+}): Promise<PricedDocumentItem[] | null> {
+  const parsed = priceItemsBodySchema.safeParse(body);
+  if (!parsed.success) {
+    return null;
+  }
+  try {
+    const res = await backendFetch("/sales-orders/price-items", {
+      method: "POST",
+      body: JSON.stringify(parsed.data),
+    });
+    return (await res.json()) as PricedDocumentItem[];
+  } catch {
+    return null;
   }
 }

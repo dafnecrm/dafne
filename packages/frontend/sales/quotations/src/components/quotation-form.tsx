@@ -172,13 +172,19 @@ export function QuotationForm({
             {/* Not mode="array": see SalesOrderForm. */}
             <form.AppField name="items">
               {(items) => (
-                <DocumentItemsSection
-                  items={items.state.value}
-                  savedItems={quotation?.items}
-                  onAdd={(item) => items.pushValue(item)}
-                  onReplace={(index, item) => items.replaceValue(index, item)}
-                  onRemove={(index) => items.removeValue(index)}
-                />
+                <form.Subscribe selector={(state) => [state.values.customerId, state.values.typeId] as const}>
+                  {([customerId, typeId]) => (
+                    <DocumentItemsSection
+                      items={items.state.value}
+                      savedItems={quotation?.items}
+                      // New and changed items are priced with this customer's and type's conditions.
+                      pricing={{ customerId, typeId }}
+                      onAdd={(item) => items.pushValue(item)}
+                      onReplace={(index, item) => items.replaceValue(index, item)}
+                      onRemove={(index) => items.removeValue(index)}
+                    />
+                  )}
+                </form.Subscribe>
               )}
             </form.AppField>
           </fieldset>
@@ -191,13 +197,14 @@ export function QuotationForm({
             >
               {t(readOnly ? "common.close" : "common.cancel")}
             </Button>
-            {!readOnly && hasOutdatedPrices(quotation?.items) && (
+            {!readOnly && quotation?.items.length ? (
               <form.SubmitButton
-                variant="destructive"
+                // Stressed when a product's price changed; the price conditions may have too.
+                variant={hasOutdatedPrices(quotation.items) ? "destructive" : "outline"}
                 label={t("salesOrders.saveChangesAndUpdatePrices")}
                 submitMeta={{ reprice: true }}
               />
-            )}
+            ) : null}
             {!readOnly && (
               <form.SubmitButton
                 label={t(

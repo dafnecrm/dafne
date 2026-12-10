@@ -138,7 +138,11 @@ export type InvoicesList = Page<ListedInvoice>;
  * An invoice's item: a sales order's, without the base quantity (invoice
  * items keep the quantity in its unit, and the price).
  */
-export type InvoiceDetailItem = Omit<SalesOrderDetailItem, "baseQuantity">;
+/** An invoice item: its net price only (the order's discount stays on the order). */
+export type InvoiceDetailItem = Omit<
+  SalesOrderDetailItem,
+  "baseQuantity" | "listPrice" | "discountPercent" | "priceConditionId"
+>;
 
 /** Response of GET /invoices/:id, POST /invoices and PUT /invoices/:id. */
 export interface InvoiceDetail extends ListedInvoice {

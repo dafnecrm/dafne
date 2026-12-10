@@ -57,9 +57,11 @@ export const en = {
     edit: "Edit",
     fields: {
       basePrice: "Unit price",
+      listPrice: "List price",
+      discountPercent: "Discount",
       baseQuantity: "In the base unit",
       position: "Position",
-      price: "Price",
+      price: "Net price",
       productId: "Product",
       quantity: "Quantity",
       uomId: "Unit",

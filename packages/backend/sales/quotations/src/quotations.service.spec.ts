@@ -6,6 +6,7 @@ import { and, asc, desc, eq, isNull } from 'drizzle-orm';
 import { quotationBodySchema, type QuotationBodyInput } from '@dafne/contracts';
 import { getStateMachineToken } from '@dafne/backend-fsm';
 import { CrudHooksRegistry, type Actor } from '@dafne/backend-crud';
+import { PricingService } from '@dafne/backend-pricing';
 import { ProductsService } from '@dafne/backend-products';
 import type { SessionUser } from '@dafne/backend-session';
 import { QuotationsService } from './quotations.service.js';
@@ -59,9 +60,12 @@ describe('QuotationsService', () => {
   const detail = { ...found, nextStatuses: ['sent'] };
   const stateMachine = { transition: vi.fn(), nextStatuses: vi.fn() };
   const products = { units: vi.fn() };
+  // No price condition applies unless a test says so.
+  const pricing = { pricer: vi.fn() };
 
   beforeEach(async () => {
     vi.resetAllMocks();
+    pricing.pricer.mockResolvedValue(async () => null);
     db.select.mockReturnValue(select);
     select.from.mockReturnValue(select);
     select.innerJoin.mockReturnValue(select);
@@ -95,6 +99,7 @@ describe('QuotationsService', () => {
         CrudHooksRegistry,
         { provide: getStateMachineToken(QUOTATION_STATE_MACHINE), useValue: stateMachine },
         { provide: ProductsService, useValue: products },
+        { provide: PricingService, useValue: pricing },
       ],
     }).compile();
 
@@ -191,7 +196,7 @@ describe('QuotationsService', () => {
 
       expect(db.insert).toHaveBeenCalledWith(quotationItem);
       expect(insert.values).toHaveBeenLastCalledWith([
-        { quotationId: 1, productId: 10, quantity: 2, uomId: 'box', baseQuantity: 24, price: 60, position: 1 },
+        { quotationId: 1, productId: 10, quantity: 2, uomId: 'box', baseQuantity: 24, listPrice: 60, discountPercent: 0, priceConditionId: null, price: 60, position: 1 },
       ]);
     });
 

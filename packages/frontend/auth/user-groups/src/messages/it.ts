@@ -51,9 +51,11 @@ export const it: UserGroupsMessages = {
       DocumentTemplate: "Modelli di documento",
       EmailTemplate: "Modelli di email",
       Invoice: "Fatture",
+      PriceCondition: "Condizioni di prezzo",
       Product: "Prodotti",
       Quotation: "Offerte",
       SalesOrder: "Ordini di vendita",
+      SalesPriceCondition: "Condizioni di prezzo di vendita",
       Uom: "Unità di misura",
       UomConversion: "Conversioni di unità"
     }

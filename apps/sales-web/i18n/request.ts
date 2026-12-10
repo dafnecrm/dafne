@@ -24,6 +24,8 @@ import { TASKS_MESSAGES } from "@dafne/frontend-tasks";
 import { INVOICES_MESSAGES } from "@dafne/frontend-invoices";
 import { PAYMENT_TERMS_MESSAGES } from "@dafne/frontend-payment-terms";
 import { EMAIL_TEMPLATES_MESSAGES } from "@dafne/frontend-notifications/email-templates";
+import { PRICE_CONDITIONS_MESSAGES } from "@dafne/frontend-pricing/price-conditions";
+import { SALES_PRICE_CONDITIONS_MESSAGES } from "@dafne/frontend-sales-pricing/sales-price-conditions";
 
 /**
  * The locale of the current render. Server Components read the [locale]
@@ -83,6 +85,8 @@ export default getRequestConfig(async ({ locale, requestLocale }) => {
       // Payment term texts, shipped by @dafne/frontend-payment-terms.
       paymentTerms: PAYMENT_TERMS_MESSAGES[resolved],
       emailTemplates: EMAIL_TEMPLATES_MESSAGES[resolved],
+      priceConditions: PRICE_CONDITIONS_MESSAGES[resolved],
+      salesPriceConditions: SALES_PRICE_CONDITIONS_MESSAGES[resolved],
     },
   };
 });

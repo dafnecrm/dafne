@@ -37,6 +37,8 @@ const nextConfig: NextConfig = {
     "@dafne/frontend-notifications",
     "@dafne/frontend-sales-order-types",
     "@dafne/frontend-quotations",
+    "@dafne/frontend-pricing",
+    "@dafne/frontend-sales-pricing",
   ],
   // Loaded from node_modules by instrumentation.node.ts, not bundled.
   serverExternalPackages: ["@opentelemetry/sdk-node"],

@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { useLocale } from "next-intl";
-import { multiplyDecimal } from "@dafne/contracts";
+import { multiplyDecimal, type PricedDocumentItem } from "@dafne/contracts";
+import { priceDocumentItems } from "../actions.ts";
 import { formatCurrency } from "@dafne/frontend-ui/lib/currencies";
 import { useTranslations } from "next-intl";
 import {
@@ -64,10 +65,13 @@ export function SalesOrderItemSheet({
   item,
   product,
   takenPositions = [],
+  pricing,
   onOpenChange,
   onSave,
 }: {
   open: boolean;
+  /** The document's customer and type ("" when not chosen), for the item's discount. */
+  pricing?: { customerId: string; typeId: string };
   item?: SalesOrderItemFormValues | null;
   /** The item's product, so the picker can name it without a lookup. */
   product?: ProductOption;
@@ -95,6 +99,7 @@ export function SalesOrderItemSheet({
           item={item ?? undefined}
           product={product}
           takenPositions={takenPositions}
+          pricing={pricing}
           onSave={(value, product, unit) => {
             onSave(value, product, unit);
             onOpenChange(false);
@@ -110,11 +115,13 @@ function ItemForm({
   item,
   product: itemProduct,
   takenPositions,
+  pricing,
   onSave,
 }: {
   item?: SalesOrderItemFormValues;
   product?: ProductOption;
   takenPositions: (number | null)[];
+  pricing?: { customerId: string; typeId: string };
   onSave: OnSave;
 }) {
   const t = useTranslations();
@@ -271,12 +278,16 @@ function ItemForm({
                       price: formatCurrency(units[0].price, locale),
                       unit: units[0].uomId,
                     })}
-                    {baseQuantity != null &&
-                      ` · ${t("salesOrders.items.fields.price")}: ${formatCurrency(
-                        multiplyDecimal(units[0].price, baseQuantity, 2),
-                        locale,
-                      )}`}
                   </p>
+                  {baseQuantity != null && quantity != null && quantity > 0 && (
+                    <ItemPrice
+                      productId={productId}
+                      quantity={quantity}
+                      uomId={unit.uomId}
+                      listPrice={multiplyDecimal(units[0].price, baseQuantity, 2)}
+                      pricing={pricing}
+                    />
+                  )}
                 </div>
               );
             }}
@@ -296,5 +307,63 @@ function ItemForm({
         </DrawerFooter>
       </form.AppForm>
     </form>
+  );
+}
+
+/** Wait after the last change before asking for the item's discount. */
+const PRICING_DELAY_MS = 300;
+
+/**
+ * The item's list price, and its discount and net price as saving would
+ * give them (the price conditions of `pricing`), once the backend answers.
+ */
+function ItemPrice({
+  productId,
+  quantity,
+  uomId,
+  listPrice,
+  pricing,
+}: {
+  productId: number;
+  quantity: number;
+  uomId: string;
+  listPrice: number;
+  pricing?: { customerId: string; typeId: string };
+}) {
+  const t = useTranslations();
+  const locale = useLocale();
+  const request = JSON.stringify({
+    customerId: pricing?.customerId ?? "",
+    typeId: pricing?.typeId ?? "",
+    // The position doesn't change the price.
+    items: [{ productId, quantity, uomId, position: 1 }],
+  });
+  const [priced, setPriced] = useState<{ request: string; item: PricedDocumentItem | null } | null>(null);
+  useEffect(() => {
+    let current = true;
+    const timer = setTimeout(() => {
+      priceDocumentItems(JSON.parse(request) as Parameters<typeof priceDocumentItems>[0]).then((result) => {
+        if (current) {
+          setPriced({ request, item: result?.[0] ?? null });
+        }
+      });
+    }, PRICING_DELAY_MS);
+    return () => {
+      current = false;
+      clearTimeout(timer);
+    };
+  }, [request]);
+  const item = priced?.request === request ? priced.item : null;
+
+  return (
+    <p>
+      {`${t("salesOrders.items.fields.listPrice")}: ${formatCurrency(item?.listPrice ?? listPrice, locale)}`}
+      {item && item.discountPercent > 0 && (
+        <>
+          {` · ${t("salesOrders.items.fields.discountPercent")}: ${item.discountPercent} %`}
+          {` · ${t("salesOrders.items.fields.price")}: ${formatCurrency(item.price, locale)}`}
+        </>
+      )}
+    </p>
   );
 }

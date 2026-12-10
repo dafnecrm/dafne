@@ -16,6 +16,7 @@ export { country } from './tables/countries.js';
 export { paymentTerm, paymentTermTranslation } from './tables/payment-terms.js';
 export { documentTemplate } from './tables/document-templates.js';
 export { activity } from './tables/activities.js';
+export { priceCondition } from './tables/price-conditions.js';
 // The helpers of translated labels, for the libs that import their tables from here.
 export {
   collated,

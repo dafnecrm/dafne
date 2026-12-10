@@ -16,6 +16,7 @@ import * as uoms from './tables/uoms.js';
 import * as uomConversions from './tables/uom-conversions.js';
 import * as documentTemplates from './tables/document-templates.js';
 import * as paymentTerms from './tables/payment-terms.js';
+import * as priceConditions from './tables/price-conditions.js';
 
 const { customerRelations, ...customerTables } = customers;
 const { activityRelations, ...activityTables } = activities;
@@ -28,6 +29,7 @@ const { uomRelations, ...uomTables } = uoms;
 const { uomConversionRelations, ...uomConversionTables } = uomConversions;
 const { documentTemplateRelations, ...documentTemplateTables } = documentTemplates;
 const { paymentTermRelations, ...paymentTermTables } = paymentTerms;
+const { priceConditionRelations, ...priceConditionTables } = priceConditions;
 
 /** The core tables, and the auth ones they point to. */
 export const schema = {
@@ -44,6 +46,7 @@ export const schema = {
   ...uomConversionTables,
   ...documentTemplateTables,
   ...paymentTermTables,
+  ...priceConditionTables,
 };
 
 /** The relation parts of the core tables: a scenario's schema package merges them with its own. */
@@ -60,6 +63,7 @@ export const coreRelationParts = [
   uomConversionRelations,
   documentTemplateRelations,
   paymentTermRelations,
+  priceConditionRelations,
 ] as const;
 
 // Tables plus the relations defined next to them.

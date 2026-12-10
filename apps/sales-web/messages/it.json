@@ -275,7 +275,9 @@
     "users": "Utenti",
     "invoices": "Fatture",
     "paymentTerms": "Termini di pagamento",
-    "emailTemplates": "Modelli di email"
+    "emailTemplates": "Modelli di email",
+    "priceConditions": "Tutte le condizioni di prezzo",
+    "salesPriceConditions": "Condizioni di prezzo"
   },
   "sidebar": {
     "description": "Mostra la barra laterale su mobile.",

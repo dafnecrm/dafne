@@ -8,6 +8,7 @@ import { PermissionsModule } from '@dafne/backend-permissions';
 import { ProductsModule } from '@dafne/backend-products';
 import type { QuotationDetail, QuotationStatus } from '@dafne/contracts';
 import { Module } from '@nestjs/common';
+import { SalesPricingModule } from '@dafne/backend-sales-pricing';
 import { SalesOrdersModule } from '@dafne/backend-sales-orders';
 import { QuotationsService } from './quotations.service.js';
 import { QuotationsController } from './quotations.controller.js';
@@ -28,6 +29,8 @@ import { QuotationDocumentSource } from './quotation.document.js';
     PermissionsModule,
     // ProductsService: the units an item's product is sold in.
     ProductsModule,
+    // PricingService, with the sales dimensions: the items' discounts.
+    SalesPricingModule,
     CrudHooksModule,
     CrudHooksModule.forFeature(QUOTATIONS_RESOURCE, {
       create: {

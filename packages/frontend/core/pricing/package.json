@@ -1,0 +1,58 @@
+{
+  "name": "@dafne/frontend-pricing",
+  "version": "0.0.1",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./price-conditions": "./src/price-conditions/index.ts",
+    "./price-conditions/actions": "./src/price-conditions/actions.ts",
+    "./price-conditions/schema": "./src/price-conditions/schema.ts",
+    "./price-conditions/server": "./src/price-conditions/server.ts",
+    "./price-conditions/components/*": "./src/price-conditions/components/*.tsx",
+    "./price-conditions/form-hook": "./src/price-conditions/form-hook.ts",
+    "./price-conditions/price-conditions-table": "./src/price-conditions/price-conditions-table.ts",
+    "./price-conditions/messages": "./src/price-conditions/messages/index.ts",
+    "./price-conditions/types": "./src/price-conditions/types.ts"
+  },
+  "scripts": {
+    "lint": "eslint src",
+    "test": "vitest run --passWithNoTests"
+  },
+  "peerDependencies": {
+    "next": "catalog:",
+    "react": "catalog:",
+    "next-intl": "catalog:"
+  },
+  "devDependencies": {
+    "@types/react": "catalog:",
+    "eslint": "catalog:",
+    "next": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:",
+    "next-intl": "catalog:"
+  },
+  "nx": {
+    "tags": [
+      "scope:frontend",
+      "area:core"
+    ]
+  },
+  "dependencies": {
+    "@dafne/contracts": "workspace:*",
+    "@dafne/frontend-api": "workspace:*",
+    "@dafne/frontend-changelog": "workspace:*",
+    "@dafne/frontend-customers": "workspace:*",
+    "@dafne/frontend-data-table": "workspace:*",
+    "@dafne/frontend-forms": "workspace:*",
+    "@dafne/frontend-permissions": "workspace:*",
+    "@dafne/frontend-products": "workspace:*",
+    "@dafne/frontend-ui": "workspace:*",
+    "@dafne/frontend-users": "workspace:*",
+    "@tanstack/react-form-nextjs": "catalog:",
+    "lucide-react": "catalog:"
+  }
+}

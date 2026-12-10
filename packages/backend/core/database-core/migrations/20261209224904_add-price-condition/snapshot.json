@@ -1,0 +1,843 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "caa2ada2-872b-400d-90da-23366639b753",
+  "prevIds": [
+    "418b3d05-65b9-4128-ae7f-71ff42d3c099"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "core",
+        "price_condition"
+      ],
+      "writes": [
+        "s|tbl|core.price_condition",
+        "n|tbl|core.price_condition",
+        "e|tbl|core.price_condition",
+        "n|rel|core.price_condition",
+        "n|type|core.price_condition",
+        "n|rel|core.price_condition_pkey"
+      ],
+      "reads": [
+        "n|sch|core"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "core",
+        "price_condition",
+        "price_condition_deletedAt_idx"
+      ],
+      "writes": [
+        "s|idx|core.price_condition_deletedAt_idx",
+        "n|idx|core.price_condition_deletedAt_idx",
+        "e|idx|core.price_condition_deletedAt_idx",
+        "n|rel|core.price_condition_deletedAt_idx"
+      ],
+      "reads": [
+        "n|tbl|core.price_condition",
+        "n|sch|core",
+        "n|col|core.price_condition.deleted_at"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "core",
+        "price_condition",
+        "price_condition_priority_idx"
+      ],
+      "writes": [
+        "s|idx|core.price_condition_priority_idx",
+        "n|idx|core.price_condition_priority_idx",
+        "e|idx|core.price_condition_priority_idx",
+        "n|rel|core.price_condition_priority_idx"
+      ],
+      "reads": [
+        "n|tbl|core.price_condition",
+        "n|sch|core",
+        "n|col|core.price_condition.priority"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "core",
+        "price_condition",
+        "price_condition_customerId_idx"
+      ],
+      "writes": [
+        "s|idx|core.price_condition_customerId_idx",
+        "n|idx|core.price_condition_customerId_idx",
+        "e|idx|core.price_condition_customerId_idx",
+        "n|rel|core.price_condition_customerId_idx"
+      ],
+      "reads": [
+        "n|tbl|core.price_condition",
+        "n|sch|core",
+        "n|col|core.price_condition.customer_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "core",
+        "price_condition",
+        "price_condition_productId_idx"
+      ],
+      "writes": [
+        "s|idx|core.price_condition_productId_idx",
+        "n|idx|core.price_condition_productId_idx",
+        "e|idx|core.price_condition_productId_idx",
+        "n|rel|core.price_condition_productId_idx"
+      ],
+      "reads": [
+        "n|tbl|core.price_condition",
+        "n|sch|core",
+        "n|col|core.price_condition.product_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "core",
+        "price_condition",
+        "price_condition_minQuantityUomId_idx"
+      ],
+      "writes": [
+        "s|idx|core.price_condition_minQuantityUomId_idx",
+        "n|idx|core.price_condition_minQuantityUomId_idx",
+        "e|idx|core.price_condition_minQuantityUomId_idx",
+        "n|rel|core.price_condition_minQuantityUomId_idx"
+      ],
+      "reads": [
+        "n|tbl|core.price_condition",
+        "n|sch|core",
+        "n|col|core.price_condition.min_quantity_uom_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "core",
+        "price_condition",
+        "price_condition_active_idx"
+      ],
+      "writes": [
+        "s|idx|core.price_condition_active_idx",
+        "n|idx|core.price_condition_active_idx",
+        "e|idx|core.price_condition_active_idx",
+        "n|rel|core.price_condition_active_idx"
+      ],
+      "reads": [
+        "n|tbl|core.price_condition",
+        "n|sch|core",
+        "n|col|core.price_condition.active",
+        "n|col|core.price_condition.deleted_at"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "core",
+        "price_condition"
+      ],
+      "writes": [
+        "s|fk|core.price_condition.price_condition_customer_id_customer_id_fkey",
+        "n|fk|core.price_condition.price_condition_customer_id_customer_id_fkey",
+        "e|fk|core.price_condition.price_condition_customer_id_customer_id_fkey",
+        "n|con|core.price_condition.price_condition_customer_id_customer_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|core.price_condition",
+        "n|sch|core",
+        "n|tbl|core.customer",
+        "n|sch|core",
+        "n|col|core.price_condition.customer_id",
+        "n|col|core.customer.id",
+        "e|uniqueness|core.customer.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "core",
+        "price_condition"
+      ],
+      "writes": [
+        "s|fk|core.price_condition.price_condition_product_id_product_id_fkey",
+        "n|fk|core.price_condition.price_condition_product_id_product_id_fkey",
+        "e|fk|core.price_condition.price_condition_product_id_product_id_fkey",
+        "n|con|core.price_condition.price_condition_product_id_product_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|core.price_condition",
+        "n|sch|core",
+        "n|tbl|core.product",
+        "n|sch|core",
+        "n|col|core.price_condition.product_id",
+        "n|col|core.product.id",
+        "e|uniqueness|core.product.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "core",
+        "price_condition"
+      ],
+      "writes": [
+        "s|fk|core.price_condition.price_condition_min_quantity_uom_id_uom_id_fkey",
+        "n|fk|core.price_condition.price_condition_min_quantity_uom_id_uom_id_fkey",
+        "e|fk|core.price_condition.price_condition_min_quantity_uom_id_uom_id_fkey",
+        "n|con|core.price_condition.price_condition_min_quantity_uom_id_uom_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|core.price_condition",
+        "n|sch|core",
+        "n|tbl|core.uom",
+        "n|sch|core",
+        "n|col|core.price_condition.min_quantity_uom_id",
+        "n|col|core.uom.id",
+        "e|uniqueness|core.uom.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "core",
+        "price_condition"
+      ],
+      "writes": [
+        "s|fk|core.price_condition.price_condition_created_by_id_user_id_fkey",
+        "n|fk|core.price_condition.price_condition_created_by_id_user_id_fkey",
+        "e|fk|core.price_condition.price_condition_created_by_id_user_id_fkey",
+        "n|con|core.price_condition.price_condition_created_by_id_user_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|core.price_condition",
+        "n|sch|core",
+        "n|tbl|auth.user",
+        "n|sch|auth",
+        "n|col|core.price_condition.created_by_id",
+        "n|col|auth.user.id",
+        "e|uniqueness|auth.user.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "core",
+        "price_condition"
+      ],
+      "writes": [
+        "s|fk|core.price_condition.price_condition_updated_by_id_user_id_fkey",
+        "n|fk|core.price_condition.price_condition_updated_by_id_user_id_fkey",
+        "e|fk|core.price_condition.price_condition_updated_by_id_user_id_fkey",
+        "n|con|core.price_condition.price_condition_updated_by_id_user_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|core.price_condition",
+        "n|sch|core",
+        "n|tbl|auth.user",
+        "n|sch|auth",
+        "n|col|core.price_condition.updated_by_id",
+        "n|col|auth.user.id",
+        "e|uniqueness|auth.user.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "core",
+        "name": "price_condition",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "core",
+        "table": "price_condition",
+        "name": "id",
+        "type": "serial",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "core",
+        "table": "price_condition",
+        "name": "name",
+        "type": "varchar(100)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "core",
+        "table": "price_condition",
+        "name": "priority",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "core",
+        "table": "price_condition",
+        "name": "discount_percent",
+        "type": "numeric(5,2)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "core",
+        "table": "price_condition",
+        "name": "valid_from",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "core",
+        "table": "price_condition",
+        "name": "valid_to",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "core",
+        "table": "price_condition",
+        "name": "active",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "true",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "core",
+        "table": "price_condition",
+        "name": "customer_id",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "core",
+        "table": "price_condition",
+        "name": "product_id",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "core",
+        "table": "price_condition",
+        "name": "uom_kind",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "core",
+        "table": "price_condition",
+        "name": "min_quantity",
+        "type": "numeric(18,6)",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "core",
+        "table": "price_condition",
+        "name": "min_quantity_uom_id",
+        "type": "varchar(10)",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "core",
+        "table": "price_condition",
+        "name": "created_at",
+        "type": "timestamp(3) with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "core",
+        "table": "price_condition",
+        "name": "updated_at",
+        "type": "timestamp(3) with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "core",
+        "table": "price_condition",
+        "name": "deleted_at",
+        "type": "timestamp(3) with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "core",
+        "table": "price_condition",
+        "name": "created_by_id",
+        "type": "varchar(36)",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "core",
+        "table": "price_condition",
+        "name": "updated_by_id",
+        "type": "varchar(36)",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "core",
+        "table": "price_condition",
+        "name": "price_condition_deletedAt_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "deleted_at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "core",
+        "table": "price_condition",
+        "name": "price_condition_priority_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "priority",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "core",
+        "table": "price_condition",
+        "name": "price_condition_customerId_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "customer_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "core",
+        "table": "price_condition",
+        "name": "price_condition_productId_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "product_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "core",
+        "table": "price_condition",
+        "name": "price_condition_minQuantityUomId_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "min_quantity_uom_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "core",
+        "table": "price_condition",
+        "name": "price_condition_active_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "active",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "deleted_at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "core",
+        "table": "price_condition",
+        "name": "price_condition_customer_id_customer_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "customer_id"
+        ],
+        "schemaTo": "core",
+        "tableTo": "customer",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "RESTRICT",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "core",
+        "table": "price_condition",
+        "name": "price_condition_product_id_product_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "product_id"
+        ],
+        "schemaTo": "core",
+        "tableTo": "product",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "RESTRICT",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "core",
+        "table": "price_condition",
+        "name": "price_condition_min_quantity_uom_id_uom_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "min_quantity_uom_id"
+        ],
+        "schemaTo": "core",
+        "tableTo": "uom",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "RESTRICT",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "core",
+        "table": "price_condition",
+        "name": "price_condition_created_by_id_user_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "created_by_id"
+        ],
+        "schemaTo": "auth",
+        "tableTo": "user",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "SET NULL",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "core",
+        "table": "price_condition",
+        "name": "price_condition_updated_by_id_user_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "updated_by_id"
+        ],
+        "schemaTo": "auth",
+        "tableTo": "user",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "SET NULL",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "core",
+        "table": "price_condition",
+        "name": "price_condition_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "core",
+        "table": "price_condition",
+        "name": "price_condition_discount_range",
+        "value": "\"discount_percent\" > 0 and \"discount_percent\" <= 100",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "core",
+        "table": "price_condition",
+        "name": "price_condition_valid_range",
+        "value": "\"valid_from\" is null or \"valid_to\" is null or \"valid_to\" >= \"valid_from\"",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "core",
+        "table": "price_condition",
+        "name": "price_condition_min_quantity",
+        "value": "(\"min_quantity\" is null) = (\"min_quantity_uom_id\" is null) and (\"min_quantity\" is null or \"min_quantity\" >= 0)",
+        "entityType": "checks"
+      }
+    }
+  ]
+}

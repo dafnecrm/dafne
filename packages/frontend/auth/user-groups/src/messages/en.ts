@@ -53,9 +53,11 @@ export const en = {
       DocumentTemplate: "Document templates",
       EmailTemplate: "Email templates",
       Invoice: "Invoices",
+      PriceCondition: "Price conditions",
       Product: "Products",
       Quotation: "Quotations",
       SalesOrder: "Sales orders",
+      SalesPriceCondition: "Sales price conditions",
       Uom: "Units of measure",
       UomConversion: "Unit conversions"
     }
