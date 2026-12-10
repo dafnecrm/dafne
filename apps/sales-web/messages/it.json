@@ -277,7 +277,7 @@
     "paymentTerms": "Termini di pagamento",
     "emailTemplates": "Modelli di email",
     "priceConditions": "Tutte le condizioni di prezzo",
-    "salesPriceConditions": "Condizioni di prezzo"
+    "salesPriceConditions": "Condizioni di prezzo di vendita"
   },
   "sidebar": {
     "description": "Mostra la barra laterale su mobile.",

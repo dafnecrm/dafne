@@ -277,7 +277,7 @@
     "paymentTerms": "Payment terms",
     "emailTemplates": "Email templates",
     "priceConditions": "All price conditions",
-    "salesPriceConditions": "Price conditions"
+    "salesPriceConditions": "Sales price conditions"
   },
   "sidebar": {
     "description": "Displays the mobile sidebar.",
