@@ -38,6 +38,8 @@ export default function EmailTemplatesPage({
         <PageContentAction>
           <Can I="create" a="EmailTemplate">
             <Button
+              variant="outline"
+              size="sm"
               nativeButton={false}
               render={<Link href={`${emailTemplatesTable.path}/new`} />}
             >
