@@ -38,6 +38,8 @@ export default function SalesPriceConditionsPage({
         <PageContentAction>
           <Can I="create" a="SalesPriceCondition">
             <Button
+              variant="outline"
+              size="sm"
               nativeButton={false}
               render={<Link href={`${salesPriceConditionsTable.path}/new`} />}
             >

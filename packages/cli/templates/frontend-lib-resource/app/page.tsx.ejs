@@ -40,6 +40,8 @@ export default function <%= p.pascal %>Page({
         <PageContentAction>
 <% if (can?.includes("create")) { %>          <Can I="create" a="<%= s.pascal %>">
 <% } %>          <Button
+            variant="outline"
+            size="sm"
             nativeButton={false}
             render={<Link href={`${<%= p.camel %>Table.path}/new`} />}
           >
