@@ -5,19 +5,12 @@ import { useTranslations } from "next-intl";
 import { revalidateLogic } from "@tanstack/react-form-nextjs";
 import Link from "next/link";
 import { Button } from "@dafne/frontend-ui/components/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@dafne/frontend-ui/components/card";
 import { FieldGroup } from "@dafne/frontend-ui/components/field";
 import { setServerError, useAppForm } from "@dafne/frontend-forms/client";
 import { useResetOnLeave } from "@dafne/frontend-forms/client";
 import { createUser } from "../actions.ts";
 import { ROLE_OPTIONS, userFormOpts, userSchema } from "../schema.ts";
-
+import { DetailSection } from "@dafne/frontend-ui/components/detail-section";
 /**
  * Creates a user (admins only). Saving opens the new user's page
  * (`<path>/<id>`, `path` being the app's users list). Only a super-admin
@@ -32,8 +25,11 @@ export function UserForm({
 }) {
   const t = useTranslations();
   const roleOptions = useOptionLabels(
-    ROLE_OPTIONS.filter((option) => canGrantSuperAdmin || option.value !== "super-admin"),
+    ROLE_OPTIONS.filter(
+      (option) => canGrantSuperAdmin || option.value !== "super-admin",
+    ),
   );
+
   const form = useAppForm({
     ...userFormOpts,
     // Validate on submit, then on every change.
@@ -62,72 +58,68 @@ export function UserForm({
         <FieldGroup>
           <form.FormErrors />
 
-          <Card>
-            <CardHeader>
-              <CardTitle>
-                <h2>{t("users.sections.details")}</h2>
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                <form.AppField name="firstname">
-                  {(field) => (
-                    <field.TextField
-                      label={t("users.fields.firstname")}
-                      autoComplete="off"
-                      autoFocus
-                    />
-                  )}
-                </form.AppField>
-                <form.AppField name="lastname">
-                  {(field) => (
-                    <field.TextField
-                      label={t("users.fields.lastname")}
-                      autoComplete="off"
-                    />
-                  )}
-                </form.AppField>
-                <form.AppField name="email">
-                  {(field) => (
-                    <field.TextField
-                      label={t("users.fields.email")}
-                      type="email"
-                      autoComplete="off"
-                      placeholder={t("common.emailPlaceholder")}
-                    />
-                  )}
-                </form.AppField>
-                <form.AppField name="role">
-                  {(field) => (
-                    <field.SelectField
-                      label={t("users.fields.role")}
-                      options={roleOptions}
-                    />
-                  )}
-                </form.AppField>
-              </div>
-            </CardContent>
-          </Card>
+          <DetailSection
+            title={t("users.sections.details")}
+            groupVariant="grid"
+            groupClassName="@2xl:grid-cols-2"
+          >
+            <form.AppField name="firstname">
+              {(field) => (
+                <field.TextField
+                  label={t("users.fields.firstname")}
+                  autoComplete="off"
+                  autoFocus
+                />
+              )}
+            </form.AppField>
+            <form.AppField name="lastname">
+              {(field) => (
+                <field.TextField
+                  label={t("users.fields.lastname")}
+                  autoComplete="off"
+                />
+              )}
+            </form.AppField>
+            <form.AppField name="email">
+              {(field) => (
+                <field.TextField
+                  label={t("users.fields.email")}
+                  type="email"
+                  autoComplete="off"
+                  placeholder={t("common.emailPlaceholder")}
+                />
+              )}
+            </form.AppField>
+            <form.AppField name="role">
+              {(field) => (
+                <field.SelectField
+                  label={t("users.fields.role")}
+                  options={roleOptions}
+                />
+              )}
+            </form.AppField>
+          </DetailSection>
 
-          <Card>
-            <CardHeader>
-              <CardTitle>
-                <h2>{t("users.sections.password")}</h2>
-              </CardTitle>
-              <CardDescription>{t("users.passwordHint")}</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <form.AppField name="password">
-                {(field) => (
-                  <field.PasswordField
-                    label={t("users.fields.password")}
-                    autoComplete="new-password"
-                    className="md:max-w-sm"
-                  />
-                )}
-              </form.AppField>
-            </CardContent>
-          </Card>
+          <DetailSection
+            title={t("users.sections.password")}
+            groupVariant="grid"
+            groupClassName="@2xl:grid-cols-2"
+          >
+            <form.AppField name="password">
+              {(field) => (
+                <field.PasswordField
+                  label={t("users.fields.password")}
+                />
+              )}
+            </form.AppField>
+            <form.AppField name="confirmPassword">
+              {(field) => (
+                <field.PasswordField
+                  label={t("users.fields.confirmPassword")}
+                />
+              )}
+            </form.AppField>
+          </DetailSection>
 
           <div className="flex justify-end gap-2">
             <Button

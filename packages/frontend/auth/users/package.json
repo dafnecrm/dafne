@@ -44,6 +44,7 @@
     "@dafne/frontend-forms": "workspace:*",
     "@dafne/frontend-ui": "workspace:*",
     "@tanstack/react-form-nextjs": "catalog:",
-    "lucide-react": "catalog:"
+    "lucide-react": "catalog:",
+    "zod": "catalog:"
   }
 }
