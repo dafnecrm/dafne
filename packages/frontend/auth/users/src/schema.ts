@@ -1,4 +1,5 @@
 import { formOptions } from "@tanstack/react-form-nextjs";
+import { z } from 'zod';
 import {
   createUserBodySchema,
   updateUserBodySchema,
@@ -15,10 +16,16 @@ import type { UserDetail } from "./types.ts";
 export type UserFormValues = Record<
   Exclude<keyof CreateUserBody, "role">,
   string
-> & { role: UserRole };
+> & { role: UserRole, confirmPassword: string };
 
 /** The form validates with the backend's own schema (same rules and messages). */
-export const userSchema = formSchema<UserFormValues>()(createUserBodySchema);
+export const userSchema = formSchema<UserFormValues>()(
+  createUserBodySchema.extend({
+    confirmPassword: z.string()
+  })
+    .refine((v) => v.confirmPassword === v.password, { error: "users.validation.passwordMismatch", path: ["confirmPassword"] })
+    .transform(({ confirmPassword: _, ...body}) => body)
+);
 
 /** The roles, for the form's select (labels are message keys). */
 export const ROLE_OPTIONS = [
@@ -36,6 +43,7 @@ export const userFormOpts = formOptions({
     email: "",
     password: "",
     role: "user",
+    confirmPassword: ""
   } satisfies UserFormValues as UserFormValues,
 });
 

@@ -5,19 +5,13 @@ import { useTranslations } from "next-intl";
 import { revalidateLogic } from "@tanstack/react-form-nextjs";
 import Link from "next/link";
 import { Button } from "@dafne/frontend-ui/components/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@dafne/frontend-ui/components/card";
 import { FieldGroup } from "@dafne/frontend-ui/components/field";
 import { setServerError, useAppForm } from "@dafne/frontend-forms/client";
 import { useResetOnLeave } from "@dafne/frontend-forms/client";
 import { updateUser } from "../actions.ts";
 import { ROLE_OPTIONS, userEditFormOpts, userEditSchema } from "../schema.ts";
 import type { UserDetail } from "../types.ts";
+import { DetailSection } from "@dafne/frontend-ui/components/detail-section";
 
 /**
  * Edits a user's names and role (admins only; the email and the password
@@ -36,7 +30,9 @@ export function UserEditForm({
 }) {
   const t = useTranslations();
   const roleOptions = useOptionLabels(
-    ROLE_OPTIONS.filter((option) => canGrantSuperAdmin || option.value !== "super-admin"),
+    ROLE_OPTIONS.filter(
+      (option) => canGrantSuperAdmin || option.value !== "super-admin",
+    ),
   );
   const form = useAppForm({
     ...userEditFormOpts(user),
@@ -68,43 +64,33 @@ export function UserEditForm({
         <FieldGroup>
           <form.FormErrors />
 
-          <Card>
-            <CardHeader>
-              <CardTitle>
-                <h2>{t("users.sections.details")}</h2>
-              </CardTitle>
-              <CardDescription>{user.email}</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                <form.AppField name="firstname">
-                  {(field) => (
-                    <field.TextField
-                      label={t("users.fields.firstname")}
-                      autoComplete="off"
-                      autoFocus
-                    />
-                  )}
-                </form.AppField>
-                <form.AppField name="lastname">
-                  {(field) => (
-                    <field.TextField
-                      label={t("users.fields.lastname")}
-                      autoComplete="off"
-                    />
-                  )}
-                </form.AppField>
-                <form.AppField name="role">
-                  {(field) => (
-                    <field.SelectField
-                      label={t("users.fields.role")}
-                      options={roleOptions}
-                    />
-                  )}
-                </form.AppField>
-              </div>
-            </CardContent>
-          </Card>
+          <DetailSection title={t("users.sections.details")} groupVariant="grid">
+            <form.AppField name="firstname">
+              {(field) => (
+                <field.TextField
+                  label={t("users.fields.firstname")}
+                  autoComplete="off"
+                  autoFocus
+                />
+              )}
+            </form.AppField>
+            <form.AppField name="lastname">
+              {(field) => (
+                <field.TextField
+                  label={t("users.fields.lastname")}
+                  autoComplete="off"
+                />
+              )}
+            </form.AppField>
+            <form.AppField name="role">
+              {(field) => (
+                <field.SelectField
+                  label={t("users.fields.role")}
+                  options={roleOptions}
+                />
+              )}
+            </form.AppField>
+          </DetailSection>
 
           <div className="flex justify-end gap-2">
             <Button

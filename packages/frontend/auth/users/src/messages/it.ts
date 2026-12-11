@@ -26,6 +26,7 @@ export const it: UsersMessages = {
     password: "Password",
     role: "Ruolo",
     status: "Stato",
+    confirmPassword: "Conferma password"
   },
   linked: "Collegato il",
   select: {
@@ -99,5 +100,8 @@ export const it: UsersMessages = {
     banned: "Bloccato",
   },
   title: "Utenti",
+  validation: {
+    passwordMismatch: "Le password non coincidono."
+  },
   verified: "Verificata",
 };

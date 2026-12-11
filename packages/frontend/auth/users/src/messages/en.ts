@@ -27,6 +27,7 @@ export const en = {
     password: "Password",
     role: "Role",
     status: "Status",
+    confirmPassword: "Confirm password"
   },
   linked: "Linked",
   /** UserSelect, the user picker. */
@@ -101,6 +102,9 @@ export const en = {
     banned: "Banned",
   },
   title: "Users",
+  validation: {
+    passwordMismatch: "The passwords don't match."
+  },
   verified: "Verified",
 };
 
