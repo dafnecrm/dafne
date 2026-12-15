@@ -5,6 +5,7 @@ import { dbCommand } from './commands/db.ts';
 import { generateCommand } from './commands/generate.ts';
 import { removeCommand } from './commands/remove.ts';
 import { servicesCommand } from './commands/services.ts';
+import { setupCommand } from './commands/setup.ts';
 import { syncCommand } from './commands/sync.ts';
 import { taskCommands } from './commands/tasks.ts';
 
@@ -15,7 +16,8 @@ const program = new Command('dafne')
   .addCommand(removeCommand())
   .addCommand(syncCommand())
   .addCommand(dbCommand())
-  .addCommand(servicesCommand());
+  .addCommand(servicesCommand())
+  .addCommand(setupCommand());
 for (const command of taskCommands()) {
   program.addCommand(command);
 }
