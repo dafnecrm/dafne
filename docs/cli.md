@@ -570,6 +570,9 @@ dafne services down [-v]       # stop them, the Grafana stack too (-v: and delet
 
 `DAFNE_DB_PORT` / `DAFNE_REDIS_PORT` / `DAFNE_GOTENBERG_PORT` move them
 off 5432 / 6379 / 3100.
+`COMPOSE_PROJECT_NAME` (default `dafne`) runs another set of them, with
+its own containers and data: see
+[Services in a second compose project](getting-started.md#services-in-a-second-compose-project-dafne-2).
 
 | Option            | Meaning                                                   |
 | ----------------- | --------------------------------------------------------- |

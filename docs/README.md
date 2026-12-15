@@ -53,7 +53,7 @@ OpenTelemetry and pino send logs, traces and browser telemetry to Grafana
 
 | Page | What's in it |
 | ---- | ------------ |
-| [Getting started](getting-started.md)    | Prerequisites, environment files, first run                                       |
+| [Getting started](getting-started.md)    | Prerequisites, step by step, every setting and its file, a second compose project, another database, Redis or Gotenberg, troubleshooting |
 | [Monorepo structure](structure.md)       | `apps/` and `packages/`, every project and its role, the pnpm catalog             |
 | [Build system (Nx)](nx.md)               | Projects, targets, caching, project references, packages that ship sources        |
 | [Project boundaries](boundaries.md)      | Scope tags, who may depend on whom, how it is enforced                            |
@@ -135,8 +135,9 @@ Planned work that isn't implemented yet is in [ROADMAP.md](../ROADMAP.md).
 
 ```sh
 pnpm install
-cp apps/auth/.env.example apps/auth/.env           # and the same for sales-api, sales-tasks, sales-web
-cp packages/backend/platform/migrator/.env.example packages/backend/platform/migrator/.env
+for dir in apps/auth apps/sales-api apps/sales-tasks apps/sales-web packages/backend/platform/migrator; do
+  cp -n "$dir/.env.example" "$dir/.env"            # each app's settings
+done
 pnpm dafne dev                                     # PostgreSQL, Redis, database, migrations, then https://sales-web.dafne.localhost…
 ```
 
