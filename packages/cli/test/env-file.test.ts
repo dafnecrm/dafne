@@ -1,3 +1,4 @@
+import { parseEnv } from 'node:util';
 import { formatEnvValue, readEnv, setEnv } from '../src/core/env-file.ts';
 
 describe('readEnv', () => {
@@ -22,11 +23,22 @@ describe('setEnv', () => {
 
 describe('formatEnvValue', () => {
   it('quotes values with spaces, # or quotes, and leaves URLs as they are', () => {
-    expect(formatEnvValue('Dafne <a@b.it>')).toBe('"Dafne <a@b.it>"');
+    expect(formatEnvValue('Dafne <a@b.it>')).toBe("'Dafne <a@b.it>'");
     expect(formatEnvValue('postgres://u:p%40@h:5432/d')).toBe('postgres://u:p%40@h:5432/d');
   });
 
   it('round-trips through setEnv and readEnv', () => {
     expect(readEnv(setEnv('', { K: 'a "b" #c' })).K).toBe('a "b" #c');
+  });
+});
+
+describe('the apps read what setEnv writes', () => {
+  it.each(['ad"min pw', "it's #1", 'back\\slash #', 'a "b" #c'])('%s reads back the same with Node', (value) => {
+    expect(parseEnv(setEnv('', { K: value })).K).toBe(value);
+  });
+
+  it('reads inline comments and quoted values as Node does', () => {
+    const text = "A=x # c\nB=pa#ss\nC='q' # c\nD=\"d\"  #c\n";
+    expect(readEnv(text)).toEqual(parseEnv(text));
   });
 });

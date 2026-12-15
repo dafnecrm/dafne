@@ -58,6 +58,19 @@ describe('runSetup', () => {
     expect(calls).toEqual(['createDatabase', 'migrate']);
   });
 
+  it('switching from own services to Docker puts the compose URLs back', async () => {
+    const root = exampleRoot();
+    const own = { ...ANSWERS, services: 'own' as const, adminDatabaseUrl: 'postgres://pg:x@pg.corp:5432/postgres', redisUrl: 'redis://r.corp', gotenbergUrl: 'http://g.corp' };
+    await runSetup(root, {}, fakeIo(own).io, fakeSteps().steps, noProblems);
+    const io: SetupIo = { ...fakeIo(ANSWERS).io, ask: async (current) => ({ ...current, services: 'docker' }) };
+    await runSetup(root, {}, io, fakeSteps().steps, noProblems);
+    const migrator = readEnv(readFileSync(join(root, 'packages/backend/platform/migrator/.env'), 'utf8'));
+    const salesApi = readEnv(readFileSync(join(root, 'apps/sales-api/.env'), 'utf8'));
+    expect(migrator.ADMIN_DATABASE_URL).toBe(DEFAULT_ANSWERS.adminDatabaseUrl);
+    expect(salesApi.REDIS_URL).toBe(DEFAULT_ANSWERS.redisUrl);
+    expect(salesApi.GOTENBERG_URL).toBe(DEFAULT_ANSWERS.gotenbergUrl);
+  });
+
   it('stops at the first step that fails', async () => {
     const root = exampleRoot();
     const { io } = fakeIo(ANSWERS);

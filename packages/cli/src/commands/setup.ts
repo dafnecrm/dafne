@@ -2,10 +2,12 @@ import { spawnSync } from 'node:child_process';
 import * as p from '@clack/prompts';
 import { Command } from 'commander';
 import { startServices } from '../core/dev-services.ts';
+import { canWriteEnvValue } from '../core/env-file.ts';
 import { findWorkspaceRoot, runNx } from '../core/nx.ts';
 import {
   applyEnvChanges,
   currentAnswers,
+  DEFAULT_ANSWERS,
   type EnvChange,
   planEnvChanges,
   type SetupAnswers,
@@ -94,7 +96,14 @@ export async function runSetup(
     return 1;
   }
 
-  const answers = await io.ask(currentAnswers(root));
+  const current = currentAnswers(root);
+  const answers = await io.ask(current);
+  if (current.services === 'own' && answers.services === 'docker') {
+    // Back to compose.yaml: its URLs, not the own servers' left in the files.
+    answers.adminDatabaseUrl = DEFAULT_ANSWERS.adminDatabaseUrl;
+    answers.redisUrl = DEFAULT_ANSWERS.redisUrl;
+    answers.gotenbergUrl = DEFAULT_ANSWERS.gotenbergUrl;
+  }
   const changes = planEnvChanges(root, answers);
   if (!changes.length) {
     io.log('The .env files are up to date.');
@@ -138,6 +147,8 @@ function answered<T>(value: T | symbol): T {
 
 type Validate = (value: string | undefined) => string | undefined;
 
+const quotesOk: Validate = (value) => (canWriteEnvValue(value ?? '') ? undefined : "Not both ' and \" in one value");
+
 const required: Validate = (value) => (value?.trim() ? undefined : 'Required');
 
 const postgresUrl: Validate = (value) => {
@@ -154,7 +165,9 @@ async function askAnswers(current: SetupAnswers): Promise<SetupAnswers> {
     answered<string>(await p.text({ message, initialValue, validate }));
   /** A password: empty keeps the current one. */
   const secret = async (message: string, currentValue: string) =>
-    answered<string>(await p.password({ message: `${message} (empty: keep the current one)` })) || currentValue;
+    answered<string>(
+      await p.password({ message: `${message} (empty: keep the current one)`, validate: quotesOk }),
+    ) || currentValue;
 
   const services = answered<SetupAnswers['services']>(
     await p.select<SetupAnswers['services']>({
