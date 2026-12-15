@@ -7,8 +7,9 @@ Next compiles them (`transpilePackages`). Relative imports end in `.ts`.
   `authErrorKey`, `authErrorField`, types `Session` / `User`.
 - `./client`: `authClient` (browser), `useAuthErrorMessage` and
   `useAuthServerError` (a form's `setServerError` argument: message,
-  status, field). Never import
-  `./server` from client code.
+  status, field), and the second factor's `getTwoFactorChallenge` and
+  `verifyTwoFactorPasskey` (`src/two-factor.ts`, see
+  `docs/auth-two-factor.md`). Never import `./server` from client code.
 - `./server`: `createSessionHelpers({ backendUrl, appUrl })` →
   `getCurrentUser` / `requireUser` (uses `next/headers`). The app creates
   them once (`apps/sales-web/lib/session.ts`).

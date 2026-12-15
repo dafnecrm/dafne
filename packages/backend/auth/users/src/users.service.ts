@@ -14,6 +14,9 @@ import { and, asc, desc, eq, ilike, isNull, not, or, sql, type SQL } from 'drizz
 import {
   USER_FILTER_FIELDS,
   isSuperAdmin,
+  parseTwoFactorChannels,
+  type ListedUser,
+  type SetUserTwoFactorBody,
   type BanUserBody,
   type CreateUserBody,
   type RoleValue,
@@ -56,6 +59,16 @@ async function asAdmin(call: () => Promise<void>) {
     }
     throw error;
   }
+}
+
+/** A user row as the API answers it: the 2FA fields read as the contract says. */
+function toListedUser<T extends typeof user.$inferSelect>(row: T): Omit<T, 'twoFactorEnabled' | 'twoFactorChannels' | 'twoFactorTrustDevice'> & ListedUser {
+  return {
+    ...row,
+    twoFactorEnabled: !!row.twoFactorEnabled,
+    twoFactorChannels: parseTwoFactorChannels(row.twoFactorChannels),
+    twoFactorTrustDevice: !!row.twoFactorTrustDevice,
+  };
 }
 
 /** What a picker shows of a user. */
@@ -163,6 +176,26 @@ export class UsersService
     return this.get(id);
   }
 
+  /**
+   * Sets a user's two-factor authentication (admins only, checked by the
+   * controller), as the admin of `headers`. Admins may set their own; only
+   * a super-admin sets a super-admin's.
+   */
+  async setTwoFactor(id: string, body: SetUserTwoFactorBody, actor: Actor, headers: Headers): Promise<UserDetail> {
+    await this.checkTarget(id, actor);
+    await asAdmin(() => this.auth.setTwoFactor(id, body, headers));
+    return this.get(id);
+  }
+
+  /** Deletes one of a user's passkeys (a lost device), as `setTwoFactor` checks. 404 if they have no such passkey. */
+  async removePasskey(id: string, passkeyId: string, actor: Actor): Promise<void> {
+    await this.checkTarget(id, actor);
+    if (!(await this.auth.removePasskey(id, passkeyId))) {
+      throw new NotFoundException(msg('users.passkeyNotFound'));
+    }
+    this.logger.log(`Passkey ${passkeyId} of user ${id} removed by ${actor.id}`);
+  }
+
   /** Lifts a user's ban, as `ban` checks. */
   async unban(id: string, actor: Actor, headers: Headers): Promise<UserDetail> {
     await this.checkTarget(id, actor, 'users.banSelf');
@@ -172,15 +205,15 @@ export class UsersService
 
   /**
    * Checks `actor` may act on the user `id`: 404 if they don't exist, 400
-   * (`selfMessage`) on themselves, 403 on a super-admin unless a
-   * super-admin.
+   * (`selfMessage`, when given) on themselves, 403 on a super-admin unless
+   * a super-admin.
    */
-  private async checkTarget(id: string, actor: Actor, selfMessage: 'users.deleteSelf' | 'users.banSelf') {
+  private async checkTarget(id: string, actor: Actor, selfMessage?: 'users.deleteSelf' | 'users.banSelf') {
     const [found] = await this.db.select({ role: user.role }).from(user).where(eq(user.id, id));
     if (!found) {
       throw new NotFoundException(msg('users.notFound'));
     }
-    if (id === actor.id) {
+    if (selfMessage && id === actor.id) {
       throw new BadRequestException(msg(selfMessage));
     }
     if (isSuperAdmin(found.role) && !isSuperAdmin(actor.role)) {
@@ -215,7 +248,7 @@ export class UsersService
       db.$count(user, where),
     ]);
 
-    return { items: users, total, limit, offset };
+    return { items: users.map(toListedUser), total, limit, offset };
   }
 
   /**
@@ -274,6 +307,10 @@ export class UsersService
           where: { deletedAt: { isNull: true } },
           orderBy: { name: 'asc' },
         },
+        passkeys: {
+          columns: { id: true, name: true, deviceType: true, createdAt: true },
+          orderBy: { createdAt: 'asc' },
+        },
         sessions: {
           columns: {
             id: true,
@@ -292,10 +329,11 @@ export class UsersService
       throw new NotFoundException(msg('users.notFound'));
     }
 
-    const { accounts, sessions, ...rest } = found;
+    const { accounts, sessions, passkeys, ...rest } = found;
     const now = new Date();
     return {
-      ...rest,
+      ...toListedUser(rest),
+      passkeys,
       providers: [...new Set(accounts.map((a) => a.providerId))],
       accounts,
       // Expired sessions still count as activity, but aren't listed.

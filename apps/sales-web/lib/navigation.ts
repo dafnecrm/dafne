@@ -25,7 +25,8 @@ import {
   SettingsIcon,
   ReceiptIcon,
   MailIcon,
-  PercentIcon
+  PercentIcon,
+  ShieldCheckIcon
 } from "lucide-react";
 
 /**
@@ -110,7 +111,8 @@ export const NAV_SECTIONS: NavItem<NavTitle, NavVisibility>[] = [
         icon: KeyRoundIcon,
         children: [
           { label: "users", url: "/admin/users", icon: UsersIcon },
-          { label: "userGroups", url: "/admin/user-groups", icon: UsersRoundIcon }
+          { label: "userGroups", url: "/admin/user-groups", icon: UsersRoundIcon },
+          { label: "securitySettings", url: "/admin/security-settings", icon: ShieldCheckIcon }
         ]
       },
       {

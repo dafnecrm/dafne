@@ -17,6 +17,9 @@ export const USER_CHANGELOG_FIELDS = [
   'role',
   'banned',
   'emailVerified',
+  'twoFactorEnabled',
+  'twoFactorChannels',
+  'twoFactorTrustDevice',
 ] as const;
 
 type Operation = 'create' | 'update' | 'delete';

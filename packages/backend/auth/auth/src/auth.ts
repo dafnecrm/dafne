@@ -1,13 +1,16 @@
 import { drizzleAdapter } from '@better-auth/drizzle-adapter/relations-v2';
 import { betterAuth } from 'better-auth';
-import { customSession } from 'better-auth/plugins';
+import { admin, customSession } from 'better-auth/plugins';
 import { appAccess, authSchema, userGroup, userGroupMember, type AuthDatabase } from '@dafne/backend-database-auth';
 import { Resend } from 'resend';
 import { localeFrom } from '@dafne/backend-common';
-import { authOptions } from '@dafne/auth-options';
+import { adminPluginOptions, authOptions } from '@dafne/auth-options';
 import { isGlobalAdmin } from '@dafne/contracts';
 import { and, eq, isNull } from 'drizzle-orm';
 import type { UserChangelog } from './user-changelog.js';
+import { getSecuritySettings } from './security-settings.js';
+import { AUTH_EMAIL_FROM, sendCodeEmail } from './two-factor/channels.js';
+import { twoFactorPlugins } from './two-factor/plugins.js';
 
 /** The verification email, by language. */
 const VERIFY_EMAIL = {
@@ -46,6 +49,12 @@ export interface CreateAuthOptions {
   cookieDomain?: string;
   /** Apps a new user can use from the start (app_access), e.g. ['sales']. */
   defaultApps?: string[];
+  /**
+   * The passkeys' relying party: a domain every app is under (a passkey
+   * works on its subdomains). Defaults to `cookieDomain`, else the host of
+   * `baseURL`.
+   */
+  passkeyRpID?: string;
   /** Logs the writes to users (userChangelog); none in the schema CLI. */
   changelog?: UserChangelog;
 }
@@ -86,11 +95,24 @@ export function baseURLOptions(baseURL: string | undefined, allowedHosts: string
   };
 }
 
+/** The passkeys' relying party id (see CreateAuthOptions.passkeyRpID). */
+export function passkeyRpID({ passkeyRpID, cookieDomain, baseURL }: Pick<CreateAuthOptions, 'passkeyRpID' | 'cookieDomain' | 'baseURL'>) {
+  if (passkeyRpID) {
+    return passkeyRpID;
+  }
+  if (cookieDomain) {
+    return cookieDomain.replace(/^\./, '');
+  }
+  return baseURL ? new URL(baseURL).hostname : 'localhost';
+}
+
 /** The Better Auth instance: the shared options plus database and environment. */
 export function createAuth(db: AuthDatabase, options: CreateAuthOptions) {
   // The schema CLI passes no API key, and the Resend constructor throws without one.
   const resend = options.resendApiKey ? new Resend(options.resendApiKey) : undefined;
   const { baseURL, trustedProxyHeaders } = baseURLOptions(options.baseURL, options.allowedHosts);
+  const rpID = passkeyRpID(options);
+  const codeTtlMinutes = async () => (await getSecuritySettings(db)).twoFactorCodeTtlMinutes;
   return betterAuth({
     ...authOptions,
     secret: options.secret,
@@ -108,7 +130,14 @@ export function createAuth(db: AuthDatabase, options: CreateAuthOptions) {
         : undefined,
     },
     plugins: [
-      ...authOptions.plugins,
+      admin(adminPluginOptions),
+      // 2FA at sign-in (docs/auth-two-factor.md): email codes and passkeys.
+      ...twoFactorPlugins({
+        rpID,
+        codeTtlMinutes,
+        sendCode: ({ user, code, minutes, acceptLanguage }) =>
+          sendCodeEmail(resend, { user, code, minutes, locale: localeFrom(acceptLanguage) }),
+      }),
       // The apps the user can use (user.apps) and their groups (user.groups)
       // go with the session, so each app's guard and permissions read them
       // without another query.
@@ -171,7 +200,7 @@ export function createAuth(db: AuthDatabase, options: CreateAuthOptions) {
         // exists. Log ids, never addresses.
         void resend.emails
           .send({
-            from: 'Dafne <noreply@dafne.redpike.eu>',
+            from: AUTH_EMAIL_FROM,
             to: user.email,
             subject: email.subject,
             html: email.html(url),

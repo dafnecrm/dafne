@@ -264,6 +264,8 @@ export const it: ContractMessages = {
     superAdminTarget: 'Solo un super-admin può modificare un super-admin',
     deleteSelf: 'Non puoi eliminare te stesso',
     banSelf: 'Non puoi bloccare te stesso',
+    twoFactor: { channels: { required: 'Scegli almeno un canale' } },
+    passkeyNotFound: 'Passkey non trovata',
   },
   invoices: {
     notFound: 'Fattura non trovata',
@@ -282,5 +284,6 @@ export const it: ContractMessages = {
   },
   emailTemplates: { notFound: 'Template email non trovato', duplicate: 'Questo evento ha già un template in questa lingua', event: { required: "Scegli l'evento" }, language: { required: 'Scegli la lingua' }, resendTemplateId: { required: "Inserisci l'id del template Resend" } },
   priceConditions: { notFound: 'Condizione di prezzo non trovata', name: { required: 'Inserisci il nome' }, priority: { required: 'Inserisci la priorità' }, discountPercent: { required: 'Inserisci lo sconto', range: 'Lo sconto deve essere maggiore di 0% e al massimo 100%' }, validTo: { beforeFrom: 'La data di fine precede quella di inizio' }, customerId: { required: 'Scegli il cliente' }, productId: { required: 'Scegli il prodotto', kindMismatch: 'L\'unità del prodotto è di un altro tipo' }, uomKind: { required: 'Scegli il tipo di unità', mismatch: 'L\'unità della quantità è di un altro tipo' }, minQuantity: { negative: 'La quantità non può essere negativa', withUom: 'Inserisci sia la quantità sia la sua unità' }, minQuantityUomId: { notFound: 'Unità non trovata' } },
+  securitySettings: { twoFactorCodeTtlMinutes: { range: 'Inserisci un numero intero di minuti tra 1 e 30' } },
   salesPriceConditions: { notFound: 'Condizione di prezzo di vendita non trovata', salesOrderTypeId: { notFound: 'Scegli il tipo di ordine dall\'elenco' } },
 };

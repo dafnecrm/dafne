@@ -29,7 +29,9 @@ import {
   listChangesQuerySchema,
   listUserOptionsQuerySchema,
   listUsersQuerySchema,
+  setUserTwoFactorBodySchema,
   updateUserBodySchema,
+  type SetUserTwoFactorBody,
   type BanUserBody,
   type ChangesList,
   type CreateUserBody,
@@ -167,8 +169,36 @@ export class UsersController
   }
 
   /**
+   * Sets a user's two-factor authentication: on or off, the channels they
+   * may use, whether they may trust a device. Admins may set their own;
+   * only a super-admin sets a super-admin's.
+   */
+  @Put(':id/two-factor')
+  @Roles([...ADMIN_ROLES])
+  async setTwoFactor(
+    @Param('id') id: string,
+    @Body(new ZodValidationPipe(setUserTwoFactorBodySchema)) body: SetUserTwoFactorBody,
+    @Session() session: { user: { id: string; role?: string | string[] | null } },
+    @Req() request: { headers: IncomingHttpHeaders },
+  ): Promise<UserDetail> {
+    return this.usersService.setTwoFactor(id, body, session.user, fromNodeHeaders(request.headers));
+  }
+
+  /** Deletes one of a user's passkeys (a lost device), 204. */
+  @Delete(':id/passkeys/:passkeyId')
+  @Roles([...ADMIN_ROLES])
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async removePasskey(
+    @Param('id') id: string,
+    @Param('passkeyId') passkeyId: string,
+    @Session() session: { user: { id: string; role?: string | string[] | null } },
+  ): Promise<void> {
+    await this.usersService.removePasskey(id, passkeyId, session.user);
+  }
+
+  /**
    * The changes of a user (Better Auth's writes: profile, email, role,
-   * ban, verification), newest first. 404 if they don't exist.
+   * ban, verification, two-factor), newest first. 404 if they don't exist.
    */
   @Get(':id/changes')
   @Roles([...ADMIN_ROLES])

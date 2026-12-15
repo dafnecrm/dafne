@@ -4,6 +4,7 @@ import {
   BanIcon,
   CircleCheckIcon,
   EllipsisVerticalIcon,
+  LockKeyholeIcon,
   PencilIcon,
   Trash2Icon,
 } from "lucide-react";
@@ -34,14 +35,19 @@ import { Input } from "@dafne/frontend-ui/components/input";
 import { Spinner } from "@dafne/frontend-ui/components/spinner";
 import { banUser, deleteUser, unbanUser, type ActionError } from "../actions.ts";
 import type { UserDetail } from "../types.ts";
+import { TwoFactorDialog } from "./user-two-factor.tsx";
 
-type UserRef = Pick<UserDetail, "id" | "name" | "banned">;
+type UserRef = Pick<
+  UserDetail,
+  "id" | "name" | "banned" | "twoFactorEnabled" | "twoFactorChannels" | "twoFactorTrustDevice" | "passkeys"
+>;
 
 /**
  * Actions on the user's page, in a menu: edit (`<path>/<id>/edit`), ban
  * or unban, and delete (then back to the list at `path`). The page says
- * which the admin may do (the backend checks them again): `canManage`
- * covers ban, unban and delete, never on yourself.
+ * which the admin may do (the backend checks them again): `canEdit`
+ * covers editing and two-factor (yourself included), `canManage` ban,
+ * unban and delete, never on yourself.
  */
 export function UserDetailActions({
   user,
@@ -54,7 +60,7 @@ export function UserDetailActions({
   canEdit: boolean;
   canManage: boolean;
 }) {
-  const [dialog, setDialog] = useState<"ban" | "unban" | "delete" | null>(null);
+  const [dialog, setDialog] = useState<"ban" | "unban" | "delete" | "twoFactor" | null>(null);
   const t = useTranslations();
   if (!canEdit && !canManage) {
     return null;
@@ -83,6 +89,12 @@ export function UserDetailActions({
               {t("common.edit")}
             </DropdownMenuItem>
           )}
+          {canEdit && (
+            <DropdownMenuItem onClick={() => setDialog("twoFactor")}>
+              <LockKeyholeIcon />
+              {t("users.twoFactor.action")}
+            </DropdownMenuItem>
+          )}
           {canManage && (
             <DropdownMenuItem onClick={() => setDialog(user.banned ? "unban" : "ban")}>
               {user.banned ? <CircleCheckIcon /> : <BanIcon />}
@@ -102,6 +114,7 @@ export function UserDetailActions({
       </DropdownMenu>
       {/* Outside the menu, which closes when an item is clicked. */}
       {dialog === "ban" && <BanUserDialog user={user} onClose={close} />}
+      {dialog === "twoFactor" && <TwoFactorDialog user={user} onClose={close} />}
       {dialog === "unban" && (
         <ConfirmDialog
           title={t("users.unban.title", { name: user.name })}

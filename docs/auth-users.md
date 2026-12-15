@@ -38,6 +38,9 @@ app's API answers 403 to a user without its row
 | `POST /users` | admins | Creates a user, unverified: they get the verification email |
 | `PUT /users/:id` | admins | Replaces their names and role (not the email nor the password) |
 | `POST /users/:id/ban`, `/unban` | admins | A banned user can't sign in, and their sessions end |
+| `PUT /users/:id/two-factor` | admins | Their [two-factor authentication](auth-two-factor.md): on or off, the channels, trusted devices |
+| `DELETE /users/:id/passkeys/:passkeyId` | admins | Removes one of their passkeys (a lost device) |
+| `GET`, `PUT /security-settings` | admins | The sign-in's security settings: the emailed code's validity |
 | `DELETE /users/:id` | admins | Deletes them for good, with their sessions, accounts, group memberships, app access and AI conversations; their records keep no author |
 | `GET /users/:id/changes` | admins | Their change log |
 
@@ -50,6 +53,7 @@ apply.
 
 Better Auth writes the users, not CrudHooks, so `@dafne/backend-auth` logs
 them from its database hooks (`userChangelog`, fields in
-`USER_CHANGELOG_FIELDS`): profile, email, role, ban, verification. The
+`USER_CHANGELOG_FIELDS`): profile, email, role, ban, verification,
+two-factor. The
 actor is the request's user (none for a sign-up); a failure to log is
 logged, not thrown ([Architecture](changelog.md)).

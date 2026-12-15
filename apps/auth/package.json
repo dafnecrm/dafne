@@ -18,6 +18,7 @@
   },
   "dependencies": {
     "@better-auth/drizzle-adapter": "catalog:",
+    "@better-auth/passkey": "catalog:",
     "@dafne/auth-options": "workspace:*",
     "@dafne/backend-auth": "workspace:*",
     "@dafne/backend-changelog": "workspace:*",
@@ -40,6 +41,7 @@
     "@opentelemetry/auto-instrumentations-node": "catalog:",
     "@opentelemetry/instrumentation-express": "catalog:",
     "@opentelemetry/sdk-node": "catalog:",
+    "@simplewebauthn/server": "catalog:",
     "@thallesp/nestjs-better-auth": "catalog:",
     "better-auth": "catalog:",
     "cache-manager": "^7.2.9",

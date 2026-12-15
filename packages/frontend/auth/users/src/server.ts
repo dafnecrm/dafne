@@ -1,7 +1,7 @@
 import { authFetch } from "@dafne/frontend-api/server";
 import type { ChangesPage } from "@dafne/frontend-changelog";
 import type { TableFilters, TableSort } from "@dafne/frontend-data-table";
-import type { UserDetail, UsersList } from "./types.ts";
+import type { SecuritySettings, UserDetail, UsersList } from "./types.ts";
 import { USERS_DEFAULT_SORT } from "./users-table.ts";
 
 /*
@@ -60,5 +60,14 @@ export async function listUsers({
   query.set("sortBy", sort.id);
   query.set("sortDirection", sort.desc ? "desc" : "asc");
   const res = await authFetch(`/users?${query}`);
+  return res.json();
+}
+
+/**
+ * Calls the backend's GET /security-settings (global admins: others get a
+ * BackendError with status 403).
+ */
+export async function getSecuritySettings(): Promise<SecuritySettings> {
+  const res = await authFetch("/security-settings");
   return res.json();
 }

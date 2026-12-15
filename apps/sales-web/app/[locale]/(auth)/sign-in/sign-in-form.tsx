@@ -10,6 +10,7 @@ import { useResetOnLeave } from "@dafne/frontend-forms/client";
 import { authClient, useAuthServerError } from "@dafne/frontend-auth/client";
 import { signInFormOpts, signInSchema } from "../schemas";
 import { VERIFY_EMAIL_PATH } from "../verify-email/verify-email";
+import { TWO_FACTOR_PATH } from "../two-factor/two-factor-form";
 
 export function SignInForm() {
   const router = useRouter();
@@ -23,7 +24,7 @@ export function SignInForm() {
     validationLogic: revalidateLogic(),
     validators: { onDynamic: signInSchema },
     onSubmit: async ({ value, formApi }) => {
-      const { error } = await authClient.signIn.email({
+      const { data, error } = await authClient.signIn.email({
         email: value.email,
         password: value.password,
         rememberMe: value.rememberMe === true,
@@ -41,6 +42,13 @@ export function SignInForm() {
       }
       if (error) {
         setServerError(formApi, authServerError(error));
+        return;
+      }
+      if (data && "twoFactorRedirect" in data && data.twoFactorRedirect) {
+        // The password was right; the account needs a second factor.
+        startTransition(() => {
+          router.push(TWO_FACTOR_PATH);
+        });
         return;
       }
       // Better Auth set the session cookie; load the app with it.

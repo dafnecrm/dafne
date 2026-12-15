@@ -1,6 +1,11 @@
 // Type only (a shared package, no backend code): erased at build time.
 import type { AuthOptions } from "@dafne/auth-options";
-import { adminClient, inferAdditionalFields } from "better-auth/client/plugins";
+import { passkeyClient } from "@better-auth/passkey/client";
+import {
+  adminClient,
+  inferAdditionalFields,
+  twoFactorClient,
+} from "better-auth/client/plugins";
 
 /**
  * Better Auth client plugins, shared by the browser and server clients.
@@ -13,4 +18,9 @@ import { adminClient, inferAdditionalFields } from "better-auth/client/plugins";
 export const authPlugins = () => [
   inferAdditionalFields<AuthOptions>(),
   adminClient(),
+  // The second factor at sign-in: the email code (twoFactor.sendOtp,
+  // verifyOtp) and the passkeys users enroll (passkey.addPasskey…).
+  // Passkey sign-in goes through ./two-factor.ts, never signIn.passkey.
+  twoFactorClient(),
+  passkeyClient(),
 ];

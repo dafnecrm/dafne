@@ -13,6 +13,14 @@ describe("authErrorKey", () => {
     );
   });
 
+  it("maps the second factor's codes before the status", () => {
+    expect(authErrorKey({ status: 401, code: "INVALID_CODE" })).toBe("auth.errors.invalidCode");
+    expect(authErrorKey({ status: 400, code: "OTP_HAS_EXPIRED" })).toBe("auth.errors.codeExpired");
+    expect(authErrorKey({ status: 401, code: "INVALID_TWO_FACTOR_COOKIE" })).toBe("auth.errors.signInAgain");
+    expect(authErrorKey({ status: 401, code: "PASSKEY_VERIFICATION_FAILED" })).toBe("auth.errors.passkeyFailed");
+    expect(authErrorField({ status: 401, code: "INVALID_CODE" })).toBe("code");
+  });
+
   it("maps 401 and 429", () => {
     expect(authErrorKey({ status: 401 })).toBe("auth.errors.invalidCredentials");
     expect(authErrorKey({ status: 429 })).toBe("auth.errors.tooManyAttempts");
