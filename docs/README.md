@@ -53,7 +53,7 @@ OpenTelemetry and pino send logs, traces and browser telemetry to Grafana
 
 | Page | What's in it |
 | ---- | ------------ |
-| [Getting started](getting-started.md)    | Prerequisites, environment files, first run                                       |
+| [Getting started](getting-started.md)    | Prerequisites, step by step, every setting and its file, a second compose project, another database, Redis or Gotenberg, troubleshooting |
 | [Monorepo structure](structure.md)       | `apps/` and `packages/`, every project and its role, the pnpm catalog             |
 | [Build system (Nx)](nx.md)               | Projects, targets, caching, project references, packages that ship sources        |
 | [Project boundaries](boundaries.md)      | Scope tags, who may depend on whom, how it is enforced                            |
@@ -119,7 +119,7 @@ OpenTelemetry and pino send logs, traces and browser telemetry to Grafana
 
 | Page | What's in it |
 | ---- | ------------ |
-| [The `dafne` CLI](cli.md)                | Generators (`g backend-resource`, `g frontend-resource`, `g frontend-app`…), `remove backend-db-column`, `sync contract`, `sync frontend-resource`, `db` commands, task shortcuts |
+| [The `dafne` CLI](cli.md)                | `setup` (a new instance's `.env` files, services, database), generators (`g backend-resource`, `g frontend-resource`, `g frontend-app`…), `remove backend-db-column`, `sync contract`, `sync frontend-resource`, `db` commands, task shortcuts |
 | [Column tags](column-tags.md)            | `@api` and `@form` in table files: the defaults, each tag, what the syncs leave alone |
 | [Recipes](workflows.md)                  | Step-by-step: add a resource and its pages, remove a column, sync the pages, a lib, an app, a frontend app or lib, a dependency |
 
@@ -135,9 +135,8 @@ Planned work that isn't implemented yet is in [ROADMAP.md](../ROADMAP.md).
 
 ```sh
 pnpm install
-cp apps/auth/.env.example apps/auth/.env           # and the same for sales-api, sales-tasks, sales-web
-cp packages/backend/platform/migrator/.env.example packages/backend/platform/migrator/.env
-pnpm dafne dev                                     # PostgreSQL, Redis, database, migrations, then https://sales-web.dafne.localhost…
+pnpm dafne setup     # the .env files (a few questions), then services, database, migrations
+pnpm dafne dev       # https://sales-web.dafne.localhost…
 ```
 
 Details in [Getting started](getting-started.md).

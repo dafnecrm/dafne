@@ -154,6 +154,16 @@ dafne db migrate                     # apply every schema's migrations, in one o
 
 They run the targets of `@dafne/backend-migrator` (see its README).
 
+## Setting up an instance
+
+```sh
+dafne setup                          # asks, writes the 5 .env files, then offers services up, db create, db migrate
+dafne setup --yes                    # the defaults and the current values, without asking
+```
+
+Safe to run again: only the keys it asks about change. See
+[the CLI docs](../../docs/cli.md#setting-up-an-instance-dafne-setup).
+
 ## Running tasks
 
 ```sh
