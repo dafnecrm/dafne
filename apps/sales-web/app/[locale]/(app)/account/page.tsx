@@ -5,7 +5,9 @@ import { Suspense } from "react";
 import { Skeleton } from "@dafne/frontend-ui/components/skeleton";
 import { getMyUserGroups } from "@dafne/frontend-user-groups/server";
 import { requireUser } from "@/lib/session";
+import { parseTwoFactorChannels } from "@dafne/contracts";
 import { ProfileDetails } from "./profile-details";
+import { Passkeys } from "./passkeys";
 import {
   PageContent,
   PageContentBody,
@@ -39,5 +41,13 @@ export default function AccountPage() {
 async function Profile() {
   const [user, groups] = await Promise.all([requireUser(), getMyUserGroups()]);
 
-  return <ProfileDetails user={user} groups={groups} />;
+  // Admins allow the passkey channel per user (docs/auth-two-factor.md).
+  const passkeysAllowed = parseTwoFactorChannels(user.twoFactorChannels).includes("passkey");
+
+  return (
+    <>
+      <ProfileDetails user={user} groups={groups} />
+      {passkeysAllowed && <Passkeys />}
+    </>
+  );
 }

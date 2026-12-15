@@ -29,6 +29,7 @@ const list = (value: string | undefined) => value?.split(',').map((item) => item
           trustedOrigins: list(config.get<string>('TRUSTED_ORIGINS')),
           resendApiKey: config.getOrThrow<string>('RESEND_API_KEY'),
           cookieDomain: config.get<string>('COOKIE_DOMAIN') || undefined,
+          passkeyRpID: config.get<string>('PASSKEY_RP_ID') || undefined,
           defaultApps: list(config.get<string>('DEFAULT_APPS')),
           changelog: userChangelog(changelog, db),
         }),

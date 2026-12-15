@@ -6,7 +6,13 @@ import { BackendError, authFetch } from "@dafne/frontend-api/server";
 import type { ChangesPage } from "@dafne/frontend-changelog";
 import { userEditSchema, userSchema, type UserEditValues, type UserFormValues } from "./schema.ts";
 import { listUserChanges } from "./server.ts";
-import type { UserDetail, UserOption, UserRole } from "./types.ts";
+import {
+  securitySettingsSchema,
+  setUserTwoFactorBodySchema,
+  type SecuritySettingsBodyInput,
+  type SetUserTwoFactorBodyInput,
+} from "@dafne/contracts";
+import type { SecuritySettings, UserDetail, UserOption, UserRole } from "./types.ts";
 
 /*
  * User mutations. The backend checks the session (forwarded by
@@ -143,6 +149,48 @@ export async function unbanUser(id: string): Promise<ActionError | null> {
     method: "POST",
     body: "{}",
   });
+}
+
+/**
+ * Sets the two-factor authentication of the user `id`: on or off, the
+ * channels they may use, whether they may trust a device
+ * (PUT /users/:id/two-factor).
+ */
+export async function setUserTwoFactor(id: string, values: SetUserTwoFactorBodyInput): Promise<ActionError | null> {
+  const parsed = setUserTwoFactorBodySchema.safeParse(values);
+  if (!parsed.success) {
+    return { error: (await getTranslations())("common.errors.invalid"), status: 400 };
+  }
+  return userAction(`/users/${encodeURIComponent(id)}/two-factor`, {
+    method: "PUT",
+    body: JSON.stringify(parsed.data),
+  });
+}
+
+/** Removes one of the user's passkeys (a lost device). */
+export async function removeUserPasskey(id: string, passkeyId: string): Promise<ActionError | null> {
+  return userAction(`/users/${encodeURIComponent(id)}/passkeys/${encodeURIComponent(passkeyId)}`, {
+    method: "DELETE",
+  });
+}
+
+/** Saves the sign-in's security settings (global admins): the saved ones, or an error. */
+export async function saveSecuritySettings(
+  values: SecuritySettingsBodyInput,
+): Promise<SecuritySettings | ActionError> {
+  const parsed = securitySettingsSchema.safeParse(values);
+  if (!parsed.success) {
+    return { error: (await getTranslations())("common.errors.invalid"), status: 400 };
+  }
+  try {
+    const res = await authFetch("/security-settings", { method: "PUT", body: JSON.stringify(parsed.data) });
+    return (await res.json()) as SecuritySettings;
+  } catch (error) {
+    if (error instanceof BackendError && error.status === 400 && error.message) {
+      return { error: error.message, status: 400, messageKey: error.body.messageKey };
+    }
+    return await actionError(error);
+  }
 }
 
 /**

@@ -5,8 +5,9 @@
  * point to them (foreign keys to "auth"."user") and join them.
  */
 export { AUTH_SCHEMA, authDb } from './auth-db.ts';
-export { user, session, account, verification } from './better-auth.ts';
+export { user, session, account, verification, twoFactor, passkey } from './better-auth.ts';
 export { appAccess } from './app-access.ts';
+export { setting } from './settings.ts';
 export { userGroup, userGroupMember, userGroupPermission, userGroupRelations } from './user-groups.ts';
 export { authSchema, authDatabaseRelations, type AuthDatabase } from './schema.ts';
 export { mergeRelations } from './merge-relations.ts';

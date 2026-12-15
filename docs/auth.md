@@ -19,9 +19,10 @@ browser ──► sales-web ──/api/auth/*──► apps/auth ──► auth 
   (`SessionModule.forRoot({ app })`) asks it for each cookie's session,
   which carries the user's apps and groups
   ([Sessions in the apps' APIs](auth-sessions.md)).
-- **The apps' frontends hold its pages**: sign-in, sign-up and email
-  verification (`app/[locale]/(auth)`), users and user groups under Admin
-  (`/admin/users`, `/admin/user-groups`), from `@dafne/frontend-auth`,
+- **The apps' frontends hold its pages**: sign-in, sign-up, email
+  verification and the second factor (`app/[locale]/(auth)`), users, user
+  groups and the security settings under Admin (`/admin/users`,
+  `/admin/user-groups`, `/admin/security-settings`), from `@dafne/frontend-auth`,
   `@dafne/frontend-users` and `@dafne/frontend-user-groups`. They call it
   from the server with `authFetch` (`AUTH_URL`).
 
@@ -30,17 +31,19 @@ composes the auth area's libs.
 
 | Lib | What |
 | --- | ---- |
-| `@dafne/backend-auth` | Better Auth (`createAuth`, `BetterAuthModule`), `AuthService` (the first admin, super-admins, creating users), the users' change log |
-| `@dafne/backend-users` | The users' API (`/users`, [Users and roles](auth-users.md)) |
+| `@dafne/backend-auth` | Better Auth (`createAuth`, `BetterAuthModule`), `AuthService` (the first admin, super-admins, creating users), the users' change log, [two-factor authentication](auth-two-factor.md) |
+| `@dafne/backend-users` | The users' API (`/users`, [Users and roles](auth-users.md)) and the security settings (`/security-settings`) |
 | `@dafne/backend-user-groups` | The groups' API (`/user-groups`, `/me/user-groups`, [User groups](auth-user-groups.md)), `PermissionsVersion` |
 | `@dafne/backend-database-auth` | The `auth` schema: Better Auth's tables, `app_access`, `user_group*`, migrations |
-| `@dafne/auth-options` | The Better Auth options the frontend shares: name fields, admin plugin and roles, the super-admin guard |
+| `@dafne/auth-options` | The Better Auth options the frontend shares: name fields, admin plugin and roles, the super-admin guard, the two-factor plugin's options and fields |
 
 ## The `auth` schema
 
 | Table | What |
 | ----- | ---- |
-| `user`, `session`, `account`, `verification` | Better Auth's (with `firstname`, `lastname`, `role`, `banned`…) |
+| `user`, `session`, `account`, `verification` | Better Auth's (with `firstname`, `lastname`, `role`, `banned`, `two_factor_*`…) |
+| `passkey`, `two_factor` | The passkeys users enroll; the twoFactor plugin's table (unused: no TOTP apps) ([Two-factor authentication](auth-two-factor.md)) |
+| `setting` | Settings admins change from the app, by key (`security`: the emailed code's validity) |
 | `app_access` | Which user can use which app, and with which role (`user_id`, `app`, `role`) |
 | `user_group`, `user_group_member` | The user groups and their members |
 | `user_group_permission` | The groups' permissions, by app (written by each app's API) |
@@ -75,10 +78,11 @@ way ([Databases](databases.md)).
 | `BETTER_AUTH_URL` | The public URL of the links when the request has no allowed host; `https://` makes the cookie secure |
 | `TRUSTED_ORIGINS` | Other origins allowed to call it |
 | `COOKIE_DOMAIN` | The apps' parent domain, so they share the session cookie |
+| `PASSKEY_RP_ID` | The passkeys' relying party (default `COOKIE_DOMAIN`, else the host of `BETTER_AUTH_URL`) |
 | `DEFAULT_APPS` | The apps a new user can use (`app_access`), e.g. `sales` |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | The first admin |
 | `SUPER_ADMIN_EMAILS` | Users made super-admin on startup |
-| `RESEND_API_KEY` | The verification emails |
+| `RESEND_API_KEY` | The verification emails and the sign-in codes |
 | `MIGRATE_ON_START`, `MIGRATIONS_DATABASE_URL` | Migrations on startup |
 | `LOG_*`, `OTEL_EXPORTER_OTLP_*` | [Logs and observability](observability.md) |
 
@@ -89,6 +93,7 @@ way ([Databases](databases.md)).
 | [Sign-in and sessions](auth-sign-in.md) | Email and password, verification, cookies, several frontends, what the session carries |
 | [Sessions in the apps' APIs](auth-sessions.md) | How an app's API checks sessions: the guard, decorators, the current user |
 | [Users and roles](auth-users.md) | Roles, admins and super-admins, app access, the users' API, bans, the change log |
+| [Two-factor authentication](auth-two-factor.md) | The second factor at sign-in: email codes and passkeys, what admins set, the next step (step-up) |
 | [User groups](auth-user-groups.md) | Groups, the all-users group, members, the shared cache |
 | [Data scope](auth-data-scope.md) | Which records a user sees, and how a service applies it |
 | [Permissions](auth-permissions.md) | The catalog, the groups' permissions by app, `@Can` and `<Can>`, a resource's permissions |

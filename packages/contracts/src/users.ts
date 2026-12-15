@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { optionalText, pageQuery, requiredText, SORT_DIRECTIONS, type Page } from './common.ts';
 import { msg } from './messages/index.ts';
 import { USER_ROLES } from './roles.ts';
+import type { TwoFactorChannelId, UserPasskey } from './two-factor.ts';
 
 /* ---------- Requests ---------- */
 
@@ -116,6 +117,12 @@ export interface ListedUser {
   banned: boolean | null;
   banReason: string | null;
   banExpires: Date | null;
+  /** Whether sign-in asks for a second factor (set by admins). */
+  twoFactorEnabled: boolean;
+  /** The second factors the user may use (email when none was picked). */
+  twoFactorChannels: TwoFactorChannelId[];
+  /** Whether the user may trust a device for 30 days (no second factor there). */
+  twoFactorTrustDevice: boolean;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -205,4 +212,6 @@ export interface UserDetail extends ListedUser {
   lastActiveAt: Date | null;
   /** User group names */
   groups?: string[]
+  /** The passkeys the user enrolled (a second factor). */
+  passkeys: UserPasskey[];
 }

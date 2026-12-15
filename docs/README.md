@@ -95,6 +95,7 @@ OpenTelemetry and pino send logs, traces and browser telemetry to Grafana
 | [Sign-in and sessions](auth-sign-in.md) | Email and password, verification, cookies, several frontends, what the session carries |
 | [Sessions in the apps' APIs](auth-sessions.md) | `@dafne/backend-session`: the guard, decorators, the current user |
 | [Users and roles](auth-users.md)        | Roles, super-admins, app access, the users' API, bans, the change log |
+| [Two-factor authentication](auth-two-factor.md) | Email codes and passkeys at sign-in, set per user by admins, the code's validity, step-up next |
 | [User groups](auth-user-groups.md)      | Groups, the all-users group, members, the shared cache |
 | [Permissions](auth-permissions.md)      | The catalog, the groups' permissions by app, `@Can` and `<Can>`, a resource's permissions |
 | [Data scope](auth-data-scope.md)        | Which records a user sees: `OWN_DATA_ROLES`, `ownDataUserId()`, `scope.ts` |

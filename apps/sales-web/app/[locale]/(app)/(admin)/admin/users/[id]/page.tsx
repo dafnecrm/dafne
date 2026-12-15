@@ -105,7 +105,7 @@ async function UserProfile({
       </PageContentHeader>
 
       <PageContentBody>
-        <UserDetails user={user} />
+        <UserDetails user={user} canEdit={canEdit} />
       </PageContentBody>
     </PageContent>
   );

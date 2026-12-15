@@ -29,9 +29,14 @@ import {
   TableRow,
 } from "@dafne/frontend-ui/components/table";
 import type { UserDetail, UserSession } from "../types.ts";
+import { UserTwoFactor } from "./user-two-factor.tsx";
 
-/** The details of a user: profile, access, sign-in methods, sessions and record. */
-export function UserDetails({ user }: { user: UserDetail }) {
+/**
+ * The details of a user: profile, access, two-factor authentication,
+ * sign-in methods, sessions and record. `canEdit`: the admin may change
+ * them (e.g. remove a passkey).
+ */
+export function UserDetails({ user, canEdit = false }: { user: UserDetail; canEdit?: boolean }) {
   const t = useTranslations();
   const role = user.role ?? "user";
 
@@ -109,6 +114,8 @@ export function UserDetails({ user }: { user: UserDetail }) {
           )}
         </Detail>
       </DetailSection>
+
+      <UserTwoFactor user={user} canEdit={canEdit} />
 
       <DetailSection title={t("users.sections.signInMethods")} groupVariant="grid">
         {user.accounts.length ? (

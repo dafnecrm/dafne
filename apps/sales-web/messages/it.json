@@ -39,7 +39,22 @@
         "mismatch": "Le password non coincidono"
       }
     },
-    "title": "Account"
+    "title": "Account",
+    "passkeys": {
+      "title": "Passkey",
+      "description": "Le passkey ti permettono di confermare che sei tu all'accesso, con impronta, volto o PIN del dispositivo.",
+      "none": "Nessuna passkey.",
+      "add": "Aggiungi una passkey",
+      "adding": "Aggiunta…",
+      "name": "Nome",
+      "namePlaceholder": "es. Il mio portatile",
+      "added": "Aggiunta il",
+      "delete": "Elimina",
+      "deleteTitle": "Eliminare {name}?",
+      "deleteDescription": "Non potrai più accedere con questa passkey.",
+      "failed": "Non è stato possibile salvare la passkey. Riprova.",
+      "unnamed": "Passkey"
+    }
   },
   "app": {
     "description": "Un viaggio purrfetto",
@@ -51,7 +66,15 @@
       "invalidCredentials": "Email o password non validi.",
       "tooManyAttempts": "Troppi tentativi. Attendi un momento e riprova.",
       "userExists": "Esiste già un account con questa email.",
-      "wrongPassword": "La password attuale non è corretta."
+      "wrongPassword": "La password attuale non è corretta.",
+      "invalidCode": "Il codice è errato. Controllalo e riprova.",
+      "codeExpired": "Il codice è scaduto. Richiedine uno nuovo.",
+      "tooManyCodeAttempts": "Troppi tentativi errati. Accedi di nuovo.",
+      "signInAgain": "L'accesso è scaduto. Accedi di nuovo.",
+      "passkeyFailed": "Non è stato possibile verificare la passkey. Riprova.",
+      "passkeyCancelled": "La richiesta della passkey è stata annullata o non è stata trovata nessuna passkey.",
+      "twoFactorAdminManaged": "L'autenticazione a due fattori è gestita dagli amministratori.",
+      "channelNotAllowed": "Questo metodo non è disponibile per il tuo account."
     },
     "fields": {
       "email": "Email",
@@ -99,6 +122,30 @@
       "signIn": "Accedi",
       "signInForNewLink": "Accedi con email e password e ti invieremo un nuovo link di verifica.",
       "yourEmail": "il tuo indirizzo email"
+    },
+    "twoFactor": {
+      "meta": "Conferma che sei tu",
+      "title": "Conferma che sei tu",
+      "description": "Il tuo account richiede un secondo passaggio per accedere.",
+      "loading": "Caricamento…",
+      "failed": "Verifica non riuscita",
+      "backToSignIn": "Torna all'accesso",
+      "trustDevice": "Considera attendibile questo dispositivo per 30 giorni",
+      "email": {
+        "tab": "Codice via email",
+        "sentTo": "Abbiamo inviato un codice di 6 cifre a <email></email>.",
+        "validFor": "È valido per {minutes, plural, one {# minuto} other {# minuti}}.",
+        "code": "Codice",
+        "resend": "Invia un nuovo codice",
+        "resent": "Un nuovo codice è in arrivo.",
+        "sending": "Invio…",
+        "submit": "Verifica"
+      },
+      "passkey": {
+        "tab": "Passkey",
+        "description": "Usa la passkey che hai configurato su questo dispositivo o sul telefono.",
+        "submit": "Usa la passkey"
+      }
     }
   },
   "breadcrumb": {
@@ -277,7 +324,8 @@
     "paymentTerms": "Termini di pagamento",
     "emailTemplates": "Modelli di email",
     "priceConditions": "Tutte le condizioni di prezzo",
-    "salesPriceConditions": "Condizioni di prezzo di vendita"
+    "salesPriceConditions": "Condizioni di prezzo di vendita",
+    "securitySettings": "Sicurezza"
   },
   "sidebar": {
     "description": "Mostra la barra laterale su mobile.",

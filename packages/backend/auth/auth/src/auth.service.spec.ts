@@ -2,6 +2,8 @@ import { ConfigService } from '@nestjs/config';
 import { Test } from '@nestjs/testing';
 import { AuthService as BetterAuthService } from '@thallesp/nestjs-better-auth';
 import { APIError } from 'better-auth/api';
+import { getDrizzleToken } from '@nestjs/drizzle';
+import { PgDialect } from 'drizzle-orm/pg-core';
 import { AuthService } from './auth.service.js';
 
 describe('AuthService', () => {
@@ -9,6 +11,9 @@ describe('AuthService', () => {
   const internalAdapter = { updateUserByEmail: vi.fn(), findUserByEmail: vi.fn(), updateUser: vi.fn() };
   const instance = { $context: Promise.resolve({ internalAdapter }) };
   let env: Record<string, string>;
+  // db.delete(table).where(condition)[.returning()]
+  const deleteQuery = { where: vi.fn(), returning: vi.fn() };
+  const db = { delete: vi.fn() };
 
   async function createService() {
     const module = await Test.createTestingModule({
@@ -16,6 +21,7 @@ describe('AuthService', () => {
         AuthService,
         { provide: BetterAuthService, useValue: { api, instance } },
         { provide: ConfigService, useValue: { get: (key: string) => env[key] } },
+        { provide: getDrizzleToken(), useValue: db },
       ],
     }).compile();
     return module.get(AuthService);
@@ -24,6 +30,50 @@ describe('AuthService', () => {
   beforeEach(() => {
     vi.resetAllMocks();
     env = { ADMIN_EMAIL: 'admin@example.com', ADMIN_PASSWORD: 'Str0ng!pass' };
+    db.delete.mockReturnValue(deleteQuery);
+    deleteQuery.where.mockReturnValue(deleteQuery);
+  });
+
+  describe('two-factor', () => {
+    const headers = new Headers({ cookie: 'session=1' });
+    const sql = (condition: unknown) => new PgDialect().sqlToQuery(condition as never);
+
+    it("sets a user's 2FA as the request's admin, channels as stored", async () => {
+      const service = await createService();
+
+      await service.setTwoFactor('u1', { enabled: true, channels: ['passkey', 'email'], trustDevice: true }, headers);
+
+      expect(api.adminUpdateUser).toHaveBeenCalledWith({
+        body: {
+          userId: 'u1',
+          data: { twoFactorEnabled: true, twoFactorChannels: 'email,passkey', twoFactorTrustDevice: true },
+        },
+        headers,
+      });
+      // Trust stays on: the trusted devices are kept.
+      expect(db.delete).not.toHaveBeenCalled();
+    });
+
+    it('forgets the trusted devices when trust or 2FA goes off', async () => {
+      const service = await createService();
+
+      await service.setTwoFactor('u1', { enabled: true, channels: ['email'], trustDevice: false }, headers);
+      await service.setTwoFactor('u1', { enabled: false, channels: ['email'], trustDevice: true }, headers);
+
+      expect(db.delete).toHaveBeenCalledTimes(2);
+      const { sql: text, params } = sql(deleteQuery.where.mock.calls[0][0]);
+      expect(text).toContain('"identifier" like');
+      expect(params).toEqual(['u1', 'trust-device-%']);
+    });
+
+    it("removes one of the user's passkeys", async () => {
+      const service = await createService();
+      deleteQuery.returning.mockResolvedValueOnce([{ id: 'p1' }]).mockResolvedValueOnce([]);
+
+      await expect(service.removePasskey('u1', 'p1')).resolves.toBe(true);
+      await expect(service.removePasskey('u1', 'p2')).resolves.toBe(false);
+      expect(sql(deleteQuery.where.mock.calls[0][0]).params).toEqual(['p1', 'u1']);
+    });
   });
 
   it("updates a user's names and role as the request's admin", async () => {

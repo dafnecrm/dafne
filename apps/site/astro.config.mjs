@@ -37,7 +37,7 @@ export default defineConfig({
             "apps",
             {
               label: "Auth",
-              items: ["auth", "auth-sign-in", "auth-sessions", "auth-users", "auth-user-groups", "auth-permissions", "auth-data-scope"],
+              items: ["auth", "auth-sign-in", "auth-sessions", "auth-users", "auth-two-factor", "auth-user-groups", "auth-permissions", "auth-data-scope"],
             },
             {
               label: "Sales",

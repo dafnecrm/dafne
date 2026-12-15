@@ -2,7 +2,18 @@ import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { AuthService as BetterAuthService } from '@thallesp/nestjs-better-auth';
 import { isAPIError } from 'better-auth/api';
-import { isSuperAdmin, SUPER_ADMIN_ROLE, type CreateUserBody, type UpdateUserBody } from '@dafne/contracts';
+import { InjectDrizzle } from '@nestjs/drizzle';
+import { and, eq, like } from 'drizzle-orm';
+import { passkey, verification, type AuthDatabase } from '@dafne/backend-database-auth';
+import {
+  formatTwoFactorChannels,
+  isSuperAdmin,
+  SUPER_ADMIN_ROLE,
+  type CreateUserBody,
+  type SetUserTwoFactorBody,
+  type UpdateUserBody,
+} from '@dafne/contracts';
+import { TRUST_DEVICE_IDENTIFIER_PREFIX } from './two-factor/context.js';
 import type { Auth } from './auth.js';
 
 /**
@@ -18,6 +29,7 @@ export class AuthService implements OnModuleInit {
   constructor(
     private readonly betterAuth: BetterAuthService<Auth>,
     private readonly config: ConfigService,
+    @InjectDrizzle() private readonly db: AuthDatabase,
   ) {}
 
   /** The migrator (@dafne/backend-migrator) has created the tables before the app starts. */
@@ -114,6 +126,49 @@ export class AuthService implements OnModuleInit {
       body: { userId, ...(reason ? { banReason: reason } : {}) },
       headers,
     });
+  }
+
+  /**
+   * Sets a user's two-factor authentication as the admin of `headers`:
+   * whether sign-in asks for it, with which channels, and whether they may
+   * trust a device. Better Auth checks the admin may (and superAdminGuard),
+   * and the change log records it. Turning trust (or 2FA) off forgets the
+   * devices trusted so far, so they ask again at the next sign-in.
+   */
+  async setTwoFactor(userId: string, { enabled, channels, trustDevice }: SetUserTwoFactorBody, headers: Headers) {
+    await this.betterAuth.api.adminUpdateUser({
+      body: {
+        userId,
+        data: {
+          twoFactorEnabled: enabled,
+          twoFactorChannels: formatTwoFactorChannels(channels),
+          twoFactorTrustDevice: trustDevice,
+        },
+      },
+      headers,
+    });
+    if (!enabled || !trustDevice) {
+      await this.forgetTrustedDevices(userId);
+    }
+  }
+
+  /** Drops the user's trusted devices (their trust cookies stop working). */
+  async forgetTrustedDevices(userId: string) {
+    await this.db
+      .delete(verification)
+      .where(and(eq(verification.value, userId), like(verification.identifier, `${TRUST_DEVICE_IDENTIFIER_PREFIX}%`)));
+  }
+
+  /**
+   * Deletes one of a user's passkeys (a lost device). Returns false when
+   * the user has no such passkey.
+   */
+  async removePasskey(userId: string, passkeyId: string): Promise<boolean> {
+    const deleted = await this.db
+      .delete(passkey)
+      .where(and(eq(passkey.id, passkeyId), eq(passkey.userId, userId)))
+      .returning({ id: passkey.id });
+    return deleted.length > 0;
   }
 
   /** Lifts a user's ban as the admin of `headers`. */

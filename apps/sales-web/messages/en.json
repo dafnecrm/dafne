@@ -39,7 +39,22 @@
         "mismatch": "The passwords don't match"
       }
     },
-    "title": "Account"
+    "title": "Account",
+    "passkeys": {
+      "title": "Passkeys",
+      "description": "Passkeys let you confirm it's you at sign-in, with your fingerprint, face or device PIN.",
+      "none": "No passkeys yet.",
+      "add": "Add a passkey",
+      "adding": "Adding…",
+      "name": "Name",
+      "namePlaceholder": "e.g. My laptop",
+      "added": "Added",
+      "delete": "Delete",
+      "deleteTitle": "Delete {name}?",
+      "deleteDescription": "You won't be able to sign in with this passkey anymore.",
+      "failed": "Couldn't save the passkey. Try again.",
+      "unnamed": "Passkey"
+    }
   },
   "app": {
     "description": "A purrfect journey",
@@ -51,7 +66,15 @@
       "invalidCredentials": "Invalid email or password.",
       "tooManyAttempts": "Too many attempts. Please wait a moment and try again.",
       "userExists": "An account with this email already exists.",
-      "wrongPassword": "The current password is wrong."
+      "wrongPassword": "The current password is wrong.",
+      "invalidCode": "This code is wrong. Check it and try again.",
+      "codeExpired": "This code has expired. Send a new one.",
+      "tooManyCodeAttempts": "Too many wrong attempts. Sign in again.",
+      "signInAgain": "Your sign-in has expired. Sign in again.",
+      "passkeyFailed": "The passkey couldn't be verified. Try again.",
+      "passkeyCancelled": "The passkey request was cancelled or no passkey was found.",
+      "twoFactorAdminManaged": "Two-factor authentication is managed by your administrators.",
+      "channelNotAllowed": "This method isn't available for your account."
     },
     "fields": {
       "email": "Email",
@@ -99,6 +122,30 @@
       "signIn": "Sign in",
       "signInForNewLink": "Sign in with your email and password and we'll send you a new verification link.",
       "yourEmail": "your email address"
+    },
+    "twoFactor": {
+      "meta": "Verify it's you",
+      "title": "Verify it's you",
+      "description": "Your account needs a second step to sign in.",
+      "loading": "Loading…",
+      "failed": "Couldn't verify",
+      "backToSignIn": "Back to sign in",
+      "trustDevice": "Trust this device for 30 days",
+      "email": {
+        "tab": "Email code",
+        "sentTo": "We sent a 6-digit code to <email></email>.",
+        "validFor": "It's valid for {minutes, plural, one {# minute} other {# minutes}}.",
+        "code": "Code",
+        "resend": "Send a new code",
+        "resent": "A new code is on its way.",
+        "sending": "Sending…",
+        "submit": "Verify"
+      },
+      "passkey": {
+        "tab": "Passkey",
+        "description": "Use the passkey you set up on this device or your phone.",
+        "submit": "Use passkey"
+      }
     }
   },
   "breadcrumb": {
@@ -277,7 +324,8 @@
     "paymentTerms": "Payment terms",
     "emailTemplates": "Email templates",
     "priceConditions": "All price conditions",
-    "salesPriceConditions": "Sales price conditions"
+    "salesPriceConditions": "Sales price conditions",
+    "securitySettings": "Security"
   },
   "sidebar": {
     "description": "Displays the mobile sidebar.",

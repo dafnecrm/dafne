@@ -27,7 +27,9 @@ describe('UsersService', () => {
     query: { user: { findFirst } },
   };
 
-  const auth = { createUser: vi.fn(), sendVerificationEmail: vi.fn(), updateUser: vi.fn(), removeUser: vi.fn(), banUser: vi.fn(), unbanUser: vi.fn() };
+  const auth = { createUser: vi.fn(), sendVerificationEmail: vi.fn(), updateUser: vi.fn(), removeUser: vi.fn(), banUser: vi.fn(), unbanUser: vi.fn(), setTwoFactor: vi.fn(), removePasskey: vi.fn() };
+  /** The 2FA fields of a user who has none set. */
+  const noTwoFactor = { twoFactorEnabled: false, twoFactorChannels: ['email'], twoFactorTrustDevice: false };
 
   beforeEach(async () => {
     vi.resetAllMocks();
@@ -52,7 +54,7 @@ describe('UsersService', () => {
 
   it('lists users with default paging and sorting', async () => {
     await expect(service.list()).resolves.toEqual({
-      items: rows,
+      items: rows.map((row) => ({ ...row, ...noTwoFactor })),
       total: 42,
       limit: 20,
       offset: 0,
@@ -151,11 +153,19 @@ describe('UsersService', () => {
         accounts,
         sessions: [active, expired],
         groups: [{ name: 'Commerciali' }, { name: 'Ufficio' }],
+        passkeys: [],
+        twoFactorEnabled: true,
+        twoFactorChannels: 'email,passkey',
+        twoFactorTrustDevice: null,
       });
 
       await expect(service.get('1')).resolves.toEqual({
         id: '1',
         email: 'ada@example.com',
+        twoFactorEnabled: true,
+        twoFactorChannels: ['email', 'passkey'],
+        twoFactorTrustDevice: false,
+        passkeys: [],
         providers: ['credential', 'google'],
         accounts,
         lastActiveAt: active.updatedAt,
@@ -400,6 +410,37 @@ describe('UsersService', () => {
       auth.banUser.mockRejectedValueOnce(new APIError('FORBIDDEN', { message: 'No' }));
 
       await expect(service.ban('u1', { reason: null }, admin, headers)).rejects.toBeInstanceOf(ForbiddenException);
+    });
+  });
+
+  describe('two-factor', () => {
+    const headers = new Headers();
+    const admin = { id: 'a1', role: 'admin' };
+    const body = { enabled: true, channels: ['email' as const, 'passkey' as const], trustDevice: false };
+
+    it("sets a user's 2FA as the admin, their own included", async () => {
+      query.where.mockResolvedValue([{ role: 'salesrep' }]);
+      findFirst.mockResolvedValue({ id: 'a1', accounts: [], sessions: [], groups: [], passkeys: [] });
+
+      await expect(service.setTwoFactor('a1', body, admin, headers)).resolves.toMatchObject({ id: 'a1' });
+      expect(auth.setTwoFactor).toHaveBeenCalledWith('a1', body, headers);
+    });
+
+    it("refuses, for an admin, a super-admin's and a missing user", async () => {
+      query.where.mockResolvedValueOnce([{ role: 'super-admin' }]);
+      await expect(service.setTwoFactor('u1', body, admin, headers)).rejects.toBeInstanceOf(ForbiddenException);
+      query.where.mockResolvedValueOnce([]);
+      await expect(service.setTwoFactor('u2', body, admin, headers)).rejects.toBeInstanceOf(NotFoundException);
+      expect(auth.setTwoFactor).not.toHaveBeenCalled();
+    });
+
+    it("removes one of the user's passkeys, 404 when they have no such passkey", async () => {
+      query.where.mockResolvedValue([{ role: 'user' }]);
+      auth.removePasskey.mockResolvedValueOnce(true).mockResolvedValueOnce(false);
+
+      await expect(service.removePasskey('u1', 'p1', admin)).resolves.toBeUndefined();
+      expect(auth.removePasskey).toHaveBeenCalledWith('u1', 'p1');
+      await expect(service.removePasskey('u1', 'p2', admin)).rejects.toBeInstanceOf(NotFoundException);
     });
   });
 });

@@ -13,3 +13,6 @@ export type UserDetail = Json<contracts.UserDetail>;
 /** A user as a picker shows them (UserSelect). */
 export type UserOption = contracts.UserOption;
 export type { UserRole } from "@dafne/contracts";
+export type UserPasskey = Json<contracts.UserPasskey>;
+export type SecuritySettings = Json<contracts.SecuritySettings>;
+export type { SetUserTwoFactorBodyInput, SecuritySettingsBodyInput, TwoFactorChannelId } from "@dafne/contracts";

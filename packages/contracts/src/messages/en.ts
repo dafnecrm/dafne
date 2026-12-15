@@ -267,6 +267,8 @@ export const en = {
     superAdminTarget: 'Only a super-admin can change a super-admin',
     deleteSelf: 'You cannot delete yourself',
     banSelf: 'You cannot ban yourself',
+    twoFactor: { channels: { required: 'Choose at least one channel' } },
+    passkeyNotFound: 'Passkey not found',
   },
   invoices: {
     notFound: 'Invoice not found',
@@ -282,6 +284,7 @@ export const en = {
   },
   emailTemplates: { notFound: 'Email template not found', duplicate: 'This event already has a template in this language', event: { required: 'Choose the event' }, language: { required: 'Choose the language' }, resendTemplateId: { required: 'Enter the Resend template id' } },
   priceConditions: { notFound: 'Price condition not found', name: { required: 'Enter the name' }, priority: { required: 'Enter the priority' }, discountPercent: { required: 'Enter the discount', range: 'The discount must be more than 0% and up to 100%' }, validTo: { beforeFrom: 'The end date comes before the start date' }, customerId: { required: 'Choose the customer' }, productId: { required: 'Choose the product', kindMismatch: 'The product\'s unit is of another kind' }, uomKind: { required: 'Choose the kind of unit', mismatch: 'The unit of the quantity is of another kind' }, minQuantity: { negative: 'The quantity can\'t be negative', withUom: 'Enter both the quantity and its unit' }, minQuantityUomId: { notFound: 'Unit not found' } },
+  securitySettings: { twoFactorCodeTtlMinutes: { range: 'Enter a whole number of minutes between 1 and 30' } },
   salesPriceConditions: { notFound: 'Sales price condition not found', salesOrderTypeId: { notFound: 'Choose the sales order type from the list' } },
 };
 

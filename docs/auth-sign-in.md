@@ -16,6 +16,8 @@ URLs and the hooks.
   each sign-in of an unverified user. It isn't awaited, so the response
   time doesn't tell whether the email exists. Clicking the link signs the
   user in, on the frontend's `/verify-email`.
+- **A second factor**, for the users admins choose: a code by email or a
+  passkey, after the password ([Two-factor authentication](auth-two-factor.md)).
 - **A new user** (signed up, or created by an admin) gets the apps of
   `DEFAULT_APPS` in `app_access`, as `admin` if they're a global admin,
   else `user`.

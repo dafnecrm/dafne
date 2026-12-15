@@ -66,7 +66,7 @@ copy:
 
 | File                                 | Main variables                                                                                                                                                                     |
 | ------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `apps/auth/.env`                     | `PORT` (3001), `DATABASE_URL` (on `dafne`), `BETTER_AUTH_SECRET`, `AUTH_ALLOWED_HOSTS`, `BETTER_AUTH_URL`, `TRUSTED_ORIGINS`, `COOKIE_DOMAIN`, `DEFAULT_APPS`, `ADMIN_EMAIL` / `ADMIN_PASSWORD`, `RESEND_API_KEY` |
+| `apps/auth/.env`                     | `PORT` (3001), `DATABASE_URL` (on `dafne`), `BETTER_AUTH_SECRET`, `AUTH_ALLOWED_HOSTS`, `BETTER_AUTH_URL`, `TRUSTED_ORIGINS`, `COOKIE_DOMAIN`, `PASSKEY_RP_ID`, `DEFAULT_APPS`, `ADMIN_EMAIL` / `ADMIN_PASSWORD`, `RESEND_API_KEY` |
 | `apps/sales-api/.env`                  | `PORT` (3000), `DATABASE_URL` (on `dafne`), `AUTH_URL`, `REDIS_URL` (cache and queues), `EMAIL_TEMPLATE_QUOTATION_SENT`¹                                                                                                            |
 | `apps/sales-tasks/.env`                | `PORT` (3002), `DATABASE_URL` (on `dafne`), `AUTH_URL`, `REDIS_URL` (the tasks' queue), `TASKS_CONCURRENCY`, `TASKS_RETENTION_DAYS`, `RESEND_API_KEY` (the emails' worker), `EMAIL_FROM`, `EMAIL_TEMPLATE_*`¹, `NOTIFICATIONS_RETENTION_DAYS` |
 | `apps/sales-web/.env`                  | `BACKEND_URL`, `TASKS_URL`, `AUTH_URL`, `APP_URL` (`https://sales-web.dafne.localhost`)                                                                                                          |

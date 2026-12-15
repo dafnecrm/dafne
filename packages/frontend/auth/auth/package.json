@@ -15,7 +15,9 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@better-auth/passkey": "catalog:",
     "@dafne/contracts": "workspace:*",
+    "@simplewebauthn/browser": "catalog:",
     "better-auth": "catalog:"
   },
   "peerDependencies": {

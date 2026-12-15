@@ -1,10 +1,12 @@
 import type { BetterAuthOptions } from 'better-auth';
 import { APIError } from 'better-auth/api';
-import { admin } from 'better-auth/plugins';
+import { admin, twoFactor } from 'better-auth/plugins';
 import { z } from 'zod';
 import { adminPluginOptions, superAdminGuard } from './super-admin.ts';
+import { twoFactorPluginOptions, twoFactorUserFields } from './two-factor.ts';
 
-export { isEscalation } from './super-admin.ts';
+export { adminPluginOptions, isEscalation } from './super-admin.ts';
+export { TRUST_DEVICE_MAX_AGE, twoFactorPluginOptions } from './two-factor.ts';
 
 /*
  * Better Auth options that don't depend on the database or the environment.
@@ -59,7 +61,8 @@ function assertValidImage(image: unknown) {
 }
 
 export const authOptions = {
-  plugins: [admin(adminPluginOptions)],
+  // createAuth (@dafne/backend-auth) replaces twoFactor with one that sends the codes.
+  plugins: [admin(adminPluginOptions), twoFactor(twoFactorPluginOptions)],
   // Only super-admins grant super-admin or touch a super-admin.
   hooks: { before: superAdminGuard },
   advanced: {
@@ -77,6 +80,7 @@ export const authOptions = {
     additionalFields: {
       firstname: nameField('First name'),
       lastname: nameField('Last name'),
+      ...twoFactorUserFields,
     },
   },
   databaseHooks: {

@@ -41,3 +41,5 @@ export function useAuthServerError() {
     field: authErrorField(error),
   });
 }
+
+export { getTwoFactorChallenge, verifyTwoFactorPasskey } from "./two-factor.ts";

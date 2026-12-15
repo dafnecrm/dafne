@@ -5,6 +5,17 @@ const AUTH_ERROR_CODES = {
   INVALID_AVATAR: "invalidAvatar",
   // changePassword: the current password is wrong.
   INVALID_PASSWORD: "wrongPassword",
+  // The second factor (docs/auth-two-factor.md).
+  INVALID_CODE: "invalidCode",
+  OTP_HAS_EXPIRED: "codeExpired",
+  TOO_MANY_ATTEMPTS_REQUEST_NEW_CODE: "tooManyCodeAttempts",
+  INVALID_TWO_FACTOR_COOKIE: "signInAgain",
+  CHALLENGE_NOT_FOUND: "passkeyFailed",
+  PASSKEY_VERIFICATION_FAILED: "passkeyFailed",
+  TWO_FACTOR_ADMIN_MANAGED: "twoFactorAdminManaged",
+  TWO_FACTOR_CHANNEL_NOT_ALLOWED: "channelNotAllowed",
+  // The browser's passkey dialog was cancelled (./two-factor.ts).
+  PASSKEY_CANCELLED: "passkeyCancelled",
 } as const;
 
 /**
@@ -16,6 +27,8 @@ const AUTH_ERROR_FIELDS: Record<string, string> = {
   USER_ALREADY_EXISTS: "email",
   USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL: "email",
   INVALID_PASSWORD: "currentPassword",
+  INVALID_CODE: "code",
+  OTP_HAS_EXPIRED: "code",
 };
 
 /** The form field `error` is about, or undefined when it names none. */

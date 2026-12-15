@@ -3,7 +3,7 @@ import createMiddleware from "next-intl/middleware";
 import { routing } from "@/i18n/routing";
 import { SESSION_COOKIES } from "@dafne/frontend-auth";
 
-const PUBLIC_PATHS = ["/sign-in", "/sign-up", "/verify-email"];
+const PUBLIC_PATHS = ["/sign-in", "/sign-up", "/verify-email", "/two-factor"];
 /** Clears an invalid session cookie; must run with or without a cookie. */
 const SESSION_EXPIRED_PATH = "/session-expired";
 
