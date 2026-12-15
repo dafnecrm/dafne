@@ -4,7 +4,8 @@
 
 This page takes you from a fresh clone to a running Dafne instance, and
 says where every setting lives and what it does. The quick path is
-[Step by step](#step-by-step); the [Recipes](#recipes) cover the changes
+[Step by step](#step-by-step): `pnpm install`, `pnpm dafne setup`, `pnpm
+dafne dev`. The [Recipes](#recipes) cover the changes
 people make most often: the services in a second compose project
 (`dafne-2`), another PostgreSQL, Redis or Gotenberg, a database with
 another name, user or password.
@@ -51,10 +52,56 @@ From the root, once for every project (there is a single `pnpm-lock.yaml`):
 pnpm install
 ```
 
-### 2. Create the environment files
+### 2. Configure the instance: `pnpm dafne setup`
 
-Each app reads its own `.env` (ignored by git), copied from its
-`.env.example`:
+Each app reads its own `.env` (ignored by git), made from its
+`.env.example`. `pnpm dafne setup` writes the 5 of them for you, from a few
+questions, and can then start the services, create the database and
+migrate it:
+
+```sh
+pnpm dafne setup          # asks
+pnpm dafne setup --yes    # takes the defaults (and the current values), asks nothing
+```
+
+1. **Checks** Node (≥ 26: it stops otherwise), Docker and mkcert, with a
+   one-line fix for what's missing.
+2. **Asks:**
+
+   | Question | Default | Written to |
+   | -------- | ------- | ---------- |
+   | Services: Docker (`compose.yaml`) or your own | Docker | |
+   | Own services only: PostgreSQL superuser URL, Redis URL, Gotenberg URL | the compose ones | `ADMIN_DATABASE_URL` (migrator), `REDIS_URL` (auth, sales-api, sales-tasks), `GOTENBERG_URL` (sales-api) |
+   | Database name, owner, owner's password | `dafne`, `dafne`, `secret` | `DATABASE_URL` (auth, sales-api, sales-tasks) and `MIGRATIONS_DATABASE_URL` (migrator): one URL, on the superuser URL's server |
+   | Admin email and password | `admin@example.com`, `change-me` | `ADMIN_EMAIL`, `ADMIN_PASSWORD` (auth): the first user, created already verified, you sign in with it |
+   | Make the admin a super-admin | yes | `SUPER_ADMIN_EMAILS` (auth): needed to set up [the AI assistant](assistant.md) |
+   | Resend API key | none: `re_xxx` stays | `RESEND_API_KEY` (auth, sales-tasks) |
+
+   It also generates `BETTER_AUTH_SECRET` (auth) while it is still the
+   example's placeholder. Passwords are asked hidden; an empty answer
+   keeps the current one.
+3. **Shows what it will write**, file by file (created or updated, and the
+   keys that change; passwords, keys and secrets hidden), and writes after
+   you confirm.
+4. **Offers the next steps**, one by one: start the services (Docker only:
+   `pnpm dafne services up`), create the database and its owner (`pnpm
+   dafne db create`), apply the migrations (`pnpm dafne db migrate`).
+   It stops at the first that fails.
+
+What it leaves alone: a missing file is created from its `.env.example`;
+in an existing one only the keys above change, every other value and
+comment stays. The current files are the next run's defaults, so
+running it again is safe: with the same answers it changes nothing ("The
+.env files are up to date."). Choosing Docker after your own services puts
+the compose URLs back. The other settings (ports, app URLs, the assistant,
+telemetry, logs) keep the example's values: change them by hand
+([Configuration](#configuration)).
+
+Without a terminal (e.g. in a script) it runs as with `--yes`. Ctrl+C
+stops it; what it wrote stays.
+
+**By hand instead.** Copy the examples, which already point at the
+services of `compose.yaml`:
 
 ```sh
 for dir in apps/auth apps/sales-api apps/sales-tasks apps/sales-web packages/backend/platform/migrator; do
@@ -62,25 +109,21 @@ for dir in apps/auth apps/sales-api apps/sales-tasks apps/sales-web packages/bac
 done
 ```
 
-The examples already point at the services of `compose.yaml`: on the
-defaults, nothing else is needed to start.
+then review the values setup would ask for: `ADMIN_EMAIL` /
+`ADMIN_PASSWORD`, `BETTER_AUTH_SECRET` (any string of 32+ characters,
+`openssl rand -base64 32`), `SUPER_ADMIN_EMAILS` (all in `apps/auth/.env`).
+`RESEND_API_KEY` must not be empty (the apps refuse to start): the
+placeholder `re_xxx` is enough to sign in as the admin, a real
+[Resend](https://resend.com) key is needed to send verification emails
+(new users) and the apps' emails.
 
-### 3. Review the few values that matter even locally
-
-| File | Variable | Why |
-| ---- | -------- | --- |
-| `apps/auth/.env` | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | The first user, created (already verified) on startup: you sign in with it. |
-| `apps/auth/.env` | `BETTER_AUTH_SECRET` | Signs the sessions: any string of 32+ characters (`openssl rand -base64 32`). |
-| `apps/auth/.env` | `SUPER_ADMIN_EMAILS` | Your email, to become super-admin (needed to set up the AI assistant: [The AI assistant](assistant.md)). |
-| `apps/auth/.env`, `apps/sales-tasks/.env` | `RESEND_API_KEY` | Must not be empty (the apps refuse to start). The placeholder `re_xxx` is enough to sign in as the admin; a real [Resend](https://resend.com) key is needed to send verification emails (new users) and the apps' emails. |
-
-### 4. Trust the dev certificate (once, optional)
+### 3. Trust the dev certificate (once, optional)
 
 ```sh
 mkcert -install
 ```
 
-### 5. Start everything
+### 4. Start everything
 
 ```sh
 pnpm dafne dev
@@ -103,14 +146,14 @@ In order, `dafne dev`:
 <https://dafne.localhost> lists the running apps (Nx's terminal UI hides
 the URLs printed before it).
 
-### 6. Sign in
+### 5. Sign in
 
 Open <https://sales-web.dafne.localhost> and sign in with `ADMIN_EMAIL` /
 `ADMIN_PASSWORD`. Use the `*.dafne.localhost` URL, not `localhost:4000`: the
 session cookie belongs to `dafne.localhost` (`COOKIE_DOMAIN`), which every
 app shares.
 
-### 7. Stop
+### 6. Stop
 
 `Ctrl+C` stops the apps and the proxy. The services keep running (and
 keep their data, in Docker volumes) for the next time:
@@ -123,10 +166,11 @@ pnpm dafne services down -v  # stop them and delete the data
 
 ## The same steps one by one
 
-What `dafne dev` does by itself, by hand: e.g. to check each step, or on a
-server you run yourself.
+What `dafne setup` and `dafne dev` do by themselves, by hand: e.g. to
+check each step, or on a server you run yourself.
 
 ```sh
+pnpm dafne setup                    # the .env files (answer no to the steps it offers, or copy the examples)
 pnpm dafne services up              # PostgreSQL, Redis, Gotenberg (--telemetry: the Grafana stack too)
 pnpm dafne db create                # the database and its owner, from MIGRATIONS_DATABASE_URL, as ADMIN_DATABASE_URL
 pnpm dafne db migrate               # every schema's pending migrations
@@ -299,6 +343,11 @@ export DAFNE_DB_PORT=5433 DAFNE_REDIS_PORT=6380 DAFNE_GOTENBERG_PORT=3101
 
 E.g. Postgres.app, a server on the network, a managed database.
 
+**With setup:** `pnpm dafne setup`, choose "My own PostgreSQL, Redis and
+Gotenberg" and give that server's superuser URL (with `?sslmode=require`
+for TLS): it writes the URLs below and creates the database there. By
+hand:
+
 1. Migrator (`packages/backend/platform/migrator/.env`): the database and
    owner you want in `MIGRATIONS_DATABASE_URL`, a superuser of that server
    in `ADMIN_DATABASE_URL`.
@@ -323,6 +372,10 @@ postgres://crm:s3cret@db.dafne.localhost:5432/dafne_test
            │   └ its password
            └ the owner role (LOGIN), created if missing
 ```
+
+**With setup:** run `pnpm dafne setup` again and answer the database
+name, owner and password: it builds the URL (password URL-encoded), puts
+it in the 4 files and offers `db create` and `db migrate`. By hand:
 
 1. Set that URL as `MIGRATIONS_DATABASE_URL` in the migrator's `.env`.
 2. `pnpm dafne db create`. It prints what it created and what existed.
@@ -350,7 +403,7 @@ they use.
 
 ### Another Redis
 
-`REDIS_URL` in `apps/auth`, `apps/sales-api` and `apps/sales-tasks`, the
+`pnpm dafne setup` with your own services asks for it. By hand: `REDIS_URL` in `apps/auth`, `apps/sales-api` and `apps/sales-tasks`, the
 same in all three: `redis://[:password@]host:port[/db]`, `rediss://` for
 TLS (e.g. `redis://:s3cret@cache.internal:6379/2`). A server already on
 port 6379 is left alone by `dafne dev`. Without `REDIS_URL` the cache is in
@@ -359,7 +412,7 @@ to `redis://localhost:6379`).
 
 ### Another Gotenberg
 
-`GOTENBERG_URL` in `apps/sales-api/.env`. Only PDF downloads need it.
+`GOTENBERG_URL` in `apps/sales-api/.env` (`pnpm dafne setup` asks for it with your own services). Only PDF downloads need it.
 
 ### With the Grafana stack
 
@@ -400,7 +453,7 @@ dafne db create`.
 | ------- | ---------- |
 | `Not started: db (port 5432 is another server's)` | Another PostgreSQL (e.g. Postgres.app) holds the port. Stop it, use it ([Another PostgreSQL server](#another-postgresql-server)), or move the container (`DAFNE_DB_PORT=5433` and the URLs). |
 | `Docker isn't running: the apps use the database and Redis of their .env` | Start Docker / OrbStack, or bring your own services ([Without Docker](#without-docker)). |
-| `Migrations skipped: MIGRATIONS_DATABASE_URL is not set` | `packages/backend/platform/migrator/.env` is missing: copy it from `.env.example`. |
+| `Migrations skipped: MIGRATIONS_DATABASE_URL is not set` | `packages/backend/platform/migrator/.env` is missing: `pnpm dafne setup` (or copy it from `.env.example`). |
 | `password authentication failed for user "…"` | The role existed with another password (`db create` leaves it as it is): `ALTER ROLE … PASSWORD '…'`, or fix the URL. |
 | The apps can't reach `db.dafne.localhost` | `*.localhost` resolves to this machine by itself; a VPN or a custom DNS may break it: use `localhost` in the URLs. |
 | Sign-in doesn't stick on `localhost:4000` | The cookie belongs to `dafne.localhost`: use <https://sales-web.dafne.localhost>. |

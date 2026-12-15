@@ -2,8 +2,10 @@
 
 # The `dafne` CLI
 
-`@dafne/cli` (`packages/cli`) is the `dafne` command. It does four things:
+`@dafne/cli` (`packages/cli`) is the `dafne` command. It does five things:
 
+- **sets up** an instance: writes the `.env` files from a few questions,
+  then starts the services, creates the database and migrates it;
 - **generates** backend and frontend code (resources and their parts,
   libs, apps, contracts), through this workspace's own Nx generators;
 - **changes** resources: removes table columns and syncs the code that
@@ -22,7 +24,8 @@ pnpm dafne g --help
 ```
 
 Arguments left out are asked interactively. With `-y` (`--yes`) the CLI
-never prompts and fails instead, which suits scripts and CI.
+never prompts and fails instead, which suits scripts and CI (`dafne setup
+--yes` takes the defaults instead).
 
 ## Generating: `dafne g`
 
@@ -474,6 +477,53 @@ id's `@api` tags keep it out of the list (`detail`, `internal`): then there
 is no id column (an existing one goes), and the sync warns that the row
 links, actions and ids read it. A field that must stay off a page: `{/* dafne-ignore:
 <field> */}`.
+
+## Setting up an instance: `dafne setup`
+
+```sh
+dafne setup            # asks, then writes the .env files and offers the next steps
+dafne setup --yes      # the defaults and the current values, no question, every step
+```
+
+The first installation (`src/commands/setup.ts`, `src/core/setup.ts`), and
+any later change to what it asks: running it again is safe.
+
+1. **Checks** Node (≥ 26, or it stops), Docker and mkcert (a warning and
+   its fix).
+2. **Asks** for the services (Docker, `compose.yaml`, or your own: then the
+   PostgreSQL superuser URL, the Redis URL and the Gotenberg URL), the
+   database's name, owner and password (default `dafne` / `dafne` /
+   `secret`), the admin's email and password, whether the admin is a
+   super-admin, and a Resend API key (optional). Passwords are asked
+   hidden; an empty answer keeps the current one.
+3. **Writes the 5 `.env` files** (`apps/auth`, `apps/sales-api`,
+   `apps/sales-tasks`, `apps/sales-web`, `packages/backend/platform/migrator`)
+   after showing, file by file, the keys that change (passwords, keys and
+   secrets hidden) and asking to confirm.
+4. **Offers**, one by one, `services up` (Docker only), `db create` and
+   `db migrate`, and stops at the first that fails.
+
+| Key | Files | From |
+| --- | ----- | ---- |
+| `DATABASE_URL`, `MIGRATIONS_DATABASE_URL` | auth, sales-api, sales-tasks; migrator | the database, owner and password, on the superuser URL's server (password URL-encoded) |
+| `ADMIN_DATABASE_URL` | migrator | the superuser URL (Docker: compose's `postgres` / `secret`) |
+| `REDIS_URL` | auth, sales-api, sales-tasks | the Redis URL |
+| `GOTENBERG_URL` | sales-api | the Gotenberg URL |
+| `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `SUPER_ADMIN_EMAILS` | auth | the admin (other emails in `SUPER_ADMIN_EMAILS` stay) |
+| `BETTER_AUTH_SECRET` | auth | generated (32 random bytes, base64) while it is the example's placeholder |
+| `RESEND_API_KEY` | auth, sales-tasks | the key, else the placeholder `re_xxx` |
+
+A missing file is created from its `.env.example`; in an existing one only
+those keys change, and every other line (values, comments, order) stays
+(`src/core/env-file.ts`). Values are written as dotenv and Node read them
+(in single quotes when they hold a space, `#` or a quote). The current
+files give the next run its defaults, so the same answers change nothing.
+Choosing Docker after your own services puts the compose URLs back.
+
+Without a terminal it runs as with `--yes`. It doesn't touch the ports,
+the app URLs, the assistant, telemetry or logs, nor `COMPOSE_PROJECT_NAME`
+and the `DAFNE_*` variables (shell only): see
+[Getting started](getting-started.md#configuration).
 
 ## Databases
 

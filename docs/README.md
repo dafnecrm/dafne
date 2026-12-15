@@ -119,7 +119,7 @@ OpenTelemetry and pino send logs, traces and browser telemetry to Grafana
 
 | Page | What's in it |
 | ---- | ------------ |
-| [The `dafne` CLI](cli.md)                | Generators (`g backend-resource`, `g frontend-resource`, `g frontend-app`…), `remove backend-db-column`, `sync contract`, `sync frontend-resource`, `db` commands, task shortcuts |
+| [The `dafne` CLI](cli.md)                | `setup` (a new instance's `.env` files, services, database), generators (`g backend-resource`, `g frontend-resource`, `g frontend-app`…), `remove backend-db-column`, `sync contract`, `sync frontend-resource`, `db` commands, task shortcuts |
 | [Column tags](column-tags.md)            | `@api` and `@form` in table files: the defaults, each tag, what the syncs leave alone |
 | [Recipes](workflows.md)                  | Step-by-step: add a resource and its pages, remove a column, sync the pages, a lib, an app, a frontend app or lib, a dependency |
 
@@ -135,10 +135,8 @@ Planned work that isn't implemented yet is in [ROADMAP.md](../ROADMAP.md).
 
 ```sh
 pnpm install
-for dir in apps/auth apps/sales-api apps/sales-tasks apps/sales-web packages/backend/platform/migrator; do
-  cp -n "$dir/.env.example" "$dir/.env"            # each app's settings
-done
-pnpm dafne dev                                     # PostgreSQL, Redis, database, migrations, then https://sales-web.dafne.localhost…
+pnpm dafne setup     # the .env files (a few questions), then services, database, migrations
+pnpm dafne dev       # https://sales-web.dafne.localhost…
 ```
 
 Details in [Getting started](getting-started.md).
