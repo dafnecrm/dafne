@@ -1,4 +1,5 @@
 import type { Tree } from '@nx/devkit';
+import { pagesApps } from '../../core/frontend-target.ts';
 import { resourceNames } from '../../core/names.ts';
 import { logger } from '@nx/devkit';
 import { DEFAULT_APP, DEFAULT_FRONTEND_APP } from '../../core/workspace.ts';
@@ -20,9 +21,8 @@ export interface BackendChangelogSchema {
  * the logged fields, the module's forFeature, GET :id/changes. With
  * `partition`, the migration of its own partition. Run again with
  * `partition` on a logged resource, it only adds the partition. When the
- * resource has pages already (in the default frontend app or a lib), they get its
- * history (`historyOfPages`; pages in another frontend app get it from
- * `sync frontend-resource --app`).
+ * resource has pages already (in any frontend app, `pagesApps`, or a lib), they
+ * get its history (`historyOfPages`).
  */
 export default async function backendChangelogGenerator(tree: Tree, options: BackendChangelogSchema) {
   return runGenerator(tree, options, (changes) => {
@@ -32,12 +32,16 @@ export default async function backendChangelogGenerator(tree: Tree, options: Bac
       app: options.app ?? DEFAULT_APP,
       input: options.name,
     });
-    const history = historyOfPages(changes, names, { app: DEFAULT_FRONTEND_APP });
-    if (history.length) {
-      syncMessages(changes, { app: DEFAULT_FRONTEND_APP });
-      for (const item of history) {
-        logger.info(`+ ${item}`);
+    const apps = pagesApps(changes, names);
+    const history = (apps.length ? apps : [DEFAULT_FRONTEND_APP]).flatMap((app) => {
+      const added = historyOfPages(changes, names, { app });
+      if (added.length) {
+        syncMessages(changes, { app });
       }
+      return added;
+    });
+    for (const item of history) {
+      logger.info(`+ ${item}`);
     }
     return {
       next: [

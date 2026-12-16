@@ -1,6 +1,6 @@
 import type { Changes } from './changes.ts';
 import { casings, words, type ResourceNames } from './names.ts';
-import { DEFAULT_AREA, DEFAULT_FRONTEND_APP, FRONTEND_LIBS, frontendApp, frontendAreaOf, frontendAreas, frontendLib, frontendPackage, type WorkspaceFiles } from './workspace.ts';
+import { DEFAULT_AREA, DEFAULT_FRONTEND_APP, FRONTEND_LIBS, frontendApp, frontendApps, frontendAreaOf, frontendAreas, frontendLib, frontendPackage, type WorkspaceFiles } from './workspace.ts';
 
 /*
  * Where a resource's frontend lives. In the app: everything under
@@ -108,6 +108,10 @@ export function findFrontendTarget(changes: Changes, names: ResourceNames, app =
 /** The folder of a resource's pages, e.g. apps/sales-web/app/[locale]/(app)/invoices: in the app either way. */
 export const routeDir = ({ p }: ResourceNames, target: FrontendTarget | string) =>
   `${frontendApp(toTarget(target).app)}/app/[locale]/(app)/${p.kebab}`;
+
+/** The frontend apps that have a resource's pages (its route folder, app/[locale]/(app)/<plural>). */
+export const pagesApps = (files: WorkspaceFiles, names: ResourceNames) =>
+  frontendApps(files).filter((app) => files.list(routeDir(names, app)).length > 0);
 
 /** Where the components go: the route folder, or the lib's components/. */
 export function componentsDir(names: ResourceNames, target: FrontendTarget | string) {

@@ -474,13 +474,16 @@ body) is skipped. Then `dafne sync frontend-resource <resource>`.
 ### `sync frontend-resource`
 
 ```sh
-dafne sync frontend-resource orders
+dafne sync frontend-resource orders      # in the app that has its pages (asked when several)
 dafne sync frontend-resource invoices --app billing-web --dry-run
 dafne sync frontend-resource orders --keep   # only add, keep what the contract dropped
 dafne sync frontend-resource sales-orders    # a resource in a lib: found by itself (or --lib)
 ```
 
-Brings the pages of a resource in `apps/<app>` (default `sales-web`), or in
+Brings the pages of a resource in `apps/<app>` (`--app`, by default the
+frontend app that has its route folder, `app/[locale]/(app)/<plural>`: asked
+when several do, and without a resource the list shows every app's; else
+`sales-web`), or in
 a frontend lib (its components, table config, schema and texts), in line
 with its contract: the form with the body, the list and the detail with the
 responses. Fields the contract gained are added; those it dropped are

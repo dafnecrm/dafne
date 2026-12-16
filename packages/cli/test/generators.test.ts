@@ -1345,6 +1345,27 @@ describe('frontend-resource-sync', () => {
     expect(warn.mock.calls.flat().join('\n')).not.toContain('invoice.name');
     vi.restoreAllMocks();
   });
+
+  it('syncs the pages in the app that has them, without --app', async () => {
+    await generate(frontendAppGenerator, { name: 'billing-web', port: 4100 });
+    await generate(backendResourceGenerator, { name: 'invoice' });
+    await generate(frontendResourceGenerator, { name: 'invoice', app: 'billing-web' });
+    await generate(backendResourceGenerator, { name: 'invoice', fields: ['note:string'], force: true });
+    vi.spyOn(logger, 'info').mockImplementation(() => {});
+    const changes = await generate(frontendResourceSyncGenerator, { name: 'invoice' });
+    expect(changes).toContain('UPDATE apps/billing-web/app/[locale]/(app)/invoices/invoice-form.tsx');
+    expect(read('apps/billing-web/app/[locale]/(app)/invoices/invoice-form.tsx')).toContain('name="note"');
+    expect(existsSync(join(root, PAGES))).toBe(false);
+    vi.restoreAllMocks();
+  });
+
+  it('asks for --app when several apps have the pages', async () => {
+    await generate(frontendAppGenerator, { name: 'billing-web', port: 4100 });
+    await generate(backendResourceGenerator, { name: 'invoice' });
+    await generate(frontendResourceGenerator, { name: 'invoice' });
+    await generate(frontendResourceGenerator, { name: 'invoice', app: 'billing-web' });
+    await expect(generate(frontendResourceSyncGenerator, { name: 'invoice' })).rejects.toThrow('invoices has pages in billing-web, sales-web: pass --app.');
+  });
 });
 
 describe('frontend parts', () => {

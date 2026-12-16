@@ -140,8 +140,10 @@ erasable syntax (no enums, namespaces or constructor parameter properties;
     (texts under `users`) and the lib, and warns when it's missing.
     `addHistory` puts the History item after
     the `<Can>` around Edit. Existing pages: `historyOfPages`
-    (`sync/history.ts`, run by `backend-changelog` on the default app and
-    by `frontend-resource-sync`) adds what they lack with `addHistory`
+    (`sync/history.ts`, run by `backend-changelog` on every app with the
+    resource's pages, `pagesApps` (`core/frontend-target.ts`: its route
+    folder), and by `frontend-resource-sync`, whose app is by default the
+    one with the pages (several: an error; `dafne sync` asks) adds what they lack with `addHistory`
     (the fetcher and action from `templates/frontend/partials`, which the
     data and actions templates include too; the sheet; the History item,
     its state and the sheet placed after Edit and the menu of the detail
