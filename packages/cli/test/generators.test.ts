@@ -1567,6 +1567,11 @@ describe('frontend-app', () => {
     expect(en.nav.tagline).toBe('Billing web');
     expect(en.customers).toBeUndefined();
     expect(read('apps/billing-web/lib/navigation.ts')).not.toContain('customers');
+    // <Can> needs the user's permissions: without the provider it allows nothing.
+    expect(pkg.dependencies['@dafne/frontend-permissions']).toBe('workspace:*');
+    expect(read('apps/billing-web/next.config.ts')).toContain('"@dafne/frontend-permissions"');
+    const layout = read('apps/billing-web/app/[locale]/(app)/layout.tsx');
+    expect(layout).toContain('<PermissionsProvider permissions={loadMyPermissions()}>');
   });
 
   it('takes the pages of a resource and the frontend libs', async () => {

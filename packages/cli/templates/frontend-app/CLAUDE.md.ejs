@@ -25,6 +25,11 @@ references (Next compiles the packages' sources).
   hook with `createAppFormHook`.
 - `@dafne/frontend-data-table`: table config and URL state (`.`), the
   `DataTable` component (`./table`).
+- `@dafne/frontend-permissions`: what the user may write, from the API's
+  `GET /me/permissions` (`loadMyPermissions`, `./server`), passed by the
+  `(app)` layout to `<PermissionsProvider>`; `<Can>` and `useCan` hide what
+  the user can't do (admins can do everything). Without the provider
+  `<Can>` allows nothing.
 - `@dafne/frontend-api`, `@dafne/frontend-auth`: see above.
 - **Sign-in and users are `apps/auth`'s** (shared by every Dafne app):
   `next.config.ts` proxies `/api/auth/*` to `AUTH_URL` and `lib/session.ts`
