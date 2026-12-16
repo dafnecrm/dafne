@@ -771,6 +771,65 @@ describe('contract', () => {
   });
 });
 
+describe('frontend-lib on an existing lib', () => {
+  /** A lib in packages/frontend/auth with a catalog at the package's root and one under `./admin`. */
+  const writeLib = (lib: string, deps: Record<string, string>, catalogs: { dir: string; prefix: string; type: string }[], exports: Record<string, string>) => {
+    const dir = join(root, 'packages/frontend/auth', lib);
+    mkdirSync(join(dir, 'src'), { recursive: true });
+    writeFileSync(
+      join(dir, 'package.json'),
+      JSON.stringify({ name: `@dafne/frontend-${lib}`, exports, dependencies: deps, nx: { tags: ['scope:frontend', 'area:auth'] } }, null, 2),
+    );
+    for (const { dir: sub, prefix, type } of catalogs) {
+      mkdirSync(join(dir, 'src', sub, 'messages'), { recursive: true });
+      writeFileSync(
+        join(dir, 'src', sub, 'messages/index.ts'),
+        `export type { ${type} } from "./en.ts";\nexport const ${prefix}_MESSAGES = { en, it };\n`,
+      );
+    }
+  };
+
+  it('wires it into the app, with its texts and the frontend libs it uses, without touching it', async () => {
+    await generate(frontendAppGenerator, { name: 'billing-web', port: 4100 });
+    writeLib('users', {}, [{ dir: '', prefix: 'USERS', type: 'UsersMessages' }], { '.': './src/index.ts' });
+    writeLib(
+      'user-groups',
+      { '@dafne/frontend-users': 'workspace:*', zod: 'catalog:' },
+      [
+        { dir: '', prefix: 'USER_GROUPS', type: 'UserGroupsMessages' },
+        { dir: 'admin', prefix: 'GROUP_ADMIN', type: 'GroupAdminMessages' },
+      ],
+      { '.': './src/index.ts', './admin': './src/admin/index.ts' },
+    );
+    const changes = await generate(frontendLibGenerator, { name: 'user-groups', app: 'billing-web' });
+    expect(changes.filter((change) => change.includes('packages/frontend/'))).toEqual([]);
+    const pkg = read('apps/billing-web/package.json');
+    expect(pkg).toContain('"@dafne/frontend-user-groups": "workspace:*"');
+    expect(pkg).toContain('"@dafne/frontend-users": "workspace:*"');
+    expect(read('apps/billing-web/next.config.ts')).toMatch(/"@dafne\/frontend-user-groups",\s*"@dafne\/frontend-users"/);
+    expect(parse(read('apps/billing-web/tsconfig.json')).nx.sync.ignoredDependencies).toEqual(
+      expect.arrayContaining(['@dafne/frontend-user-groups', '@dafne/frontend-users']),
+    );
+    const request = read('apps/billing-web/i18n/request.ts');
+    expect(request).toContain('import { USER_GROUPS_MESSAGES } from "@dafne/frontend-user-groups";');
+    expect(request).toContain('import { GROUP_ADMIN_MESSAGES } from "@dafne/frontend-user-groups/admin";');
+    expect(request).toMatch(/userGroups: USER_GROUPS_MESSAGES\[\w+\]/);
+    expect(request).toMatch(/groupAdmin: GROUP_ADMIN_MESSAGES\[\w+\]/);
+    expect(request).toMatch(/users: USERS_MESSAGES\[\w+\]/);
+    const types = read('apps/billing-web/i18n/global.d.ts');
+    expect(types).toMatch(/userGroups: UserGroupsMessages;/);
+    expect(types).toMatch(/groupAdmin: GroupAdminMessages;/);
+    expect(read('tsconfig.json')).toContain('./packages/frontend/auth/user-groups');
+    // Idempotent.
+    expect(await generate(frontendLibGenerator, { name: 'user-groups', app: 'billing-web' })).toEqual([]);
+  });
+
+  it('still refuses another area for it', async () => {
+    writeLib('users', {}, [], { '.': './src/index.ts' });
+    await expect(generate(frontendLibGenerator, { name: 'users', area: 'core' })).rejects.toThrow("can't be in another area too");
+  });
+});
+
 describe('frontend-lib', () => {
   it('creates an empty lib, named as given, registered in the frontend', async () => {
     await generate(frontendLibGenerator, { name: 'charts' });

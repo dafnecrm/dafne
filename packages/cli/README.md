@@ -27,6 +27,7 @@ dafne g frontend-resource invoice --lib invoices   # the same, in packages/front
 dafne g frontend-list invoice            # one part: list | detail | form | actions | data | nav
 dafne g frontend-app billing-web         # Next.js app in apps/billing-web
 dafne g frontend-lib charts              # @dafne/frontend-charts, used by apps/sales-web
+dafne g frontend-lib users --app hr-web  # an existing lib: wired into another app, with its texts
 ```
 
 The kind is the generator's name. Options: `--dry-run`, `--force`

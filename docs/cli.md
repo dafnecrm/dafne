@@ -374,6 +374,7 @@ pages come from `g frontend-resource … --app <name>`.
 dafne g frontend-lib charts                    # @dafne/frontend-charts, in packages/frontend/sales
 dafne g frontend-lib charts --area core        # in packages/frontend/core
 dafne g frontend-lib charts --app billing-web  # used by another frontend app
+dafne g frontend-lib user-groups --app hr-web  # an existing lib: wired into the app
 ```
 
 An empty lib in `packages/frontend/<area>/<name>` (`--area`, an area of
@@ -382,6 +383,16 @@ An empty lib in `packages/frontend/<area>/<name>` (`--area`, an area of
 and wired into the
 frontend app (default `apps/sales-web`): dependency, `transpilePackages` in
 `next.config.ts`, `nx.sync.ignoredDependencies`, root project reference.
+
+On a lib that exists (without `--force`, which would overwrite it with an
+empty one), nothing in the lib changes: it's only wired into the app, with
+the frontend libs it depends on (`@dafne/frontend-*` in its package.json,
+all the way down, since Next compiles their sources too), and the texts of
+each: every `messages/index.ts` exporting `<NAME>_MESSAGES` and its
+`<Name>Messages` type is merged into the app's `i18n/request.ts` and
+`i18n/global.d.ts` under `<name>` (`USER_GROUPS_MESSAGES`: `userGroups`),
+imported through the package export next to it (`.`, `./chat`…). Its
+pages (routes, sidebar links) aren't copied: they stay to you.
 
 ### After generating
 

@@ -114,7 +114,13 @@ erasable syntax (no enums, namespaces or constructor parameter properties;
     (`area`, default `sales`; a name another area has is refused)
     (`templates/frontend-lib`), wired into a frontend app, `--app` (default
     `sales-web`): dependency, `transpilePackages`,
-    `nx.sync.ignoredDependencies`, root reference.
+    `nx.sync.ignoredDependencies`, root reference. An existing lib
+    (no `force`, no other `area`) is only wired: `wireExistingFrontendLib`
+    (`wiring/frontend.ts`) wires it and its `@dafne/frontend-*`
+    dependencies, all the way down, and their texts (`libMessageCatalogs`:
+    each `messages/index.ts` with `<NAME>_MESSAGES`, through the package
+    export next to it, `wireMessages`). The schema has no `area` default,
+    so an existing lib keeps its area.
   - `frontend-resource` and one generator per part, `frontend-data`,
     `frontend-actions`, `frontend-list`, `frontend-detail`, `frontend-form`,
     `frontend-nav`: thin wrappers of `generateFrontendPieces`

@@ -49,6 +49,81 @@ export function wireFrontendLib(changes: Changes, lib: string, app: string) {
   ensureReference(changes, 'tsconfig.json', `./${frontendLibPath(changes, lib)}`);
 }
 
+/**
+ * Registers an existing frontend lib in apps/<app> (`wireFrontendLib`), with
+ * its texts in the app's next-intl messages (`libMessageCatalogs`), and the
+ * same for the frontend libs it depends on, all the way down: Next compiles
+ * their sources too. Returns the packages wired. Idempotent.
+ */
+export function wireExistingFrontendLib(changes: Changes, lib: string, app: string): string[] {
+  const wired: string[] = [];
+  const visit = (name: string) => {
+    const pkg = frontendPackage(name);
+    const area = frontendAreaOf(changes, name);
+    if (wired.includes(pkg) || !area) {
+      return;
+    }
+    wired.push(pkg);
+    wireFrontendLib(changes, name, app);
+    for (const catalog of libMessageCatalogs(changes, name)) {
+      wireMessages(changes, app, catalog);
+    }
+    const json = JSON.parse(changes.read(`${frontendLib(name, area)}/package.json`) ?? '{}') as { dependencies?: Record<string, string> };
+    for (const dep of Object.keys(json.dependencies ?? {})) {
+      if (dep.startsWith(frontendPackage(''))) {
+        visit(dep.slice(frontendPackage('').length));
+      }
+    }
+  };
+  visit(lib);
+  return wired;
+}
+
+/**
+ * The texts a frontend lib ships: each `src/…/messages/index.ts` with
+ * `export const <NAME>_MESSAGES` (and its `<Name>Messages` type), imported
+ * through the package's export whose file sits next to that messages
+ * folder (`.` for src/index.ts, `./chat` for src/chat/index.ts…), merged
+ * under `<name>` (USER_GROUPS_MESSAGES: userGroups). Warns about a catalog
+ * no export reaches.
+ */
+export function libMessageCatalogs(changes: Changes, lib: string): LibMessages[] {
+  const root = frontendLibPath(changes, lib);
+  const pkg = frontendPackage(lib);
+  const exports = (JSON.parse(changes.read(`${root}/package.json`) ?? '{}') as { exports?: Record<string, unknown> }).exports ?? {};
+  const entries = Object.entries(exports).flatMap(([key, file]) =>
+    typeof file === 'string' && !key.includes('*') ? [{ key, dir: posixDir(`${root}/${file.replace(/^\.\//, '')}`) }] : [],
+  );
+  const catalogs: LibMessages[] = [];
+  const scan = (dir: string) => {
+    for (const name of changes.list(dir)) {
+      const path = `${dir}/${name}`;
+      if (name === 'node_modules' || changes.exists(path)) {
+        continue;
+      }
+      if (name === 'messages' && changes.exists(`${path}/index.ts`)) {
+        const source = changes.read(`${path}/index.ts`)!;
+        for (const [, prefix] of source.matchAll(/export const ([A-Z0-9_]+)_MESSAGES\b/g)) {
+          const c = casings(prefix.toLowerCase().split('_'));
+          const type = `${c.pascal}Messages`;
+          const entry = entries.find((e) => e.dir === dir);
+          if (!entry || !new RegExp(`\\b${type}\\b`).test(source)) {
+            changes.warn(`${path}/index.ts: ${prefix}_MESSAGES (${type}) isn't reachable from an export of ${pkg}: merge it into the app's messages by hand.`);
+            continue;
+          }
+          catalogs.push({ ns: c.camel, value: `${prefix}_MESSAGES`, type, pkg: entry.key === '.' ? pkg : `${pkg}/${entry.key.replace(/^\.\//, '')}` });
+        }
+        continue;
+      }
+      scan(path);
+    }
+  };
+  scan(`${root}/src`);
+  return catalogs;
+}
+
+const posixDir = (path: string) => path.slice(0, path.lastIndexOf('/'));
+
 /** Adds `name` to `nx.sync.ignoredDependencies` of a tsconfig, unless it's there. */
 function ensureIgnoredDependency(source: string, name: string) {
   const path = ['nx', 'sync', 'ignoredDependencies'];

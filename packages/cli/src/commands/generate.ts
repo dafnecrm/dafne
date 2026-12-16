@@ -32,7 +32,7 @@ const KINDS = {
   'frontend-actions': { hint: 'server actions, form schema and delete dialog of a resource', placeholder: 'invoice' },
   'frontend-data': { hint: 'API types, fetchers and table config of a resource', placeholder: 'invoice' },
   'frontend-nav': { hint: "a resource's sidebar link", placeholder: 'invoice' },
-  'frontend-lib': { hint: 'an empty lib in packages/frontend/<area>, used by a frontend app', placeholder: 'charts' },
+  'frontend-lib': { hint: 'an empty lib in packages/frontend/<area> used by a frontend app, or an existing lib wired into one', placeholder: 'charts' },
   'frontend-app': { hint: 'a Next.js app in apps/', placeholder: 'billing-web' },
 } as const;
 type Kind = keyof typeof KINDS;
@@ -531,6 +531,7 @@ Examples:
   dafne g frontend-app billing-web --port 4001
   dafne g frontend-lib charts --app billing-web
   dafne g frontend-lib charts --area core   # packages/frontend/core/charts
+  dafne g frontend-lib user-groups --app billing-web   # an existing lib: wired into the app, with its texts
   dafne g contract report
 
 Same as: nx g @dafne/cli:<kind> <name> ...`,
@@ -676,7 +677,8 @@ Same as: nx g @dafne/cli:<kind> <name> ...`,
       } else if (LIB_KINDS.includes(kind) && options.area) {
         throw new Error('--area is for a new lib (--lib).');
       }
-      if (kind === 'frontend-lib') {
+      // A new lib goes into an area; an existing one is only wired into the app.
+      if (kind === 'frontend-lib' && !frontendAreaOf(new Changes(new FsTree(root, false)), libName(name))) {
         const area = await frontendArea(root, options);
         if (area) {
           args.push(`--area=${area}`);
