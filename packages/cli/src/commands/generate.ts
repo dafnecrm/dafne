@@ -6,7 +6,7 @@ import { findFrontendTarget, frontendLibs, libName } from '../core/frontend-targ
 import { DEFAULT_ID_LENGTH, ID_TYPES, idSpec, type IdSpec, type IdType } from '../core/id.ts';
 import { closest, resourceNames, words } from '../core/names.ts';
 import { findWorkspaceRoot, runNx } from '../core/nx.ts';
-import { backendApps, frontendApps, knownAreas, DEFAULT_APP, DEFAULT_AREA, libPath, tableAreas, DEFAULT_FRONTEND_APP, frontendApp, frontendAreaOf, frontendLibPath, resourceArea } from '../core/workspace.ts';
+import { backendApps, contractAreaOf, frontendApps, knownAreas, DEFAULT_APP, DEFAULT_AREA, libPath, tableAreas, DEFAULT_FRONTEND_APP, frontendApp, frontendAreaOf, frontendLibPath, resourceArea } from '../core/workspace.ts';
 import { FIELD_SPEC_HELP, formatFieldSpec, parseFieldSpec } from '../fields/parse.ts';
 import { backendLibs, tableFile } from '../pieces/backend.ts';
 import { crudResources, findPartition, partitionTable, unknownResourceMessage } from '../wiring/changelog.ts';
@@ -476,7 +476,7 @@ export function generateCommand() {
     )
     .option(
       '--area <area>',
-      'backend-resource, backend-lib, frontend-lib, frontend-resource and its parts but nav: area of the new lib, packages/backend/<area> or packages/frontend/<area> (core, sales…, an area of tools/boundaries.mjs; asked when interactive; default sales, for a frontend resource the area of its backend). backend-app: the area of its database and sign-in (default the name\'s first word; created when missing)',
+      'backend-resource, backend-lib, frontend-lib, frontend-resource and its parts but nav: area of the new lib, packages/backend/<area> or packages/frontend/<area> (core, sales…, an area of tools/boundaries.mjs; asked when interactive; default sales, for a frontend resource the area of its backend). backend-app: the area of its database and sign-in (default the name\'s first word; created when missing). contract: its folder, packages/contracts/src/<area> (default its backend\'s area, else asked)',
     )
     .option(
       '--lib <name>',
@@ -558,7 +558,7 @@ Same as: nx g @dafne/cli:<kind> <name> ...`,
       only('--permissions', ['backend-resource'], options.permissions);
       only('--app', [...BACKEND_APP_KINDS, ...FRONTEND_APP_KINDS], options.app);
       only('--lib', [...LIB_KINDS, 'backend-resource'], options.lib);
-      only('--area', ['backend-resource', 'backend-lib', 'backend-app', 'frontend-lib', ...LIB_KINDS], options.area);
+      only('--area', ['backend-resource', 'backend-lib', 'backend-app', 'contract', 'frontend-lib', ...LIB_KINDS], options.area);
       only('--tables', ['backend-area'], options.tables);
       only('--statuses', ['backend-fsm'], options.statuses);
       only('--initial', ['backend-fsm'], options.initial);
@@ -604,6 +604,15 @@ Same as: nx g @dafne/cli:<kind> <name> ...`,
         }
         if (options.permissions === false) {
           args.push('--permissions=false');
+        }
+      }
+      // A new contract goes into its backend's area, else the one given or asked.
+      if (kind === 'contract') {
+        const changes = new Changes(new FsTree(root, false));
+        const plural = resourceNames(name).p.kebab;
+        const area = contractAreaOf(changes, plural) || resourceArea(changes, plural) ? options.area : await backendArea(root, options, false);
+        if (area) {
+          args.push(`--area=${area}`);
         }
       }
       if (kind === 'backend-lib') {

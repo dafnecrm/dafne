@@ -31,7 +31,7 @@ erasable syntax (no enums, namespaces or constructor parameter properties;
     create/update/delete and `PermissionsModule` (`Ctx.permissions`, the
     templates' `permissions`; `backend-lib` passes false), then
     `addPermissions`: the subject (`s.pascal`) and its actions in
-    `PERMISSIONS` (`packages/contracts/src/permissions.ts`, appended),
+    `PERMISSIONS` (`packages/contracts/src/auth/permissions.ts`, appended),
     `subjects.<S>` in the user groups' messages (`en.ts`, `it.ts`,
     sorted), and a hand-written migration of
     `@dafne/backend-database-auth` (`addCustomMigration`,
@@ -103,7 +103,9 @@ erasable syntax (no enums, namespaces or constructor parameter properties;
     `ensureAppLib` (`wiring/backend.ts`: dependency, the npm packages of
     its workspace dependencies all the way down, references), which
     `wireLib`, `ensureAppDatabase` and `wirePermissionsLib` use too.
-  - `contract`: a contract and its spec.
+  - `contract`: a contract and its spec, in `packages/contracts/src/<area>`
+    (`area`, default the area of the resource's backend, `resourceArea`, else
+    `sales`; an existing contract stays where it is).
   - `frontend-lib`: an empty lib in `packages/frontend/<area>/<name>`
     (`area`, default `sales`; a name another area has is refused)
     (`templates/frontend-lib`), wired into a frontend app, `--app` (default
@@ -237,7 +239,8 @@ erasable syntax (no enums, namespaces or constructor parameter properties;
   (`resourceRefs`). `dropped.ts` fixes what removed columns leave in the backend
   (default sort, enums, specs).
 - `src/wiring/`: edits to existing files (`backend.ts`: app module,
-  package.json, project references, schema.ts, contracts index;
+  package.json, project references, schema.ts, the contracts' indexes
+  (`wireContract`: the area's `index.ts`, created when missing, and the root's);
   `frontend.ts`: next.config.ts and tsconfig of a frontend app, sidebar
   links (`wireNav`, `lib/navigation.ts`), a lib for a resource
   (`createFrontendLib`, `wireResourceLib`: exports, dependencies, index,
@@ -338,6 +341,12 @@ Templates, names, wiring, relations, messages and formatting:
   `frontendAreaOf` (a `LibTarget` carries its `root` and `area`), list
   them with `frontendLibs`; never build the path with an assumed area.
   The changelog lib is in platform (`hasChangelogFrontend`).
+- **Contracts by area:** `packages/contracts/src/<area>/<plural>.ts`
+  (`contractsDir`), next to `common.ts` and `messages/` at the root, which
+  the templates and the sync import as `../common.ts`,
+  `../messages/index.ts` (the users' as `../auth/users.ts`). Find a
+  contract with `contractFile(files, names)` (`contractAreaOf` scans the
+  areas, then the resource's area), never by building the path.
 
 ## Testing
 

@@ -57,7 +57,7 @@ function frontendResources(changes: Changes, app: string): { name: string; where
   }
   return [...candidates].sort().flatMap((name) => {
     const names = resourceNames(name);
-    if (names.p.kebab !== name || !changes.exists(contractFile(names))) {
+    if (names.p.kebab !== name || !changes.exists(contractFile(changes, names))) {
       return [];
     }
     const target = findFrontendTarget(changes, names, app);

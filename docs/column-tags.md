@@ -2,7 +2,7 @@
 
 A resource's table (`packages/backend/<area>/database-<area>/src/tables/<plural>.ts`) is
 where its API begins. Each column decides where it goes:
-- in the **contract** (`packages/contracts/src/<plural>.ts`): the body
+- in the **contract** (`packages/contracts/src/<area>/<plural>.ts`): the body
   schema, the list and detail responses, the filter and sort fields;
 - in the **service**: the list's `select`, the detail's `findFirst`
   columns, the insert's `values`, the update's `set`, `EXACT_FILTERS`;

@@ -117,7 +117,7 @@ model. Notes:
 ## Adding a tool
 
 1. Add its name to `ASSISTANT_READ_TOOLS` or `ASSISTANT_WRITE_TOOLS`
-   (`packages/contracts/src/assistant.ts`).
+   (`packages/contracts/src/core/assistant.ts`).
 2. Write it in the toolkit of its area: `readTools()`, or, for a write,
    `prepare` and `run` in `writeTools()` (inject the service in the
    toolkit, and its module in the `imports` of

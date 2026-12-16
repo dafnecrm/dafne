@@ -6,8 +6,10 @@ types. So the two sides can't drift.
 
 ## Contents
 
-One file per resource (`customers.ts`, `products.ts`, `activities.ts`,
-`users.ts`, `geo.ts`, `countries.ts`), each with:
+One file per resource, in the folder of its area (`src/<area>`, the areas
+of the backend libs): `auth/users.ts`, `core/customers.ts`,
+`sales/sales-orders.ts`… Each area's `index.ts` re-exports its files, the
+package's `index.ts` every area. Each file has:
 
 - body and query schemas (`customerBodySchema`, `listCustomersQuerySchema`…)
   and their types;

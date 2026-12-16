@@ -56,7 +56,7 @@ export function syncDropped(changes: Changes, names: ResourceNames, dropped: str
   if (!dropped.length) {
     return;
   }
-  const contractPath = contractFile(names);
+  const contractPath = contractFile(changes, names);
   const contract = changes.read(contractPath);
   if (contract === undefined) {
     return;

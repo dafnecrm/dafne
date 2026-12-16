@@ -21,7 +21,7 @@ dafne g backend-lib reports              # empty Nest lib: @dafne/backend-report
 dafne g backend-lib jobs --app worker    # wire the lib into another app (default: sales-api)
 dafne g backend-area service             # a new area: its boundaries rule and schema package (--no-tables: libs only)
 dafne g backend-app billing-api --port 3002   # NestJS app in apps/billing-api: area billing's database, sign-in, permissions
-dafne g contract report                  # packages/contracts/src/reports.ts
+dafne g contract report                  # packages/contracts/src/sales/reports.ts (--area: another area)
 dafne g frontend-resource invoice        # list, detail, form, actions, data and sidebar link
 dafne g frontend-resource invoice --lib invoices   # the same, in packages/frontend/sales/invoices
 dafne g frontend-list invoice            # one part: list | detail | form | actions | data | nav
@@ -69,7 +69,7 @@ dafne g backend-resource voucher --id-type varchar --id-length 12
 
 Its writes need its permissions, unless `--no-permissions`: the subject
 (its singular, `Invoice`) with `create`, `update`, `delete` in
-`PERMISSIONS` (`packages/contracts/src/permissions.ts`), its label in the
+`PERMISSIONS` (`packages/contracts/src/auth/permissions.ts`), its label in the
 user groups' page (`@dafne/frontend-user-groups` messages, `en.ts` and
 `it.ts`: translate the Italian one), `@Can` on the controller's write
 routes with `PermissionsModule` in the module, and a migration of

@@ -61,7 +61,7 @@ export default async function backendFsmGenerator(tree: Tree, options: BackendFs
         ...(grant ? [`pnpm dafne db migrate   # gives ${subject}.changeStatus to all users (${grant})`] : []),
         ...(guarded
           ? []
-          : [`Who may change the status: ${subject} has no permissions (packages/contracts/src/permissions.ts): add its changeStatus there and @Can on POST :id/status`]),
+          : [`Who may change the status: ${subject} has no permissions (packages/contracts/src/auth/permissions.ts): add its changeStatus there and @Can on POST :id/status`]),
         `pnpm dafne sync frontend-resource ${names.s.kebab}   # the status in the pages`,
       ],
     };

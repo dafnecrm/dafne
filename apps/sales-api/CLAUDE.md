@@ -62,7 +62,8 @@ keys of `messages/en.ts`; `it.ts` must have the same keys (typed by
 ## Adding an endpoint
 
 1. Add the request schema and response type to
-   `packages/contracts/src/<resource>.ts`, then export the file from `index.ts`.
+   `packages/contracts/src/<area>/<resource>.ts` (`dafne g contract`
+   writes it and exports it from the area's `index.ts`).
 2. Use them in the controller (pipe + return type) and in the service.
 3. In the frontend, add the `Json<...>` alias (see `../frontend/CLAUDE.md`).
 

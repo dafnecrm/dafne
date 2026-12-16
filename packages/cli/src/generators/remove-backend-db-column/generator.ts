@@ -47,7 +47,7 @@ export default async function removeBackendDbColumnGenerator(tree: Tree, options
     }
 
     for (const resource of touched) {
-      if (!changes.exists(contractFile(resourceNames(resource)))) {
+      if (!changes.exists(contractFile(changes, resourceNames(resource)))) {
         changes.warn(`${resource}: no contract, nothing to sync.`);
         continue;
       }

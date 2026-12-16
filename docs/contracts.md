@@ -8,13 +8,22 @@ validates with it too, and both read the same response type.
 
 ```
 packages/contracts/src/
-├── index.ts          every file re-exported: import from '@dafne/contracts'
+├── index.ts          every area re-exported: import from '@dafne/contracts'
 ├── common.ts         helpers: requiredText, optionalText, requiredId, pageQuery, Page<T>, Json<T>, LANGUAGES…
 ├── messages/         the texts of the message keys: en.ts, it.ts, msg(), translateMessage()
-├── customers.ts      one file per resource (and its spec): bodies, queries, responses
-├── roles.ts, permissions.ts   the roles and the permissions' catalog
-└── …
+├── auth/             users, roles, permissions (the catalog), user-groups, two-factor…
+├── core/             customers, products, uoms, activities, assistant…
+├── sales/            sales-orders, quotations, invoices…
+├── platform/, tasks/, notifications/
+└── <area>/index.ts   each area's files re-exported
 ```
+
+The contracts are grouped by **area**, the areas of the backend and
+frontend libs (`tools/boundaries.mjs`): a resource's contract
+(`<area>/<plural>.ts`, and its spec) sits in the area of its backend lib.
+The imports don't change: everything is exported from `@dafne/contracts`.
+A contract imports the root helpers as `../common.ts` and
+`../messages/index.ts`, another area's contracts as `../<area>/<file>.ts`.
 
 ## Rules
 
@@ -24,8 +33,10 @@ packages/contracts/src/
 - **TypeScript sources, no build**: Next compiles them
   (`transpilePackages`), the backends bundle them (rspack). Relative
   imports end in `.ts` (Turbopack doesn't map `.js` to `.ts`).
-- **A new contract comes from the CLI**: `dafne g contract <name>`, or
-  with a whole resource `dafne g backend-resource <name>`; `dafne sync
+- **A new contract comes from the CLI**: `dafne g contract <name>`
+  (`--area`, default its backend's area), or with a whole resource `dafne
+  g backend-resource <name>` (in the resource's area), exported from its
+  area's `index.ts`; `dafne sync
   contract <resource>` keeps it in line with its table
   ([The `dafne` CLI](cli.md#sync-contract)).
 - **A change needs both owners**: `.github/CODEOWNERS` asks the backend
@@ -33,7 +44,7 @@ packages/contracts/src/
 
 ## A resource's contract
 
-Each file (`customers.ts`, `sales-orders.ts`…) has two parts.
+Each file (`core/customers.ts`, `sales/sales-orders.ts`…) has two parts.
 
 **Requests**: Zod schemas, and the types of their input and output:
 

@@ -7,6 +7,7 @@ export const DEFAULT_APP = 'sales-api';
 export const BACKEND = backendApp(DEFAULT_APP);
 /** The default frontend app: the one frontend pages and libs go into. */
 export const DEFAULT_FRONTEND_APP = 'sales-web';
+/** The contracts' sources: common.ts and messages/, then a folder per area (<area>/<plural>.ts). */
 export const CONTRACTS_SRC = 'packages/contracts/src';
 /**
  * The backend's libs, by area (packages/backend/<area>/<lib>): one workspace
@@ -114,6 +115,12 @@ export const tableAreaOf = (files: WorkspaceFiles, plural: string) =>
  * else its own lib's, if it has one. Where its frontend lib goes too.
  */
 export const resourceArea = (files: WorkspaceFiles, plural: string) => tableAreaOf(files, plural) ?? areaOf(files, plural);
+
+/** An area's contracts, e.g. packages/contracts/src/sales (exported from its index.ts). */
+export const contractsDir = (area: string) => `${CONTRACTS_SRC}/${area}`;
+/** The area of a resource's contract (`<plural>.ts`), if it has one. */
+export const contractAreaOf = (files: WorkspaceFiles, plural: string) =>
+  knownAreas(files).find((area) => files.exists(`${contractsDir(area)}/${plural}.ts`));
 
 /**
  * A frontend lib's area as given (`--area`): one of tools/boundaries.mjs,

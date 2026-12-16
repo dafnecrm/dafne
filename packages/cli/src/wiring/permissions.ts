@@ -27,7 +27,7 @@ import { addCustomMigration, migrationFolders } from './migrations.ts';
  * @Can on the controller's routes.
  */
 
-export const PERMISSIONS_FILE = `${CONTRACTS_SRC}/permissions.ts`;
+export const PERMISSIONS_FILE = `${CONTRACTS_SRC}/auth/permissions.ts`;
 const PERMISSIONS_LIB = 'permissions';
 const PERMISSIONS_AREA = 'auth';
 export const PERMISSIONS_PACKAGE = backendPackage(PERMISSIONS_LIB);

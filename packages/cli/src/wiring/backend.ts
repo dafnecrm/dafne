@@ -233,9 +233,19 @@ export function exportNestedModule(changes: Changes, { p }: ResourceNames, lib: 
   changes.update(`${libPath(changes, lib)}/src/index.ts`, (source) => ensureExportStar(source, `./${p.kebab}/${p.kebab}.module.js`));
 }
 
-/** Exports the contract file from the contracts package (with .ts, see its index). */
-export function wireContract(changes: Changes, { p }: ResourceNames) {
-  changes.update(CONTRACTS_INDEX, (source) => ensureExportStar(source, `./${p.kebab}.ts`));
+/**
+ * Exports a contract file (packages/contracts/src/<area>/<plural>.ts) from
+ * its area's index, and that from the package's (with .ts, see its index).
+ */
+export function wireContract(changes: Changes, file: string) {
+  const [area, name] = file.slice(CONTRACTS_SRC.length + 1).split('/');
+  const index = `${CONTRACTS_SRC}/${area}/index.ts`;
+  if (changes.exists(index)) {
+    changes.update(index, (source) => ensureExportStar(source, `./${name}`));
+  } else {
+    changes.create(index, `export * from './${name}';\n`);
+  }
+  changes.update(CONTRACTS_INDEX, (source) => ensureExportStar(source, `./${area}/index.ts`));
 }
 
 /**

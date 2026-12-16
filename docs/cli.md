@@ -102,7 +102,7 @@ It creates, following the patterns of the `customers` resource:
   (as `sales-order-types` in `sales-orders`): the lib's index exports
   the module and the service, the lib gets the dependencies a new
   lib would have, and the app imports the module from `@dafne/backend-<lib>`;
-- `packages/contracts/src/<plural>.ts` and its spec;
+- `packages/contracts/src/<area>/<plural>.ts` and its spec, exported from the area's `index.ts`;
 - `packages/backend/<area>/database-<area>/src/tables/<plural>.ts`
   (`packages/backend/sales/database-sales/…`, or `core/database-core/…`).
 
@@ -203,7 +203,7 @@ Gives an existing resource a state machine (`@dafne/backend-fsm`):
   references.
 
 Left to you: who may change the status (a `changeStatus` permission in
-`packages/contracts/src/permissions.ts` and `@Can` on the route), the
+`packages/contracts/src/auth/permissions.ts` and `@Can` on the route), the
 migration when the column is new (`pnpm dafne db generate`), and the
 pages (`pnpm dafne sync frontend-resource <resource>`). Running it again
 changes nothing.
@@ -282,8 +282,14 @@ their workspace dependencies), and `.env.example` the variables.
 ### `g contract`
 
 ```sh
-dafne g contract report              # packages/contracts/src/reports.ts + spec
+dafne g contract report              # packages/contracts/src/sales/reports.ts + spec
+dafne g contract brand --area core   # packages/contracts/src/core/brands.ts
 ```
+
+The contract goes into its area's folder (`packages/contracts/src/<area>`,
+exported from its `index.ts`): `--area`, by default the area of the
+resource's backend (table or lib), else asked (`sales` with `-y`). A contract
+that exists stays where it is.
 
 ### `g frontend-resource` and its parts
 
@@ -323,7 +329,7 @@ delete state or menu) gets a warning: open the sheet from it by hand.
 
 Pages live in `app/[locale]/(app)/<plural>/`. A part also generates the
 parts it needs, if they're missing. The list, detail and form are synced
-with the contract (`packages/contracts/src/<plural>.ts`): they get its
+with the contract (`packages/contracts/src/<area>/<plural>.ts`): they get its
 fields, enum options included, so generate the backend first
 (`g backend-resource`). The message keys go into the app's catalogs
 (`messages/en.json`, `it.json`); Italian texts start in English.
@@ -447,7 +453,7 @@ dafne sync contract --all --dry-run      # every table that has a contract
 dafne sync contract sales-orders --no-service  # only the contract and its spec
 ```
 
-Brings `packages/contracts/src/<plural>.ts` in line with
+Brings `packages/contracts/src/<area>/<plural>.ts` in line with
 `packages/backend/<area>/database-<area>/src/tables/<plural>.ts`: the body schema, the
 sort and filter fields, the list query and the response types (child
 tables, e.g. customer addresses, too). New columns are added, columns gone

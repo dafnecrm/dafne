@@ -145,7 +145,7 @@ export function loggedFields(changes: Changes, names: ResourceNames): string[] |
 
 /** The keys of the resource's body schema: what a write can change. */
 function bodyFields(changes: Changes, names: ResourceNames): string[] {
-  const path = contractFile(names);
+  const path = contractFile(changes, names);
   const contract = changes.read(path);
   if (!contract) {
     changes.warn(`${path} not found: the change log logs no field yet (fields: []).`);

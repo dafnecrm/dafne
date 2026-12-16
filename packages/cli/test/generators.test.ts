@@ -50,13 +50,14 @@ describe('backend-resource', () => {
     const changes = await generate(backendResourceGenerator, { name: 'invoice' });
     expect(changes).toEqual(
       expect.arrayContaining([
-        'CREATE packages/contracts/src/invoices.ts',
+        'CREATE packages/contracts/src/sales/invoices.ts',
         'CREATE packages/backend/sales/database-sales/src/tables/invoices.ts',
         'CREATE packages/backend/sales/invoices/package.json',
         'CREATE packages/backend/sales/invoices/src/invoices.service.ts',
         'CREATE packages/backend/sales/invoices/src/invoices.controller.ts',
         'UPDATE apps/sales-api/src/sales-api.module.ts',
         'UPDATE packages/backend/sales/database-sales/src/schema.ts',
+        'CREATE packages/contracts/src/sales/index.ts',
         'UPDATE packages/contracts/src/index.ts',
       ]),
     );
@@ -71,7 +72,7 @@ describe('backend-resource', () => {
     const table = read('packages/backend/sales/database-sales/src/tables/invoices.ts');
     expect(table).toContain("id: serial('id').primaryKey()");
     expect(table).not.toMatch(/\bname:/);
-    expect(read('packages/contracts/src/invoices.ts')).toMatch(/invoiceBodySchema = z\.strictObject\(\{\}\)[\s\S]*id: number;/);
+    expect(read('packages/contracts/src/sales/invoices.ts')).toMatch(/invoiceBodySchema = z\.strictObject\(\{\}\)[\s\S]*id: number;/);
     expect(read('packages/backend/sales/invoices/src/invoices.controller.ts')).toContain("@Param('id', IdPipe) id: number");
   });
 
@@ -106,13 +107,13 @@ describe('backend-resource', () => {
     expect(table).toContain("number: varchar('number', { length: 20 }).notNull().unique()");
     expect(table).toMatch(/text\('status', \{ enum: \['draft', 'sent', 'paid'\] \}\)\.default\(\s*'draft',?\s*\)/);
     expect(table).toContain('customerId:');
-    const contract = read('packages/contracts/src/invoices.ts');
+    const contract = read('packages/contracts/src/sales/invoices.ts');
     expect(contract).toContain("number: requiredText(20, msg('invoices.number.required'))");
     expect(contract).toContain('INVOICE_STATUSES');
     expect(contract).toContain("customerId: optionalId(msg('invoices.customerId.required'))");
     expect(read('packages/backend/sales/invoices/src/invoices.service.ts')).toContain('number: body.number');
     // parse() gives null for the optional fields a sample leaves out.
-    expect(read('packages/contracts/src/invoices.spec.ts')).toMatch(/number: 'Number',\s*status: null,\s*customerId: null/);
+    expect(read('packages/contracts/src/sales/invoices.spec.ts')).toMatch(/number: 'Number',\s*status: null,\s*customerId: null/);
   });
 
   it('makes a uuid id, picked by the database, that a key to the resource follows', async () => {
@@ -120,7 +121,7 @@ describe('backend-resource', () => {
     const table = read('packages/backend/sales/database-sales/src/tables/payments.ts');
     expect(table).toContain("id: uuid('id').primaryKey().defaultRandom()");
     expect(table).toMatch(/import \{[^}]*\buuid\b[^}]*\} from 'drizzle-orm\/pg-core'/);
-    const contract = read('packages/contracts/src/payments.ts');
+    const contract = read('packages/contracts/src/sales/payments.ts');
     expect(contract).toContain('id: string;');
     expect(contract).toContain('[0-9a-fA-F]{8}-');
     const service = read('packages/backend/sales/payments/src/payments.service.ts');
@@ -131,9 +132,9 @@ describe('backend-resource', () => {
 
     await generate(backendResourceGenerator, { name: 'refund', fields: ['payment:ref:to=payments:required'] });
     expect(read('packages/backend/sales/database-sales/src/tables/refunds.ts')).toContain("paymentId: uuid('payment_id')");
-    const refunds = read('packages/contracts/src/refunds.ts');
+    const refunds = read('packages/contracts/src/sales/refunds.ts');
     expect(refunds).toContain("paymentId: requiredUuid(msg('refunds.paymentId.required'))");
-    expect(refunds).toMatch(/import \{[^}]*requiredUuid[^}]*\} from '\.\/common\.ts'/);
+    expect(refunds).toMatch(/import \{[^}]*requiredUuid[^}]*\} from '\.\.\/common\.ts'/);
     expect(read('packages/backend/sales/refunds/src/refunds.service.spec.ts')).toContain("paymentId: '00000000-0000-4000-8000-000000000001'");
   });
 
@@ -142,7 +143,7 @@ describe('backend-resource', () => {
     const table = read('packages/backend/sales/database-sales/src/tables/vouchers.ts');
     expect(table).not.toMatch(/randomUUID|\$defaultFn/);
     expect(table).toMatch(/id: varchar\('id', \{ length: 12 \}\)\.primaryKey\(\)/);
-    const contract = read('packages/contracts/src/vouchers.ts');
+    const contract = read('packages/contracts/src/sales/vouchers.ts');
     expect(contract).toContain('id: z.string().max(12).optional()');
     // In the body: the client picks it.
     expect(contract).toMatch(/voucherBodySchema = z\.strictObject\(\{\s*id: requiredText\(12, msg\('vouchers\.id\.required'\)\)/);
@@ -159,7 +160,7 @@ describe('backend-resource', () => {
 
   it('keeps a varchar id the sync reads in the filters', async () => {
     await generate(backendResourceGenerator, { name: 'voucher', idType: 'varchar', idLength: 40, fields: ['code:string:required'] });
-    const contract = read('packages/contracts/src/vouchers.ts');
+    const contract = read('packages/contracts/src/sales/vouchers.ts');
     expect(contract).toContain('id: z.string().max(40).optional()');
     expect(contract).toContain("VOUCHER_FILTER_FIELDS = ['id', 'code']");
   });
@@ -308,7 +309,7 @@ describe('backend-fsm', () => {
 
     const table = read('packages/backend/sales/database-sales/src/tables/invoices.ts');
     expect(table).toMatch(/@api nosave[\s\S]*status: text\('status', \{ enum: \['draft', 'sent', 'paid'\] \}\)\s*\.notNull\(\)\s*\.default\('draft'\)/);
-    const contract = read('packages/contracts/src/invoices.ts');
+    const contract = read('packages/contracts/src/sales/invoices.ts');
     expect(contract).toContain("export const INVOICE_STATUSES = ['draft', 'sent', 'paid'] as const;");
     expect(contract).toContain('export const invoiceStatusBodySchema = z.strictObject({');
     expect(contract).toContain("status: z.enum(INVOICE_STATUSES, { error: msg('invoices.status.required') }),");
@@ -353,10 +354,10 @@ describe('backend-fsm', () => {
     await generate(backendResourceGenerator, { name: 'invoice' });
     await generate(backendFsmGenerator, { name: 'invoice', statuses: ['draft', 'paid'] });
     const before = ['invoices.service.ts', 'invoices.controller.ts', 'invoices.module.ts', 'invoices.service.spec.ts'].map((f) => read(`${dir}/${f}`));
-    const contract = read('packages/contracts/src/invoices.ts');
+    const contract = read('packages/contracts/src/sales/invoices.ts');
     expect(await generate(backendFsmGenerator, { name: 'invoice' })).toEqual([]);
     expect(['invoices.service.ts', 'invoices.controller.ts', 'invoices.module.ts', 'invoices.service.spec.ts'].map((f) => read(`${dir}/${f}`))).toEqual(before);
-    expect(read('packages/contracts/src/invoices.ts')).toBe(contract);
+    expect(read('packages/contracts/src/sales/invoices.ts')).toBe(contract);
   });
 
   it('logs the status changes of a logged resource, before or after its change log', async () => {
@@ -401,7 +402,7 @@ describe('permissions', () => {
   const INIT = '20261202150000_init';
   const NOTES = 'packages/backend/sales/notes';
   const migrations = () => readdirSync(join(root, AUTH_MIGRATIONS)).sort();
-  const catalog = () => read('packages/contracts/src/permissions.ts');
+  const catalog = () => read('packages/contracts/src/auth/permissions.ts');
 
   it('puts a new resource in the catalog, the labels and @Can, and gives its permissions to all users', async () => {
     const changes = await generate(backendResourceGenerator, { name: 'note' });
@@ -715,9 +716,22 @@ describe('apps a lib can go into', () => {
 describe('contract', () => {
   it('creates the contract and its spec, exported from the index', async () => {
     await generate(contractGenerator, { name: 'reports' });
-    expect(read('packages/contracts/src/reports.ts')).toContain('export const reportBodySchema');
-    expect(read('packages/contracts/src/reports.spec.ts')).toContain('reportBodySchema');
-    expect(read('packages/contracts/src/index.ts')).toContain("export * from './reports.ts';");
+    expect(read('packages/contracts/src/sales/reports.ts')).toContain('export const reportBodySchema');
+    expect(read('packages/contracts/src/sales/reports.spec.ts')).toContain('reportBodySchema');
+    expect(read('packages/contracts/src/sales/index.ts')).toBe("export * from './reports.ts';\n");
+    expect(read('packages/contracts/src/index.ts')).toContain("export * from './sales/index.ts';");
+    expect(read('packages/contracts/src/sales/reports.ts')).toContain("from '../common.ts'");
+  });
+
+  it('goes into the area given, next to its contracts', async () => {
+    await generate(contractGenerator, { name: 'brands', area: 'core' });
+    expect(existsSync(join(root, 'packages/contracts/src/core/brands.ts'))).toBe(true);
+    expect(read('packages/contracts/src/core/index.ts')).toMatch(/customers\.ts';\nexport \* from '\.\/brands\.ts';\n$/);
+    expect(read('packages/contracts/src/index.ts').match(/core\/index\.ts/g)).toHaveLength(1);
+  });
+
+  it('refuses another area for a contract that exists', async () => {
+    await expect(generate(contractGenerator, { name: 'customers', area: 'sales' })).rejects.toThrow('in core already');
   });
 });
 
@@ -830,7 +844,7 @@ describe('frontend-resource', () => {
     const tree = diskTree(root);
     const warn = vi.spyOn(logger, 'warn').mockImplementation(() => {});
     await frontendResourceGenerator(tree, { name: 'invoice' });
-    expect(warn.mock.calls.flat().join('\n')).toContain("packages/contracts/src/invoices.ts doesn't exist");
+    expect(warn.mock.calls.flat().join('\n')).toContain("packages/contracts/src/sales/invoices.ts doesn't exist");
     warn.mockRestore();
   });
 });
@@ -845,8 +859,8 @@ describe('frontend-resource and the users lib', () => {
   it('shows created/updated by with UserHoverCard, and wires @dafne/frontend-users', async () => {
     addUsersLib();
     await generate(backendResourceGenerator, { name: 'invoice' });
-    expect(read('packages/contracts/src/invoices.ts')).toContain('createdBy: UserInfo | null;');
-    expect(read('packages/contracts/src/invoices.ts')).not.toContain('InvoiceUser');
+    expect(read('packages/contracts/src/sales/invoices.ts')).toContain('createdBy: UserInfo | null;');
+    expect(read('packages/contracts/src/sales/invoices.ts')).not.toContain('InvoiceUser');
     await generate(frontendResourceGenerator, { name: 'invoice' });
     const detail = read(`${PAGES}/invoice-detail.tsx`);
     expect(detail).toContain('import { UserHoverCard } from "@dafne/frontend-users/components/user-text";');
@@ -1212,14 +1226,14 @@ describe('remove-backend-db-column', () => {
     expect(changes).toEqual(
       expect.arrayContaining([
         'UPDATE packages/backend/sales/database-sales/src/tables/invoices.ts',
-        'UPDATE packages/contracts/src/invoices.ts',
+        'UPDATE packages/contracts/src/sales/invoices.ts',
         'UPDATE packages/backend/sales/invoices/src/invoices.service.ts',
       ]),
     );
     const table = read('packages/backend/sales/database-sales/src/tables/invoices.ts');
     expect(table).not.toMatch(/\bname:|status:|invoice_name_idx/);
     expect(table).toContain("number: varchar('number'");
-    const contract = read('packages/contracts/src/invoices.ts');
+    const contract = read('packages/contracts/src/sales/invoices.ts');
     expect(contract).not.toMatch(/\bname: requiredText|INVOICE_STATUSES|InvoiceStatus|status/);
     expect(contract).toContain('/** Defaults to id. */');
     const service = read('packages/backend/sales/invoices/src/invoices.service.ts');
@@ -1229,7 +1243,7 @@ describe('remove-backend-db-column', () => {
     const serviceSpec = read('packages/backend/sales/invoices/src/invoices.service.spec.ts');
     expect(serviceSpec).toContain('desc(invoice.id)');
     expect(serviceSpec).not.toMatch(/invoice\.name\b|body\(\{ name/);
-    const contractSpec = read('packages/contracts/src/invoices.spec.ts');
+    const contractSpec = read('packages/contracts/src/sales/invoices.spec.ts');
     expect(contractSpec).not.toMatch(/rejects a blank name|name: /);
     expect(read('packages/contracts/src/messages/en.ts')).not.toContain('invoices: {\n    notFound: \'Invoice not found\',\n    name:');
     expect(read('packages/contracts/src/messages/en.ts')).toMatch(/number: \{ required:/);
@@ -1251,9 +1265,9 @@ describe('contract-sync', () => {
     vi.spyOn(logger, 'info').mockImplementation(() => {});
     const changes = await generate(contractSyncGenerator, { name: 'invoices' });
     expect(changes).toEqual(
-      expect.arrayContaining(['UPDATE packages/contracts/src/invoices.ts', 'UPDATE packages/backend/sales/invoices/src/invoices.service.ts']),
+      expect.arrayContaining(['UPDATE packages/contracts/src/sales/invoices.ts', 'UPDATE packages/backend/sales/invoices/src/invoices.service.ts']),
     );
-    expect(read('packages/contracts/src/invoices.ts')).toMatch(/\bnotes\b/);
+    expect(read('packages/contracts/src/sales/invoices.ts')).toMatch(/\bnotes\b/);
     expect(read('packages/backend/sales/invoices/src/invoices.service.ts')).toContain('body.notes');
     vi.restoreAllMocks();
   });
@@ -1263,7 +1277,7 @@ describe('contract-sync', () => {
     writeFileSync(join(root, TABLE), read(TABLE).replace(/(\n\s*name: )/, "\n    notes: text('notes'),$1"));
     vi.spyOn(logger, 'info').mockImplementation(() => {});
     const changes = await generate(contractSyncGenerator, { all: true, service: false });
-    expect(changes).toContain('UPDATE packages/contracts/src/invoices.ts');
+    expect(changes).toContain('UPDATE packages/contracts/src/sales/invoices.ts');
     expect(changes).not.toContain('UPDATE packages/backend/sales/invoices/src/invoices.service.ts');
     vi.restoreAllMocks();
   });

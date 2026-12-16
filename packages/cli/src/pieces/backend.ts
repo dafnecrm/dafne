@@ -7,11 +7,13 @@ import {
   backendAreas,
   backendLib,
   BACKEND_LIBS,
-  CONTRACTS_SRC,
+  contractAreaOf,
+  contractsDir,
   databaseLib,
   DEFAULT_AREA,
   libPath,
   PLATFORM_AREA,
+  resourceArea,
   tableAreaOf,
   tablesDir,
   type WorkspaceFiles,
@@ -41,7 +43,12 @@ export function backendLibs(changes: Changes): string[] {
     )
     .sort();
 }
-export const contractFile = ({ p }: ResourceNames) => `${CONTRACTS_SRC}/${p.kebab}.ts`;
+/**
+ * A resource's contract: where it is (packages/contracts/src/<area>/<plural>.ts),
+ * else in `area`, else in the area of its backend (table or lib), else DEFAULT_AREA.
+ */
+export const contractFile = (files: WorkspaceFiles, { p }: ResourceNames, area?: string) =>
+  `${contractsDir(contractAreaOf(files, p.kebab) ?? area ?? resourceArea(files, p.kebab) ?? DEFAULT_AREA)}/${p.kebab}.ts`;
 /**
  * A resource's table file: where it is (database-core, database-sales…),
  * else in the schema package of `area` (default DEFAULT_AREA).
@@ -98,12 +105,12 @@ export const backendPieces: Record<string, Piece> = {
   contract: {
     description: 'Zod request schemas and response types in packages/contracts',
     deps: [],
-    marker: contractFile,
+    marker: (n, ctx) => contractFile(ctx.changes, n, ctxArea(ctx)),
     generate(ctx) {
-      const file = contractFile(ctx.names);
+      const file = contractFile(ctx.changes, ctx.names, ctxArea(ctx));
       create(ctx, file, 'contract.ts');
       create(ctx, file.replace(/\.ts$/, '.spec.ts'), 'contract.spec.ts');
-      wireContract(ctx.changes, ctx.names);
+      wireContract(ctx.changes, file);
     },
   },
   table: {

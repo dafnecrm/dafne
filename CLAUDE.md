@@ -79,6 +79,9 @@ keep it in line when these rules change. Each project has its own
   `"license": "AGPL-3.0-only"` (the CLI's templates write it).
 - **Shared versions** go in the `catalog:` of `pnpm-workspace.yaml`
   (`"zod": "catalog:"`). Workspace packages are `"workspace:*"`.
+- **Contracts are grouped by area** (`packages/contracts/src/<area>/<plural>.ts`,
+  the areas of the libs, each with an `index.ts`; `common.ts` and
+  `messages/` at the root), all exported from `@dafne/contracts`.
 - **`@dafne/contracts` ships TypeScript sources** (no build): Next compiles
   it through `transpilePackages`, the backend bundles it through
   `apps/sales-api/rspack.config.js`. The frontend libs (`packages/frontend/<area>/*`)

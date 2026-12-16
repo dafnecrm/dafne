@@ -7,5 +7,5 @@
  * the frontend's bundler (Turbopack) doesn't map .js to .ts.
  */
 export * from './common.ts';
-export * from './customers.ts';
-export * from './users.ts';
+export * from './auth/index.ts';
+export * from './core/index.ts';
