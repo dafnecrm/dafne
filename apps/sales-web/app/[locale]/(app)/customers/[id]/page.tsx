@@ -15,6 +15,8 @@ import { Skeleton } from "@dafne/frontend-ui/components/skeleton";
 import { CustomerDetails } from "@dafne/frontend-customers/components/customer-detail";
 import { CustomerDetailActions } from "@dafne/frontend-customers/components/customer-detail-actions";
 import { CustomerSalesOrdersDetailSection } from "@dafne/frontend-sales-orders/components/customer-sales-orders";
+import { HiddenFields } from "@dafne/frontend-ui/components/hidden-fields";
+import { customersHiddenFields } from "@/lib/hidden-fields";
 import { customersTable } from "@/lib/customers-table";
 import { salesOrdersTable } from "@/lib/sales-orders-table";
 import { loadCustomer } from "./load-customer";
@@ -67,12 +69,15 @@ async function CustomerProfile({
       </PageContentHeader>
 
       <PageContentBody>
-        <CustomerDetails customer={customer} path={customersTable.path}>
-          <CustomerSalesOrdersDetailSection
-            customerId={customer.id}
-            path={salesOrdersTable.path}
-          />
-        </CustomerDetails>
+        {/* The fields this app hides (lib/hidden-fields.ts). */}
+        <HiddenFields fields={customersHiddenFields}>
+          <CustomerDetails customer={customer} path={customersTable.path}>
+            <CustomerSalesOrdersDetailSection
+              customerId={customer.id}
+              path={salesOrdersTable.path}
+            />
+          </CustomerDetails>
+        </HiddenFields>
       </PageContentBody>
     </PageContent>
   );

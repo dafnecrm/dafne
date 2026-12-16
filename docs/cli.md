@@ -322,6 +322,21 @@ is. The pages come from the templates: when the lib's components have
 changed since, adjust them as the other apps' pages are (the generator
 warns). It's refused only when that app has the pages already.
 
+Each app can leave fields of a lib's resource out, e.g. hr-web the
+customers' sales rep. They're the app's own definition, one per resource
+in its `lib/hidden-fields.ts` (the generator adds it, with none hidden):
+
+```ts
+export const customersHiddenFields = hiddenFields<CustomerDetail>(["salesRepId"]);
+```
+
+The app's table config takes it (`define<Plural>Table({ path, hidden:
+customersHiddenFields })`): no column, filter or sort on those fields,
+not even from the URL. The generated pages (list, detail, new, edit)
+pass it to `<HiddenFields>`: the form leaves those fields out, and
+`<Detail field="…">` (which the sync writes) renders nothing. The API
+still has them.
+
 A resource that keeps a change log (`ChangelogModule.forFeature` in its
 module, from `g backend-changelog`) also gets its history: `data` adds
 `list<Singular>Changes` (GET `/<plural>/:id/changes`), `actions` the server

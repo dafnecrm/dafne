@@ -1224,9 +1224,20 @@ describe('frontend-resource in a lib', () => {
     expect(read(`${LIB}/src/index.ts`)).not.toContain('export {};');
 
     // The app: its table on /invoices, the pages import the lib.
-    expect(read('apps/sales-web/lib/invoices-table.ts')).toContain('defineInvoicesTable({ path: "/invoices" })');
+    expect(read('apps/sales-web/lib/invoices-table.ts')).toMatch(/defineInvoicesTable\(\{\s*path: "\/invoices",\s*hidden: invoicesHiddenFields,\s*\}\)/);
+    expect(read(`${LIB}/src/invoices-table.ts`)).toContain('hidden?: readonly Extract<keyof InvoiceDetail, string>[];');
     expect(read(`${PAGES}/page.tsx`)).toContain('from "@dafne/frontend-invoices/components/invoices-table"');
     expect(read(`${PAGES}/[id]/load-invoice.ts`)).toContain('from "@dafne/frontend-invoices/server"');
+
+    // Each app can hide fields: lib/hidden-fields.ts lists them, the pages pass them on.
+    expect(changes).toContain('CREATE apps/sales-web/lib/hidden-fields.ts');
+    const hidden = read('apps/sales-web/lib/hidden-fields.ts');
+    expect(hidden).toContain('import type { InvoiceDetail } from "@dafne/contracts";');
+    expect(hidden).toContain('export const invoicesHiddenFields = hiddenFields<InvoiceDetail>([]);');
+    for (const page of ['page.tsx', '[id]/page.tsx', 'new/page.tsx', '[id]/edit/page.tsx']) {
+      expect(read(`${PAGES}/${page}`)).toContain('<HiddenFields fields={invoicesHiddenFields}>');
+    }
+    expect(read(`${LIB}/src/components/invoice-detail.tsx`)).toMatch(/<Detail\s+field="number"/);
 
     // The texts: the resource's in the lib, merged by the app.
     const en = read(`${LIB}/src/messages/en.ts`);
@@ -1331,7 +1342,9 @@ describe('frontend-resource in a lib', () => {
     );
     expect(changes.filter((change) => change.includes(`${LIB}/src/`))).toEqual([]);
     expect(read(form).startsWith('// edited\n')).toBe(true);
-    expect(read('apps/billing-web/lib/invoices-table.ts')).toContain('defineInvoicesTable({ path: "/invoices" })');
+    // Its own hidden fields, next to sales-web's.
+    expect(read('apps/billing-web/lib/hidden-fields.ts')).toContain('export const invoicesHiddenFields');
+    expect(read('apps/billing-web/lib/invoices-table.ts')).toContain('hidden: invoicesHiddenFields');
     expect(read(`${other}/page.tsx`)).toContain('from "@dafne/frontend-invoices/components/invoices-table"');
     expect(read('apps/billing-web/next.config.ts')).toContain('"@dafne/frontend-invoices"');
     expect(read('apps/billing-web/i18n/request.ts')).toContain('invoices: INVOICES_MESSAGES[resolved]');

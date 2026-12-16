@@ -20,6 +20,11 @@ compiled by Next. Relative imports end in `.ts`/`.tsx`.
   `@dafne/frontend-geo`, which calls the backend). Fields that call the
   backend live in their feature lib, not here: this lib can't depend on
   them (they depend on its contexts).
+- Every field component of a hook is `hideable`: it renders nothing when
+  its field (`field.name`, or a field it's inside) is hidden by
+  `<HiddenFields>` (`@dafne/frontend-ui/components/hidden-fields`); its
+  value stays in the form. Parts of a form that aren't field components
+  (a table of addresses…) check `useFieldHidden(name)` themselves.
 - `setServerError(formApi, error)` shows a server error in `FormErrors`:
   a string, or a `ServerError` (`{ error, status?, messageKey? }`, what a
   server action builds from `BackendError`). A 4xx `status` titles the

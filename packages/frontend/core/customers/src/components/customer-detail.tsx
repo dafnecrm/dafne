@@ -54,15 +54,15 @@ export function CustomerDetails({
         title={t("customers.sections.details")}
         groupVariant="grid"
       >
-        <Detail icon={SquareUserIcon} label={t("customers.fields.name")}>
+        <Detail field="name" icon={SquareUserIcon} label={t("customers.fields.name")}>
           {customer.name}
         </Detail>
-        <Detail icon={TagIcon} label={t("customers.fields.type")}>
+        <Detail field="type" icon={TagIcon} label={t("customers.fields.type")}>
           {optionLabel(CUSTOMER_TYPE_OPTIONS, customer.type)}
         </Detail>
         {/* Each type has its own fields (the other type's are always empty). */}
         {customer.type === "person" && (
-          <Detail icon={CalendarIcon} label={t("customers.fields.birthDate")}>
+          <Detail field="birthDate" icon={CalendarIcon} label={t("customers.fields.birthDate")}>
             {customer.birthDate ? (
               <PlainDate value={customer.birthDate} format="longDate" />
             ) : (
@@ -71,29 +71,29 @@ export function CustomerDetails({
           </Detail>
         )}
         {customer.type === "person" && (
-          <Detail icon={IdCardIcon} label={t("customers.fields.fiscalCode")}>
+          <Detail field="fiscalCode" icon={IdCardIcon} label={t("customers.fields.fiscalCode")}>
             {customer.fiscalCode ?? "—"}
           </Detail>
         )}
         {customer.type === "company" && (
-          <Detail icon={Building2Icon} label={t("customers.fields.vatNumber")}>
+          <Detail field="vatNumber" icon={Building2Icon} label={t("customers.fields.vatNumber")}>
             {customer.vatNumber ?? "—"}
           </Detail>
         )}
 
-        <Detail icon={LanguagesIcon} label={t("customers.fields.language")}>
+        <Detail field="language" icon={LanguagesIcon} label={t("customers.fields.language")}>
           {t(`customers.language.${customer.language ?? "none"}`)}
         </Detail>
 
-        <Detail icon={LinkIcon} label={t("customers.fields.paymentTermId")}>
+        <Detail field="paymentTermId" icon={LinkIcon} label={t("customers.fields.paymentTermId")}>
           {customer.paymentTerm?.description ?? "-"}
         </Detail>
 
-        <Detail icon={UserRoundIcon} label={t("customers.fields.salesRepId")}>
+        <Detail field="salesRepId" icon={UserRoundIcon} label={t("customers.fields.salesRepId")}>
           <UserHoverCard user={customer.salesRep} />
         </Detail>
 
-        <Detail icon={TextIcon} label={t("customers.fields.notes")} wide>
+        <Detail field="notes" icon={TextIcon} label={t("customers.fields.notes")} wide>
           {customer.notes ? (
             <TextEditorContent html={customer.notes} className="font-normal" />
           ) : (
@@ -107,7 +107,7 @@ export function CustomerDetails({
         title={t("customers.sections.contact")}
         groupVariant="grid"
       >
-        <Detail icon={MailIcon} label={t("customers.fields.email")}>
+        <Detail field="email" icon={MailIcon} label={t("customers.fields.email")}>
           {customer.email ? (
             <a
               href={`mailto:${customer.email}`}
@@ -119,7 +119,7 @@ export function CustomerDetails({
             "—"
           )}
         </Detail>
-        <Detail icon={PhoneIcon} label={t("customers.fields.phone")}>
+        <Detail field="phone" icon={PhoneIcon} label={t("customers.fields.phone")}>
           {customer.phone ? (
             <a
               href={`tel:${customer.phone}`}
@@ -155,7 +155,7 @@ export function CustomerDetails({
         defaultOpen={false}
         groupVariant="grid"
       >
-        <Detail icon={FingerprintIcon} label={t("customers.fields.id")}>
+        <Detail field="id" icon={FingerprintIcon} label={t("customers.fields.id")}>
           <div className="flex items-center gap-2">
             <code className="truncate font-sans text-xs">{customer.id}</code>
             <CopyButton variant="ghost" size="xs" value={String(customer.id)} />

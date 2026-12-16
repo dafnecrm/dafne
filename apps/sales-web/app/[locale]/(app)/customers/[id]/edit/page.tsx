@@ -11,6 +11,8 @@ import {
 import { BreadcrumbLabel } from "@/components/page-breadcrumb";
 import { Skeleton } from "@dafne/frontend-ui/components/skeleton";
 import { CustomerForm } from "@dafne/frontend-customers/components/customer-form";
+import { HiddenFields } from "@dafne/frontend-ui/components/hidden-fields";
+import { customersHiddenFields } from "@/lib/hidden-fields";
 import { customersTable } from "@/lib/customers-table";
 import { listPaymentTermOptions } from "@dafne/frontend-payment-terms/server";
 import { loadCustomer } from "../load-customer";
@@ -57,12 +59,15 @@ async function EditCustomer({
         </PageContentDescription>
       </PageContentHeader>
       <PageContentBody>
-        <CustomerForm
-          customer={customer}
-          path={customersTable.path}
-          paymentTerms={paymentTerms}
-          user={{ id: user.id, role: user.role as UserRole }}
-        />
+        {/* The fields this app hides (lib/hidden-fields.ts). */}
+        <HiddenFields fields={customersHiddenFields}>
+          <CustomerForm
+            customer={customer}
+            path={customersTable.path}
+            paymentTerms={paymentTerms}
+            user={{ id: user.id, role: user.role as UserRole }}
+          />
+        </HiddenFields>
       </PageContentBody>
     </PageContent>
   );

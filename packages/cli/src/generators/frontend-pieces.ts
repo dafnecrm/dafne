@@ -7,7 +7,7 @@ import { FRONTEND_RESOURCE, frontendOptions, frontendPieces, type FrontendOption
 import { generatePieces } from '../pieces/pieces.ts';
 import { dataFiles } from '../sync/frontend.ts';
 import { loggedFields } from '../wiring/changelog.ts';
-import { hasChangelogFrontend, wireChangelogFrontend, wireUsersFrontend } from '../wiring/frontend.ts';
+import { hasChangelogFrontend, wireChangelogFrontend, wireHiddenFields, wireUsersFrontend } from '../wiring/frontend.ts';
 import { resourceMessages, syncMessages } from '../wiring/messages.ts';
 import { frontendPermissions, wirePermissionsFrontend } from '../wiring/permissions.ts';
 import { runGenerator } from './run.ts';
@@ -99,6 +99,10 @@ export function generateFrontendPieces(tree: Tree, options: FrontendPieceSchema,
       wireUsersFrontend(changes, target);
     }
     const withPages = [...pieces, ...dependencies].some((piece) => piece !== 'nav');
+    // A lib's route pages pass on the fields the app hides (lib/hidden-fields.ts).
+    if (withPages && target.kind === 'lib') {
+      wireHiddenFields(changes, names, app);
+    }
     syncMessages(changes, { frontend: withPages ? resourceMessages(names).frontend : undefined, app });
 
     const typecheck = target.kind === 'lib' ? `@dafne/frontend-${target.lib} @dafne/${app}` : `@dafne/${app}`;

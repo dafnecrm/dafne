@@ -22,6 +22,7 @@ import { LANGUAGES } from "@dafne/contracts";
 import { useState } from "react";
 import Link from "next/link";
 import { Button } from "@dafne/frontend-ui/components/button";
+import { useFieldHidden } from "@dafne/frontend-ui/components/hidden-fields";
 import { FieldGroup } from "@dafne/frontend-ui/components/field";
 import { setServerError } from "@dafne/frontend-forms/client";
 import { useAppForm } from "./form-hook.ts";
@@ -68,8 +69,10 @@ export function CustomerForm({
 }) {
   const t = useTranslations();
   const typeOptions = useOptionLabels(CUSTOMER_TYPE_OPTIONS);
+  // An app that hides the sales rep (hr-web) doesn't default it either.
+  const salesRepHidden = useFieldHidden("salesRepId");
   const form = useAppForm({
-    ...customerFormOpts(user, customer),
+    ...customerFormOpts(user, customer, !salesRepHidden),
     // Validate on submit, then on every change.
     validationLogic: revalidateLogic(),
     validators: { onDynamic: customerSchema },

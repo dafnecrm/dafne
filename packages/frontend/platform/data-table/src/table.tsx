@@ -92,6 +92,8 @@ import {
   type TableFilters,
   type TableParams,
 } from "./data-table.ts";
+import { useHiddenFields } from "@dafne/frontend-ui/components/hidden-fields";
+import { isFieldHidden } from "@dafne/frontend-ui/lib/hidden-fields";
 import { cn } from "@dafne/frontend-ui/lib/utils";
 
 /*
@@ -152,6 +154,11 @@ export const dataTableFeatures = tableFeatures({
     className?: string;
     /** Where the column goes in the mobile card; "field" by default. */
     mobile?: DataTableMobileRole;
+    /**
+     * The record's field the column shows, when its id isn't it (e.g.
+     * "salesRepId" for a "salesRep" column): hidden with it (config.hidden).
+     */
+    field?: string;
   },
 });
 
@@ -402,10 +409,32 @@ export function DataTable<TData extends RowData>({
   const sorting = manualSorting ? urlSorting : localSorting;
   const navigate = (href: string) => startTransition(() => router.push(href));
 
-  const allColumns = useMemo(
-    () => (rowActions ? [...columns, actionsColumn(rowActions)] : columns),
-    [columns, rowActions],
+  // The fields the app hides: the config's, and <HiddenFields>' around it.
+  const around = useHiddenFields();
+  const hidden = useMemo(
+    () => (around.length ? [...config.hidden, ...around] : config.hidden),
+    [config.hidden, around],
   );
+  const filters = useMemo(
+    () => config.filters.filter(({ field }) => !isFieldHidden(hidden, field)),
+    [config.filters, hidden],
+  );
+  const allColumns = useMemo(() => {
+    // By column id, or meta.field.
+    const shown = hidden.length
+      ? columns.filter((column) => {
+          const def = column as {
+            id?: string;
+            accessorKey?: string;
+            meta?: { field?: string };
+          };
+          return ![def.meta?.field, def.id ?? def.accessorKey].some((name) =>
+            isFieldHidden(hidden, name),
+          );
+        })
+      : columns;
+    return rowActions ? [...shown, actionsColumn(rowActions)] : shown;
+  }, [columns, rowActions, hidden]);
 
   const table = useTable({
     features: dataTableFeatures,
@@ -468,7 +497,7 @@ export function DataTable<TData extends RowData>({
     <DataTableFilters
       // Reset the inputs when the URL's filters change (e.g. Back).
       key={JSON.stringify(params.filters)}
-      filters={config.filters}
+      filters={filters}
       controls={filterControls}
       active={params.filters}
       disabled={navigating}
@@ -490,7 +519,7 @@ export function DataTable<TData extends RowData>({
    */
   return (
     <div className="@container flex flex-col gap-4">
-      {config.filters.length > 0 && (
+      {filters.length > 0 && (
         <>
           <div className="hidden @2xl:block">{filterBar(false)}</div>
           <Drawer open={filtersOpen} onOpenChange={setFiltersOpen}>
@@ -540,7 +569,7 @@ export function DataTable<TData extends RowData>({
         (empty ?? (
           <DataTableEmpty
             filter={
-              describeFilters(params.filters, config.filters) || undefined
+              describeFilters(params.filters, filters) || undefined
             }
           />
         ))

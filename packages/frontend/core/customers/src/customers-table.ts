@@ -1,5 +1,6 @@
 import type {
   CustomerAddressType,
+  CustomerDetail,
   CustomerFilterField,
   CustomerSortField,
   CustomerType,
@@ -61,6 +62,11 @@ export type CustomersTableConfig = DataTableConfig & { path: string };
 export interface CustomersTableOptions {
   /** Path of the app's customers list page, e.g. "/customers". */
   path: string;
+  /**
+   * Fields this app hides, its `customersHiddenFields` (lib/hidden-fields.ts):
+   * no column, filter or sort on them.
+   */
+  hidden?: readonly Extract<keyof CustomerDetail, string>[];
 }
 
 /**
@@ -73,9 +79,11 @@ export interface CustomersTableOptions {
  */
 export function defineCustomersTable({
   path,
+  hidden = [],
 }: CustomersTableOptions): CustomersTableConfig {
   const config = defineDataTable({
     path,
+    hidden,
     // The backend allows up to 100.
     pageSizes: [10, 20, 50],
     sortable: [

@@ -37,6 +37,16 @@ Next (`transpilePackages`).
   `ComboboxInput` becomes a button showing the value (`ComboboxPrimitive.Value`),
   and the drawer holds a search box and the list (Base UI's `inline`
   mode); a custom input (not `ComboboxInput`) needs `drawer={false}`.
+- `components/hidden-fields`: the fields an app hides in a shared
+  resource's pages. `<HiddenFields fields>` (a client provider the pages
+  wrap around the table, the detail and the form), `useHiddenFields()`
+  (DataTable), `useFieldHidden(name)` (the form hook), and
+  `HiddenFieldGate`, which `<Detail field="…">` renders through, so a
+  detail in a server component hides too. `lib/hidden-fields` is plain
+  code: `hiddenFields<Detail>([...])`, the typed list an app's
+  `lib/hidden-fields.ts` defines per resource (its table config takes it
+  as `hidden`, its pages pass it to `<HiddenFields>`), and
+  `isFieldHidden` (a field, or one inside it).
 - New shadcn components: `pnpm --filter @dafne/frontend-ui shadcn:add
   <name>` (`components.json` here). It writes the CSS variables into
   `src/styles/globals.css`.

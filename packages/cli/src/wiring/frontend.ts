@@ -398,6 +398,39 @@ export function wireResourceLib(changes: Changes, names: ResourceNames, target: 
   wireLibMessages(changes, names, target);
 }
 
+/** The app's hidden fields of the lib resources: lib/hidden-fields.ts. */
+export const hiddenFieldsFile = (app: string) => `${frontendApp(app)}/lib/hidden-fields.ts`;
+
+/**
+ * `<plural>HiddenFields` (none hidden: `hiddenFields<<S>Detail>([])`) in
+ * the app's lib/hidden-fields.ts, created if missing: the fields of a lib's
+ * resource the app doesn't show, which its pages pass to <HiddenFields>.
+ * Idempotent.
+ */
+export function wireHiddenFields(changes: Changes, { s, p }: ResourceNames, app: string) {
+  const path = hiddenFieldsFile(app);
+  if (!changes.exists(path)) {
+    changes.create(path, render('frontend-lib-resource/app/hidden-fields.ts', {}));
+  }
+  const name = `${p.camel}HiddenFields`;
+  changes.update(path, (source) =>
+    editSource(path, source, (file) => {
+      if (file.getVariableDeclaration(name)) {
+        return;
+      }
+      ensureNamedImport(file, '@dafne/frontend-ui/lib/hidden-fields', 'hiddenFields');
+      // `import type { … }`, or one more name on the line there is.
+      if (file.getImportDeclaration('@dafne/contracts')) {
+        ensureNamedImport(file, '@dafne/contracts', `${s.pascal}Detail`, { typeOnly: true });
+      } else {
+        insertImportLine(file, `type { ${s.pascal}Detail }`, '@dafne/contracts');
+      }
+      const text = file.getFullText().replace(/\n*$/, '\n');
+      file.replaceWithText(`${text}\nexport const ${name} = hiddenFields<${s.pascal}Detail>([]);\n`);
+    }),
+  );
+}
+
 /** The app's next-intl setup. */
 export const i18nRequest = (app: string) => `${frontendApp(app)}/i18n/request.ts`;
 export const i18nTypes = (app: string) => `${frontendApp(app)}/i18n/global.d.ts`;

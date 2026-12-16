@@ -106,6 +106,8 @@ function useCustomerColumns(path: string) {
         },
       }),
       col.accessor("salesRep", {
+        // Hidden with its field.
+        meta: { field: "salesRepId" },
         header: t("salesRepId"),
         cell: (info) => info.getValue()?.name ?? "—",
       }),

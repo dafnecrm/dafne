@@ -136,7 +136,16 @@ erasable syntax (no enums, namespaces or constructor parameter properties;
     with `wireExistingFrontendLib`, `lib/<plural>-table.ts`, the route
     pages, the link); the lib's existing files are left as they are,
     unsynced, and a warning points to the pages other apps have. The
-    whole resource is refused only when this app has its pages. The list, detail and form are synced with
+    whole resource is refused only when this app has its pages. The
+    app's hidden fields of a lib's resource: `wireHiddenFields`
+    (`wiring/frontend.ts`, after any page of a lib target) adds
+    `<plural>HiddenFields = hiddenFields<<S>Detail>([])` to its
+    `lib/hidden-fields.ts` (created from `app/hidden-fields.ts`); the
+    lib's `define<Plural>Table` takes `hidden`, which the app's
+    `lib/<plural>-table.ts` passes (`app/table.ts`); the lib's
+    route pages wrap the table, the detail and the form in
+    `<HiddenFields fields={<plural>HiddenFields}>`, and the detail sync
+    writes `<Detail field="<key>">`. The list, detail and form are synced with
     the contract; message keys go into the app's catalogs, or the lib's
     for the resource's own namespace. A logged resource (`loggedFields`,
     `wiring/changelog.ts`: `ChangelogModule.forFeature` in its module,

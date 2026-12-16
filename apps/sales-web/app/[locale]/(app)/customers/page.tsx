@@ -16,6 +16,8 @@ import {
 import { Button } from "@dafne/frontend-ui/components/button";
 import { Skeleton } from "@dafne/frontend-ui/components/skeleton";
 import { listCustomers } from "@dafne/frontend-customers/server";
+import { customersHiddenFields } from "@/lib/hidden-fields";
+import { HiddenFields } from "@dafne/frontend-ui/components/hidden-fields";
 import { customersTable } from "@/lib/customers-table";
 import { getTableParams } from "@dafne/frontend-data-table";
 import { requireUser } from "@/lib/session";
@@ -59,10 +61,13 @@ export default function CustomersPage({
         </PageContentAction>
       </PageContentHeader>
       <PageContentBody>
-        {/* The session and the query are read per request. */}
-        <Suspense fallback={<Skeleton className="h-72 w-full" />}>
-          <CustomersList searchParams={searchParams} />
-        </Suspense>
+        {/* The fields this app hides (lib/hidden-fields.ts). */}
+        <HiddenFields fields={customersHiddenFields}>
+          {/* The session and the query are read per request. */}
+          <Suspense fallback={<Skeleton className="h-72 w-full" />}>
+            <CustomersList searchParams={searchParams} />
+          </Suspense>
+        </HiddenFields>
       </PageContentBody>
     </PageContent>
   );
