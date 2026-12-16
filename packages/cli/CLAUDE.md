@@ -169,6 +169,8 @@ erasable syntax (no enums, namespaces or constructor parameter properties;
 - `src/index.ts`, `src/commands/`: the `dafne` command (commander, clack).
   `generate.ts` asks for what's missing (for a backend resource, a new
   lib or an existing one, the id, the fields, with the questions in `field-prompts.ts`, whether it keeps a change log;
+  for a new lib, `backend-lib`, `backend-resource` in a lib of its own and `frontend-lib`, and for `frontend-resource` and its parts, the app it goes into, `askApp`, among
+  `backendApps` / `frontendApps` of `core/workspace.ts` (a root module, a `next.config.ts`; asked only when there are several, `--app` checked against them);
   for `backend-resource --changelog` and `backend-changelog`, whether it gets a partition of its own; for `backend-fsm`
   without a status column, the statuses; `backend-changelog` and `backend-fsm`
   first check the resource exists, `crudResources`, and offers the closest, `core/names.ts` `closest`) and runs `nx g`: its

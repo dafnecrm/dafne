@@ -24,6 +24,7 @@ import { addField } from '../src/fields/operations.ts';
 import { parseFieldSpec } from '../src/fields/parse.ts';
 import { resolveTarget } from '../src/generators/frontend-pieces.ts';
 import { resourceNames } from '../src/core/names.ts';
+import { backendApps, frontendApps } from '../src/core/workspace.ts';
 import { diskChanges, diskTree, fixtureCopy, reader } from './helpers.ts';
 
 let root: string;
@@ -699,6 +700,15 @@ describe('backend-app', () => {
     await generate(backendLibGenerator, { name: 'jobs', app: 'worker' });
     expect(warn.mock.calls.flat().join('\n')).toMatch(/has the worker tables, not the sales ones/);
     warn.mockRestore();
+  });
+});
+
+describe('apps a lib can go into', () => {
+  it('lists the backend apps by root module, the frontend ones by next.config.ts', async () => {
+    await generate(backendAppGenerator, { name: 'reports', area: 'sales' });
+    const changes = diskChanges(root);
+    expect(backendApps(changes)).toEqual(['reports', 'sales-api']);
+    expect(frontendApps(changes)).toEqual(['sales-web']);
   });
 });
 

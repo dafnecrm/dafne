@@ -49,6 +49,15 @@ export interface WorkspaceFiles {
   list(dir: string): string[];
 }
 
+/** The workspace's apps (folders of apps/ with a package.json). */
+const apps = (files: WorkspaceFiles) => files.list('apps').filter((app) => files.exists(`apps/${app}/package.json`));
+
+/** The backend (Nest) apps a lib can be wired into: those with a root module, apps/<app>/src/<app>.module.ts. */
+export const backendApps = (files: WorkspaceFiles) => apps(files).filter((app) => files.exists(appModule(app)));
+
+/** The frontend (Next) apps a lib can be wired into: those with a next.config.ts. */
+export const frontendApps = (files: WorkspaceFiles) => apps(files).filter((app) => files.exists(`${frontendApp(app)}/next.config.ts`));
+
 /** The areas of tools/boundaries.mjs, each with the areas it may use (in order). */
 export const areaRules = (files: WorkspaceFiles) => parseAreas(files.read(BOUNDARIES));
 

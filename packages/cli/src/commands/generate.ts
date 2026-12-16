@@ -6,7 +6,7 @@ import { findFrontendTarget, frontendLibs, libName } from '../core/frontend-targ
 import { DEFAULT_ID_LENGTH, ID_TYPES, idSpec, type IdSpec, type IdType } from '../core/id.ts';
 import { closest, resourceNames, words } from '../core/names.ts';
 import { findWorkspaceRoot, runNx } from '../core/nx.ts';
-import { knownAreas, DEFAULT_APP, DEFAULT_AREA, libPath, tableAreas, DEFAULT_FRONTEND_APP, frontendApp, frontendAreaOf, frontendLibPath, resourceArea } from '../core/workspace.ts';
+import { backendApps, frontendApps, knownAreas, DEFAULT_APP, DEFAULT_AREA, libPath, tableAreas, DEFAULT_FRONTEND_APP, frontendApp, frontendAreaOf, frontendLibPath, resourceArea } from '../core/workspace.ts';
 import { FIELD_SPEC_HELP, formatFieldSpec, parseFieldSpec } from '../fields/parse.ts';
 import { backendLibs, tableFile } from '../pieces/backend.ts';
 import { crudResources, findPartition, partitionTable, unknownResourceMessage } from '../wiring/changelog.ts';
@@ -129,6 +129,38 @@ async function frontendArea(root: string, options: GenerateOptions, initial = DE
       message: 'Which area?',
       initialValue: areas.includes(initial) ? initial : DEFAULT_AREA,
       options: areas.map((area) => ({ value: area, label: area, hint: `packages/frontend/${area}` })),
+    }),
+  );
+}
+
+/**
+ * The app to generate into (a new lib's, a resource's pages): --app
+ * (checked), or asked among the workspace's backend or frontend apps when
+ * there is more than one (unless -y: undefined, the generator's default).
+ */
+async function askApp(
+  root: string,
+  options: GenerateOptions,
+  side: 'backend' | 'frontend',
+  message = 'Which app should the lib be added to?',
+): Promise<string | undefined> {
+  const changes = new Changes(new FsTree(root, false));
+  const apps = side === 'backend' ? backendApps(changes) : frontendApps(changes);
+  if (options.app) {
+    if (!apps.includes(options.app)) {
+      throw new Error(`--app must be one of the ${side} apps: ${apps.join(', ')}.`);
+    }
+    return options.app;
+  }
+  if (!interactive(options) || apps.length < 2) {
+    return undefined;
+  }
+  const initial = side === 'backend' ? DEFAULT_APP : DEFAULT_FRONTEND_APP;
+  return cancelled<string>(
+    await p.select<string>({
+      message,
+      initialValue: apps.includes(initial) ? initial : apps[0],
+      options: apps.map((app) => ({ value: app, label: app, hint: `apps/${app}` })),
     }),
   );
 }
@@ -537,6 +569,7 @@ Same as: nx g @dafne/cli:<kind> <name> ...`,
       only('--admin', SECTION_KINDS, options.admin);
 
       const args = ['g', `@dafne/cli:${kind}`, name, '--no-interactive'];
+      let app = options.app;
       if (kind === 'backend-resource') {
         const backend = await backendLibOf(root, name, options);
         if (backend) {
@@ -546,6 +579,10 @@ Same as: nx g @dafne/cli:<kind> <name> ...`,
         const area = backend || tableExists(root, name) ? options.area : await backendArea(root, options, true);
         if (area) {
           args.push(`--area=${area}`);
+        }
+        // A new lib: which app it goes into.
+        if (!backend && !tableExists(root, name)) {
+          app = await askApp(root, options, 'backend');
         }
         const id = await resourceId(root, name, options);
         if (id.type !== 'serial') {
@@ -574,6 +611,7 @@ Same as: nx g @dafne/cli:<kind> <name> ...`,
         if (area) {
           args.push(`--area=${area}`);
         }
+        app = await askApp(root, options, 'backend');
       }
       // Its area as given: the generator defaults to the name's first word, and creates a missing one.
       if (kind === 'backend-app' && options.area) {
@@ -594,10 +632,15 @@ Same as: nx g @dafne/cli:<kind> <name> ...`,
           args.push(`--initial=${options.initial}`);
         }
       }
-      if (options.app) {
-        args.push(`--app=${options.app}`);
+      if (kind === 'frontend-lib') {
+        app = await askApp(root, options, 'frontend');
+      } else if (FRONTEND_APP_KINDS.includes(kind)) {
+        app = await askApp(root, options, 'frontend', 'Which app should the pages go into?');
       }
-      const lib = await frontendLibOf(root, kind, name, options);
+      if (app) {
+        args.push(`--app=${app}`);
+      }
+      const lib = await frontendLibOf(root, kind, name, { ...options, app });
       if (lib) {
         args.push(`--lib=${lib}`);
         // A new lib goes into an area: its backend's, else asked.
