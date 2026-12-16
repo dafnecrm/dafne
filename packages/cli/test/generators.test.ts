@@ -1,6 +1,6 @@
 import { logger } from '@nx/devkit';
 import { parse } from 'jsonc-parser';
-import { existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { flushChanges } from 'nx/src/generators/tree.js';
 import backendAppGenerator from '../src/generators/backend-app/generator.ts';
@@ -295,6 +295,36 @@ describe('backend-changelog', () => {
 
   it('explains that users are logged by @dafne/backend-auth', async () => {
     await expect(generate(backendChangelogGenerator, { name: 'user' })).rejects.toThrow(/Users are logged already.*@dafne\/backend-auth/);
+  });
+});
+
+describe('the backend app of an existing resource', () => {
+  const setup = async () => {
+    await generate(backendAppGenerator, { name: 'reports', area: 'sales' });
+    await generate(backendResourceGenerator, { name: 'invoice', app: 'reports' });
+  };
+
+  it('is the one its lib is wired into, for the change log and the state machine', async () => {
+    await setup();
+    await generate(backendChangelogGenerator, { name: 'invoices' });
+    await generate(backendFsmGenerator, { name: 'invoices', statuses: 'draft,sent' });
+    const reports = read('apps/reports/package.json');
+    expect(reports).toContain('"@dafne/backend-changelog"');
+    expect(reports).toContain('"@dafne/backend-fsm"');
+    const sales = read('apps/sales-api/package.json');
+    expect(sales).not.toContain('"@dafne/backend-changelog"');
+    expect(sales).not.toContain('"@dafne/backend-fsm"');
+  });
+
+  it('must be given when the lib is in several apps', async () => {
+    await setup();
+    const pkg = join(root, 'apps/sales-api/package.json');
+    const json = JSON.parse(readFileSync(pkg, 'utf8'));
+    json.dependencies['@dafne/backend-invoices'] = 'workspace:*';
+    writeFileSync(pkg, JSON.stringify(json, null, 2));
+    await expect(generate(backendChangelogGenerator, { name: 'invoices' })).rejects.toThrow('invoices is in reports, sales-api: pass --app.');
+    await generate(backendChangelogGenerator, { name: 'invoices', app: 'reports' });
+    expect(read('apps/reports/package.json')).toContain('"@dafne/backend-changelog"');
   });
 });
 

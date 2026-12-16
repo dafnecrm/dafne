@@ -2,7 +2,8 @@ import type { Tree } from '@nx/devkit';
 import { pagesApps } from '../../core/frontend-target.ts';
 import { resourceNames } from '../../core/names.ts';
 import { logger } from '@nx/devkit';
-import { DEFAULT_APP, DEFAULT_FRONTEND_APP } from '../../core/workspace.ts';
+import { DEFAULT_FRONTEND_APP } from '../../core/workspace.ts';
+import { resourceBackendApp } from '../../pieces/backend.ts';
 import { historyOfPages } from '../../sync/history.ts';
 import { addChangelog, partitionTable } from '../../wiring/changelog.ts';
 import { syncMessages } from '../../wiring/messages.ts';
@@ -29,7 +30,8 @@ export default async function backendChangelogGenerator(tree: Tree, options: Bac
     const names = resourceNames(options.name);
     const { migration } = addChangelog(changes, names, {
       partition: options.partition,
-      app: options.app ?? DEFAULT_APP,
+      // The app its lib is wired into, unless given.
+      app: resourceBackendApp(changes, names, options.app),
       input: options.name,
     });
     const apps = pagesApps(changes, names);

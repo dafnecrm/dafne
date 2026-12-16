@@ -1,6 +1,7 @@
 import type { Tree } from '@nx/devkit';
 import { resourceNames } from '../../core/names.ts';
-import { databasePackage, DEFAULT_APP, DEFAULT_AREA, tableAreaOf } from '../../core/workspace.ts';
+import { databasePackage, DEFAULT_AREA, tableAreaOf } from '../../core/workspace.ts';
+import { resourceBackendApp } from '../../pieces/backend.ts';
 import { addStateMachine, fsmNames } from '../../wiring/fsm.ts';
 import { resourceDir } from '../../wiring/changelog.ts';
 import { resourceMessages, syncMessages } from '../../wiring/messages.ts';
@@ -31,10 +32,12 @@ export default async function backendFsmGenerator(tree: Tree, options: BackendFs
       .flatMap((value) => value.split(','))
       .map((value) => value.trim())
       .filter(Boolean);
+    // The app its lib is wired into, unless given.
+    const app = resourceBackendApp(changes, names, options.app);
     const { columnAdded } = await addStateMachine(changes, names, {
       statuses: statuses.length ? statuses : undefined,
       initial: options.initial,
-      app: options.app ?? DEFAULT_APP,
+      app,
       input: options.name,
     });
     syncMessages(changes, { contracts: resourceMessages(names).contracts });
@@ -42,7 +45,6 @@ export default async function backendFsmGenerator(tree: Tree, options: BackendFs
 
     // A resource whose writes need its permissions: changing its status too.
     const subject = permissionSubject(names);
-    const app = options.app ?? DEFAULT_APP;
     const guarded = permissionActions(changes, subject) !== undefined;
     let grant: string | undefined;
     if (guarded) {

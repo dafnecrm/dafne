@@ -39,6 +39,10 @@ erasable syntax (no enums, namespaces or constructor parameter properties;
     giving the actions no migration gives yet to the `all_users` group,
     for the app of `SessionModule.forRoot({ app })` (default `sales`);
     `wirePermissionsLib` for the lib's and app's dependencies.
+  - `backend-changelog` and `backend-fsm` work on an existing resource: their
+    backend app is `--app`, else the one its lib is wired into
+    (`resourceBackendApp`, `pieces/backend.ts`: the lib's package in the app's
+    package.json; several is an error, `dafne g` asks), else `sales-api`.
   - `backend-changelog` (and `backend-resource` with `changelog`):
     `addChangelog` (`wiring/changelog.ts`) turns on a resource's change
     log: `<singular>.changelog.ts` (`templates/backend/changelog.ts`,

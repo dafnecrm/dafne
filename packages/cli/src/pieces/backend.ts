@@ -4,12 +4,15 @@ import type { ResourceNames } from '../core/names.ts';
 import { render } from '../core/templates.ts';
 import {
   areaOf,
+  backendApp,
+  backendApps,
   backendAreas,
   backendLib,
   BACKEND_LIBS,
   contractAreaOf,
   contractsDir,
   databaseLib,
+  DEFAULT_APP,
   DEFAULT_AREA,
   libPath,
   PLATFORM_AREA,
@@ -73,6 +76,42 @@ export function serviceFile(changes: Changes, { p }: ResourceNames): string {
     }
   }
   return own;
+}
+
+/**
+ * The backend apps a resource's lib is wired into (the lib's package in
+ * their package.json): its own lib, or the one it's nested in.
+ */
+export function resourceBackendApps(changes: Changes, names: ResourceNames): string[] {
+  const service = serviceFile(changes, names);
+  if (!changes.exists(service)) {
+    return [];
+  }
+  const source = changes.read(`${service.slice(0, service.indexOf('/src/'))}/package.json`);
+  const pkg = source === undefined ? undefined : (JSON.parse(source) as { name?: string }).name;
+  if (!pkg) {
+    return [];
+  }
+  return backendApps(changes).filter((app) => {
+    const json = changes.read(`${backendApp(app)}/package.json`);
+    const deps = json === undefined ? {} : (JSON.parse(json) as { dependencies?: Record<string, string> }).dependencies ?? {};
+    return pkg in deps;
+  });
+}
+
+/**
+ * The backend app of an existing resource: `app` when given, else the one its
+ * lib is wired into (several: an error, pass --app), else DEFAULT_APP.
+ */
+export function resourceBackendApp(changes: Changes, names: ResourceNames, app?: string): string {
+  if (app) {
+    return app;
+  }
+  const apps = resourceBackendApps(changes, names);
+  if (apps.length > 1) {
+    throw new Error(`${names.p.kebab} is in ${apps.join(', ')}: pass --app.`);
+  }
+  return apps[0] ?? DEFAULT_APP;
 }
 
 /**
