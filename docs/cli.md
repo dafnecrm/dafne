@@ -391,8 +391,11 @@ all the way down, since Next compiles their sources too), and the texts of
 each: every `messages/index.ts` exporting `<NAME>_MESSAGES` and its
 `<Name>Messages` type is merged into the app's `i18n/request.ts` and
 `i18n/global.d.ts` under `<name>` (`USER_GROUPS_MESSAGES`: `userGroups`),
-imported through the package export next to it (`.`, `./chat`…). Its
-pages (routes, sidebar links) aren't copied: they stay to you.
+imported through the package export next to it (`.`, `./chat`…). When the
+app's pages import a table config of the lib (`@/lib/<plural>-table`) that
+the app lacks, it's written as in `apps/sales-web/lib`
+(`define<Plural>Table({ path })`, the path of the shortest of those pages).
+Its pages (routes, sidebar links) aren't copied: they stay to you.
 
 ### After generating
 

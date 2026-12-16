@@ -119,7 +119,9 @@ erasable syntax (no enums, namespaces or constructor parameter properties;
     (`wiring/frontend.ts`) wires it and its `@dafne/frontend-*`
     dependencies, all the way down, and their texts (`libMessageCatalogs`:
     each `messages/index.ts` with `<NAME>_MESSAGES`, through the package
-    export next to it, `wireMessages`). The schema has no `area` default,
+    export next to it, `wireMessages`), and the app's `lib/<plural>-table.ts`
+    its pages import and lack (`wireLibTableConfigs`: the lib's
+    `define<Plural>Table`, the shortest importing route as `path`). The schema has no `area` default,
     so an existing lib keeps its area.
   - `frontend-resource` and one generator per part, `frontend-data`,
     `frontend-actions`, `frontend-list`, `frontend-detail`, `frontend-form`,
@@ -371,6 +373,11 @@ Templates, names, wiring, relations, messages and formatting:
   when those change.
 - The other tests come from the old CLI (fields, contract/service sync,
   form/list/detail sync).
+- `test/templates.test.ts` checks that `templates/frontend-app/messages`
+  hold every key `apps/sales-web/messages` has in the namespaces the shared
+  libs and the account pages read (`common`, `form`, `auth`, `account`):
+  without them a generated app fails its typecheck. When sales-web gains
+  such keys, add them to the template's `en.json.ejs` and `it.json.ejs`.
 - **Changing a template or a generator:** also check the generated code.
   Never generate into the real workspace to test.
   1. Copy the monorepo into a scratch folder (without `node_modules`,

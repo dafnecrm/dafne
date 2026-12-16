@@ -824,6 +824,23 @@ describe('frontend-lib on an existing lib', () => {
     expect(await generate(frontendLibGenerator, { name: 'user-groups', app: 'billing-web' })).toEqual([]);
   });
 
+  it("writes the app's table config its pages import and lack", async () => {
+    await generate(frontendAppGenerator, { name: 'billing-web', port: 4100 });
+    writeLib('user-groups', {}, [], { '.': './src/index.ts' });
+    writeFileSync(join(root, 'packages/frontend/auth/user-groups/src/user-groups-table.ts'), 'export function defineUserGroupsTable({ path }) {}\n');
+    const pages = join(root, 'apps/billing-web/app/[locale]/(app)/(admin)/admin/user-groups');
+    mkdirSync(join(pages, '[id]'), { recursive: true });
+    writeFileSync(join(pages, 'page.tsx'), 'import { userGroupsTable } from "@/lib/user-groups-table";\n');
+    writeFileSync(join(pages, '[id]/page.tsx'), 'import { userGroupsTable } from "@/lib/user-groups-table";\n');
+    const changes = await generate(frontendLibGenerator, { name: 'user-groups', app: 'billing-web' });
+    expect(changes).toContain('CREATE apps/billing-web/lib/user-groups-table.ts');
+    const config = read('apps/billing-web/lib/user-groups-table.ts');
+    expect(config).toContain('import { defineUserGroupsTable } from "@dafne/frontend-user-groups";');
+    expect(config).toMatch(/export const userGroupsTable = defineUserGroupsTable\(\{\s*path: "\/admin\/user-groups",?\s*\}\);/);
+    // There already: left alone.
+    expect(await generate(frontendLibGenerator, { name: 'user-groups', app: 'billing-web' })).toEqual([]);
+  });
+
   it('still refuses another area for it', async () => {
     writeLib('users', {}, [], { '.': './src/index.ts' });
     await expect(generate(frontendLibGenerator, { name: 'users', area: 'core' })).rejects.toThrow("can't be in another area too");

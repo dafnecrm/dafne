@@ -51,7 +51,8 @@ export function wireFrontendLib(changes: Changes, lib: string, app: string) {
 
 /**
  * Registers an existing frontend lib in apps/<app> (`wireFrontendLib`), with
- * its texts in the app's next-intl messages (`libMessageCatalogs`), and the
+ * its texts in the app's next-intl messages (`libMessageCatalogs`), the
+ * table configs the app's pages import (`wireLibTableConfigs`), and the
  * same for the frontend libs it depends on, all the way down: Next compiles
  * their sources too. Returns the packages wired. Idempotent.
  */
@@ -68,6 +69,8 @@ export function wireExistingFrontendLib(changes: Changes, lib: string, app: stri
     for (const catalog of libMessageCatalogs(changes, name)) {
       wireMessages(changes, app, catalog);
     }
+    // The table configs its pages in the app import.
+    wireLibTableConfigs(changes, name, app);
     const json = JSON.parse(changes.read(`${frontendLib(name, area)}/package.json`) ?? '{}') as { dependencies?: Record<string, string> };
     for (const dep of Object.keys(json.dependencies ?? {})) {
       if (dep.startsWith(frontendPackage(''))) {
@@ -88,12 +91,7 @@ export function wireExistingFrontendLib(changes: Changes, lib: string, app: stri
  * no export reaches.
  */
 export function libMessageCatalogs(changes: Changes, lib: string): LibMessages[] {
-  const root = frontendLibPath(changes, lib);
-  const pkg = frontendPackage(lib);
-  const exports = (JSON.parse(changes.read(`${root}/package.json`) ?? '{}') as { exports?: Record<string, unknown> }).exports ?? {};
-  const entries = Object.entries(exports).flatMap(([key, file]) =>
-    typeof file === 'string' && !key.includes('*') ? [{ key, dir: posixDir(`${root}/${file.replace(/^\.\//, '')}`) }] : [],
-  );
+  const { root, pkg, specifier } = libExports(changes, lib);
   const catalogs: LibMessages[] = [];
   const scan = (dir: string) => {
     for (const name of changes.list(dir)) {
@@ -106,12 +104,12 @@ export function libMessageCatalogs(changes: Changes, lib: string): LibMessages[]
         for (const [, prefix] of source.matchAll(/export const ([A-Z0-9_]+)_MESSAGES\b/g)) {
           const c = casings(prefix.toLowerCase().split('_'));
           const type = `${c.pascal}Messages`;
-          const entry = entries.find((e) => e.dir === dir);
-          if (!entry || !new RegExp(`\\b${type}\\b`).test(source)) {
+          const from = specifier(dir);
+          if (!from || !new RegExp(`\\b${type}\\b`).test(source)) {
             changes.warn(`${path}/index.ts: ${prefix}_MESSAGES (${type}) isn't reachable from an export of ${pkg}: merge it into the app's messages by hand.`);
             continue;
           }
-          catalogs.push({ ns: c.camel, value: `${prefix}_MESSAGES`, type, pkg: entry.key === '.' ? pkg : `${pkg}/${entry.key.replace(/^\.\//, '')}` });
+          catalogs.push({ ns: c.camel, value: `${prefix}_MESSAGES`, type, pkg: from });
         }
         continue;
       }
@@ -123,6 +121,80 @@ export function libMessageCatalogs(changes: Changes, lib: string): LibMessages[]
 }
 
 const posixDir = (path: string) => path.slice(0, path.lastIndexOf('/'));
+
+/**
+ * A frontend lib's folder, package, and the import specifier of a folder of
+ * its sources: the package export whose file sits in it (`.` for
+ * src/index.ts, `./uoms` for src/uoms/index.ts), if one does.
+ */
+function libExports(changes: Changes, lib: string) {
+  const root = frontendLibPath(changes, lib);
+  const pkg = frontendPackage(lib);
+  const exports = (JSON.parse(changes.read(`${root}/package.json`) ?? '{}') as { exports?: Record<string, unknown> }).exports ?? {};
+  const entries = Object.entries(exports).flatMap(([key, file]) =>
+    typeof file === 'string' && !key.includes('*') ? [{ key, dir: posixDir(`${root}/${file.replace(/^\.\//, '')}`) }] : [],
+  );
+  const specifier = (dir: string) => {
+    const entry = entries.find((e) => e.dir === dir);
+    return entry && (entry.key === '.' ? pkg : `${pkg}/${entry.key.replace(/^\.\//, '')}`);
+  };
+  return { root, pkg, specifier };
+}
+
+/** The files of a folder and its subfolders (node_modules left out). */
+function filesIn(changes: Changes, dir: string): string[] {
+  return changes.list(dir).flatMap((name) => {
+    const path = `${dir}/${name}`;
+    if (changes.exists(path)) {
+      return [path];
+    }
+    return name === 'node_modules' ? [] : filesIn(changes, path);
+  });
+}
+
+/**
+ * The app's table configs of a lib's lists: for each `<plural>-table.ts` of
+ * the lib with `define<Plural>Table`, the app's `lib/<plural>-table.ts`
+ * (`export const <plural>Table = define<Plural>Table({ path })`, as
+ * apps/sales-web's) when the app's pages import `@/lib/<plural>-table` and it
+ * is missing; `path` is the route of the shortest of those pages
+ * (route groups and dynamic segments left out). Returns the files created.
+ */
+export function wireLibTableConfigs(changes: Changes, lib: string, app: string): string[] {
+  const { root, specifier } = libExports(changes, lib);
+  const pages = filesIn(changes, `${frontendApp(app)}/app`).filter((path) => /\.tsx?$/.test(path));
+  const created: string[] = [];
+  for (const path of filesIn(changes, `${root}/src`)) {
+    const table = /\/([a-z0-9-]+)-table\.ts$/.exec(path)?.[1];
+    const c = table ? casings(words(table)) : undefined;
+    if (!table || !c || !new RegExp(`export function define${c.pascal}Table\\b`).test(changes.read(path) ?? '')) {
+      continue;
+    }
+    const file = `${frontendApp(app)}/lib/${table}-table.ts`;
+    const from = specifier(posixDir(path));
+    const importers = pages.filter((page) => (changes.read(page) ?? '').includes(`"@/lib/${table}-table"`) || (changes.read(page) ?? '').includes(`'@/lib/${table}-table'`));
+    if (changes.exists(file) || !importers.length) {
+      continue;
+    }
+    if (!from) {
+      changes.warn(`${path}: define${c.pascal}Table isn't reachable from an export of the lib: write ${file} by hand.`);
+      continue;
+    }
+    const routes = importers.map((page) =>
+      posixDir(page.slice(`${frontendApp(app)}/app`.length))
+        .split('/')
+        .filter((segment) => segment && !/^[[(]/.test(segment))
+        .join('/'),
+    );
+    const route = `/${routes.sort((a, b) => a.split('/').length - b.split('/').length || a.length - b.length)[0]}`;
+    changes.create(
+      file,
+      `import { define${c.pascal}Table } from "${from}";\n\n/** This app's ${c.lower} table (${from}), on ${route}. */\nexport const ${c.camel}Table = define${c.pascal}Table({ path: "${route}" });\n`,
+    );
+    created.push(file);
+  }
+  return created;
+}
 
 /** Adds `name` to `nx.sync.ignoredDependencies` of a tsconfig, unless it's there. */
 function ensureIgnoredDependency(source: string, name: string) {
