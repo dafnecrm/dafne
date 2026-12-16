@@ -168,8 +168,8 @@ describe('syncDetail', () => {
 
   it('adds to an existing Details section and skips fields the page reads', () => {
     const source = render('frontend/detail.tsx', view).replace(
-      '<DetailSection title={t("common.record.title")} defaultOpen={false}>',
-      '<DetailSection title={t("activities.sections.details")} groupVariant="grid">\n          <p>{activity.type}</p>\n        </DetailSection>\n        <DetailSection title={t("common.record.title")} defaultOpen={false}>',
+      '<DetailSection title={t("common.record.title")} defaultOpen={false} groupVariant="grid">',
+      '<DetailSection title={t("activities.sections.details")} groupVariant="grid">\n          <p>{activity.type}</p>\n        </DetailSection>\n        <DetailSection title={t("common.record.title")} defaultOpen={false} groupVariant="grid">',
     );
     const { content } = syncDetail('p.tsx', source, names, info());
     expect(content.match(/sections\.details/g)).toHaveLength(1);
