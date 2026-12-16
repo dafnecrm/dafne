@@ -182,8 +182,8 @@ CREATE DATABASE dafne OWNER dafne TEMPLATE template0 ENCODING 'UTF8'
 
 ```sh
 pnpm dafne db migrate                     # apply the pending migrations
-pnpm dafne db generate                    # a migration of the sales schema (@dafne/backend-database-sales) from the table changes
-pnpm dafne db generate <package> --name x # of another schema package
+pnpm dafne db generate --name x           # a migration from the table changes: asks which schema package (-y: the sales one)
+pnpm dafne db generate <package> --name x # of that schema package
 pnpm dafne db generate --custom --name x  # empty, for SQL written by hand
 ```
 

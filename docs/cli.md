@@ -390,7 +390,7 @@ The generator prints the next steps. Usually:
 ```sh
 pnpm install          # links the new package
 pnpm nx sync          # TypeScript project references
-pnpm dafne db generate   # after a new table: its migration
+pnpm dafne db generate   # after a new table: its migration (asks the schema package)
 pnpm dafne typecheck @dafne/sales-web   # after new pages: also generates their route types
 ```
 
@@ -551,8 +551,9 @@ and the `DAFNE_*` variables (shell only): see
 ```sh
 dafne db create                          # the database and its owner (MIGRATIONS_DATABASE_URL), as ADMIN_DATABASE_URL
 dafne db migrate                         # apply every schema's pending migrations
-dafne db generate                        # a migration of @dafne/backend-database-sales (the sales schema)
-dafne db generate <package> --name x     # of another schema package
+dafne db generate --name x               # a migration from the table changes: asks which schema package
+dafne db generate <package> --name x     # of that schema package (e.g. @dafne/backend-database-hr)
+dafne db generate -y --name x            # without asking: @dafne/backend-database-sales
 dafne db generate --custom --name x      # an empty migration, for SQL by hand
 ```
 

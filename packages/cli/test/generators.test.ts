@@ -24,7 +24,7 @@ import { addField } from '../src/fields/operations.ts';
 import { parseFieldSpec } from '../src/fields/parse.ts';
 import { resolveTarget } from '../src/generators/frontend-pieces.ts';
 import { resourceNames } from '../src/core/names.ts';
-import { backendApps, frontendApps } from '../src/core/workspace.ts';
+import { backendApps, frontendApps, schemaPackages } from '../src/core/workspace.ts';
 import { diskChanges, diskTree, fixtureCopy, reader } from './helpers.ts';
 
 let root: string;
@@ -710,6 +710,12 @@ describe('apps a lib can go into', () => {
     const changes = diskChanges(root);
     expect(backendApps(changes)).toEqual(['reports', 'sales-api']);
     expect(frontendApps(changes)).toEqual(['sales-web']);
+  });
+
+  it('lists the schema packages db generate asks among', () => {
+    const changes = diskChanges(root);
+    expect(schemaPackages(changes).map(({ name, schema }) => `${name} ${schema}`)).toContain('@dafne/backend-database-sales sales');
+    expect(schemaPackages(changes).every(({ dir }) => dir.startsWith('packages/backend/'))).toBe(true);
   });
 });
 

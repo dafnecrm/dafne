@@ -180,7 +180,10 @@ erasable syntax (no enums, namespaces or constructor parameter properties;
   take. `remove.ts` (`dafne remove backend-db-column`: asks for the table
   and the columns, runs the generator, then `db generate` unless
   `--no-migration` or declined) and `sync.ts` (`dafne sync contract`,
-  `dafne sync frontend-resource`) do the same for their generators. `tasks.ts` maps
+  `dafne sync frontend-resource`) do the same for their generators. `db.ts` (`dafne db create | migrate | generate`): `generate`
+  without a package asks among `schemaPackages` (`core/workspace.ts`:
+  the `"dafne": { "schema" }` packages; `-y` or no terminal: the sales one),
+  and checks a package given against them. `tasks.ts` maps
   `dev`, `test`, `build`, `lint`, `typecheck`, `run`, `affected` to
   `nx run-many`/`nx affected` (`core/nx.ts`); `dev` first starts the dev
   proxy (`core/dev-proxy.ts`: `https://<host>.dafne.localhost` → the apps'

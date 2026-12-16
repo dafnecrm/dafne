@@ -116,6 +116,25 @@ export const tableAreaOf = (files: WorkspaceFiles, plural: string) =>
  */
 export const resourceArea = (files: WorkspaceFiles, plural: string) => tableAreaOf(files, plural) ?? areaOf(files, plural);
 
+/**
+ * The packages that own a schema of the database (`"dafne": { "schema" }`
+ * in their package.json, as @dafne/backend-migrator finds them), sorted by
+ * package name.
+ */
+export function schemaPackages(files: WorkspaceFiles): { name: string; schema: string; dir: string }[] {
+  return backendAreas(files)
+    .flatMap((area) => files.list(`${BACKEND_LIBS}/${area}`).map((lib) => backendLib(lib, area)))
+    .flatMap((dir) => {
+      const source = files.read(`${dir}/package.json`);
+      if (source === undefined) {
+        return [];
+      }
+      const pkg = JSON.parse(source) as { name?: string; dafne?: { schema?: string } };
+      return pkg.name && pkg.dafne?.schema ? [{ name: pkg.name, schema: pkg.dafne.schema, dir }] : [];
+    })
+    .sort((a, b) => a.name.localeCompare(b.name));
+}
+
 /** An area's contracts, e.g. packages/contracts/src/sales (exported from its index.ts). */
 export const contractsDir = (area: string) => `${CONTRACTS_SRC}/${area}`;
 /** The area of a resource's contract (`<plural>.ts`), if it has one. */
