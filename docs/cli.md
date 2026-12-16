@@ -299,6 +299,7 @@ dafne g frontend-resource invoice --app billing-web    # in another frontend app
 dafne g frontend-resource invoice --lib invoices       # in packages/frontend/sales/invoices
 dafne g frontend-resource widget --lib widgets --area core   # a new lib in core
 dafne g frontend-detail invoice                        # one part, where the resource is
+dafne g frontend-resource customer --app hr-web        # a lib's resource in one more app
 ```
 
 The pages of a resource in `apps/<app>` (default `sales-web`), following
@@ -312,6 +313,14 @@ the patterns of `customers`. Each part is a generator of its own:
 | `detail`  | `<singular>-detail.tsx` and its actions, `[id]/page.tsx`, `[id]/load-<singular>.ts` | data, actions    |
 | `form`    | `<singular>-form.tsx`, `new/page.tsx`, `[id]/edit/page.tsx`                     | data, actions, detail |
 | `nav`     | a link in `lib/navigation.ts`                                                  | –                    |
+
+A resource that is in a lib already (as `customers`, in
+`packages/frontend/core/customers`) goes into another app with `--app`:
+only the app's side is written (the lib wired into the app, its
+`lib/<plural>-table.ts`, the route pages, the link), the lib stays as it
+is. The pages come from the templates: when the lib's components have
+changed since, adjust them as the other apps' pages are (the generator
+warns). It's refused only when that app has the pages already.
 
 A resource that keeps a change log (`ChangelogModule.forFeature` in its
 module, from `g backend-changelog`) also gets its history: `data` adds

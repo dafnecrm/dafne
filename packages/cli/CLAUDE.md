@@ -130,7 +130,13 @@ erasable syntax (no enums, namespaces or constructor parameter properties;
     `apps/<app>` (`--app`, default `sales-web`) or in a frontend lib
     (`--lib`; `resolveTarget`: the lib given, else where the resource
     already is, else the app; a new lib goes into `area`, default the
-    area of the resource's backend, `resourceArea`). The list, detail and form are synced with
+    area of the resource's backend, `resourceArea`). A resource in a lib
+    whose app lacks its pages (`--app` another app) is shared
+    (`FrontendCtx.shared`): only the app's side is written (the lib wired
+    with `wireExistingFrontendLib`, `lib/<plural>-table.ts`, the route
+    pages, the link); the lib's existing files are left as they are,
+    unsynced, and a warning points to the pages other apps have. The
+    whole resource is refused only when this app has its pages. The list, detail and form are synced with
     the contract; message keys go into the app's catalogs, or the lib's
     for the resource's own namespace. A logged resource (`loggedFields`,
     `wiring/changelog.ts`: `ChangelogModule.forFeature` in its module,

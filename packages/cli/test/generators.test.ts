@@ -1306,6 +1306,52 @@ describe('frontend-resource in a lib', () => {
     expect(changes).not.toContain('CREATE apps/sales-web/lib/invoices.ts');
   });
 
+  it("adds a lib resource's pages to another app, leaving the lib as it is", async () => {
+    await generate(frontendAppGenerator, { name: 'billing-web', port: 4100 });
+    await generate(backendResourceGenerator, { name: 'invoice', fields: FIELDS });
+    await generate(frontendResourceGenerator, { name: 'invoice', lib: 'invoices' });
+    const form = `${LIB}/src/components/invoice-form.tsx`;
+    writeFileSync(join(root, form), `// edited\n${read(form)}`);
+
+    const other = 'apps/billing-web/app/[locale]/(app)/invoices';
+    const changes = await generate(frontendResourceGenerator, { name: 'invoice', app: 'billing-web' });
+    expect(changes).toEqual(
+      expect.arrayContaining([
+        'CREATE apps/billing-web/lib/invoices-table.ts',
+        `CREATE ${other}/page.tsx`,
+        `CREATE ${other}/[id]/page.tsx`,
+        `CREATE ${other}/[id]/load-invoice.ts`,
+        `CREATE ${other}/new/page.tsx`,
+        `CREATE ${other}/[id]/edit/page.tsx`,
+        'UPDATE apps/billing-web/package.json',
+        'UPDATE apps/billing-web/next.config.ts',
+        'UPDATE apps/billing-web/i18n/request.ts',
+        'UPDATE apps/billing-web/lib/navigation.ts',
+      ]),
+    );
+    expect(changes.filter((change) => change.includes(`${LIB}/src/`))).toEqual([]);
+    expect(read(form).startsWith('// edited\n')).toBe(true);
+    expect(read('apps/billing-web/lib/invoices-table.ts')).toContain('defineInvoicesTable({ path: "/invoices" })');
+    expect(read(`${other}/page.tsx`)).toContain('from "@dafne/frontend-invoices/components/invoices-table"');
+    expect(read('apps/billing-web/next.config.ts')).toContain('"@dafne/frontend-invoices"');
+    expect(read('apps/billing-web/i18n/request.ts')).toContain('invoices: INVOICES_MESSAGES[resolved]');
+
+    // Once per app.
+    await expect(generate(frontendResourceGenerator, { name: 'invoice', app: 'billing-web' })).rejects.toThrow(`${other} already exists`);
+    await expect(generate(frontendResourceGenerator, { name: 'invoice' })).rejects.toThrow(`${PAGES} already exists`);
+  });
+
+  it("adds one part of a lib resource to another app, with the lib's wiring", async () => {
+    await generate(frontendAppGenerator, { name: 'billing-web', port: 4100 });
+    await generate(backendResourceGenerator, { name: 'invoice' });
+    await generate(frontendResourceGenerator, { name: 'invoice', lib: 'invoices' });
+    const changes = await generate(frontendListGenerator, { name: 'invoice', app: 'billing-web' });
+    expect(changes).toEqual(
+      expect.arrayContaining(['CREATE apps/billing-web/lib/invoices-table.ts', 'CREATE apps/billing-web/app/[locale]/(app)/invoices/page.tsx']),
+    );
+    expect(changes.filter((change) => change.includes(`${LIB}/src/`))).toEqual([]);
+  });
+
   it('refuses a lib for a resource whose pages are in the app', async () => {
     await generate(frontendDataGenerator, { name: 'invoice' });
     await expect(generate(frontendListGenerator, { name: 'invoice', lib: 'invoices' })).rejects.toThrow('apps/sales-web already');
