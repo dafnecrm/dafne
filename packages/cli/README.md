@@ -20,7 +20,7 @@ dafne g backend-fsm invoice --statuses draft,sent,paid   # a state machine: stat
 dafne g backend-lib reports              # empty Nest lib: @dafne/backend-reports (asks the area)
 dafne g backend-lib jobs --app worker    # wire the lib into another app (default: sales-api)
 dafne g backend-area service             # a new area: its boundaries rule and schema package (--no-tables: libs only)
-dafne g backend-app worker --port 3002   # NestJS app in apps/worker
+dafne g backend-app billing-api --port 3002   # NestJS app in apps/billing-api: area billing's database, sign-in, permissions
 dafne g contract report                  # packages/contracts/src/reports.ts
 dafne g frontend-resource invoice        # list, detail, form, actions, data and sidebar link
 dafne g frontend-resource invoice --lib invoices   # the same, in packages/frontend/sales/invoices

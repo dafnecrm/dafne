@@ -106,7 +106,7 @@ If the lib uses npm packages at runtime, add them to the app's
 ## Add a backend app
 
 ```sh
-pnpm dafne g backend-app worker --port 3002
+pnpm dafne g backend-app worker --port 3002   # area worker, created if missing (--area sales: an app over the sales tables)
 pnpm install && pnpm nx sync
 pnpm dafne dev @dafne/worker
 ```

@@ -91,7 +91,18 @@ erasable syntax (no enums, namespaces or constructor parameter properties;
     migrates on startup with `MIGRATE_ON_START=true` (`@dafne/backend-migrator`),
     logs with pino (`@dafne/backend-logger`) and starts OpenTelemetry
     before the app (`src/telemetry.ts`, a second rspack entry loaded with
-    `node --import`; `@dafne/backend-telemetry`).
+    `node --import`; `@dafne/backend-telemetry`). Its `area` (default the
+    name's first word) gives the root module `DatabaseModule.forRoot({
+    relations })` of `@dafne/backend-database-<area>` and
+    `SessionModule.forRoot({ app: '<area>' })`; a missing area is created
+    with `addArea` (backend-area's body), one without a schema package is
+    refused. It also has `PermissionsModule`, the global `CacheModule` it
+    needs, `LocaleInterceptor` and `CurrentUserInterceptor`; the health
+    controller is `@AllowAnonymous()`. The libs (database, the area's
+    schema package, session, permissions) go into the app with
+    `ensureAppLib` (`wiring/backend.ts`: dependency, the npm packages of
+    its workspace dependencies all the way down, references), which
+    `wireLib`, `ensureAppDatabase` and `wirePermissionsLib` use too.
   - `contract`: a contract and its spec.
   - `frontend-lib`: an empty lib in `packages/frontend/<area>/<name>`
     (`area`, default `sales`; a name another area has is refused)
@@ -242,8 +253,8 @@ erasable syntax (no enums, namespaces or constructor parameter properties;
   `CrudController` from `@dafne/backend-crud`, and the syncs find the
   methods by those fixed names: `list`, `get`, `create`, `update`; the
   writes run in `this.hooks` callbacks (`CrudHooks`), still named `body`),
-  `templates/app` (a minimal `apps/sales-api`, without database: wiring a
-  lib of a schema package adds it),
+  `templates/app` (`apps/sales-api` without its resources, the tasks
+  client and the assistant),
   `templates/frontend-lib-resource` (a resource in a lib: copies of
   `packages/frontend/sales/sales-orders` without its order-specific code, `app/`
   for its route pages),

@@ -628,19 +628,77 @@ describe('backend-app', () => {
     expect(read('tsconfig.json')).toContain('./apps/worker');
   });
 
-  it('takes libs, with their npm dependencies', async () => {
-    await generate(backendAppGenerator, { name: 'worker' });
+  it('starts with the database of its area, sign-in and permissions', async () => {
+    await generate(backendAppGenerator, { name: 'reports', area: 'sales' });
+    const module = read('apps/reports/src/reports.module.ts');
+    expect(module).toContain("import { relations } from '@dafne/backend-database-sales';");
+    expect(module).toContain('DatabaseModule.forRoot({ relations }),');
+    expect(module).toContain("SessionModule.forRoot({ app: 'sales' }),");
+    expect(module).toContain('    PermissionsModule,\n');
+    expect(module).toContain('CacheModule.registerAsync({');
+    expect(module).toContain('useClass: LocaleInterceptor');
+    expect(module).toContain('useClass: CurrentUserInterceptor');
+    // The health check stays open under the global SessionGuard.
+    expect(read('apps/reports/src/reports.controller.ts')).toContain('@AllowAnonymous()');
+    const deps = JSON.parse(read('apps/reports/package.json')).dependencies;
+    for (const pkg of [
+      '@dafne/backend-database',
+      '@dafne/backend-database-sales',
+      '@dafne/backend-session',
+      '@dafne/backend-permissions',
+    ]) {
+      expect(deps[pkg]).toBe('workspace:*');
+    }
+    // npm packages of the libs, down through their workspace dependencies.
+    expect(deps['@casl/ability']).toBe('catalog:');
+    expect(deps['@nestjs/cache-manager']).toBe('catalog:');
+    expect(deps['@keyv/redis']).toBeDefined();
+    for (const tsconfig of ['tsconfig.json', 'tsconfig.build.json']) {
+      for (const lib of ['platform/database', 'sales/database-sales', 'auth/session', 'auth/permissions']) {
+        expect(read(`apps/reports/${tsconfig}`)).toContain(`../../packages/backend/${lib}`);
+      }
+    }
+    expect(read('apps/reports/.env.example')).toContain('AUTH_URL=');
+    expect(JSON.parse(read('apps/reports/package.json')).nx.targets.build.inputs).toContain(
+      '{workspaceRoot}/packages/backend/*/*/migrations/*/migration.sql',
+    );
+    // An existing area: no new rule, no new schema package.
+    expect(existsSync(join(root, 'packages/backend/reports'))).toBe(false);
+  });
+
+  it('creates its area when missing, named after the app by default', async () => {
+    await generate(backendAppGenerator, { name: 'billing-api' });
+    expect(read('tools/boundaries.mjs')).toMatch(/billing: \[/);
+    expect(existsSync(join(root, 'packages/backend/billing/database-billing/src/schema.ts'))).toBe(true);
+    const module = read('apps/billing-api/src/billing-api.module.ts');
+    expect(module).toContain("import { relations } from '@dafne/backend-database-billing';");
+    expect(module).toContain("SessionModule.forRoot({ app: 'billing' }),");
+    expect(read('apps/billing-api/package.json')).toContain('"@dafne/backend-database-billing": "workspace:*"');
+  });
+
+  it('refuses an area without tables, or not a word', async () => {
+    await expect(generate(backendAppGenerator, { name: 'jobs', area: 'platform' })).rejects.toThrow(/no schema package/);
+    await expect(generate(backendAppGenerator, { name: 'jobs', area: 'Field-Service' })).rejects.toThrow(/one lowercase word/);
+  });
+
+  it('takes libs, with their npm dependencies, keeping its database', async () => {
+    await generate(backendAppGenerator, { name: 'worker', area: 'sales' });
     await generate(backendLibGenerator, { name: 'jobs', app: 'worker' });
     const module = read('apps/worker/src/worker.module.ts');
     expect(module).toContain('    JobsModule,\n');
-    // A lib of a schema package: the app gets the database, with its relations.
-    expect(module).toContain('    DatabaseModule.forRoot({ relations }),\n  ],');
-    expect(module).toContain("import { relations } from '@dafne/backend-database-sales';");
+    expect(module.match(/DatabaseModule\.forRoot/g)).toHaveLength(1);
     const pkg = read('apps/worker/package.json');
-    expect(pkg).toContain('"@dafne/backend-database": "workspace:*"');
     expect(pkg).toContain('"@dafne/backend-jobs": "workspace:*"');
     expect(pkg).toContain('"drizzle-orm"');
     expect(read('apps/worker/tsconfig.json')).toContain('../../packages/backend/sales/jobs');
+  });
+
+  it('warns about a lib of another area than its database', async () => {
+    await generate(backendAppGenerator, { name: 'worker' });
+    const warn = vi.spyOn(logger, 'warn').mockImplementation(() => {});
+    await generate(backendLibGenerator, { name: 'jobs', app: 'worker' });
+    expect(warn.mock.calls.flat().join('\n')).toMatch(/has the worker tables, not the sales ones/);
+    warn.mockRestore();
   });
 });
 

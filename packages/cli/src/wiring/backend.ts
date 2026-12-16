@@ -15,7 +15,7 @@ import {
 } from './ast.ts';
 import { Node } from 'ts-morph';
 
-import { appModule, backendApp, backendLib, backendPackage, CONTRACTS_SRC, databaseLib, databasePackage, DEFAULT_APP, libPath, PLATFORM_AREA, areaRules, tableAreas } from '../core/workspace.ts';
+import { appModule, backendApp, BACKEND_LIBS, backendLib, FRONTEND_LIBS, backendPackage, CONTRACTS_SRC, databaseLib, databasePackage, DEFAULT_APP, libPath, PLATFORM_AREA, areaRules, tableAreas } from '../core/workspace.ts';
 
 export { CONTRACTS_SRC };
 /** An area's schema.ts: its tables and relations, e.g. packages/backend/sales/database-sales/src/schema.ts. */
@@ -69,22 +69,7 @@ export function ensureDependency(
  */
 export function wireLib(changes: Changes, { p }: ResourceNames, app = DEFAULT_APP, lib = p.kebab) {
   const name = backendPackage(lib);
-  const dir = backendApp(app);
-  ensureDependency(changes, `${dir}/package.json`, name, 'workspace:*');
-  // rspack bundles the lib's sources, but its npm packages are loaded from
-  // the app's node_modules: the app lists them too.
-  const libDir = libPath(changes, lib);
-  const libJson = changes.read(`${libDir}/package.json`);
-  const libDeps = libJson ? ((JSON.parse(libJson) as { dependencies?: Record<string, string> }).dependencies ?? {}) : {};
-  for (const [dep, version] of Object.entries(libDeps)) {
-    ensureDependency(changes, `${dir}/package.json`, dep, version);
-  }
-  for (const tsconfig of ['tsconfig.json', 'tsconfig.build.json']) {
-    if (changes.exists(`${dir}/${tsconfig}`)) {
-      ensureReference(changes, `${dir}/${tsconfig}`, `../../${libDir}`);
-    }
-  }
-  ensureReference(changes, 'tsconfig.json', `./${libDir}`);
+  const libDeps = ensureAppLib(changes, app, libPath(changes, lib), name);
 
   const moduleClass = `${p.pascal}Module`;
   const modulePath = appModule(app);
@@ -95,7 +80,80 @@ export function wireLib(changes: Changes, { p }: ResourceNames, app = DEFAULT_AP
       ensureArrayElement(file, arrayProperty(file, options, 'imports'), moduleClass);
     }),
   );
-  ensureAppDatabase(changes, app, Object.keys(libDeps));
+  ensureAppDatabase(changes, app, libDeps);
+}
+
+type PackageJson = { name?: string; dependencies?: Record<string, string> };
+
+/** The workspace's packages by name → folder (packages/*, packages/backend/*\/*, packages/frontend/*\/*). */
+function workspacePackages(changes: Changes): Map<string, string> {
+  const found = new Map<string, string>();
+  const add = (dir: string) => {
+    const json = changes.read(`${dir}/package.json`);
+    const name = json ? (JSON.parse(json) as PackageJson).name : undefined;
+    if (name) {
+      found.set(name, dir);
+    }
+  };
+  for (const name of changes.list('packages')) {
+    add(`packages/${name}`);
+  }
+  for (const root of [BACKEND_LIBS, FRONTEND_LIBS]) {
+    for (const area of changes.list(root)) {
+      for (const name of changes.list(`${root}/${area}`)) {
+        add(`${root}/${area}/${name}`);
+      }
+    }
+  }
+  return found;
+}
+
+const readPackage = (changes: Changes, dir: string): PackageJson => {
+  const json = changes.read(`${dir}/package.json`);
+  return json ? (JSON.parse(json) as PackageJson) : {};
+};
+
+/**
+ * A lib in a backend app: the app depends on it (`name`, else the lib's own)
+ * and on its dependencies, with the npm packages of the workspace packages
+ * it depends on, all the way down (rspack bundles the `@dafne/*` sources,
+ * but loads npm packages from the app's node_modules). Then the project
+ * references `nx sync` would write: the app's (tsconfig, tsconfig.build)
+ * and the root's. Returns the lib's own dependencies' names.
+ */
+export function ensureAppLib(changes: Changes, app: string, libDir: string, name?: string): string[] {
+  const dir = backendApp(app);
+  const pkg = `${dir}/package.json`;
+  const own = readPackage(changes, libDir);
+  ensureDependency(changes, pkg, name ?? own.name ?? backendPackage(libDir.split('/').pop()!), 'workspace:*');
+  const deps = own.dependencies ?? {};
+  for (const [dep, version] of Object.entries(deps)) {
+    ensureDependency(changes, pkg, dep, version);
+  }
+  // The npm packages of its workspace dependencies, transitively.
+  const packages = workspacePackages(changes);
+  const seen = new Set<string>();
+  const walk = (dependencies: Record<string, string>) => {
+    for (const [dep, version] of Object.entries(dependencies)) {
+      if (!version.startsWith('workspace:')) {
+        ensureDependency(changes, pkg, dep, version);
+        continue;
+      }
+      const depDir = packages.get(dep);
+      if (depDir && !seen.has(dep)) {
+        seen.add(dep);
+        walk(readPackage(changes, depDir).dependencies ?? {});
+      }
+    }
+  };
+  walk(deps);
+  for (const tsconfig of ['tsconfig.json', 'tsconfig.build.json']) {
+    if (changes.exists(`${dir}/${tsconfig}`)) {
+      ensureReference(changes, `${dir}/${tsconfig}`, `../../${libDir}`);
+    }
+  }
+  ensureReference(changes, 'tsconfig.json', `./${libDir}`);
+  return Object.keys(deps);
 }
 
 /** The generic database package (DatabaseModule), in platform/database. */
@@ -130,18 +188,8 @@ function ensureAppDatabase(changes: Changes, app: string, libDeps: string[]) {
       ensureArrayElement(file, arrayProperty(file, options, 'imports'), 'DatabaseModule.forRoot({ relations })');
     }),
   );
-  const dir = backendApp(app);
-  for (const [pkg, libDir] of [
-    [DATABASE_PACKAGE, backendLib('database', PLATFORM_AREA)],
-    [databasePackage(area), databaseLib(area)],
-  ] as const) {
-    ensureDependency(changes, `${dir}/package.json`, pkg, 'workspace:*');
-    for (const tsconfig of ['tsconfig.json', 'tsconfig.build.json']) {
-      if (changes.exists(`${dir}/${tsconfig}`)) {
-        ensureReference(changes, `${dir}/${tsconfig}`, `../../${libDir}`);
-      }
-    }
-  }
+  ensureAppLib(changes, app, backendLib('database', PLATFORM_AREA), DATABASE_PACKAGE);
+  ensureAppLib(changes, app, databaseLib(area), databasePackage(area));
   changes.warn(`${modulePath}: DatabaseModule.forRoot({ relations }) added (the ${area} tables): the app needs DATABASE_URL.`);
 }
 

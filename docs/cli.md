@@ -42,7 +42,7 @@ The kind is the name of the generator: `backend-*`, `frontend-*` or
 | `backend-fsm`       | a resource's state machine: status column, states, transition, `POST :id/status` |
 | `backend-lib`       | an empty Nest lib, `@dafne/backend-<name>`                              |
 | `backend-area`      | a backend area: its rule in `tools/boundaries.mjs` and its schema package |
-| `backend-app`       | a NestJS app in `apps/<name>`                                           |
+| `backend-app`       | a NestJS app in `apps/<name>`, with its area's database, sign-in and permissions |
 | `contract`          | a contract in `packages/contracts`                                     |
 | `frontend-resource` | the pages of a resource: list, detail, form, actions, data, sidebar link |
 | `frontend-list`     | its list page (and the parts it needs)                                 |
@@ -63,7 +63,7 @@ Common options:
 | `-y`, `--yes`         | never prompt                                                      |
 | `--app <name>`        | the app to generate into: `backend-lib`, `backend-resource` (default `sales-api`); `frontend-resource`, its parts and `frontend-lib` (default `sales-web`) |
 | `--lib <name>`        | `frontend-resource` and its parts but `nav`: the frontend lib for the code (`packages/frontend/<name>`, created if missing); asked when left out, the app with `-y`. `backend-resource`: an existing backend lib for the module (`packages/backend/<area>/<name>/src/<plural>`); asked when left out, a new lib with `-y` |
-| `--area <area>`       | `backend-resource`, `backend-lib`: the area of a new lib (`packages/backend/<area>`; a resource's table goes to `database-<area>`: `core`, `sales` or an area of `g backend-area`); asked when left out, `sales` with `-y`. An existing lib keeps its own |
+| `--area <area>`       | `backend-resource`, `backend-lib`: the area of a new lib (`packages/backend/<area>`; a resource's table goes to `database-<area>`: `core`, `sales` or an area of `g backend-area`); asked when left out, `sales` with `-y`. An existing lib keeps its own. `backend-app`: the area of its database and sign-in (default the name's first word; created when missing) |
 | `--port <port>`       | `backend-app` (3001; `PORT` overrides it), `frontend-app` (4001)  |
 | `--field <spec>`      | `backend-resource`: a field of the new table, repeatable          |
 | `--icon <name>`       | `frontend-resource`, `frontend-list`, `frontend-nav`: a lucide-react icon (default `FileIcon`) |
@@ -248,21 +248,36 @@ The name is one lowercase word: it names the folder, the tag
 resource's table may point to core's and auth's tables, never the other
 way, nor to another scenario's.
 
-The area's libs belong in an app of their own (`g backend-app`, then
-`--app`): `sales-api`'s database holds the sales, core and auth tables
-only, and the CLI warns when a lib of another area is wired into it. The
-first lib with tables wired into the new app gives it
-`DatabaseModule.forRoot({ relations })` with the area's relations.
+The area's libs belong in an app of their own (`g backend-app <name>-api`,
+which creates the area when it's missing, then `--app`): `sales-api`'s
+database holds the sales, core and auth tables only, and the CLI warns
+when a lib of another area is wired into it.
 
 ### `g backend-app`
 
 ```sh
-dafne g backend-app worker --port 3002
+dafne g backend-app billing-api --port 3002   # area billing (created if missing)
+dafne g backend-app reports --area sales      # an app over the sales tables
 ```
 
-A NestJS app in `apps/<name>`, set up like a minimal `apps/sales-api`:
-rspack build, vitest, oxlint, Prettier, a root module and a controller.
-Its `main.ts` migrates on startup with `MIGRATE_ON_START=true`.
+A NestJS app in `apps/<name>`, set up like `apps/sales-api` without its
+resources: rspack build, vitest, oxlint, Prettier, a root module and a
+health controller (`GET /`, open). Its `main.ts` migrates on startup with
+`MIGRATE_ON_START=true`. The root module comes with:
+
+- `DatabaseModule.forRoot({ relations })`, the relations of its area
+  (`--area`, default the name's first word: `billing-api` → `billing`).
+  A missing area is created as `g backend-area` does (rule and schema
+  package); an area without a schema package (`platform`…) is refused.
+- `SessionModule.forRoot({ app: '<area>' })` and `CurrentUserInterceptor`:
+  every route needs a session of apps/auth (`AUTH_URL`) and a `<area>` row
+  in `app_access`.
+- `PermissionsModule` (`@Can`, `/me/permissions`) and the global
+  `CacheModule` it needs (Redis at `REDIS_URL`, memory without it).
+- `LocaleInterceptor`, `I18nExceptionFilter`, `PostgresErrorInterceptor`.
+
+Its `package.json` lists these libs and their npm packages (down through
+their workspace dependencies), and `.env.example` the variables.
 
 ### `g contract`
 

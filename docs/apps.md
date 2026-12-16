@@ -49,59 +49,40 @@ registries, from libs of its own area, and gets only what it imports:
 For an app `<name>` (e.g. `billing`): the CLI writes each part, a few
 lines are wired by hand.
 
-1. **The area and its schema**: `dafne g backend-area <name>` writes
-   `packages/backend/<name>`, its boundary rule (`tools/boundaries.mjs`)
-   and its schema package `@dafne/backend-database-<name>` (schema
-   `<name>`, merging core's relations)
-   ([CLI](cli.md#g-backend-area)).
-2. **The API**: `dafne g backend-app <name>-api --port <port>` writes a
-   NestJS app with logging, translated errors and migrations on startup,
-   but **no sign-in**: add to its root module, with
-   `@dafne/backend-session` (and `@dafne/backend-permissions`) in its
-   `package.json`:
-
-   ```ts
-   imports: [
-     // …ConfigModule, LoggerModule from the template
-     // The cache the apps share (Redis, REDIS_URL): permissions drop at once.
-     CacheModule.registerAsync({ … }), // as in apps/sales-api
-     // Each request's session, from apps/auth (AUTH_URL): 401 without one,
-     // 403 for a user without '<name>' in app_access.
-     SessionModule.forRoot({ app: '<name>' }),
-     PermissionsModule,
-   ],
-   providers: [
-     // …I18nExceptionFilter, PostgresErrorInterceptor from the template
-     { provide: APP_INTERCEPTOR, useClass: LocaleInterceptor },
-     { provide: APP_INTERCEPTOR, useClass: CurrentUserInterceptor },
-   ],
-   ```
-
-   and `AUTH_URL`, `REDIS_URL` to its `.env.example`.
-   `DatabaseModule.forRoot({ relations })` comes with its first lib that
-   has tables ([Sessions in the apps' APIs](auth-sessions.md),
-   [CLI](cli.md#g-backend-app)).
-3. **Its libs and resources**: `dafne g backend-lib <lib> --area <name>
+1. **The area and the API**: `dafne g backend-app <name>-api --port
+   <port>` writes the area when it's missing (`packages/backend/<name>`,
+   its boundary rule in `tools/boundaries.mjs`, its schema package
+   `@dafne/backend-database-<name>`, schema `<name>`, merging core's
+   relations; [CLI](cli.md#g-backend-area)) and a NestJS app with
+   logging, translated errors, migrations on startup, its area's
+   `DatabaseModule.forRoot({ relations })`, sign-in
+   (`SessionModule.forRoot({ app: '<name>' })`: 401 without a session of
+   apps/auth, 403 for a user without `<name>` in `app_access`),
+   `PermissionsModule` and the Redis cache they share
+   ([Sessions in the apps' APIs](auth-sessions.md),
+   [CLI](cli.md#g-backend-app)). `--area` when the area isn't the
+   name's first word. Copy its `.env.example` to `.env`.
+2. **Its libs and resources**: `dafne g backend-lib <lib> --area <name>
    --app <name>-api`, `dafne g backend-resource <resource> --area <name>
    --app <name>-api` (and `--area core` for what every app shares).
-4. **The frontend**: `dafne g frontend-app <name>-web --port <port>
+3. **The frontend**: `dafne g frontend-app <name>-web --port <port>
    --backend-url <the API's URL>` writes a Next.js app with sign-in
    through `apps/auth`; its host goes in `AUTH_ALLOWED_HOSTS` of
    `apps/auth`. Its pages: `dafne g frontend-resource <resource> --app
    <name>-web` ([CLI](cli.md#g-frontend-app)).
-5. **A tasks app**, if it has scheduled tasks or sends emails: `dafne g
-   backend-app <name>-tasks`, with `TasksModule`, `EmailsWorkerModule`,
-   the libs' `./tasks` modules, and `SessionModule.forRoot({ app: '<name>'
-   })` for its admins (see [Sales tasks](sales-tasks.md)). The tasks'
+4. **A tasks app**, if it has scheduled tasks or sends emails: `dafne g
+   backend-app <name>-tasks` (same area: sign-in for its admins comes
+   with it), then add `TasksModule`, `EmailsWorkerModule` and the libs'
+   `./tasks` modules (see [Sales tasks](sales-tasks.md)). The tasks'
    queue name is still fixed (`TASKS_QUEUE = 'sales-tasks'` in
    `@dafne/backend-tasks`): make it configurable before a second tasks
    app shares the Redis.
-6. **Who may use it**: users need a `<name>` row in `app_access`; add
+5. **Who may use it**: users need a `<name>` row in `app_access`; add
    `<name>` to `DEFAULT_APPS` (`apps/auth`) for new users. Its admins are
    `admin` there (or global admins).
-7. **Production**: a database role of its own, `dafne_<name>`, with the
+6. **Production**: a database role of its own, `dafne_<name>`, with the
    grants of [The sales app](sales.md#database-role) for its schema.
-8. **Its docs**: a subsection of this section, with an overview page and
+7. **Its docs**: a subsection of this section, with an overview page and
    one for each feature it plugs into.
 
 ## The apps

@@ -23,7 +23,7 @@ const KINDS = {
   'backend-fsm': { hint: "a resource's state machine: status column, states, transition, POST :id/status", placeholder: 'invoice' },
   'backend-lib': { hint: 'an empty Nest lib in packages/backend/<area>', placeholder: 'reports' },
   'backend-area': { hint: 'a backend area: packages/backend/<name>, its boundaries and its schema package', placeholder: 'service' },
-  'backend-app': { hint: 'a NestJS app in apps/', placeholder: 'worker' },
+  'backend-app': { hint: 'a NestJS app in apps/, with its area\'s database, sign-in and permissions', placeholder: 'worker' },
   contract: { hint: 'Zod schemas and response types in packages/contracts', placeholder: 'invoice' },
   'frontend-resource': { hint: 'the pages of a resource: list, detail, form, actions, data, sidebar link', placeholder: 'invoice' },
   'frontend-list': { hint: 'the list page of a resource', placeholder: 'invoice' },
@@ -444,7 +444,7 @@ export function generateCommand() {
     )
     .option(
       '--area <area>',
-      'backend-resource, backend-lib, frontend-lib, frontend-resource and its parts but nav: area of the new lib, packages/backend/<area> or packages/frontend/<area> (core, sales…, an area of tools/boundaries.mjs; asked when interactive; default sales, for a frontend resource the area of its backend)',
+      'backend-resource, backend-lib, frontend-lib, frontend-resource and its parts but nav: area of the new lib, packages/backend/<area> or packages/frontend/<area> (core, sales…, an area of tools/boundaries.mjs; asked when interactive; default sales, for a frontend resource the area of its backend). backend-app: the area of its database and sign-in (default the name\'s first word; created when missing)',
     )
     .option(
       '--lib <name>',
@@ -494,7 +494,8 @@ Examples:
   dafne g backend-lib reports
   dafne g backend-area service            # packages/backend/service, schema "service"
   dafne g backend-lib reports --area service
-  dafne g backend-app worker --port 3002
+  dafne g backend-app billing-api --port 3002   # area billing, created if missing
+  dafne g backend-app reports --area sales
   dafne g frontend-app billing-web --port 4001
   dafne g frontend-lib charts --app billing-web
   dafne g frontend-lib charts --area core   # packages/frontend/core/charts
@@ -525,7 +526,7 @@ Same as: nx g @dafne/cli:<kind> <name> ...`,
       only('--permissions', ['backend-resource'], options.permissions);
       only('--app', [...BACKEND_APP_KINDS, ...FRONTEND_APP_KINDS], options.app);
       only('--lib', [...LIB_KINDS, 'backend-resource'], options.lib);
-      only('--area', ['backend-resource', 'backend-lib', 'frontend-lib', ...LIB_KINDS], options.area);
+      only('--area', ['backend-resource', 'backend-lib', 'backend-app', 'frontend-lib', ...LIB_KINDS], options.area);
       only('--tables', ['backend-area'], options.tables);
       only('--statuses', ['backend-fsm'], options.statuses);
       only('--initial', ['backend-fsm'], options.initial);
@@ -573,6 +574,10 @@ Same as: nx g @dafne/cli:<kind> <name> ...`,
         if (area) {
           args.push(`--area=${area}`);
         }
+      }
+      // Its area as given: the generator defaults to the name's first word, and creates a missing one.
+      if (kind === 'backend-app' && options.area) {
+        args.push(`--area=${options.area}`);
       }
       if (kind === 'backend-area' && !(await areaTables(options))) {
         args.push('--tables=false');

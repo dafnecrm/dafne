@@ -22,6 +22,8 @@
     "@dafne/backend-migrator": "workspace:*",
     "@dafne/backend-telemetry": "workspace:*",
     "@dafne/contracts": "workspace:*",
+    "@keyv/redis": "^6.1.0",
+    "@nestjs/cache-manager": "catalog:",
     "@nestjs/common": "catalog:",
     "@nestjs/config": "catalog:",
     "@nestjs/core": "catalog:",
@@ -30,8 +32,10 @@
     "@opentelemetry/auto-instrumentations-node": "catalog:",
     "@opentelemetry/instrumentation-express": "catalog:",
     "@opentelemetry/sdk-node": "catalog:",
+    "cache-manager": "^7.2.9",
     "drizzle-orm": "catalog:",
     "import-in-the-middle": "catalog:",
+    "keyv": "^6.1.0",
     "nestjs-pino": "catalog:",
     "pg": "catalog:",
     "pino": "catalog:",
@@ -64,7 +68,7 @@
         "inputs": [
           "production",
           "^production",
-          "{workspaceRoot}/packages/backend/*/migrations/*/migration.sql"
+          "{workspaceRoot}/packages/backend/*/*/migrations/*/migration.sql"
         ],
         "outputs": [
           "{projectRoot}/dist"

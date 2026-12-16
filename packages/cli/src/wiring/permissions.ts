@@ -16,7 +16,7 @@ import {
   libPath,
 } from '../core/workspace.ts';
 import { appendToList, editSource, ensureArrayElement, ensureNamedImport, arrayProperty, decoratorObject, insertListElement, variableObject } from './ast.ts';
-import { ensureDependency, ensureReference } from './backend.ts';
+import { ensureAppLib, ensureDependency, ensureReference } from './backend.ts';
 import { addCustomMigration, migrationFolders } from './migrations.ts';
 
 /*
@@ -285,17 +285,7 @@ export function wirePermissionsLib(changes: Changes, lib: string, app: string) {
     changes.warn(`${appDir}/package.json not found: add ${PERMISSIONS_PACKAGE} to the app by hand.`);
     return;
   }
-  const json = changes.read(`${PERMISSIONS_DIR}/package.json`);
-  const deps = json ? ((JSON.parse(json) as { dependencies?: Record<string, string> }).dependencies ?? {}) : {};
-  for (const [dep, version] of Object.entries({ [PERMISSIONS_PACKAGE]: 'workspace:*', ...deps })) {
-    ensureDependency(changes, `${appDir}/package.json`, dep, version);
-  }
-  for (const tsconfig of ['tsconfig.json', 'tsconfig.build.json']) {
-    if (changes.exists(`${appDir}/${tsconfig}`)) {
-      ensureReference(changes, `${appDir}/${tsconfig}`, `../../${PERMISSIONS_DIR}`);
-    }
-  }
-  ensureReference(changes, 'tsconfig.json', `./${PERMISSIONS_DIR}`);
+  ensureAppLib(changes, app, PERMISSIONS_DIR, PERMISSIONS_PACKAGE);
 }
 
 export const PERMISSIONS_FRONTEND_PACKAGE = frontendPackage(PERMISSIONS_LIB);
