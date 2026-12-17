@@ -112,7 +112,10 @@ erasable syntax (no enums, namespaces or constructor parameter properties;
     `sales`; an existing contract stays where it is).
   - `frontend-lib`: an empty lib in `packages/frontend/<area>/<name>`
     (`area`, default `sales`; a name another area has is refused)
-    (`templates/frontend-lib`), wired into a frontend app, `--app` (default
+    (`templates/frontend-lib`; `src/form-hook.ts`, an empty
+    `createAppFormHook({})` exported as `./form-hook`, `libFormHook`,
+    which `wireResourceLib` adds to a lib from before and the resource
+    form imports, `formHook` in the templates: `../` or `../../`), wired into a frontend app, `--app` (default
     `sales-web`): dependency, `transpilePackages`,
     `nx.sync.ignoredDependencies`, root reference. An existing lib
     (no `force`, no other `area`) is only wired: `wireExistingFrontendLib`

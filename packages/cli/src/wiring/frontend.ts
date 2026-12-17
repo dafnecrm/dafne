@@ -302,7 +302,10 @@ export function wireNav(changes: Changes, app: string, entry: NavEntry) {
 }
 
 /** The files of an empty frontend lib (templates/frontend-lib). */
-const LIB_FILES = ['package.json', 'tsconfig.json', 'vitest.config.ts', 'eslint.config.mjs', 'src/index.ts'];
+const LIB_FILES = ['package.json', 'tsconfig.json', 'vitest.config.ts', 'eslint.config.mjs', 'src/index.ts', 'src/form-hook.ts'];
+
+/** A lib's forms hook (`useAppForm`), which its resources' forms use: src/form-hook.ts. */
+export const libFormHook = (root: string) => `${root}/src/form-hook.ts`;
 
 /**
  * An empty frontend lib, `@dafne/frontend-<lib>` in
@@ -354,6 +357,10 @@ export function wireResourceLib(changes: Changes, names: ResourceNames, target: 
   } else {
     wireFrontendLib(changes, target.lib, target.app);
   }
+  // A lib from before the hook: its forms import it too.
+  if (!changes.exists(libFormHook(root))) {
+    changes.create(libFormHook(root), render('frontend-lib/src/form-hook.ts', { l: casings(words(target.lib)) }));
+  }
 
   const sub = target.sub;
   const src = `./${target.dir.slice(root.length + 1)}`;
@@ -364,6 +371,7 @@ export function wireResourceLib(changes: Changes, names: ResourceNames, target: 
       [`./${sub}schema`, `${src}/schema.ts`],
       [`./${sub}server`, `${src}/server.ts`],
       [`./${sub}components/*`, `${src}/components/*.tsx`],
+      ['./form-hook', './src/form-hook.ts'],
     ];
     for (const [key, value] of exports) {
       source = ensureJsonValue(source, ['exports', key], value);

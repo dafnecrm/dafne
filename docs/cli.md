@@ -405,7 +405,10 @@ dafne g frontend-lib user-groups --app hr-web  # an existing lib: wired into the
 An empty lib in `packages/frontend/<area>/<name>` (`--area`, an area of
 `tools/boundaries.mjs`, asked in a terminal, default `sales`), set up like
 `packages/frontend/auth/auth`, tagged `scope:frontend` and `area:<area>`,
-and wired into the
+with its forms' hook, `src/form-hook.ts` (`export const useAppForm =
+createAppFormHook({})`, exported as `./form-hook`: the lib's own fields,
+a picker for instance, go into it), which the forms of its resources
+use, and wired into the
 frontend app (default `apps/sales-web`): dependency, `transpilePackages` in
 `next.config.ts`, `nx.sync.ignoredDependencies`, root project reference.
 

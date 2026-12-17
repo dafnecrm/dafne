@@ -856,6 +856,11 @@ describe('frontend-lib', () => {
     expect(read('packages/frontend/sales/charts/eslint.config.mjs')).toContain('"../../eslint.config.mjs"');
     expect(read('packages/frontend/sales/charts/tsconfig.json')).toContain('"../../../../tsconfig.base.json"');
     expect(read('packages/frontend/sales/charts/src/index.ts')).toContain('export {};');
+    // Its forms' hook, empty: the lib adds its own fields to it.
+    expect(read('packages/frontend/sales/charts/src/form-hook.ts')).toContain('export const useAppForm = createAppFormHook({});');
+    const chartsPkg = JSON.parse(read('packages/frontend/sales/charts/package.json'));
+    expect(chartsPkg.exports['./form-hook']).toBe('./src/form-hook.ts');
+    expect(chartsPkg.dependencies['@dafne/frontend-forms']).toBe('workspace:*');
     expect(read('apps/sales-web/package.json')).toContain('"@dafne/frontend-charts": "workspace:*"');
     expect(read('apps/sales-web/next.config.ts')).toMatch(
       /transpilePackages: \[\s*"@dafne\/contracts",\s*"@dafne\/frontend-auth",\s*"@dafne\/frontend-charts",?\s*\]/,
@@ -1271,6 +1276,9 @@ describe('frontend-resource in a lib', () => {
     // A value, not a type-only import.
     expect(columns).toMatch(/import \{[^}]*STATUS_OPTIONS[^}]*\} from "\.\.\/schema\.ts"/);
     expect(read(`${LIB}/src/components/invoice-form.tsx`)).toContain('name="number"');
+    // The form uses the lib's hook, not the generic one.
+    expect(read(`${LIB}/src/components/invoice-form.tsx`)).toContain('import { useAppForm } from "../form-hook.ts";');
+    expect(read(`${LIB}/src/form-hook.ts`)).toContain('createAppFormHook({})');
     expect(read(`${LIB}/src/schema.ts`)).toContain('label: InvoicesMessageKey');
   });
 
@@ -1324,6 +1332,9 @@ describe('frontend-resource in a lib', () => {
       './payments/components/*': './src/payments/components/*.tsx',
     });
     expect(read('packages/frontend/sales/billing/src/payments/payments-table.ts')).toContain('function definePaymentsTable');
+    // One hook for the lib, at its root: the subfolder's form goes up two levels.
+    expect(read('packages/frontend/sales/billing/src/payments/components/payment-form.tsx')).toContain('import { useAppForm } from "../../form-hook.ts";');
+    expect(existsSync(join(root, 'packages/frontend/sales/billing/src/form-hook.ts'))).toBe(true);
     expect(read('apps/sales-web/app/[locale]/(app)/payments/page.tsx')).toContain('from "@dafne/frontend-billing/payments/server"');
     expect(read('apps/sales-web/i18n/request.ts')).toContain('import { PAYMENTS_MESSAGES } from "@dafne/frontend-billing/payments";');
   });

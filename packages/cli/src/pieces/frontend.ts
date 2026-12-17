@@ -79,7 +79,9 @@ const create = (ctx: FrontendCtx, path: string, template: string): boolean => {
   const appLib = ctx.target.kind === 'lib' ? ctx.target.lib : undefined;
   const changelog = ctx.changelog ?? null;
   const can = ctx.can ?? null;
-  ctx.changes.create(path, render(`${dir}/${template}`, { ...ctx.names, icon: ctx.options.icon, pkg, appLib, changelog, can }));
+  // The lib's forms hook (src/form-hook.ts) seen from its components: ../ or ../../ (src/<plural>/).
+  const formHook = ctx.target.kind === 'lib' ? `${ctx.target.dir === `${ctx.target.root}/src` ? '..' : '../..'}/form-hook.ts` : undefined;
+  ctx.changes.create(path, render(`${dir}/${template}`, { ...ctx.names, icon: ctx.options.icon, pkg, appLib, changelog, can, formHook }));
   return true;
 };
 
