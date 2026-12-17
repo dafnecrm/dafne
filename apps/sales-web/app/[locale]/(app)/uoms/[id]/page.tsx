@@ -14,7 +14,7 @@ import {
 import { Skeleton } from "@dafne/frontend-ui/components/skeleton";
 import { UomDetails } from "@dafne/frontend-products/uoms/components/uom-detail";
 import { UomDetailActions } from "@dafne/frontend-products/uoms/components/uom-detail-actions";
-import { uomsTable } from "@/lib/uoms-table";
+import { uomsTable } from "@/lib/products";
 import { loadUom } from "./load-uom";
 
 export async function generateMetadata(): Promise<Metadata> {

@@ -1,8 +1,8 @@
 import { applyEdits, modify, parse } from 'jsonc-parser';
 import { Node, SyntaxKind, type ObjectLiteralExpression } from 'ts-morph';
 import type { Changes } from '../core/changes.ts';
-import { libMessagesDir, type FrontendTarget, type LibTarget } from '../core/frontend-target.ts';
-import { casings, words, type ResourceNames } from '../core/names.ts';
+import { appConfigFile, libMessagesDir, type FrontendTarget, type LibTarget } from '../core/frontend-target.ts';
+import { casings, resourceNames, words, type ResourceNames } from '../core/names.ts';
 import { render } from '../core/templates.ts';
 import { frontendApp, frontendAreaOf, frontendLib, frontendLibPath, frontendPackage, PLATFORM_AREA } from '../core/workspace.ts';
 import {
@@ -52,7 +52,7 @@ export function wireFrontendLib(changes: Changes, lib: string, app: string) {
 /**
  * Registers an existing frontend lib in apps/<app> (`wireFrontendLib`), with
  * its texts in the app's next-intl messages (`libMessageCatalogs`), the
- * table configs the app's pages import (`wireLibTableConfigs`), and the
+ * tables the app's pages import (`wireLibTableConfigs`), and the
  * same for the frontend libs it depends on, all the way down: Next compiles
  * their sources too. Returns the packages wired. Idempotent.
  */
@@ -69,7 +69,7 @@ export function wireExistingFrontendLib(changes: Changes, lib: string, app: stri
     for (const catalog of libMessageCatalogs(changes, name)) {
       wireMessages(changes, app, catalog);
     }
-    // The table configs its pages in the app import.
+    // The tables (and hidden fields) its pages in the app import.
     wireLibTableConfigs(changes, name, app);
     const json = JSON.parse(changes.read(`${frontendLib(name, area)}/package.json`) ?? '{}') as { dependencies?: Record<string, string> };
     for (const dep of Object.keys(json.dependencies ?? {})) {
@@ -153,31 +153,35 @@ function filesIn(changes: Changes, dir: string): string[] {
 }
 
 /**
- * The app's table configs of a lib's lists: for each `<plural>-table.ts` of
- * the lib with `define<Plural>Table`, the app's `lib/<plural>-table.ts`
- * (`export const <plural>Table = define<Plural>Table({ path })`, as
- * apps/sales-web's) when the app's pages import `@/lib/<plural>-table` and it
- * is missing; `path` is the route of the shortest of those pages
- * (route groups and dynamic segments left out). Returns the files created.
+ * The app's tables of a lib's lists: for each `<plural>-table.ts` of the
+ * lib with `define<Plural>Table`, `<plural>Table` in the app's
+ * lib/<lib>.ts (`wireAppTable`) when the app's pages import it from
+ * `@/lib/<lib>` and it is missing, with `<plural>HiddenFields` when they
+ * import that too; `path` is the route of the shortest of those pages
+ * (route groups and dynamic segments left out). Returns the tables added.
  */
 export function wireLibTableConfigs(changes: Changes, lib: string, app: string): string[] {
   const { root, specifier } = libExports(changes, lib);
-  const pages = filesIn(changes, `${frontendApp(app)}/app`).filter((path) => /\.tsx?$/.test(path));
-  const created: string[] = [];
+  const target = { app, lib };
+  const config = appConfigFile(target);
+  const module = new RegExp(`from ["']@/lib/${lib}["']`);
+  const pages = filesIn(changes, `${frontendApp(app)}/app`).filter((path) => /\.tsx?$/.test(path) && module.test(changes.read(path) ?? ''));
+  const added: string[] = [];
   for (const path of filesIn(changes, `${root}/src`)) {
     const table = /\/([a-z0-9-]+)-table\.ts$/.exec(path)?.[1];
-    const c = table ? casings(words(table)) : undefined;
-    if (!table || !c || !new RegExp(`export function define${c.pascal}Table\\b`).test(changes.read(path) ?? '')) {
+    const p = table ? casings(words(table)) : undefined;
+    if (!table || !p || !new RegExp(`export function define${p.pascal}Table\\b`).test(changes.read(path) ?? '')) {
       continue;
     }
-    const file = `${frontendApp(app)}/lib/${table}-table.ts`;
+    // The plural as the lib has it (pluralize may not give it back).
+    const names = { ...resourceNames(table), p };
+    const importers = pages.filter((page) => new RegExp(`\\b${p.camel}Table\\b`).test(changes.read(page) ?? ''));
+    if (!importers.length || new RegExp(`\\bconst ${p.camel}Table\\b`).test(changes.read(config) ?? '')) {
+      continue;
+    }
     const from = specifier(posixDir(path));
-    const importers = pages.filter((page) => (changes.read(page) ?? '').includes(`"@/lib/${table}-table"`) || (changes.read(page) ?? '').includes(`'@/lib/${table}-table'`));
-    if (changes.exists(file) || !importers.length) {
-      continue;
-    }
     if (!from) {
-      changes.warn(`${path}: define${c.pascal}Table isn't reachable from an export of the lib: write ${file} by hand.`);
+      changes.warn(`${path}: define${p.pascal}Table isn't reachable from an export of the lib: add ${p.camel}Table to ${config} by hand.`);
       continue;
     }
     const routes = importers.map((page) =>
@@ -187,13 +191,11 @@ export function wireLibTableConfigs(changes: Changes, lib: string, app: string):
         .join('/'),
     );
     const route = `/${routes.sort((a, b) => a.split('/').length - b.split('/').length || a.length - b.length)[0]}`;
-    changes.create(
-      file,
-      `import { define${c.pascal}Table } from "${from}";\n\n/** This app's ${c.lower} table (${from}), on ${route}. */\nexport const ${c.camel}Table = define${c.pascal}Table({ path: "${route}" });\n`,
-    );
-    created.push(file);
+    const hidden = importers.some((page) => new RegExp(`\\b${p.camel}HiddenFields\\b`).test(changes.read(page) ?? ''));
+    wireAppTable(changes, names, target, { from, route, hidden });
+    added.push(`${p.camel}Table`);
   }
-  return created;
+  return added;
 }
 
 /** Adds `name` to `nx.sync.ignoredDependencies` of a tsconfig, unless it's there. */
@@ -398,20 +400,23 @@ export function wireResourceLib(changes: Changes, names: ResourceNames, target: 
   wireLibMessages(changes, names, target);
 }
 
-/** The app's hidden fields of the lib resources: lib/hidden-fields.ts. */
-export const hiddenFieldsFile = (app: string) => `${frontendApp(app)}/lib/hidden-fields.ts`;
+/** The app's configuration of a lib, apps/<app>/lib/<lib>.ts, created (its header) if missing. */
+function ensureAppConfig(changes: Changes, target: Pick<LibTarget, 'app' | 'lib'>): string {
+  const path = appConfigFile(target);
+  if (!changes.exists(path)) {
+    changes.create(path, render('frontend-lib-resource/app/config.ts', { libPkg: frontendPackage(target.lib) }));
+  }
+  return path;
+}
 
 /**
  * `<plural>HiddenFields` (none hidden: `hiddenFields<<S>Detail>([])`) in
- * the app's lib/hidden-fields.ts, created if missing: the fields of a lib's
- * resource the app doesn't show, which its pages pass to <HiddenFields>.
- * Idempotent.
+ * the app's configuration of the lib (lib/<lib>.ts), before the
+ * resource's table if it's there: the fields of a lib's resource the app
+ * doesn't show, which its pages pass to <HiddenFields>. Idempotent.
  */
-export function wireHiddenFields(changes: Changes, { s, p }: ResourceNames, app: string) {
-  const path = hiddenFieldsFile(app);
-  if (!changes.exists(path)) {
-    changes.create(path, render('frontend-lib-resource/app/hidden-fields.ts', {}));
-  }
+export function wireHiddenFields(changes: Changes, { s, p }: ResourceNames, target: Pick<LibTarget, 'app' | 'lib'>) {
+  const path = ensureAppConfig(changes, target);
   const name = `${p.camel}HiddenFields`;
   changes.update(path, (source) =>
     editSource(path, source, (file) => {
@@ -425,8 +430,49 @@ export function wireHiddenFields(changes: Changes, { s, p }: ResourceNames, app:
       } else {
         insertImportLine(file, `type { ${s.pascal}Detail }`, '@dafne/contracts');
       }
+      const declaration = `/** The ${p.lower} fields this app doesn't show: the table, the detail and the form leave them out (<HiddenFields>). */\nexport const ${name} = hiddenFields<${s.pascal}Detail>([]);\n`;
+      // Before the table, which may take it (a const can't be read before it).
+      const table = file.getVariableStatement(`${p.camel}Table`);
+      if (table) {
+        file.insertText(table.getStart(true), `${declaration}\n`);
+        return;
+      }
       const text = file.getFullText().replace(/\n*$/, '\n');
-      file.replaceWithText(`${text}\nexport const ${name} = hiddenFields<${s.pascal}Detail>([]);\n`);
+      file.replaceWithText(`${text}\n${declaration}`);
+    }),
+  );
+}
+
+/**
+ * `<plural>Table = define<Plural>Table({ path, hidden })` in the app's
+ * configuration of the lib (lib/<lib>.ts), with `define<Plural>Table`
+ * imported from `from` (default the resource's package): the table its
+ * pages read (path, sort, filters). `hidden` adds the resource's hidden
+ * fields (`wireHiddenFields`) and passes them. Idempotent.
+ */
+export function wireAppTable(
+  changes: Changes,
+  names: ResourceNames,
+  target: Pick<LibTarget, 'app' | 'lib'> & { pkg?: string },
+  { from = target.pkg ?? frontendPackage(target.lib), route = `/${names.p.kebab}`, hidden = true }: { from?: string; route?: string; hidden?: boolean } = {},
+) {
+  const { p } = names;
+  if (hidden) {
+    wireHiddenFields(changes, names, target);
+  }
+  const path = ensureAppConfig(changes, target);
+  const name = `${p.camel}Table`;
+  changes.update(path, (source) =>
+    editSource(path, source, (file) => {
+      if (file.getVariableDeclaration(name)) {
+        return;
+      }
+      ensureNamedImport(file, from, `define${p.pascal}Table`);
+      const props = [`  path: "${route}",`, ...(hidden ? [`  hidden: ${p.camel}HiddenFields,`] : [])];
+      const text = file.getFullText().replace(/\n*$/, '\n');
+      file.replaceWithText(
+        `${text}\n/** This app's ${p.lower} table (${from}), on ${route}. */\nexport const ${name} = define${p.pascal}Table({\n${props.join('\n')}\n});\n`,
+      );
     }),
   );
 }

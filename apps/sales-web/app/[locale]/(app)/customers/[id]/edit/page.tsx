@@ -12,8 +12,7 @@ import { BreadcrumbLabel } from "@/components/page-breadcrumb";
 import { Skeleton } from "@dafne/frontend-ui/components/skeleton";
 import { CustomerForm } from "@dafne/frontend-customers/components/customer-form";
 import { HiddenFields } from "@dafne/frontend-ui/components/hidden-fields";
-import { customersHiddenFields } from "@/lib/hidden-fields";
-import { customersTable } from "@/lib/customers-table";
+import { customersHiddenFields, customersTable } from "@/lib/customers";
 import { listPaymentTermOptions } from "@dafne/frontend-payment-terms/server";
 import { loadCustomer } from "../load-customer";
 import { requireUser } from "@/lib/session";
@@ -59,7 +58,7 @@ async function EditCustomer({
         </PageContentDescription>
       </PageContentHeader>
       <PageContentBody>
-        {/* The fields this app hides (lib/hidden-fields.ts). */}
+        {/* The fields this app hides (lib/customers.ts). */}
         <HiddenFields fields={customersHiddenFields}>
           <CustomerForm
             customer={customer}

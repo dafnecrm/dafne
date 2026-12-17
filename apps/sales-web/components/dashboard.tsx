@@ -32,11 +32,11 @@ import {
   TableRow,
 } from "@dafne/frontend-ui/components/table";
 import { formatCurrency } from "@dafne/frontend-ui/lib/currencies";
-import { activitiesTable } from "@/lib/activities-table";
+import { activitiesTable } from "@/lib/activities";
 import type { DashboardSummary } from "@/lib/dashboard";
-import { invoicesTable } from "@/lib/invoices-table";
-import { quotationsTable } from "@/lib/quotations-table";
-import { salesOrdersTable } from "@/lib/sales-orders-table";
+import { invoicesTable } from "@/lib/invoices";
+import { quotationsTable } from "@/lib/quotations";
+import { salesOrdersTable } from "@/lib/sales-orders";
 import { cn } from "cn";
 
 const DAY = 24 * 60 * 60 * 1000;

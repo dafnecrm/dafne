@@ -54,13 +54,19 @@ a workspace dependency compiled by Next (`transpilePackages`).
 - `lib/<resource>.ts` re-exports response types as
   `export type CustomerDetail = Json<contracts.CustomerDetail>`. `Json<T>`
   turns dates into strings, as they arrive in JSON.
+- `lib/<lib>.ts` is the app's configuration of a frontend lib
+  (`lib/customers.ts` for `@dafne/frontend-customers`, `lib/assistant.ts`
+  for `@dafne/frontend-assistant`): per resource, its table
+  (`<plural>Table = define<Plural>Table({ path, … })`) and the fields the
+  app hides (`<plural>HiddenFields`, passed to the table as `hidden` and
+  to the pages' `<HiddenFields>`). `dafne g frontend-resource` adds them.
 - Forms validate with the contract schema itself (same rules and messages
   as the backend). Wrap it with `formSchema<FormValues>()(schema)`
   (`@dafne/frontend-forms`), where the form values are all strings
   ("" when blank). It only compiles if the form values are valid input for
   the schema.
 - Modules that also run in the browser and only need names (table configs,
-  `lib/*-table.ts`) import **types only** from `@dafne/contracts` and check
+  `lib/<lib>.ts`, `lib/*-table.ts`) import **types only** from `@dafne/contracts` and check
   literals with `satisfies CustomerSortField[]`. A value import pulls Zod
   (~100 KB) into the page's bundle.
 - `next.config.ts` sets `turbopack.root` to the monorepo root, so
@@ -82,7 +88,7 @@ language menu in `nav-user.tsx`), else `Accept-Language`, and rewrites
   `messages/it.json`; a new key goes in both.
 - Messages are typed (`i18n/global.d.ts`): a missing key fails `tsc`, and
   `i18n/messages.check.ts` fails it when the two files differ.
-- Plain-data modules (`lib/navigation.ts`, `lib/*-table.ts`, option lists)
+- Plain-data modules (`lib/navigation.ts`, `lib/<lib>.ts`, `lib/*-table.ts`, option lists)
   hold message keys (`MessageKey`, `@dafne/frontend-ui/lib/message-key`), translated where they
   are shown: `useOptionLabels` / `useOptionLabel` (`@dafne/frontend-ui/hooks/use-option-labels`).
 - Table columns are built in a `use<S>Columns()` hook with `useMemo`, so

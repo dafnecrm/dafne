@@ -12,7 +12,7 @@ import {
 import { Skeleton } from "@dafne/frontend-ui/components/skeleton";
 import { DocumentTemplateForm } from "@dafne/frontend-documents/components/document-template-form";
 import { listDocumentResources } from "@dafne/frontend-documents/server";
-import { documentTemplatesTable } from "@/lib/document-templates-table";
+import { documentTemplatesTable } from "@/lib/documents";
 import { loadDocumentTemplate } from "../load-document-template";
 
 export async function generateMetadata(): Promise<Metadata> {

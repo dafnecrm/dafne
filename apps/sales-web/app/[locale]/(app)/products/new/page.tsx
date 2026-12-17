@@ -12,7 +12,7 @@ import { Suspense } from "react";
 import { Skeleton } from "@dafne/frontend-ui/components/skeleton";
 import { ProductForm } from "@dafne/frontend-products/components/product-form";
 import { listUomOptions } from "@dafne/frontend-products/uoms/server";
-import { productsTable } from "@/lib/products-table";
+import { productsTable } from "@/lib/products";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("products");

@@ -13,7 +13,7 @@ import { Skeleton } from "@dafne/frontend-ui/components/skeleton";
 import { isAdmin, isSuperAdmin, requireUser } from "@/lib/session";
 import { NotAllowed } from "@dafne/frontend-users/components/not-allowed";
 import { UserForm } from "@dafne/frontend-users/components/user-form";
-import { usersTable } from "@/lib/users-table";
+import { usersTable } from "@/lib/users";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("users");

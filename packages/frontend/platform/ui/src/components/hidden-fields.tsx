@@ -6,7 +6,7 @@ import { isFieldHidden } from "@dafne/frontend-ui/lib/hidden-fields";
 /*
  * Fields an app leaves out of a shared resource's pages (e.g. hr-web
  * hides the customers' sales rep): the app defines them in its
- * `lib/hidden-fields.ts` (`hiddenFields`, lib/hidden-fields) and the
+ * `lib/<lib>.ts` (`hiddenFields`, lib/hidden-fields) and the
  * resource's pages pass them here once:
  *
  *   <HiddenFields fields={customersHiddenFields}>…</HiddenFields>

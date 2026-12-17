@@ -11,7 +11,7 @@ import {
 } from "@dafne/frontend-ui/components/page-content";
 import { Skeleton } from "@dafne/frontend-ui/components/skeleton";
 import { PaymentTermForm } from "@dafne/frontend-payment-terms/components/payment-term-form";
-import { paymentTermsTable } from "@/lib/payment-terms-table";
+import { paymentTermsTable } from "@/lib/payment-terms";
 import { loadPaymentTerm } from "../load-payment-term";
 
 export async function generateMetadata(): Promise<Metadata> {

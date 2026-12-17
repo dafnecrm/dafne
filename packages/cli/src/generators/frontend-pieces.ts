@@ -99,9 +99,9 @@ export function generateFrontendPieces(tree: Tree, options: FrontendPieceSchema,
       wireUsersFrontend(changes, target);
     }
     const withPages = [...pieces, ...dependencies].some((piece) => piece !== 'nav');
-    // A lib's route pages pass on the fields the app hides (lib/hidden-fields.ts).
+    // A lib's route pages pass on the fields the app hides (lib/<lib>.ts).
     if (withPages && target.kind === 'lib') {
-      wireHiddenFields(changes, names, app);
+      wireHiddenFields(changes, names, target);
     }
     syncMessages(changes, { frontend: withPages ? resourceMessages(names).frontend : undefined, app });
 

@@ -12,7 +12,7 @@ import {
 import { Skeleton } from "@dafne/frontend-ui/components/skeleton";
 import { SalesOrderForm } from "@dafne/frontend-sales-orders/components/sales-order-form";
 import { getSalesOrderNextStatuses } from "@dafne/frontend-sales-orders/server";
-import { salesOrdersTable } from "@/lib/sales-orders-table";
+import { salesOrdersTable } from "@/lib/sales-orders";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations();

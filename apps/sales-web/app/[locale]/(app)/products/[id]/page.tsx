@@ -15,7 +15,7 @@ import {
 import { Skeleton } from "@dafne/frontend-ui/components/skeleton";
 import { ProductDetails } from "@dafne/frontend-products/components/product-detail";
 import { ProductDetailActions } from "@dafne/frontend-products/components/product-detail-actions";
-import { productsTable } from "@/lib/products-table";
+import { productsTable } from "@/lib/products";
 import { loadProduct } from "./load-product";
 
 export async function generateMetadata(): Promise<Metadata> {

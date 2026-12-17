@@ -119,9 +119,11 @@ erasable syntax (no enums, namespaces or constructor parameter properties;
     (`wiring/frontend.ts`) wires it and its `@dafne/frontend-*`
     dependencies, all the way down, and their texts (`libMessageCatalogs`:
     each `messages/index.ts` with `<NAME>_MESSAGES`, through the package
-    export next to it, `wireMessages`), and the app's `lib/<plural>-table.ts`
-    its pages import and lack (`wireLibTableConfigs`: the lib's
-    `define<Plural>Table`, the shortest importing route as `path`). The schema has no `area` default,
+    export next to it, `wireMessages`), and the tables its pages import
+    from the app's `lib/<lib>.ts` and that lacks (`wireLibTableConfigs`:
+    `wireAppTable` with the lib's `define<Plural>Table`, the shortest
+    importing route as `path`, and the hidden fields when the pages
+    import them). The schema has no `area` default,
     so an existing lib keeps its area.
   - `frontend-resource` and one generator per part, `frontend-data`,
     `frontend-actions`, `frontend-list`, `frontend-detail`, `frontend-form`,
@@ -133,16 +135,21 @@ erasable syntax (no enums, namespaces or constructor parameter properties;
     area of the resource's backend, `resourceArea`). A resource in a lib
     whose app lacks its pages (`--app` another app) is shared
     (`FrontendCtx.shared`): only the app's side is written (the lib wired
-    with `wireExistingFrontendLib`, `lib/<plural>-table.ts`, the route
+    with `wireExistingFrontendLib`, its table in `lib/<lib>.ts`, the route
     pages, the link); the lib's existing files are left as they are,
     unsynced, and a warning points to the pages other apps have. The
     whole resource is refused only when this app has its pages. The
-    app's hidden fields of a lib's resource: `wireHiddenFields`
-    (`wiring/frontend.ts`, after any page of a lib target) adds
-    `<plural>HiddenFields = hiddenFields<<S>Detail>([])` to its
-    `lib/hidden-fields.ts` (created from `app/hidden-fields.ts`); the
-    lib's `define<Plural>Table` takes `hidden`, which the app's
-    `lib/<plural>-table.ts` passes (`app/table.ts`); the lib's
+    app configures each lib in one file, `lib/<lib>.ts` (`appConfigFile`,
+    `dataFiles().appConfig`; created from `app/config.ts`, a header):
+    per resource its table, `wireAppTable` (the data piece:
+    `<plural>Table = define<Plural>Table({ path, hidden })`), and its
+    hidden fields, `wireHiddenFields` (`wiring/frontend.ts`, also after
+    any page of a lib target, for a resource from before):
+    `<plural>HiddenFields = hiddenFields<<S>Detail>([])`, before the
+    table, which reads it. The pages import both from `@/lib/<lib>`
+    (the templates' `appLib`). `findFrontendTarget` looks in the libs
+    before the app's `lib/<plural>.ts`, which may be a lib's
+    configuration (`lib/customers.ts`). The lib's
     route pages wrap the table, the detail and the form in
     `<HiddenFields fields={<plural>HiddenFields}>`, and the detail sync
     writes `<Detail field="<key>">`. The list, detail and form are synced with

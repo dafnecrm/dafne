@@ -17,7 +17,7 @@ import { Skeleton } from "@dafne/frontend-ui/components/skeleton";
 import { getTableParams } from "@dafne/frontend-data-table";
 import { AssistantAgentsTable } from "@dafne/frontend-assistant/assistant-agents/components/assistant-agents-table";
 import { listAssistantAgents } from "@dafne/frontend-assistant/assistant-agents/server";
-import { assistantAgentsTable } from "@/lib/assistant-agents-table";
+import { assistantAgentsTable } from "@/lib/assistant";
 import { requireUser } from "@/lib/session";
 
 export async function generateMetadata(): Promise<Metadata> {

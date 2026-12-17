@@ -14,7 +14,7 @@ import {
 import { Skeleton } from "@dafne/frontend-ui/components/skeleton";
 import { SalesPriceConditionDetails } from "@dafne/frontend-sales-pricing/sales-price-conditions/components/sales-price-condition-detail";
 import { SalesPriceConditionDetailActions } from "@dafne/frontend-sales-pricing/sales-price-conditions/components/sales-price-condition-detail-actions";
-import { salesPriceConditionsTable } from "@/lib/sales-price-conditions-table";
+import { salesPriceConditionsTable } from "@/lib/sales-pricing";
 import { loadSalesPriceCondition } from "./load-sales-price-condition";
 
 export async function generateMetadata(): Promise<Metadata> {

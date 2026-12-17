@@ -316,15 +316,16 @@ the patterns of `customers`. Each part is a generator of its own:
 
 A resource that is in a lib already (as `customers`, in
 `packages/frontend/core/customers`) goes into another app with `--app`:
-only the app's side is written (the lib wired into the app, its
-`lib/<plural>-table.ts`, the route pages, the link), the lib stays as it
+only the app's side is written (the lib wired into the app, its table in
+`lib/<lib>.ts`, the route pages, the link), the lib stays as it
 is. The pages come from the templates: when the lib's components have
 changed since, adjust them as the other apps' pages are (the generator
 warns). It's refused only when that app has the pages already.
 
 Each app can leave fields of a lib's resource out, e.g. hr-web the
 customers' sales rep. They're the app's own definition, one per resource
-in its `lib/hidden-fields.ts` (the generator adds it, with none hidden):
+in its configuration of the lib, `lib/<lib>.ts` (the generator adds it,
+with none hidden, before the resource's table):
 
 ```ts
 export const customersHiddenFields = hiddenFields<CustomerDetail>(["salesRepId"]);
@@ -371,7 +372,7 @@ terminal); an existing lib stays in its own. A lib follows `packages/frontend/sa
 | `packages/frontend/<area>/<lib>/src`     | `types.ts`, `server.ts` (fetchers), `<plural>-table.ts` (`define<Plural>Table({ path })`), `actions.ts`, `schema.ts`, `index.ts` |
 | `…/src/components`                       | `<singular>-dialogs`, `<plural>-table`, `<singular>-table-actions`, `<singular>-detail` and its actions, `<singular>-form` |
 | `…/src/messages`                         | `en.ts`, `it.ts`, `index.ts`: the resource's texts, `<PLURAL>_MESSAGES`, `<Plural>MessageKey` |
-| `apps/<app>`                             | the route pages, `[id]/load-<singular>.ts`, `lib/<plural>-table.ts` (the app's table), the sidebar link |
+| `apps/<app>`                             | the route pages, `[id]/load-<singular>.ts`, `lib/<lib>.ts` (the app's configuration of the lib: each resource's table and hidden fields), the sidebar link |
 
 When the lib is named otherwise than the resource, its files go in
 `src/<plural>` and its exports under `./<plural>`. A new lib is created as
@@ -416,9 +417,10 @@ each: every `messages/index.ts` exporting `<NAME>_MESSAGES` and its
 `<Name>Messages` type is merged into the app's `i18n/request.ts` and
 `i18n/global.d.ts` under `<name>` (`USER_GROUPS_MESSAGES`: `userGroups`),
 imported through the package export next to it (`.`, `./chat`…). When the
-app's pages import a table config of the lib (`@/lib/<plural>-table`) that
-the app lacks, it's written as in `apps/sales-web/lib`
-(`define<Plural>Table({ path })`, the path of the shortest of those pages).
+app's pages import a table of the lib (`<plural>Table` from `@/lib/<lib>`)
+that the app's `lib/<lib>.ts` lacks, it's added as in `apps/sales-web/lib`
+(`define<Plural>Table({ path })`, the path of the shortest of those pages,
+with `<plural>HiddenFields` when the pages import it too).
 Its pages (routes, sidebar links) aren't copied: they stay to you.
 
 ### After generating

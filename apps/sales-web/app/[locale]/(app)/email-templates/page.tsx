@@ -18,7 +18,7 @@ import { Skeleton } from "@dafne/frontend-ui/components/skeleton";
 import { getTableParams } from "@dafne/frontend-data-table";
 import { EmailTemplatesTable } from "@dafne/frontend-notifications/email-templates/components/email-templates-table";
 import { listEmailTemplates } from "@dafne/frontend-notifications/email-templates/server";
-import { emailTemplatesTable } from "@/lib/email-templates-table";
+import { emailTemplatesTable } from "@/lib/notifications";
 import { requireUser } from "@/lib/session";
 
 export async function generateMetadata(): Promise<Metadata> {

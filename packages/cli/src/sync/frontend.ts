@@ -43,7 +43,7 @@ export function resourceFiles(changes: Changes, names: ResourceNames, target: Fr
   const data = dataFiles(names, t);
   // A lib's top-level modules and components/ (not the folders of its other resources).
   const top = (dir: string) => changes.list(dir).filter((name) => /\.tsx?$/.test(name)).map((name) => `${dir}/${name}`);
-  const own = t.kind === 'app' ? [data.lib, data.table] : [...top(t.dir), ...filesIn(changes, `${t.dir}/components`), data.appTable!];
+  const own = t.kind === 'app' ? [data.lib, data.table] : [...top(t.dir), ...filesIn(changes, `${t.dir}/components`), data.appConfig!];
   return [...new Set([...filesIn(changes, routeDir(names, t)), ...own])].filter((path) => changes.exists(path));
 }
 

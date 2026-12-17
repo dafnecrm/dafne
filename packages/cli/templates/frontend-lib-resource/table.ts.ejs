@@ -15,7 +15,7 @@ export interface <%= p.pascal %>TableOptions {
   path: string;
   /**
    * Fields this app hides, its `<%= p.camel %>HiddenFields`
-   * (lib/hidden-fields.ts): no column, filter or sort on them.
+   * (the app's lib/<lib>.ts): no column, filter or sort on them.
    */
   hidden?: readonly Extract<keyof <%= s.pascal %>Detail, string>[];
 }

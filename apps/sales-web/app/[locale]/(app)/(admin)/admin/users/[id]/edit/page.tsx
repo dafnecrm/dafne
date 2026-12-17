@@ -17,7 +17,7 @@ import { UserEditForm } from "@dafne/frontend-users/components/user-edit-form";
 import { getUser } from "@dafne/frontend-users/server";
 import { BreadcrumbLabel } from "@/components/page-breadcrumb";
 import { isAdmin, isSuperAdmin, requireUser } from "@/lib/session";
-import { usersTable } from "@/lib/users-table";
+import { usersTable } from "@/lib/users";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("users");

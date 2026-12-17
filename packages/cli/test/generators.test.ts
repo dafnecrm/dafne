@@ -830,13 +830,14 @@ describe('frontend-lib on an existing lib', () => {
     writeFileSync(join(root, 'packages/frontend/auth/user-groups/src/user-groups-table.ts'), 'export function defineUserGroupsTable({ path }) {}\n');
     const pages = join(root, 'apps/billing-web/app/[locale]/(app)/(admin)/admin/user-groups');
     mkdirSync(join(pages, '[id]'), { recursive: true });
-    writeFileSync(join(pages, 'page.tsx'), 'import { userGroupsTable } from "@/lib/user-groups-table";\n');
-    writeFileSync(join(pages, '[id]/page.tsx'), 'import { userGroupsTable } from "@/lib/user-groups-table";\n');
+    writeFileSync(join(pages, 'page.tsx'), 'import { userGroupsHiddenFields, userGroupsTable } from "@/lib/user-groups";\n');
+    writeFileSync(join(pages, '[id]/page.tsx'), 'import { userGroupsTable } from "@/lib/user-groups";\n');
     const changes = await generate(frontendLibGenerator, { name: 'user-groups', app: 'billing-web' });
-    expect(changes).toContain('CREATE apps/billing-web/lib/user-groups-table.ts');
-    const config = read('apps/billing-web/lib/user-groups-table.ts');
+    expect(changes).toContain('CREATE apps/billing-web/lib/user-groups.ts');
+    const config = read('apps/billing-web/lib/user-groups.ts');
     expect(config).toContain('import { defineUserGroupsTable } from "@dafne/frontend-user-groups";');
-    expect(config).toMatch(/export const userGroupsTable = defineUserGroupsTable\(\{\s*path: "\/admin\/user-groups",?\s*\}\);/);
+    expect(config).toContain('export const userGroupsHiddenFields = hiddenFields<UserGroupDetail>([]);');
+    expect(config).toMatch(/export const userGroupsTable = defineUserGroupsTable\(\{\s*path: "\/admin\/user-groups",\s*hidden: userGroupsHiddenFields,\s*\}\);/);
     // There already: left alone.
     expect(await generate(frontendLibGenerator, { name: 'user-groups', app: 'billing-web' })).toEqual([]);
   });
@@ -1195,7 +1196,7 @@ describe('frontend-resource in a lib', () => {
         `CREATE ${LIB}/src/components/invoice-detail.tsx`,
         `CREATE ${LIB}/src/components/invoice-detail-actions.tsx`,
         `CREATE ${LIB}/src/components/invoice-form.tsx`,
-        'CREATE apps/sales-web/lib/invoices-table.ts',
+        'CREATE apps/sales-web/lib/invoices.ts',
         `CREATE ${PAGES}/page.tsx`,
         `CREATE ${PAGES}/[id]/page.tsx`,
         `CREATE ${PAGES}/[id]/load-invoice.ts`,
@@ -1206,7 +1207,8 @@ describe('frontend-resource in a lib', () => {
         'UPDATE apps/sales-web/lib/navigation.ts',
       ]),
     );
-    expect(changes).not.toContain('CREATE apps/sales-web/lib/invoices.ts');
+    // lib/invoices.ts is the app's configuration of the lib, not the app's fetchers.
+    expect(read('apps/sales-web/lib/invoices.ts')).not.toContain('listInvoices');
     expect(changes).not.toContain(`CREATE ${PAGES}/actions.ts`);
 
     // The package: exports, dependencies, wired into the app.
@@ -1224,18 +1226,19 @@ describe('frontend-resource in a lib', () => {
     expect(read(`${LIB}/src/index.ts`)).not.toContain('export {};');
 
     // The app: its table on /invoices, the pages import the lib.
-    expect(read('apps/sales-web/lib/invoices-table.ts')).toMatch(/defineInvoicesTable\(\{\s*path: "\/invoices",\s*hidden: invoicesHiddenFields,\s*\}\)/);
+    expect(read('apps/sales-web/lib/invoices.ts')).toMatch(/defineInvoicesTable\(\{\s*path: "\/invoices",\s*hidden: invoicesHiddenFields,\s*\}\)/);
     expect(read(`${LIB}/src/invoices-table.ts`)).toContain('hidden?: readonly Extract<keyof InvoiceDetail, string>[];');
     expect(read(`${PAGES}/page.tsx`)).toContain('from "@dafne/frontend-invoices/components/invoices-table"');
     expect(read(`${PAGES}/[id]/load-invoice.ts`)).toContain('from "@dafne/frontend-invoices/server"');
 
-    // Each app can hide fields: lib/hidden-fields.ts lists them, the pages pass them on.
-    expect(changes).toContain('CREATE apps/sales-web/lib/hidden-fields.ts');
-    const hidden = read('apps/sales-web/lib/hidden-fields.ts');
+    // Each app can hide fields: lib/<lib>.ts lists them, before the table, the pages pass them on.
+    const hidden = read('apps/sales-web/lib/invoices.ts');
+    expect(hidden.indexOf('invoicesHiddenFields =')).toBeLessThan(hidden.indexOf('invoicesTable ='));
     expect(hidden).toContain('import type { InvoiceDetail } from "@dafne/contracts";');
     expect(hidden).toContain('export const invoicesHiddenFields = hiddenFields<InvoiceDetail>([]);');
     for (const page of ['page.tsx', '[id]/page.tsx', 'new/page.tsx', '[id]/edit/page.tsx']) {
       expect(read(`${PAGES}/${page}`)).toContain('<HiddenFields fields={invoicesHiddenFields}>');
+      expect(read(`${PAGES}/${page}`)).toContain('import { invoicesHiddenFields, invoicesTable } from "@/lib/invoices";');
     }
     expect(read(`${LIB}/src/components/invoice-detail.tsx`)).toMatch(/<Detail\s+field="number"/);
 
@@ -1280,6 +1283,23 @@ describe('frontend-resource in a lib', () => {
     expect(read('packages/frontend/core/payments/src/payments-table.ts')).toContain('function definePaymentsTable');
   });
 
+  it("puts the tables of a lib's resources in one configuration of the app, lib/<lib>.ts", async () => {
+    await generate(backendResourceGenerator, { name: 'invoice' });
+    await generate(backendResourceGenerator, { name: 'payment' });
+    await generate(frontendResourceGenerator, { name: 'invoice', lib: 'billing' });
+    const changes = await generate(frontendResourceGenerator, { name: 'payment', lib: 'billing' });
+    expect(changes).toContain('UPDATE apps/sales-web/lib/billing.ts');
+    const config = read('apps/sales-web/lib/billing.ts');
+    expect(config).toContain('import { defineInvoicesTable } from "@dafne/frontend-billing/invoices";');
+    expect(config).toContain('import { definePaymentsTable } from "@dafne/frontend-billing/payments";');
+    expect(config).toContain('import type { InvoiceDetail, PaymentDetail } from "@dafne/contracts";');
+    expect(config).toMatch(/export const paymentsTable = definePaymentsTable\(\{\s*path: "\/payments",\s*hidden: paymentsHiddenFields,\s*\}\);/);
+    expect(config.match(/import \{ hiddenFields \}/g)).toHaveLength(1);
+    expect(read('apps/sales-web/app/[locale]/(app)/payments/page.tsx')).toContain('import { paymentsHiddenFields, paymentsTable } from "@/lib/billing";');
+    // The parts find the lib, not the app, by lib/<lib>.ts.
+    expect(resolveTarget(diskChanges(root), resourceNames('payment'), {})).toMatchObject({ kind: 'lib', lib: 'billing' });
+  });
+
   it('finds an existing lib in any area', async () => {
     await generate(frontendLibGenerator, { name: 'billing', area: 'core' });
     await generate(backendResourceGenerator, { name: 'payment' });
@@ -1314,7 +1334,8 @@ describe('frontend-resource in a lib', () => {
     const changes = await generate(frontendListGenerator, { name: 'invoice' });
     expect(changes).toContain(`CREATE ${LIB}/src/components/invoices-table.tsx`);
     expect(changes).toContain(`CREATE ${PAGES}/page.tsx`);
-    expect(changes).not.toContain('CREATE apps/sales-web/lib/invoices.ts');
+    // lib/invoices.ts is the app's configuration of the lib, not the app's fetchers.
+    expect(read('apps/sales-web/lib/invoices.ts')).not.toContain('listInvoices');
   });
 
   it("adds a lib resource's pages to another app, leaving the lib as it is", async () => {
@@ -1328,7 +1349,7 @@ describe('frontend-resource in a lib', () => {
     const changes = await generate(frontendResourceGenerator, { name: 'invoice', app: 'billing-web' });
     expect(changes).toEqual(
       expect.arrayContaining([
-        'CREATE apps/billing-web/lib/invoices-table.ts',
+        'CREATE apps/billing-web/lib/invoices.ts',
         `CREATE ${other}/page.tsx`,
         `CREATE ${other}/[id]/page.tsx`,
         `CREATE ${other}/[id]/load-invoice.ts`,
@@ -1343,8 +1364,8 @@ describe('frontend-resource in a lib', () => {
     expect(changes.filter((change) => change.includes(`${LIB}/src/`))).toEqual([]);
     expect(read(form).startsWith('// edited\n')).toBe(true);
     // Its own hidden fields, next to sales-web's.
-    expect(read('apps/billing-web/lib/hidden-fields.ts')).toContain('export const invoicesHiddenFields');
-    expect(read('apps/billing-web/lib/invoices-table.ts')).toContain('hidden: invoicesHiddenFields');
+    expect(read('apps/billing-web/lib/invoices.ts')).toContain('export const invoicesHiddenFields');
+    expect(read('apps/billing-web/lib/invoices.ts')).toContain('hidden: invoicesHiddenFields');
     expect(read(`${other}/page.tsx`)).toContain('from "@dafne/frontend-invoices/components/invoices-table"');
     expect(read('apps/billing-web/next.config.ts')).toContain('"@dafne/frontend-invoices"');
     expect(read('apps/billing-web/i18n/request.ts')).toContain('invoices: INVOICES_MESSAGES[resolved]');
@@ -1360,7 +1381,7 @@ describe('frontend-resource in a lib', () => {
     await generate(frontendResourceGenerator, { name: 'invoice', lib: 'invoices' });
     const changes = await generate(frontendListGenerator, { name: 'invoice', app: 'billing-web' });
     expect(changes).toEqual(
-      expect.arrayContaining(['CREATE apps/billing-web/lib/invoices-table.ts', 'CREATE apps/billing-web/app/[locale]/(app)/invoices/page.tsx']),
+      expect.arrayContaining(['CREATE apps/billing-web/lib/invoices.ts', 'CREATE apps/billing-web/app/[locale]/(app)/invoices/page.tsx']),
     );
     expect(changes.filter((change) => change.includes(`${LIB}/src/`))).toEqual([]);
   });

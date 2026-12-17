@@ -9,7 +9,7 @@ import {
   PageContentTitle,
 } from "@dafne/frontend-ui/components/page-content";
 import { UserGroupForm } from "@dafne/frontend-user-groups/components/user-group-form";
-import { userGroupsTable } from "@/lib/user-groups-table";
+import { userGroupsTable } from "@/lib/user-groups";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations();

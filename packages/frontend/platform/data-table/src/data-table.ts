@@ -62,7 +62,7 @@ export interface DataTableConfig {
   /** Fields to filter by; others in the URL are ignored. */
   filters: readonly TableFilterDef[];
   /**
-   * Fields the app hides (its lib/hidden-fields.ts, `hiddenFields`): no
+   * Fields the app hides (its lib/<lib>.ts, `hiddenFields`): no
    * column (by id, or `meta.field`), filter or sort on them, not even
    * from the URL. The detail and the form get them from <HiddenFields>.
    */

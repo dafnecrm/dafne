@@ -9,9 +9,8 @@ import {
   PageContentTitle,
 } from "@dafne/frontend-ui/components/page-content";
 import { <%= s.pascal %>Form } from "<%= pkg %>/components/<%= s.kebab %>-form";
-import { <%= p.camel %>HiddenFields } from "@/lib/hidden-fields";
 import { HiddenFields } from "@dafne/frontend-ui/components/hidden-fields";
-import { <%= p.camel %>Table } from "@/lib/<%= p.kebab %>-table";
+import { <%= p.camel %>HiddenFields, <%= p.camel %>Table } from "@/lib/<%= appLib %>";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations();
@@ -27,7 +26,7 @@ export default function New<%= s.pascal %>Page() {
         <PageContentDescription>{t("<%= p.camel %>.newDescription")}</PageContentDescription>
       </PageContentHeader>
       <PageContentBody>
-        {/* The fields this app hides (lib/hidden-fields.ts). */}
+        {/* The fields this app hides (lib/<%= appLib %>.ts). */}
         <HiddenFields fields={<%= p.camel %>HiddenFields}>
           <<%= s.pascal %>Form path={<%= p.camel %>Table.path} />
         </HiddenFields>

@@ -90,7 +90,9 @@ lib, as `packages/frontend/sales/sales-orders`: data, actions, components and
 the resource's texts go into `packages/frontend/<lib>/src` (or
 `src/<plural>` when the lib has another name), created and wired into the
 app (`i18n/request.ts`, `i18n/global.d.ts`) if missing; the route pages,
-`lib/<plural>-table.ts` and the sidebar link stay in the app. A resource
+the app's configuration of the lib (`lib/<lib>.ts`: the resource's table
+and hidden fields, next to the lib's other resources') and the sidebar
+link stay in the app. A resource
 that already has a place is generated there. A resource that keeps a
 change log (`g backend-changelog`) also gets its history: a fetcher, a
 server action, `<singular>-changelog.tsx` (a sheet of

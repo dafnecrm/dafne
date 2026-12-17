@@ -17,7 +17,7 @@ import { Skeleton } from "@dafne/frontend-ui/components/skeleton";
 import { getTableParams } from "@dafne/frontend-data-table";
 import { UserGroupsTable } from "@dafne/frontend-user-groups/components/user-groups-table";
 import { listUserGroups } from "@dafne/frontend-user-groups/server";
-import { userGroupsTable } from "@/lib/user-groups-table";
+import { userGroupsTable } from "@/lib/user-groups";
 import { requireUser } from "@/lib/session";
 
 export async function generateMetadata(): Promise<Metadata> {

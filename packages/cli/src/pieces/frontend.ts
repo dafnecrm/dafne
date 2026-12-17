@@ -12,7 +12,7 @@ import {
   syncList,
   warnReports,
 } from '../sync/frontend.ts';
-import { wireExistingFrontendLib, wireNav, wireResourceLib } from '../wiring/frontend.ts';
+import { wireAppTable, wireExistingFrontendLib, wireNav, wireResourceLib } from '../wiring/frontend.ts';
 import { contractFile } from './backend.ts';
 import type { Ctx, Piece } from './pieces.ts';
 
@@ -75,9 +75,11 @@ const create = (ctx: FrontendCtx, path: string, template: string): boolean => {
   }
   const dir = ctx.target.kind === 'app' ? 'frontend' : 'frontend-lib-resource';
   const pkg = ctx.target.kind === 'lib' ? ctx.target.pkg : undefined;
+  // The app's configuration of the lib, @/lib/<lib>: the tables and hidden fields its pages import.
+  const appLib = ctx.target.kind === 'lib' ? ctx.target.lib : undefined;
   const changelog = ctx.changelog ?? null;
   const can = ctx.can ?? null;
-  ctx.changes.create(path, render(`${dir}/${template}`, { ...ctx.names, icon: ctx.options.icon, pkg, changelog, can }));
+  ctx.changes.create(path, render(`${dir}/${template}`, { ...ctx.names, icon: ctx.options.icon, pkg, appLib, changelog, can }));
   return true;
 };
 
@@ -86,10 +88,17 @@ const pick = (ctx: FrontendCtx, app: string, lib: string) => (ctx.target.kind ==
 
 export const frontendPieces: Record<string, Piece<FrontendCtx>> = {
   data: {
-    description: 'API types, fetchers and table config: lib/<plural>.ts and lib/<plural>-table.ts, or a lib\'s types.ts, server.ts and <plural>-table.ts',
+    description:
+      "API types, fetchers and table config: lib/<plural>.ts and lib/<plural>-table.ts, or a lib's types.ts, server.ts and <plural>-table.ts, with the table and hidden fields in the app's lib/<lib>.ts",
     deps: [],
-    // Shared: the lib has it, the app still needs its table config.
-    marker: (n, ctx) => (ctx.shared ? dataFiles(n, ctx.target).appTable : dataFiles(n, ctx.target).lib),
+    // Shared: the lib has it, the app still needs its table in lib/<lib>.ts.
+    marker: (n, ctx) => {
+      const files = dataFiles(n, ctx.target);
+      if (!ctx.shared) {
+        return files.lib;
+      }
+      return new RegExp(`\\bconst ${n.p.camel}Table\\b`).test(ctx.changes.read(files.appConfig!) ?? '') ? files.appConfig : undefined;
+    },
     generate(ctx) {
       const { p } = ctx.names;
       if (!ctx.changes.exists(contractFile(ctx.changes, ctx.names))) {
@@ -106,9 +115,7 @@ export const frontendPieces: Record<string, Piece<FrontendCtx>> = {
       if (ctx.shared) {
         // The lib as it is, with the libs it uses, wired into this app too.
         wireExistingFrontendLib(ctx.changes, ctx.target.lib, ctx.app);
-        if (!ctx.changes.exists(files.appTable!)) {
-          create(ctx, files.appTable!, 'app/table.ts');
-        }
+        wireAppTable(ctx.changes, ctx.names, ctx.target);
         return;
       }
       // The lib: its package, exports and texts, wired into the app.
@@ -116,7 +123,7 @@ export const frontendPieces: Record<string, Piece<FrontendCtx>> = {
       create(ctx, files.types!, 'types.ts');
       create(ctx, files.lib, 'server.ts');
       create(ctx, files.table, 'table.ts');
-      create(ctx, files.appTable!, 'app/table.ts');
+      wireAppTable(ctx.changes, ctx.names, ctx.target);
     },
   },
   actions: {

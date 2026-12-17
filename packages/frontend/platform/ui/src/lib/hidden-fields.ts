@@ -20,7 +20,8 @@ export function isFieldHidden(
 
 /**
  * A resource's hidden fields in an app, checked against its type: the
- * app's `lib/hidden-fields.ts` defines one per shared resource,
+ * app's `lib/<lib>.ts` (its configuration of the lib) defines one per
+ * shared resource,
  *
  *   export const customersHiddenFields = hiddenFields<CustomerDetail>(["salesRepId"]);
  *

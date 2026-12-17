@@ -18,7 +18,7 @@ import { Skeleton } from "@dafne/frontend-ui/components/skeleton";
 import { getTableParams } from "@dafne/frontend-data-table";
 import { requireUser } from "@/lib/session";
 import { ActivitiesTable } from "@dafne/frontend-activities/components/activities-table";
-import { activitiesTable } from "@/lib/activities-table";
+import { activitiesTable } from "@/lib/activities";
 import { listActivities } from "@dafne/frontend-activities/server";
 
 export async function generateMetadata(): Promise<Metadata> {

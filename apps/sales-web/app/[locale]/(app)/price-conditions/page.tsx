@@ -18,7 +18,7 @@ import { Skeleton } from "@dafne/frontend-ui/components/skeleton";
 import { getTableParams } from "@dafne/frontend-data-table";
 import { PriceConditionsTable } from "@dafne/frontend-pricing/price-conditions/components/price-conditions-table";
 import { listPriceConditions } from "@dafne/frontend-pricing/price-conditions/server";
-import { priceConditionsTable } from "@/lib/price-conditions-table";
+import { priceConditionsTable } from "@/lib/pricing";
 import { requireUser } from "@/lib/session";
 
 export async function generateMetadata(): Promise<Metadata> {

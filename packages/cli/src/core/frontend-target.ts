@@ -8,7 +8,8 @@ import { DEFAULT_AREA, DEFAULT_FRONTEND_APP, FRONTEND_LIBS, frontendApp, fronten
  * packages/frontend/sales/sales-orders): data, actions and components in
  * packages/frontend/<area>/<lib>/src (or src/<plural> when the lib isn't named
  * after the resource), its texts in the lib's own catalogs; the route
- * pages and lib/<plural>-table.ts (the app's table) stay in the app.
+ * pages and lib/<lib>.ts (the app's configuration of the lib: its tables
+ * and hidden fields) stay in the app.
  */
 
 export interface AppTarget {
@@ -85,14 +86,13 @@ export function frontendLibs(files: WorkspaceFiles): string[] {
 }
 
 /**
- * Where a resource's frontend already is: the app when it has
- * lib/<plural>.ts, a lib when one has <plural>-table.ts with
- * define<Plural>Table (in src or src/<plural>), else undefined.
+ * Where a resource's frontend already is: a lib when one has
+ * <plural>-table.ts with define<Plural>Table (in src or src/<plural>), the
+ * app when it has lib/<plural>.ts, else undefined. The libs first: the
+ * app's lib/<lib>.ts configures a lib, as lib/customers.ts
+ * @dafne/frontend-customers.
  */
 export function findFrontendTarget(changes: Changes, names: ResourceNames, app = DEFAULT_FRONTEND_APP): FrontendTarget | undefined {
-  if (changes.exists(`${frontendApp(app)}/lib/${names.p.kebab}.ts`)) {
-    return appTarget(app);
-  }
   for (const lib of frontendLibs(changes)) {
     for (const nested of [false, true]) {
       const target = libTarget(changes, names, lib, { app, nested });
@@ -101,6 +101,9 @@ export function findFrontendTarget(changes: Changes, names: ResourceNames, app =
         return target;
       }
     }
+  }
+  if (changes.exists(`${frontendApp(app)}/lib/${names.p.kebab}.ts`)) {
+    return appTarget(app);
   }
   return undefined;
 }
@@ -122,9 +125,11 @@ export function componentsDir(names: ResourceNames, target: FrontendTarget | str
 /**
  * The data module: `lib` the backend reads (lib/<plural>.ts, or the lib's
  * server.ts), `table` the table config (lib/<plural>-table.ts, or the lib's
- * <plural>-table.ts). A lib also has `types` and the app's `appTable`.
+ * <plural>-table.ts). A lib also has `types` and `appConfig`, the app's
+ * configuration of the lib (lib/<lib>.ts: the resource's table and hidden
+ * fields, next to the lib's other resources').
  */
-export function dataFiles(names: ResourceNames, target: FrontendTarget | string): { lib: string; table: string; types?: string; appTable?: string } {
+export function dataFiles(names: ResourceNames, target: FrontendTarget | string): { lib: string; table: string; types?: string; appConfig?: string } {
   const t = toTarget(target);
   const { p } = names;
   const appLib = `${frontendApp(t.app)}/lib`;
@@ -135,9 +140,12 @@ export function dataFiles(names: ResourceNames, target: FrontendTarget | string)
     lib: `${t.dir}/server.ts`,
     table: `${t.dir}/${p.kebab}-table.ts`,
     types: `${t.dir}/types.ts`,
-    appTable: `${appLib}/${p.kebab}-table.ts`,
+    appConfig: appConfigFile(t),
   };
 }
+
+/** The app's configuration of a lib (its tables, its hidden fields): apps/<app>/lib/<lib>.ts. */
+export const appConfigFile = (target: Pick<LibTarget, 'app' | 'lib'>) => `${frontendApp(target.app)}/lib/${target.lib}.ts`;
 
 /** Server actions and the delete confirmation. */
 export function actionFiles(names: ResourceNames, target: FrontendTarget | string) {

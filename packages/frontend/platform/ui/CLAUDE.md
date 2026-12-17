@@ -44,7 +44,8 @@ Next (`transpilePackages`).
   `HiddenFieldGate`, which `<Detail field="…">` renders through, so a
   detail in a server component hides too. `lib/hidden-fields` is plain
   code: `hiddenFields<Detail>([...])`, the typed list an app's
-  `lib/hidden-fields.ts` defines per resource (its table config takes it
+  `lib/<lib>.ts` (its configuration of the resource's lib) defines per
+  resource (its table config takes it
   as `hidden`, its pages pass it to `<HiddenFields>`), and
   `isFieldHidden` (a field, or one inside it).
 - New shadcn components: `pnpm --filter @dafne/frontend-ui shadcn:add

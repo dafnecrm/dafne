@@ -18,7 +18,7 @@ import { Skeleton } from "@dafne/frontend-ui/components/skeleton";
 import { getTableParams } from "@dafne/frontend-data-table";
 import { UomConversionsTable } from "@dafne/frontend-products/uom-conversions/components/uom-conversions-table";
 import { listUomConversions } from "@dafne/frontend-products/uom-conversions/server";
-import { uomConversionsTable } from "@/lib/uom-conversions-table";
+import { uomConversionsTable } from "@/lib/products";
 import { requireUser } from "@/lib/session";
 
 export async function generateMetadata(): Promise<Metadata> {

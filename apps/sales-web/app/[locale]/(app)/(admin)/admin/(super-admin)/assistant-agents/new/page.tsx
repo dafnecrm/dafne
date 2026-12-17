@@ -12,7 +12,7 @@ import {
   PageContentTitle,
 } from "@dafne/frontend-ui/components/page-content";
 import { AssistantAgentForm } from "@dafne/frontend-assistant/assistant-agents/components/assistant-agent-form";
-import { assistantAgentsTable } from "@/lib/assistant-agents-table";
+import { assistantAgentsTable } from "@/lib/assistant";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations();

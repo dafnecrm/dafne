@@ -63,7 +63,7 @@ export interface CustomersTableOptions {
   /** Path of the app's customers list page, e.g. "/customers". */
   path: string;
   /**
-   * Fields this app hides, its `customersHiddenFields` (lib/hidden-fields.ts):
+   * Fields this app hides, its `customersHiddenFields` (lib/customers.ts):
    * no column, filter or sort on them.
    */
   hidden?: readonly Extract<keyof CustomerDetail, string>[];

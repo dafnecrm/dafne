@@ -17,7 +17,7 @@ import { Skeleton } from "@dafne/frontend-ui/components/skeleton";
 import { getTableParams } from "@dafne/frontend-data-table";
 import { PaymentTermsTable } from "@dafne/frontend-payment-terms/components/payment-terms-table";
 import { listPaymentTerms } from "@dafne/frontend-payment-terms/server";
-import { paymentTermsTable } from "@/lib/payment-terms-table";
+import { paymentTermsTable } from "@/lib/payment-terms";
 import { requireUser } from "@/lib/session";
 
 export async function generateMetadata(): Promise<Metadata> {
