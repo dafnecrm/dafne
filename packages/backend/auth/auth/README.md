@@ -37,6 +37,7 @@ Read from `apps/auth/.env` (see `.env.example`):
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | the admin created on startup                 |
 | `COOKIE_DOMAIN`                 | parent domain of the apps (shared sign-in)   |
 | `DEFAULT_APPS`                  | apps a new user gets, e.g. `sales`             |
+| `APPS`                          | every app an admin can give, e.g. `sales,hr`   |
 
 ## Auth tables
 

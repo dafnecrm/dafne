@@ -1602,6 +1602,10 @@ describe('frontend-app', () => {
     // `dafne dev` serves it at https://billing-web.dafne.localhost.
     expect(pkg.dafne.dev).toEqual({ host: 'billing-web', port: 4100 });
     expect(read('apps/billing-web/.env.example')).toContain('APP_URL=https://billing-web.dafne.localhost');
+    // Its name in app_access: only its users get in, the others see /no-access.
+    expect(read('apps/billing-web/.env.example')).toContain('APP_NAME=billing');
+    expect(read('apps/billing-web/lib/session.ts')).toContain('app: APP_NAME,');
+    expect(changes).toContain('CREATE apps/billing-web/app/[locale]/(auth)/no-access/page.tsx');
     expect(read('apps/billing-web/next.config.ts')).toContain('allowedDevOrigins: ["*.dafne.localhost"]');
     expect(read('apps/billing-web/.gitignore')).toContain('/.next/');
     expect(changes).toContain('CREATE apps/billing-web/app/favicon.ico');
@@ -1617,6 +1621,11 @@ describe('frontend-app', () => {
     expect(read('apps/billing-web/next.config.ts')).toContain('"@dafne/frontend-permissions"');
     const layout = read('apps/billing-web/app/[locale]/(app)/layout.tsx');
     expect(layout).toContain('<PermissionsProvider permissions={loadMyPermissions()}>');
+  });
+
+  it('takes the app name given', async () => {
+    await generate(frontendAppGenerator, { name: 'billing-web', appName: 'invoicing' });
+    expect(read('apps/billing-web/.env.example')).toContain('APP_NAME=invoicing');
   });
 
   it('takes the pages of a resource and the frontend libs', async () => {

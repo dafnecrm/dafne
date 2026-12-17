@@ -65,6 +65,36 @@ export const banUserBodySchema = z.strictObject({
 export type BanUserBodyInput = z.input<typeof banUserBodySchema>;
 export type BanUserBody = z.output<typeof banUserBodySchema>;
 
+/** A user's role in one app (auth.app_access.role). */
+export const APP_ROLES = ['user', 'admin'] as const;
+export type AppRole = (typeof APP_ROLES)[number];
+
+/** An app's name in app_access (e.g. sales, hr): its APP_NAME. */
+export const APP_NAME_PATTERN = /^[a-z][a-z0-9-]*$/;
+
+/** One app a user can use, with their role in it. */
+export const userAppSchema = z.strictObject({
+  app: z.string().regex(APP_NAME_PATTERN).max(63),
+  role: z.enum(APP_ROLES),
+});
+export type UserApp = z.output<typeof userAppSchema>;
+
+/**
+ * Body of PUT /users/:id/apps (admins only): every app the user can use
+ * (auth.app_access), replacing the ones they have. Global admins use
+ * every app anyway.
+ */
+export const setUserAppsBodySchema = z.strictObject({
+  apps: z
+    .array(userAppSchema)
+    .max(50)
+    .refine((apps) => new Set(apps.map((a) => a.app)).size === apps.length, {
+      error: msg('users.apps.duplicate'),
+    }),
+});
+export type SetUserAppsBodyInput = z.input<typeof setUserAppsBodySchema>;
+export type SetUserAppsBody = z.output<typeof setUserAppsBodySchema>;
+
 /** User fields the list can be sorted by. */
 export const USER_SORT_FIELDS = [
   'name',
@@ -212,6 +242,8 @@ export interface UserDetail extends ListedUser {
   lastActiveAt: Date | null;
   /** User group names */
   groups?: string[]
+  /** The apps the user can use (auth.app_access), by name. */
+  apps: UserApp[];
   /** The passkeys the user enrolled (a second factor). */
   passkeys: UserPasskey[];
 }

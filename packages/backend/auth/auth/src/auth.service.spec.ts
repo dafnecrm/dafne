@@ -4,7 +4,8 @@ import { AuthService as BetterAuthService } from '@thallesp/nestjs-better-auth';
 import { APIError } from 'better-auth/api';
 import { getDrizzleToken } from '@nestjs/drizzle';
 import { PgDialect } from 'drizzle-orm/pg-core';
-import { AuthService } from './auth.service.js';
+import { appAccess } from '@dafne/backend-database-auth';
+import { AuthService, verificationRequest } from './auth.service.js';
 
 describe('AuthService', () => {
   const api = { createUser: vi.fn(), sendVerificationEmail: vi.fn(), adminUpdateUser: vi.fn(), removeUser: vi.fn(), banUser: vi.fn(), unbanUser: vi.fn() };
@@ -13,7 +14,11 @@ describe('AuthService', () => {
   let env: Record<string, string>;
   // db.delete(table).where(condition)[.returning()]
   const deleteQuery = { where: vi.fn(), returning: vi.fn() };
-  const db = { delete: vi.fn() };
+  const db = { delete: vi.fn(), transaction: vi.fn() };
+  // The transaction of setApps: tx.delete(appAccess).where(…), tx.insert(appAccess).values(…).
+  const tx = { delete: vi.fn(), insert: vi.fn() };
+  const txDelete = { where: vi.fn() };
+  const txInsert = { values: vi.fn() };
 
   async function createService() {
     const module = await Test.createTestingModule({
@@ -32,6 +37,9 @@ describe('AuthService', () => {
     env = { ADMIN_EMAIL: 'admin@example.com', ADMIN_PASSWORD: 'Str0ng!pass' };
     db.delete.mockReturnValue(deleteQuery);
     deleteQuery.where.mockReturnValue(deleteQuery);
+    db.transaction.mockImplementation((run: (t: typeof tx) => Promise<unknown>) => run(tx));
+    tx.delete.mockReturnValue(txDelete);
+    tx.insert.mockReturnValue(txInsert);
   });
 
   describe('two-factor', () => {
@@ -202,6 +210,73 @@ describe('AuthService', () => {
 
     expect(api.sendVerificationEmail).toHaveBeenCalledWith({
       body: { email: 'ada@example.com', callbackURL: '/verify-email' },
+    });
+  });
+
+  it("sends the link from the admin's app, in their language", async () => {
+    const service = await createService();
+
+    await service.sendVerificationEmail('ada@example.com', { origin: 'https://hr-web.dafne.localhost', acceptLanguage: 'it' });
+
+    const [{ request, asResponse }] = api.sendVerificationEmail.mock.calls[0];
+    expect(asResponse).toBe(false);
+    expect(request.headers.get('x-forwarded-host')).toBe('hr-web.dafne.localhost');
+    expect(request.headers.get('x-forwarded-proto')).toBe('https');
+    expect(request.headers.get('accept-language')).toBe('it');
+  });
+
+  describe('verificationRequest', () => {
+    it('is undefined without an origin or a language', () => {
+      expect(verificationRequest({})).toBeUndefined();
+    });
+
+    it('ignores an origin that is not a URL', () => {
+      const request = verificationRequest({ origin: 'nope', acceptLanguage: 'en' });
+      expect(request?.headers.has('x-forwarded-host')).toBe(false);
+      expect(request?.headers.get('accept-language')).toBe('en');
+    });
+  });
+
+  describe('apps', () => {
+    it('replaces the default apps with the given ones, as admin for a global admin', async () => {
+      api.createUser.mockResolvedValue({ user: { id: 'u1' } });
+      const service = await createService();
+
+      await service.createUser(
+        { firstname: 'Ada', lastname: 'L', email: 'ada@example.com', password: 'Str0ng!pass', role: 'admin' },
+        { emailVerified: false, apps: ['hr'] },
+      );
+
+      expect(tx.delete).toHaveBeenCalledWith(appAccess);
+      expect(txInsert.values).toHaveBeenCalledWith([expect.objectContaining({ userId: 'u1', app: 'hr', role: 'admin' })]);
+    });
+
+    it('keeps the default apps without apps', async () => {
+      api.createUser.mockResolvedValue({ user: { id: 'u1' } });
+      const service = await createService();
+
+      await service.createUser(
+        { firstname: 'Ada', lastname: 'L', email: 'ada@example.com', password: 'Str0ng!pass', role: 'user' },
+        { emailVerified: false },
+      );
+
+      expect(db.transaction).not.toHaveBeenCalled();
+    });
+
+    it('removes every app with an empty list', async () => {
+      const service = await createService();
+
+      await service.setApps('u1', []);
+
+      expect(tx.delete).toHaveBeenCalledWith(appAccess);
+      expect(tx.insert).not.toHaveBeenCalled();
+    });
+
+    it('knows the apps of APPS, else DEFAULT_APPS', async () => {
+      env = { APPS: 'sales, hr,sales' };
+      expect((await createService()).knownApps()).toEqual(['hr', 'sales']);
+      env = { DEFAULT_APPS: 'sales' };
+      expect((await createService()).knownApps()).toEqual(['sales']);
     });
   });
 });

@@ -23,6 +23,13 @@ export const AUTH_URL = process.env.AUTH_URL ?? "http://localhost:3001";
 export const APP_URL = process.env.APP_URL ?? "https://sales-web.dafne.localhost";
 
 /**
+ * This app's name in app_access (apps/auth), e.g. sales or hr: only its
+ * users get in (requireUser), and a user created here can use only it.
+ * Sent as the `x-dafne-app` header.
+ */
+export const APP_NAME = process.env.APP_NAME ?? "sales";
+
+/**
  * Calls the app's API from the server, forwarding the browser's cookies and
  * the user's language.
  * Throws a BackendError when the response is not ok.
@@ -52,6 +59,7 @@ async function fetchFrom(baseUrl: string, path: string, init: RequestInit) {
     requestHeaders.set("cookie", cookie);
   }
   requestHeaders.set("origin", APP_URL);
+  requestHeaders.set("x-dafne-app", APP_NAME);
   // The backend answers errors in this language.
   requestHeaders.set("accept-language", await getLocale());
   // JSON unless said otherwise; FormData sets its own (multipart, with its boundary).

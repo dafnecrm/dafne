@@ -217,7 +217,8 @@ in a `.env` at the root: the CLI doesn't read it, and it isn't git-ignored.
 | `TRUSTED_ORIGINS` | empty | Other origins allowed to call it. |
 | `COOKIE_DOMAIN` | `dafne.localhost` | Parent domain of the apps, so they share the session cookie. Empty: this host only. |
 | `PASSKEY_RP_ID` | empty | The passkeys' domain ([Two-factor authentication](auth-two-factor.md)). Empty: `COOKIE_DOMAIN`. |
-| `DEFAULT_APPS` | `sales` | Apps a new user can use from the start. |
+| `DEFAULT_APPS` | `sales` | Apps a user who signs up can use from the start (one created from a web app gets that app). |
+| `APPS` | `sales` | Every app: those an admin can give a user. |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | `admin@example.com` / `change-me` | The admin created on startup, if missing (also `ADMIN_FIRSTNAME`, `ADMIN_LASTNAME`). |
 | `SUPER_ADMIN_EMAILS` | empty | Existing users made super-admin on startup. |
 | `RESEND_API_KEY` | `re_xxx` | Required. Sends the verification and two-factor emails. |
@@ -258,6 +259,7 @@ in a `.env` at the root: the CLI doesn't read it, and it isn't git-ignored.
 | `TASKS_URL` | `http://localhost:3002` | sales-tasks (Admin › Tasks). |
 | `AUTH_URL` | `http://localhost:3001` | apps/auth: `/api/auth` is proxied there. |
 | `APP_URL` | `https://sales-web.dafne.localhost` | This app's public URL: must be one of auth's `AUTH_ALLOWED_HOSTS` (or `TRUSTED_ORIGINS`). |
+| `APP_NAME` | `sales` | This app's name in `app_access`: only its users get in, and a user created here can use only it. |
 | `LOG_LEVEL`, `NEXT_PUBLIC_LOG_LEVEL` | empty | Server and browser log levels. |
 | `OTEL_EXPORTER_OTLP_ENDPOINT`, `FARO_URL`, `FARO_SAMPLE_RATE` | commented | Server and browser telemetry ([Logs and observability](observability.md)). |
 

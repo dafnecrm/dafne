@@ -4,7 +4,7 @@ import { AuthService as BetterAuthService } from '@thallesp/nestjs-better-auth';
 import { isAPIError } from 'better-auth/api';
 import { InjectDrizzle } from '@nestjs/drizzle';
 import { and, eq, like } from 'drizzle-orm';
-import { passkey, verification, type AuthDatabase } from '@dafne/backend-database-auth';
+import { appAccess, passkey, verification, type AuthDatabase } from '@dafne/backend-database-auth';
 import {
   formatTwoFactorChannels,
   isSuperAdmin,
@@ -12,15 +12,49 @@ import {
   type CreateUserBody,
   type SetUserTwoFactorBody,
   type UpdateUserBody,
+  type UserApp,
 } from '@dafne/contracts';
 import { TRUST_DEVICE_IDENTIFIER_PREFIX } from './two-factor/context.js';
-import type { Auth } from './auth.js';
+import { appRoleOf, type Auth } from './auth.js';
 
 /**
  * Frontend page that verification links send the user back to (the
  * frontend's app/(auth)/verify-email, also used by sign-up).
  */
 export const VERIFY_EMAIL_CALLBACK_PATH = '/verify-email';
+
+/** Where a verification email is asked from: the admin's app and language. */
+export interface VerificationEmailSource {
+  /** The app's public URL (the request's Origin, e.g. https://hr-web.dafne.localhost). */
+  origin?: string;
+  /** The admin's Accept-Language: the email's language. */
+  acceptLanguage?: string;
+}
+
+/**
+ * The request Better Auth sees for a verification email asked from
+ * `origin`: the link goes back to that frontend (when it is one of
+ * AUTH_ALLOWED_HOSTS; otherwise BETTER_AUTH_URL), in the admin's language.
+ * Undefined without either, or with an origin that isn't a URL.
+ */
+export function verificationRequest({ origin, acceptLanguage }: VerificationEmailSource): Request | undefined {
+  const headers = new Headers();
+  let url = 'http://localhost/api/auth/send-verification-email';
+  if (origin) {
+    try {
+      const { host, protocol } = new URL(origin);
+      headers.set('x-forwarded-host', host);
+      headers.set('x-forwarded-proto', protocol.slice(0, -1));
+      url = `${protocol}//${host}/api/auth/send-verification-email`;
+    } catch {
+      // Not a URL: the fallback base URL.
+    }
+  }
+  if (acceptLanguage) {
+    headers.set('accept-language', acceptLanguage);
+  }
+  return [...headers.keys()].length ? new Request(url, { method: 'POST', headers }) : undefined;
+}
 
 @Injectable()
 export class AuthService implements OnModuleInit {
@@ -31,6 +65,17 @@ export class AuthService implements OnModuleInit {
     private readonly config: ConfigService,
     @InjectDrizzle() private readonly db: AuthDatabase,
   ) {}
+
+  /**
+   * The apps an admin can give a user (APPS, comma-separated; else
+   * DEFAULT_APPS), sorted.
+   */
+  knownApps(): string[] {
+    const list = (key: string) =>
+      (this.config.get<string>(key) ?? '').split(',').map((app) => app.trim()).filter(Boolean);
+    const apps = list('APPS');
+    return [...new Set(apps.length ? apps : list('DEFAULT_APPS'))].sort();
+  }
 
   /** The migrator (@dafne/backend-migrator) has created the tables before the app starts. */
   async onModuleInit() {
@@ -78,7 +123,7 @@ export class AuthService implements OnModuleInit {
    */
   async createUser(
     { firstname, lastname, email, password, role }: CreateUserBody,
-    { emailVerified }: { emailVerified: boolean },
+    { emailVerified, apps }: { emailVerified: boolean; apps?: string[] },
   ) {
     const { user } = await this.betterAuth.api.createUser({
       body: {
@@ -89,7 +134,27 @@ export class AuthService implements OnModuleInit {
         data: { firstname, lastname, emailVerified },
       },
     });
+    // Better Auth's hook gave them DEFAULT_APPS: these replace them.
+    if (apps) {
+      const appRole = appRoleOf(role);
+      await this.setApps(user.id, apps.map((app) => ({ app, role: appRole })));
+    }
     return user.id;
+  }
+
+  /**
+   * Replaces the apps a user can use (app_access) with `apps`, in one
+   * transaction. The session reads them on each request.
+   */
+  async setApps(userId: string, apps: UserApp[]) {
+    await this.db.transaction(async (tx) => {
+      await tx.delete(appAccess).where(eq(appAccess.userId, userId));
+      if (apps.length) {
+        await tx
+          .insert(appAccess)
+          .values(apps.map(({ app, role }) => ({ id: crypto.randomUUID(), userId, app, role })));
+      }
+    });
   }
 
   /**
@@ -178,11 +243,16 @@ export class AuthService implements OnModuleInit {
 
   /**
    * Sends the verification link, as sign-up does. Clicking it verifies the
-   * email and signs the user in.
+   * email and signs the user in. The link goes to the frontend of
+   * `source.origin` (one of AUTH_ALLOWED_HOSTS, else BETTER_AUTH_URL), the
+   * email is in `source.acceptLanguage`.
    */
-  async sendVerificationEmail(email: string) {
+  async sendVerificationEmail(email: string, source: VerificationEmailSource = {}) {
+    const request = verificationRequest(source);
     await this.betterAuth.api.sendVerificationEmail({
       body: { email, callbackURL: VERIFY_EMAIL_CALLBACK_PATH },
+      // A request makes Better Auth answer a Response unless told otherwise.
+      ...(request ? { request, asResponse: false } : {}),
     });
   }
 

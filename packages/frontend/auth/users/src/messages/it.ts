@@ -99,6 +99,17 @@ export const it: UsersMessages = {
     active: "Attivo",
     banned: "Bloccato",
   },
+  apps: {
+    action: "App…",
+    admin: "Amministratore",
+    adminOf: "{app} (amministratore)",
+    description: "Le app in cui l'utente può accedere, e il suo ruolo in ognuna. Gli amministratori globali usano comunque ogni app.",
+    field: "App",
+    none: "Nessuna app",
+    role: "Ruolo in {app}",
+    save: "Salva",
+    title: "App",
+  },
   twoFactor: {
     action: "Due fattori…",
     allowTrust: "Consenti dispositivi attendibili",

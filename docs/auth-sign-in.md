@@ -18,9 +18,10 @@ URLs and the hooks.
   user in, on the frontend's `/verify-email`.
 - **A second factor**, for the users admins choose: a code by email or a
   passkey, after the password ([Two-factor authentication](auth-two-factor.md)).
-- **A new user** (signed up, or created by an admin) gets the apps of
-  `DEFAULT_APPS` in `app_access`, as `admin` if they're a global admin,
-  else `user`.
+- **A new user** (signed up, or created by an admin without an app) gets
+  the apps of `DEFAULT_APPS` in `app_access`, as `admin` if they're a
+  global admin, else `user`. One an admin creates from a web app gets
+  only that app ([App access](auth-users.md#app-access)).
 - **Profile**: `firstname` and `lastname` (required, up to 127
   characters; `name` is both), and an avatar in `user.image`: a PNG, JPEG
   or WebP data URL of at most 60,000 characters (the frontend shrinks it),

@@ -29,6 +29,7 @@ import {
   TableRow,
 } from "@dafne/frontend-ui/components/table";
 import type { UserDetail, UserSession } from "../types.ts";
+import { UserAppsDetail } from "./user-apps.tsx";
 import { UserTwoFactor } from "./user-two-factor.tsx";
 
 /**
@@ -82,6 +83,7 @@ export function UserDetails({ user, canEdit = false }: { user: UserDetail; canEd
       </DetailSection>
 
       <DetailSection title={t("users.sections.access")} groupVariant="grid">
+        <UserAppsDetail user={user} />
         <Detail
           icon={user.banned ? BanIcon : CircleCheckIcon}
           label={t("users.fields.status")}

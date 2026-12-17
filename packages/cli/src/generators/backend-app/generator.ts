@@ -103,7 +103,7 @@ export default async function backendAppGenerator(tree: Tree, options: BackendAp
         ...(newArea
           ? [
               `pnpm dafne db generate ${databasePackage(area)} --name init   # after its first table: creates the "${area}" schema`,
-              `# who may use it: '${area}' in DEFAULT_APPS (apps/auth) and an app_access row per user`,
+              `# who may use it: '${area}' in APPS of apps/auth (admins give it on the user's page; a user created from its web app gets it), DEFAULT_APPS for sign-ups`,
             ]
           : []),
         `pnpm dafne dev ${appPackage(a.kebab)}`,

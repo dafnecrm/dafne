@@ -101,6 +101,17 @@ export const en = {
     active: "Active",
     banned: "Banned",
   },
+  apps: {
+    action: "Apps…",
+    admin: "Admin",
+    adminOf: "{app} (admin)",
+    description: "The apps the user can sign in to, and their role in each. Global admins can use every app anyway.",
+    field: "Apps",
+    none: "No app",
+    role: "Role in {app}",
+    save: "Save",
+    title: "Apps",
+  },
   twoFactor: {
     action: "Two-factor…",
     allowTrust: "Allow trusted devices",

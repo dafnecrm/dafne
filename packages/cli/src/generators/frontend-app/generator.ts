@@ -10,6 +10,8 @@ export interface FrontendAppSchema {
   port?: number;
   /** The app's API, BACKEND_URL in .env.example. */
   backendUrl?: string;
+  /** Its name in app_access, APP_NAME in .env.example: default the name without -web. */
+  appName?: string;
   force?: boolean;
 }
 
@@ -32,7 +34,11 @@ export default async function frontendAppGenerator(tree: Tree, options: Frontend
     const a = casings(parts);
     const dir = frontendApp(a.kebab);
     const port = options.port ?? 4001;
-    const data = { a, port, backendUrl: options.backendUrl ?? 'http://localhost:3000' };
+    const app = options.appName ?? a.kebab.replace(/-web$/, '');
+    if (!/^[a-z][a-z0-9-]*$/.test(app)) {
+      throw new Error(`"${app}" is not an app name (lowercase letters, digits and dashes).`);
+    }
+    const data = { a, port, app, backendUrl: options.backendUrl ?? 'http://localhost:3000' };
 
     for (const file of templateFiles(TEMPLATES)) {
       if (!file.endsWith('.ejs')) {
@@ -47,8 +53,9 @@ export default async function frontendAppGenerator(tree: Tree, options: Frontend
     return {
       next: [
         'pnpm install   # installs the app and links it',
-        `cp ${dir}/.env.example ${dir}/.env   # BACKEND_URL: the app's API`,
+        `cp ${dir}/.env.example ${dir}/.env   # BACKEND_URL: the app's API; APP_NAME=${app}`,
         `It runs at http://${a.kebab}.dafne.localhost (next dev on port ${port}): in AUTH_ALLOWED_HOSTS of apps/auth`,
+        `Only users with '${app}' in app_access get in: add ${app} to APPS of apps/auth, so admins can give it (a user created here gets it)`,
         `pnpm dafne dev @dafne/auth @dafne/${a.kebab}   # plus its API`,
         `pnpm dafne g frontend-resource <name> --app ${a.kebab}`,
       ],

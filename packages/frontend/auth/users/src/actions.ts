@@ -8,7 +8,9 @@ import { userEditSchema, userSchema, type UserEditValues, type UserFormValues } 
 import { listUserChanges } from "./server.ts";
 import {
   securitySettingsSchema,
+  setUserAppsBodySchema,
   setUserTwoFactorBodySchema,
+  type SetUserAppsBodyInput,
   type SecuritySettingsBodyInput,
   type SetUserTwoFactorBodyInput,
 } from "@dafne/contracts";
@@ -165,6 +167,30 @@ export async function setUserTwoFactor(id: string, values: SetUserTwoFactorBodyI
     method: "PUT",
     body: JSON.stringify(parsed.data),
   });
+}
+
+/**
+ * Replaces the apps the user `id` can use, with their role in each
+ * (PUT /users/:id/apps).
+ */
+export async function setUserApps(id: string, values: SetUserAppsBodyInput): Promise<ActionError | null> {
+  const parsed = setUserAppsBodySchema.safeParse(values);
+  if (!parsed.success) {
+    return { error: (await getTranslations())("common.errors.invalid"), status: 400 };
+  }
+  return userAction(`/users/${encodeURIComponent(id)}/apps`, {
+    method: "PUT",
+    body: JSON.stringify(parsed.data),
+  });
+}
+
+/** The apps an admin can give a user (GET /users/apps: APPS of apps/auth), or an error. */
+export async function listKnownApps(): Promise<string[] | ActionError> {
+  try {
+    return (await (await authFetch("/users/apps")).json()) as string[];
+  } catch (error) {
+    return await actionError(error);
+  }
 }
 
 /** Removes one of the user's passkeys (a lost device). */

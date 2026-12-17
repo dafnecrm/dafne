@@ -15,4 +15,5 @@ export type UserOption = contracts.UserOption;
 export type { UserRole } from "@dafne/contracts";
 export type UserPasskey = Json<contracts.UserPasskey>;
 export type SecuritySettings = Json<contracts.SecuritySettings>;
-export type { SetUserTwoFactorBodyInput, SecuritySettingsBodyInput, TwoFactorChannelId } from "@dafne/contracts";
+export type UserApp = contracts.UserApp;
+export type { SetUserAppsBodyInput, SetUserTwoFactorBodyInput, SecuritySettingsBodyInput, TwoFactorChannelId } from "@dafne/contracts";
