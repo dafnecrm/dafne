@@ -15,17 +15,8 @@ import { Badge } from "@dafne/frontend-ui/components/badge";
 import type { ListedUser } from "../types.ts";
 import type { UsersTableConfig } from "../users-table.ts";
 import {
-  CopyIcon,
-  EllipsisVerticalIcon,
-  UserIcon,
-  UsersIcon,
+  UsersIcon
 } from "lucide-react";
-import { Button } from "@dafne/frontend-ui/components/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem, DropdownMenuTrigger
-} from "@dafne/frontend-ui/components/dropdown-menu";
 import {
   Empty,
   EmptyDescription,
@@ -34,6 +25,7 @@ import {
   EmptyTitle,
 } from "@dafne/frontend-ui/components/empty";
 import type { TableParams } from "@dafne/frontend-data-table";
+import { UserTableActions } from "./user-table-actions.tsx";
 
 /*
  * Columns of the users table. Column ids double as the backend's sort
@@ -127,40 +119,6 @@ function useUserColumns(path: string) {
         }),
       ]),
     [t, path],
-  );
-}
-
-/** Row actions of the users table, in a menu. */
-function UserTableActions({ user, path }: { user: ListedUser; path: string }) {
-  const t = useTranslations("common");
-  return (
-    <DropdownMenu>
-      <DropdownMenuTrigger
-        render={
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            aria-label={t("actionsFor", { name: user.email })}
-          />
-        }
-      >
-        <EllipsisVerticalIcon />
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end">
-        <DropdownMenuItem
-          render={<Link href={`${path}/${encodeURIComponent(user.id)}`} />}
-        >
-          <UserIcon />
-          {t("viewDetails")}
-        </DropdownMenuItem>
-        <DropdownMenuItem
-          onClick={() => navigator.clipboard.writeText(user.email)}
-        >
-          <CopyIcon />
-          {t("copyEmail")}
-        </DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
   );
 }
 
