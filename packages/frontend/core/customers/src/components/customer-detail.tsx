@@ -89,8 +89,8 @@ export function CustomerDetails({
           {customer.paymentTerm?.description ?? "-"}
         </Detail>
 
-        <Detail field="salesRepId" icon={UserRoundIcon} label={t("customers.fields.salesRepId")}>
-          <UserHoverCard user={customer.salesRep} />
+        <Detail field="assignedToId" icon={UserRoundIcon} label={t("customers.fields.assignedToId")}>
+          <UserHoverCard user={customer.assignedTo} />
         </Detail>
 
         <Detail field="notes" icon={TextIcon} label={t("customers.fields.notes")} wide>

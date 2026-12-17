@@ -80,6 +80,12 @@ language menu in `nav-user.tsx`), else `Accept-Language`, and rewrites
   `geo` texts come from `@dafne/frontend-customers` and
   `@dafne/frontend-geo` (`src/messages/en.ts` and `it.ts`),
   merged in `i18n/request.ts` and `i18n/global.d.ts`.
+- A lib's texts can be overridden for this app: repeat the key in
+  `messages/en.json` and `it.json` (e.g. `customers.fields.assignedToId`:
+  "Sales rep", the lib saying "Assigned to"). `mergeMessages`
+  (`@dafne/frontend-ui/lib/messages`) lays the JSON over the libs'
+  catalogs in `i18n/request.ts`, and `i18n/messages.check.ts` fails `tsc`
+  on a key the lib doesn't have.
 - Messages are typed (`i18n/global.d.ts`): a missing key fails `tsc`, and
   `i18n/messages.check.ts` fails it when the two files differ.
 - Plain-data modules (`lib/navigation.ts`, `lib/<lib>.ts`, `lib/*-table.ts`, option lists)

@@ -1,3 +1,4 @@
+import type { Messages } from "next-intl";
 import type en from "../messages/en.json";
 import type it from "../messages/it.json";
 
@@ -17,3 +18,12 @@ export const missingInItalian: [Missing<typeof en, typeof it>] extends [never]
 export const missingInEnglish: [Missing<typeof it, typeof en>] extends [never]
   ? true
   : Missing<typeof it, typeof en> = true;
+
+/*
+ * An override of a lib's text (its key repeated in en.json, merged by
+ * i18n/request.ts) must name a key the lib has: AppMessages keeps the
+ * lib's namespace, so a key of en.json missing from `Messages` is a typo.
+ */
+type UnknownOverride = Exclude<Keys<typeof en>, Keys<Messages>>;
+
+export const unknownOverrides: [UnknownOverride] extends [never] ? true : UnknownOverride = true;

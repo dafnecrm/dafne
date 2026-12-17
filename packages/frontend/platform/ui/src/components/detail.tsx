@@ -41,7 +41,7 @@ export function Detail({
   children,
 }: {
   /**
-   * The record's field it shows (e.g. "salesRepId"): nothing is rendered
+   * The record's field it shows (e.g. "assignedToId"): nothing is rendered
    * when the app hides it (<HiddenFields>, components/hidden-fields).
    */
   field?: string;

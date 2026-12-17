@@ -177,7 +177,7 @@ export class CheckQuotationAssignment implements CrudHook<number, QuotationBody,
     if (assignedToUser?.role === 'salesrep') {
       const count = await tx.$count(schema.customer, and(
         eq(schema.customer.id, context.body.customerId),
-        eq(schema.customer.salesRepId, assignedToUser.id)
+        eq(schema.customer.assignedToId, assignedToUser.id)
       ));
 
       if (count <= 0) {

@@ -156,7 +156,7 @@ export const dataTableFeatures = tableFeatures({
     mobile?: DataTableMobileRole;
     /**
      * The record's field the column shows, when its id isn't it (e.g.
-     * "salesRepId" for a "salesRep" column): hidden with it (config.hidden).
+     * "assignedToId" for a "assignedTo" column): hidden with it (config.hidden).
      */
     field?: string;
   },

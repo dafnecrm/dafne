@@ -19,7 +19,7 @@ imports end in `.ts`.
   defines them in its `lib/<lib>.ts` and passes them to the
   config, `hidden`. `defineDataTable` drops their filters and sorts (the
   URL's too); `DataTable` their columns, by column id or `meta.field` (a
-  column whose id isn't the field, as `salesRep` for `salesRepId`), and
+  column whose id isn't the field, as `assignedTo` for `assignedToId`), and
   also those of a `<HiddenFields>` around it
   (`@dafne/frontend-ui/components/hidden-fields`, which the detail and
   the form read).

@@ -70,9 +70,9 @@ export function CustomerForm({
   const t = useTranslations();
   const typeOptions = useOptionLabels(CUSTOMER_TYPE_OPTIONS);
   // An app that hides the sales rep (hr-web) doesn't default it either.
-  const salesRepHidden = useFieldHidden("salesRepId");
+  const assignedToHidden = useFieldHidden("assignedToId");
   const form = useAppForm({
-    ...customerFormOpts(user, customer, !salesRepHidden),
+    ...customerFormOpts(user, customer, !assignedToHidden),
     // Validate on submit, then on every change.
     validationLogic: revalidateLogic(),
     validators: { onDynamic: customerSchema },
@@ -225,13 +225,13 @@ export function CustomerForm({
                 </field.SelectField>
               )}
             </form.AppField>
-            <form.AppField name="salesRepId">
+            <form.AppField name="assignedToId">
               {(field) => (
                 <field.UserSelectField
-                  label={t("customers.fields.salesRepId")}
+                  label={t("customers.fields.assignedToId")}
                   option={
-                    customer?.salesRep
-                      ? { ...customer.salesRep, role: null }
+                    customer?.assignedTo
+                      ? { ...customer.assignedTo, role: null }
                       : null
                   }
                   roles={["salesrep"]}

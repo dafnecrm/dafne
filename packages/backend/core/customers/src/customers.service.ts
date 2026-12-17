@@ -46,16 +46,16 @@ const rawScope = () => {
 };
 
 /**
- * 400 unless `salesRepId` (when set) is a user with the salesrep role.
+ * 400 unless `assignedToId` (when set) is a user with the salesrep role.
  */
-async function assertSalesRep(tx: Transaction, salesRepId: string | null) {
-  if (!salesRepId) {
+async function assertSalesRep(tx: Transaction, assignedToId: string | null) {
+  if (!assignedToId) {
     return;
   }
-  const [rep] = await tx.select({ role: user.role }).from(user).where(eq(user.id, salesRepId));
+  const [rep] = await tx.select({ role: user.role }).from(user).where(eq(user.id, assignedToId));
   const roles = (rep?.role ?? '').split(',').map((role) => role.trim());
   if (!roles.includes('salesrep')) {
-    throw new BadRequestException([`salesRepId: ${msg('customers.salesRepId.invalid')}`]);
+    throw new BadRequestException([`assignedToId: ${msg('customers.assignedToId.invalid')}`]);
   }
 }
 
@@ -68,7 +68,7 @@ const escapeLike = (value: string) => value.replace(/[\\%_]/g, '\\$&');
  */
 const EXACT_FILTERS: Partial<Record<CustomerFilterField, (value: string) => number | string>> = {
   id: Number,
-  salesRepId: String,
+  assignedToId: String,
 };
 
 /** Customers that haven't been deleted. */
@@ -174,13 +174,13 @@ export class CustomersService
           name: customer.name,
           email: customer.email,
           phone: customer.phone,
-          salesRepId: customer.salesRepId,
-          salesRep: { id: user.id, name: user.name, role: user.role, email: user.email },
+          assignedToId: customer.assignedToId,
+          assignedTo: { id: user.id, name: user.name, role: user.role, email: user.email },
           createdAt: customer.createdAt,
           updatedAt: customer.updatedAt,
         })
         .from(customer)
-        .leftJoin(user, eq(customer.salesRepId, user.id))
+        .leftJoin(user, eq(customer.assignedToId, user.id))
         .where(where)
         .orderBy(direction(customer[sortBy]), asc(customer.id))
         .limit(limit)
@@ -207,7 +207,7 @@ export class CustomersService
         paymentTerm: paymentTermSummary(currentLocale()),
         createdBy: userSummary,
         updatedBy: userSummary,
-        salesRep: userSummary,
+        assignedTo: userSummary,
       },
     });
     if (!found) {
@@ -226,10 +226,10 @@ export class CustomersService
     // One instant for both: createdAt and updatedAt start equal.
     const now = new Date();
     // A sales rep's new customer is theirs unless they pick another rep.
-    body = { ...body, salesRepId: body.salesRepId ?? ownDataUserId() };
+    body = { ...body, assignedToId: body.assignedToId ?? ownDataUserId() };
     return this.hooks
       .create({ body, actor }, async ({ tx, body }) => {
-        await assertSalesRep(tx, body.salesRepId);
+        await assertSalesRep(tx, body.assignedToId);
         const [created] = await tx
           .insert(customer)
           .values({
@@ -243,7 +243,7 @@ export class CustomersService
             notes: body.notes,
             language: body.language,
             paymentTermId: body.paymentTermId,
-            salesRepId: body.salesRepId,
+            assignedToId: body.assignedToId,
             createdAt: now,
             updatedAt: now,
             createdById: actor.id,
@@ -271,7 +271,7 @@ export class CustomersService
       .update({ id, body, actor }, async ({ tx: write, body }) => {
         // The write's transaction, with the core tables' relational queries.
         const tx = write as Transaction;
-        await assertSalesRep(tx, body.salesRepId);
+        await assertSalesRep(tx, body.assignedToId);
         const result = await tx
           .update(customer)
           .set({
@@ -286,7 +286,7 @@ export class CustomersService
             notes: body.notes,
             language: body.language,
             paymentTermId: body.paymentTermId,
-            salesRepId: body.salesRepId,
+            assignedToId: body.assignedToId,
             updatedById: actor.id,
             // The time of this change.
             updatedAt: new Date(),

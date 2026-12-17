@@ -517,11 +517,21 @@ export function wireMessages(changes: Changes, app: string, { ns, value, type, p
   } else {
     changes.update(request, (source) =>
       editSource(request, source, (file) => {
-        const object = () =>
-          file
-            .getDescendantsOfKind(SyntaxKind.PropertyAssignment)
-            .find((a) => a.getName() === 'messages' && Node.isObjectLiteralExpression(a.getInitializer()))
-            ?.getInitializer() as ObjectLiteralExpression | undefined;
+        // The libs' catalogs: `messages: { … }`, or the last argument of
+        // `messages: mergeMessages(<app's json>, { … })`.
+        const object = () => {
+          for (const a of file.getDescendantsOfKind(SyntaxKind.PropertyAssignment)) {
+            if (a.getName() !== 'messages') {
+              continue;
+            }
+            const init = a.getInitializer();
+            const literal = Node.isCallExpression(init) ? init.getArguments().at(-1) : init;
+            if (Node.isObjectLiteralExpression(literal)) {
+              return literal as ObjectLiteralExpression;
+            }
+          }
+          return undefined;
+        };
         const messages = object();
         if (!messages) {
           return void changes.warn(`${request}: no \`messages: { … }\`: merge ${value} by hand.`);

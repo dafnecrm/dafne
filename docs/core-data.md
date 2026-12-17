@@ -59,7 +59,7 @@ and a birth date, a company a VAT number. Besides its name it has:
 - a **language**, the one its documents are written in (blank: the
   user's);
 - a **payment term** (`paymentTermId`), the default of its documents;
-- a **sales rep** (`salesRepId`), the user who follows it: it decides
+- a **sales rep** (`assignedToId`), the user who follows it: it decides
   what a sales rep sees ([Data scope](#data-scope));
 - its **addresses**, at most one per type: `residence`, `domicile`,
   `head_office`, `shipping`, `billing`. The address fields are filled
@@ -132,7 +132,7 @@ emails' queue ([Notifications](notifications.md)).
 
 Customers and activities follow the [data scope](auth-data-scope.md):
 a user with an own-data role (a sales rep) sees and changes only the
-customers they created or follow (`salesRepId`) and the activities they
+customers they created or follow (`assignedToId`) and the activities they
 created or are assigned to (`scope.ts` in `@dafne/backend-database-core`). Products,
 units, conversions, payment terms and countries are the same for
 everyone.

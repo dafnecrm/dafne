@@ -23,7 +23,7 @@ export function isFieldHidden(
  * app's `lib/<lib>.ts` (its configuration of the lib) defines one per
  * shared resource,
  *
- *   export const customersHiddenFields = hiddenFields<CustomerDetail>(["salesRepId"]);
+ *   export const customersHiddenFields = hiddenFields<CustomerDetail>(["assignedToId"]);
  *
  * which the app's table config (`define<Plural>Table({ path, hidden })`)
  * and the resource's pages (<HiddenFields>, components/hidden-fields) take.

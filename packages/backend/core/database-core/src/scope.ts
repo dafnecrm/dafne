@@ -14,9 +14,9 @@ import { customer } from './tables/customers.js';
 /** A customer the user created or is the sales rep of. */
 export function visibleCustomer(
   me: string,
-  t: { createdById: PgColumn; salesRepId: PgColumn } = customer,
+  t: { createdById: PgColumn; assignedToId: PgColumn } = customer,
 ): SQL {
-  return or(eq(t.createdById, me), eq(t.salesRepId, me)) as SQL;
+  return or(eq(t.createdById, me), eq(t.assignedToId, me)) as SQL;
 }
 
 /**

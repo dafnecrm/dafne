@@ -57,7 +57,7 @@ export const en = {
     type: "Type",
     vatNumber: "VAT number",
     paymentTermId: "Payment term",
-    salesRepId: "Sales Rep",
+    assignedToId: "Assigned to",
   },
   language: {
     en: "English",

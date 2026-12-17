@@ -328,7 +328,7 @@ in its configuration of the lib, `lib/<lib>.ts` (the generator adds it,
 with none hidden, before the resource's table):
 
 ```ts
-export const customersHiddenFields = hiddenFields<CustomerDetail>(["salesRepId"]);
+export const customersHiddenFields = hiddenFields<CustomerDetail>(["assignedToId"]);
 ```
 
 The app's table config takes it (`define<Plural>Table({ path, hidden:
@@ -416,7 +416,9 @@ all the way down, since Next compiles their sources too), and the texts of
 each: every `messages/index.ts` exporting `<NAME>_MESSAGES` and its
 `<Name>Messages` type is merged into the app's `i18n/request.ts` and
 `i18n/global.d.ts` under `<name>` (`USER_GROUPS_MESSAGES`: `userGroups`),
-imported through the package export next to it (`.`, `./chat`…). When the
+imported through the package export next to it (`.`, `./chat`…). The
+app's `messages/<locale>.json` is merged over them (`mergeMessages`):
+repeating a lib's key there overrides its text in that app only. When the
 app's pages import a table of the lib (`<plural>Table` from `@/lib/<lib>`)
 that the app's `lib/<lib>.ts` lacks, it's added as in `apps/sales-web/lib`
 (`define<Plural>Table({ path })`, the path of the shortest of those pages,

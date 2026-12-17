@@ -4,7 +4,7 @@ import { defineDocumentTemplatesTable } from "@dafne/frontend-documents";
  * This app's configuration of @dafne/frontend-documents: its tables (path,
  * links) and the fields it hides, one of each per resource, added by
  * `dafne g frontend-resource`. A hidden field, e.g.
- * `hiddenFields<CustomerDetail>(["salesRepId"])`, is left out of the
+ * `hiddenFields<CustomerDetail>(["assignedToId"])`, is left out of the
  * table, the detail and the form (<HiddenFields>).
  */
 

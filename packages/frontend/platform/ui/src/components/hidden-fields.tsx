@@ -12,7 +12,7 @@ import { isFieldHidden } from "@dafne/frontend-ui/lib/hidden-fields";
  *   <HiddenFields fields={customersHiddenFields}>…</HiddenFields>
  *
  * Then the table (DataTable) drops their columns and filters, the form
- * hook their fields, and <Detail field="salesRepId"> renders nothing.
+ * hook their fields, and <Detail field="assignedToId"> renders nothing.
  * It's presentation only: the API still has them.
  */
 

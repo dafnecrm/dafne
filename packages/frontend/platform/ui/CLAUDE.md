@@ -7,7 +7,7 @@ Next (`transpilePackages`).
 - Imports by path, no index: `@dafne/frontend-ui/components/<name>`
   (`src/components/<name>.tsx`), `@dafne/frontend-ui/lib/<name>`
   (`src/lib/<name>.ts`: utils, dates, theme, message-key, currencies,
-  country-name, nav-items), `@dafne/frontend-ui/hooks/<name>` (`src/hooks/<name>.ts`:
+  country-name, nav-items, messages), `@dafne/frontend-ui/hooks/<name>` (`src/hooks/<name>.ts`:
   use-mobile, use-option-labels). The folder decides the path: a `.ts` file
   under `lib/` isn't found as `components/<name>`. The components import
   each other the same way (tsconfig `paths` points the package name at
@@ -48,6 +48,12 @@ Next (`transpilePackages`).
   resource (its table config takes it
   as `hidden`, its pages pass it to `<HiddenFields>`), and
   `isFieldHidden` (a field, or one inside it).
+- `lib/messages`: `mergeMessages(app, libs)`, the app's messages
+  (`i18n/request.ts`): the libs' catalogs with the app's JSON deep-merged
+  on top, so an app overrides a lib's text by repeating its key; and
+  `AppMessages<typeof en, Libs>`, the app's `Messages` type (its
+  `i18n/messages.check.ts` fails on an override of a key the lib
+  doesn't have).
 - New shadcn components: `pnpm --filter @dafne/frontend-ui shadcn:add
   <name>` (`components.json` here). It writes the CSS variables into
   `src/styles/globals.css`.
