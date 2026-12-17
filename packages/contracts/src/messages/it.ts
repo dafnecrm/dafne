@@ -266,6 +266,7 @@ export const it: ContractMessages = {
     banSelf: 'Non puoi bloccare te stesso',
     twoFactor: { channels: { required: 'Scegli almeno un canale' } },
     passkeyNotFound: 'Passkey non trovata',
+    apps: { duplicate: 'Ogni app può comparire una volta sola' },
   },
   invoices: {
     notFound: 'Fattura non trovata',

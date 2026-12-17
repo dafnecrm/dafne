@@ -79,7 +79,8 @@ way ([Databases](databases.md)).
 | `TRUSTED_ORIGINS` | Other origins allowed to call it |
 | `COOKIE_DOMAIN` | The apps' parent domain, so they share the session cookie |
 | `PASSKEY_RP_ID` | The passkeys' relying party (default `COOKIE_DOMAIN`, else the host of `BETTER_AUTH_URL`) |
-| `DEFAULT_APPS` | The apps a new user can use (`app_access`), e.g. `sales` |
+| `DEFAULT_APPS` | The apps a user who signs up (or is created without an app) can use (`app_access`), e.g. `sales` |
+| `APPS` | Every app, the ones an admin can give a user, e.g. `sales,hr` (default `DEFAULT_APPS`) |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | The first admin |
 | `SUPER_ADMIN_EMAILS` | Users made super-admin on startup |
 | `RESEND_API_KEY` | The verification emails and the sign-in codes |

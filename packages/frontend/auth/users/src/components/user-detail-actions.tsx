@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  AppWindowIcon,
   BanIcon,
   CircleCheckIcon,
   EllipsisVerticalIcon,
@@ -35,11 +36,12 @@ import { Input } from "@dafne/frontend-ui/components/input";
 import { Spinner } from "@dafne/frontend-ui/components/spinner";
 import { banUser, deleteUser, unbanUser, type ActionError } from "../actions.ts";
 import type { UserDetail } from "../types.ts";
+import { UserAppsDialog } from "./user-apps.tsx";
 import { TwoFactorDialog } from "./user-two-factor.tsx";
 
 type UserRef = Pick<
   UserDetail,
-  "id" | "name" | "banned" | "twoFactorEnabled" | "twoFactorChannels" | "twoFactorTrustDevice" | "passkeys"
+  "id" | "name" | "banned" | "apps" | "twoFactorEnabled" | "twoFactorChannels" | "twoFactorTrustDevice" | "passkeys"
 >;
 
 /**
@@ -60,7 +62,7 @@ export function UserDetailActions({
   canEdit: boolean;
   canManage: boolean;
 }) {
-  const [dialog, setDialog] = useState<"ban" | "unban" | "delete" | "twoFactor" | null>(null);
+  const [dialog, setDialog] = useState<"ban" | "unban" | "delete" | "twoFactor" | "apps" | null>(null);
   const t = useTranslations();
   if (!canEdit && !canManage) {
     return null;
@@ -95,6 +97,12 @@ export function UserDetailActions({
               {t("users.twoFactor.action")}
             </DropdownMenuItem>
           )}
+          {canEdit && (
+            <DropdownMenuItem onClick={() => setDialog("apps")}>
+              <AppWindowIcon />
+              {t("users.apps.action")}
+            </DropdownMenuItem>
+          )}
           {canManage && (
             <DropdownMenuItem onClick={() => setDialog(user.banned ? "unban" : "ban")}>
               {user.banned ? <CircleCheckIcon /> : <BanIcon />}
@@ -115,6 +123,7 @@ export function UserDetailActions({
       {/* Outside the menu, which closes when an item is clicked. */}
       {dialog === "ban" && <BanUserDialog user={user} onClose={close} />}
       {dialog === "twoFactor" && <TwoFactorDialog user={user} onClose={close} />}
+      {dialog === "apps" && <UserAppsDialog user={user} onClose={close} />}
       {dialog === "unban" && (
         <ConfirmDialog
           title={t("users.unban.title", { name: user.name })}

@@ -61,6 +61,7 @@ interface GenerateOptions {
   tables?: boolean;
   port?: string;
   backendUrl?: string;
+  appName?: string;
   icon?: string;
   section?: string;
   admin?: boolean;
@@ -500,6 +501,7 @@ export function generateCommand() {
     .option('--initial <status>', 'backend-fsm: the status a new record is born in (default the first)')
     .option('--port <port>', 'backend-app, frontend-app: default port')
     .option('--backend-url <url>', "frontend-app: the app's API (BACKEND_URL)")
+    .option('--app-name <name>', 'frontend-app: its name in app_access (APP_NAME; default the name without -web)')
     .option('--icon <name>', 'frontend-resource, frontend-list, frontend-nav: lucide-react icon (e.g. ReceiptIcon)')
     .option('--section <title>', 'frontend-resource, frontend-nav: sidebar section (created if missing; default CRM, or Admin with --admin)')
     .option('--admin', 'frontend-resource, frontend-nav: put the link in an admin-only section')
@@ -528,7 +530,7 @@ Examples:
   dafne g backend-lib reports --area service
   dafne g backend-app billing-api --port 3002   # area billing, created if missing
   dafne g backend-app reports --area sales
-  dafne g frontend-app billing-web --port 4001
+  dafne g frontend-app billing-web --port 4001   # APP_NAME=billing
   dafne g frontend-lib charts --app billing-web
   dafne g frontend-lib charts --area core   # packages/frontend/core/charts
   dafne g frontend-lib user-groups --app billing-web   # an existing lib: wired into the app, with its texts
@@ -565,6 +567,7 @@ Same as: nx g @dafne/cli:<kind> <name> ...`,
       only('--initial', ['backend-fsm'], options.initial);
       only('--port', ['backend-app', 'frontend-app'], options.port);
       only('--backend-url', ['frontend-app'], options.backendUrl);
+      only('--app-name', ['frontend-app'], options.appName);
       only('--icon', ICON_KINDS, options.icon);
       only('--section', SECTION_KINDS, options.section);
       only('--admin', SECTION_KINDS, options.admin);
@@ -686,6 +689,9 @@ Same as: nx g @dafne/cli:<kind> <name> ...`,
       }
       if (options.port) {
         args.push(`--port=${options.port}`);
+      }
+      if (options.appName) {
+        args.push(`--appName=${options.appName}`);
       }
       if (options.backendUrl) {
         args.push(`--backendUrl=${options.backendUrl}`);

@@ -12,3 +12,14 @@ export const isAdmin = (user: User | null) => isGlobalAdmin(user?.role);
 
 /** Super-admin only: settings above admin's (e.g. the AI assistant's). */
 export const isSuperAdmin = (user: User | null) => isSuperAdminRole(user?.role);
+
+/**
+ * The apps the user can use, with their role in each (app_access): the
+ * session carries them (apps/auth's customSession), not Better Auth's type.
+ */
+export const userApps = (user: User | null): Record<string, string> =>
+  (user as { apps?: Record<string, string> } | null)?.apps ?? {};
+
+/** Whether the user can use `app`: theirs in app_access, or a global admin. */
+export const canUseApp = (user: User | null, app: string) =>
+  isAdmin(user) || Boolean(userApps(user)[app]);

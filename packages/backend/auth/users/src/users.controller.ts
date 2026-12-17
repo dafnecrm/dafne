@@ -22,6 +22,7 @@ import { USERS_RESOURCE } from '@dafne/backend-auth';
 import { ChangelogService } from '@dafne/backend-changelog';
 import {
   ADMIN_ROLES,
+  APP_NAME_PATTERN,
   banUserBodySchema,
   createUserBodySchema,
   isSuperAdmin,
@@ -29,8 +30,10 @@ import {
   listChangesQuerySchema,
   listUserOptionsQuerySchema,
   listUsersQuerySchema,
+  setUserAppsBodySchema,
   setUserTwoFactorBodySchema,
   updateUserBodySchema,
+  type SetUserAppsBody,
   type SetUserTwoFactorBody,
   type BanUserBody,
   type ChangesList,
@@ -43,7 +46,29 @@ import {
   type UserDetail,
   type UsersList,
 } from '@dafne/contracts';
-import { UsersService } from './users.service.js';
+import { UsersService, type CreateUserSource } from './users.service.js';
+
+/** The header a frontend names its app in (its APP_NAME, @dafne/frontend-api). */
+export const APP_HEADER = 'x-dafne-app';
+
+/** One value of a request header (the first when repeated). */
+const header = (headers: IncomingHttpHeaders, name: string) => {
+  const value = headers[name];
+  return (Array.isArray(value) ? value[0] : value) || undefined;
+};
+
+/**
+ * Where a request creating a user comes from: the app it names (ignored
+ * unless a valid app name), its Origin and its language.
+ */
+export function createUserSource(headers: IncomingHttpHeaders): CreateUserSource {
+  const app = header(headers, APP_HEADER)?.trim();
+  return {
+    app: app && APP_NAME_PATTERN.test(app) ? app : undefined,
+    origin: header(headers, 'origin'),
+    acceptLanguage: header(headers, 'accept-language'),
+  };
+}
 
 /**
  * Users: list, get, create, update and delete, and their change log, for
@@ -55,7 +80,8 @@ export class UsersController
   implements
     Pick<
       CrudController<string, ListUsersQuery, UsersList, CreateUserBody, UserDetail>,
-      'list' | 'get' | 'create'
+      // Not `create`: it takes the request (its app, origin and language), not the CRUD actor.
+      'list' | 'get'
     >
 {
   constructor(
@@ -87,6 +113,16 @@ export class UsersController
     return this.usersService.listOptions(query);
   }
 
+  /**
+   * The apps an admin can give a user (APPS of apps/auth). Declared before
+   * :id, which would catch it.
+   */
+  @Get('apps')
+  @Roles([...ADMIN_ROLES])
+  apps(): string[] {
+    return this.usersService.knownApps();
+  }
+
   /** One user as a picker shows them. Declared before :id, which would catch it. */
   @Get('options/:id')
   async getOption(@Param('id') id: string): Promise<UserOption> {
@@ -99,13 +135,17 @@ export class UsersController
     @Body(new ZodValidationPipe(createUserBodySchema)) body: CreateUserBody,
     // Only the role matters here (Better Auth's session or the CRUD interface's).
     @Session() session: { user: { role?: string | string[] | null } },
+    // The app it's created from (x-dafne-app): the only one the user gets,
+    // and where the verification link goes. Trusted: only global admins
+    // get here, and they can use every app anyway.
+    @Req() request: { headers: IncomingHttpHeaders },
   ): Promise<UserDetail> {
     // Only a super-admin grants super-admin (Better Auth's own endpoints
     // are checked by the auth options' superAdminGuard).
     if (isSuperAdmin(body.role) && !isSuperAdmin(session.user.role)) {
       throw new ForbiddenException(msg('users.role.superAdminRequired'));
     }
-    return this.usersService.create(body);
+    return this.usersService.create(body, createUserSource(request.headers));
   }
 
   /**
@@ -182,6 +222,20 @@ export class UsersController
     @Req() request: { headers: IncomingHttpHeaders },
   ): Promise<UserDetail> {
     return this.usersService.setTwoFactor(id, body, session.user, fromNodeHeaders(request.headers));
+  }
+
+  /**
+   * Replaces the apps a user can use (app_access), with their role in
+   * each. Only a super-admin sets a super-admin's.
+   */
+  @Put(':id/apps')
+  @Roles([...ADMIN_ROLES])
+  async setApps(
+    @Param('id') id: string,
+    @Body(new ZodValidationPipe(setUserAppsBodySchema)) body: SetUserAppsBody,
+    @Session() session: { user: { id: string; role?: string | string[] | null } },
+  ): Promise<UserDetail> {
+    return this.usersService.setApps(id, body, session.user);
   }
 
   /** Deletes one of a user's passkeys (a lost device), 204. */

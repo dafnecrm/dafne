@@ -269,6 +269,7 @@ export const en = {
     banSelf: 'You cannot ban yourself',
     twoFactor: { channels: { required: 'Choose at least one channel' } },
     passkeyNotFound: 'Passkey not found',
+    apps: { duplicate: 'Each app can be listed only once' },
   },
   invoices: {
     notFound: 'Invoice not found',

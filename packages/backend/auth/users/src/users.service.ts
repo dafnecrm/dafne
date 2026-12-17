@@ -1,6 +1,7 @@
 import { authSchema as schema, type AuthDatabase as Database } from '@dafne/backend-database-auth';
 import { InjectDrizzle } from '@nestjs/drizzle';
-import { AuthService } from '@dafne/backend-auth';
+import { AuthService, type VerificationEmailSource } from '@dafne/backend-auth';
+import { PermissionsVersion } from '@dafne/backend-user-groups/version';
 import {
   BadRequestException,
   ConflictException,
@@ -25,6 +26,7 @@ import {
   type ListUsersQuery,
   type UserRole,
   type UserOption,
+  type SetUserAppsBody,
   type UserDetail,
   type UserFilterField,
   type UsersList,
@@ -48,6 +50,16 @@ const hasRole = (roles: UserRole[]) =>
 
 /** The admin acting on a user (the session's). */
 type Actor = { id: string; role?: RoleValue };
+
+/**
+ * Where a user is created from: the admin's app (its APP_NAME, the
+ * x-dafne-app header), whose public URL and language the verification
+ * email follows.
+ */
+export interface CreateUserSource extends VerificationEmailSource {
+  /** The only app the new user can use; DEFAULT_APPS without it. */
+  app?: string;
+}
 
 /** Runs a Better Auth admin call: its 403 (e.g. superAdminGuard) as Nest's. */
 async function asAdmin(call: () => Promise<void>) {
@@ -94,7 +106,8 @@ export class UsersService
   implements
     Pick<
       CrudService<string, ListUsersQuery, UsersList, CreateUserBody, UserDetail>,
-      'list' | 'get' | 'create'
+      // Not `create`: it takes where the user is created from (CreateUserSource), not the CRUD actor.
+      'list' | 'get'
     >
 {
   private readonly logger = new Logger(UsersService.name);
@@ -102,17 +115,21 @@ export class UsersService
   constructor(
     @InjectDrizzle() private readonly db: Database,
     private readonly auth: AuthService,
+    private readonly permissionsVersion: PermissionsVersion,
   ) {}
 
   /**
    * Creates a user (admins only, checked by the controller) with the
    * password the admin picked, and sends them the verification link: they
-   * can sign in once they click it. Throws 409 if the email is taken.
+   * can sign in once they click it. Created from an app (`source.app`),
+   * they can use only that app; otherwise DEFAULT_APPS. The link goes back
+   * to `source.origin`. Throws 409 if the email is taken.
    */
-  async create(body: CreateUserBody): Promise<UserDetail> {
+  async create(body: CreateUserBody, source: CreateUserSource = {}): Promise<UserDetail> {
+    const { app, ...emailSource } = source;
     let id: string;
     try {
-      id = await this.auth.createUser(body, { emailVerified: false });
+      id = await this.auth.createUser(body, { emailVerified: false, apps: app ? [app] : undefined });
     } catch (error) {
       if (
         isAPIError(error) &&
@@ -123,10 +140,10 @@ export class UsersService
       throw error;
     }
     try {
-      await this.auth.sendVerificationEmail(body.email);
+      await this.auth.sendVerificationEmail(body.email, emailSource);
     } catch (error) {
-      // The user exists anyway: signing in sends them a new link.
-      this.logger.error(`Verification email to ${body.email} failed`, error);
+      // The user exists anyway: signing in sends them a new link. Ids, never addresses.
+      this.logger.error(`Verification email to user ${id} failed`, error);
     }
     return this.get(id);
   }
@@ -194,6 +211,24 @@ export class UsersService
       throw new NotFoundException(msg('users.passkeyNotFound'));
     }
     this.logger.log(`Passkey ${passkeyId} of user ${id} removed by ${actor.id}`);
+  }
+
+  /**
+   * Replaces the apps a user can use (admins only, checked by the
+   * controller), as `setTwoFactor` checks. Drops every app's cached
+   * permissions: the all-users groups apply only to the users of the app.
+   */
+  async setApps(id: string, body: SetUserAppsBody, actor: Actor): Promise<UserDetail> {
+    await this.checkTarget(id, actor);
+    await this.auth.setApps(id, body.apps);
+    await this.permissionsVersion.bump();
+    this.logger.log(`Apps of user ${id} set to [${body.apps.map((a) => `${a.app}:${a.role}`).join(', ')}] by ${actor.id}`);
+    return this.get(id);
+  }
+
+  /** The apps an admin can give a user (APPS of apps/auth). */
+  knownApps(): string[] {
+    return this.auth.knownApps();
   }
 
   /** Lifts a user's ban, as `ban` checks. */
@@ -301,6 +336,10 @@ export class UsersService
           columns: { id: true, providerId: true, createdAt: true },
           orderBy: { createdAt: 'asc' },
         },
+        apps: {
+          columns: { app: true, role: true },
+          orderBy: { app: 'asc' },
+        },
         // Deleted groups are kept in the table, but hidden everywhere.
         groups: {
           columns: { name: true },
@@ -329,11 +368,12 @@ export class UsersService
       throw new NotFoundException(msg('users.notFound'));
     }
 
-    const { accounts, sessions, passkeys, ...rest } = found;
+    const { accounts, sessions, passkeys, apps, ...rest } = found;
     const now = new Date();
     return {
       ...toListedUser(rest),
       passkeys,
+      apps: apps.map(({ app, role }) => ({ app, role: role === 'admin' ? 'admin' : 'user' })),
       providers: [...new Set(accounts.map((a) => a.providerId))],
       accounts,
       // Expired sessions still count as activity, but aren't listed.

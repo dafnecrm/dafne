@@ -5,7 +5,7 @@ import { appAccess, authSchema, userGroup, userGroupMember, type AuthDatabase } 
 import { Resend } from 'resend';
 import { localeFrom } from '@dafne/backend-common';
 import { adminPluginOptions, authOptions } from '@dafne/auth-options';
-import { isGlobalAdmin } from '@dafne/contracts';
+import { isGlobalAdmin, type AppRole, type RoleValue } from '@dafne/contracts';
 import { and, eq, isNull } from 'drizzle-orm';
 import type { UserChangelog } from './user-changelog.js';
 import { getSecuritySettings } from './security-settings.js';
@@ -57,6 +57,14 @@ export interface CreateAuthOptions {
   passkeyRpID?: string;
   /** Logs the writes to users (userChangelog); none in the schema CLI. */
   changelog?: UserChangelog;
+}
+
+/**
+ * The role a new user gets in their apps (app_access.role): `admin` for a
+ * global admin, else `user`.
+ */
+export function appRoleOf(role: RoleValue): AppRole {
+  return isGlobalAdmin(role) ? 'admin' : 'user';
 }
 
 /** A user's apps and roles in them, as the session carries them. */
@@ -158,7 +166,7 @@ export function createAuth(db: AuthDatabase, options: CreateAuthOptions) {
           // A new user (sign-up or created by an admin) gets the default apps.
           after: async (user, context) => {
             await options.changelog?.('create', user, context);
-            const role = isGlobalAdmin((user as { role?: string | null }).role) ? 'admin' : 'user';
+            const role = appRoleOf((user as { role?: string | null }).role);
             const apps = options.defaultApps ?? [];
             if (!apps.length) {
               return;

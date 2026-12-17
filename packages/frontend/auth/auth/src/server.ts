@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { cache } from "react";
 import type { User } from "./client.ts";
+import { canUseApp } from "./index.ts";
 import { authPlugins } from "./plugins.ts";
 
 export interface SessionHelpersOptions {
@@ -16,6 +17,14 @@ export interface SessionHelpersOptions {
   appUrl: string;
   /** Route that clears an invalid session cookie, then goes to sign-in. */
   expiredPath?: string;
+  /**
+   * This app's name in app_access (APP_NAME, e.g. sales): requireUser()
+   * sends the users who can't use it to `noAccessPath`. Without it, any
+   * signed-in user gets in.
+   */
+  app?: string;
+  /** Page telling a signed-in user they can't use this app. */
+  noAccessPath?: string;
 }
 
 /** Session helpers for Server Components, route handlers and actions. */
@@ -23,6 +32,8 @@ export function createSessionHelpers({
   backendUrl,
   appUrl,
   expiredPath = "/session-expired",
+  app,
+  noAccessPath = "/no-access",
 }: SessionHelpersOptions) {
   // Calls the backend directly, forwarding the browser's cookies.
   const serverAuthClient = createAuthClient({
@@ -55,12 +66,18 @@ export function createSessionHelpers({
 
   /**
    * Returns the signed-in user. Otherwise clears the (invalid) session
-   * cookie and redirects to the sign-in page, via `expiredPath`.
+   * cookie and redirects to the sign-in page, via `expiredPath`. A user
+   * who can't use `app` (not in their app_access, not a global admin) goes
+   * to `noAccessPath`: the session is shared by every app, so they stay
+   * signed in to theirs.
    */
   async function requireUser(): Promise<User> {
     const user = await getCurrentUser();
     if (!user) {
       redirect(expiredPath);
+    }
+    if (app && !canUseApp(user, app)) {
+      redirect(noAccessPath);
     }
     return user;
   }

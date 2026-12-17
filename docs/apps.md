@@ -68,7 +68,9 @@ lines are wired by hand.
 3. **The frontend**: `dafne g frontend-app <name>-web --port <port>
    --backend-url <the API's URL>` writes a Next.js app with sign-in
    through `apps/auth`; its host goes in `AUTH_ALLOWED_HOSTS` of
-   `apps/auth`. Its pages: `dafne g frontend-resource <resource> --app
+   `apps/auth`. Its `APP_NAME` (`.env`, default the name without `-web`,
+   `--app-name`) is the app in `app_access`: only those users get in, and
+   a user created there gets only it. Its pages: `dafne g frontend-resource <resource> --app
    <name>-web` ([CLI](cli.md#g-frontend-app)).
 4. **A tasks app**, if it has scheduled tasks or sends emails: `dafne g
    backend-app <name>-tasks` (same area: sign-in for its admins comes
@@ -77,8 +79,10 @@ lines are wired by hand.
    queue name is still fixed (`TASKS_QUEUE = 'sales-tasks'` in
    `@dafne/backend-tasks`): make it configurable before a second tasks
    app shares the Redis.
-5. **Who may use it**: users need a `<name>` row in `app_access`; add
-   `<name>` to `DEFAULT_APPS` (`apps/auth`) for new users. Its admins are
+5. **Who may use it**: users need a `<name>` row in `app_access`. Add
+   `<name>` to `APPS` (`apps/auth`), so admins can give it on the user's
+   page; a user created from `<name>-web` gets it. `DEFAULT_APPS` only if
+   those who sign up should get it. Its admins are
    `admin` there (or global admins).
 6. **Production**: a database role of its own, `dafne_<name>`, with the
    grants of [The sales app](sales.md#database-role) for its schema.

@@ -7,6 +7,7 @@ import { APIError } from 'better-auth/api';
 import { Test, TestingModule } from '@nestjs/testing';
 import { and, asc, desc, eq, ilike, isNull, not, or } from 'drizzle-orm';
 import { PgDialect } from 'drizzle-orm/pg-core';
+import { PermissionsVersion } from '@dafne/backend-user-groups/version';
 import { UsersService } from './users.service.js';
 
 describe('UsersService', () => {
@@ -27,7 +28,8 @@ describe('UsersService', () => {
     query: { user: { findFirst } },
   };
 
-  const auth = { createUser: vi.fn(), sendVerificationEmail: vi.fn(), updateUser: vi.fn(), removeUser: vi.fn(), banUser: vi.fn(), unbanUser: vi.fn(), setTwoFactor: vi.fn(), removePasskey: vi.fn() };
+  const auth = { createUser: vi.fn(), sendVerificationEmail: vi.fn(), updateUser: vi.fn(), removeUser: vi.fn(), banUser: vi.fn(), unbanUser: vi.fn(), setTwoFactor: vi.fn(), removePasskey: vi.fn(), setApps: vi.fn(), knownApps: vi.fn() };
+  const permissionsVersion = { bump: vi.fn() };
   /** The 2FA fields of a user who has none set. */
   const noTwoFactor = { twoFactorEnabled: false, twoFactorChannels: ['email'], twoFactorTrustDevice: false };
 
@@ -46,6 +48,7 @@ describe('UsersService', () => {
         UsersService,
         { provide: getDrizzleToken(), useValue: db },
         { provide: AuthService, useValue: auth },
+        { provide: PermissionsVersion, useValue: permissionsVersion },
       ],
     }).compile();
 
@@ -153,6 +156,7 @@ describe('UsersService', () => {
         accounts,
         sessions: [active, expired],
         groups: [{ name: 'Commerciali' }, { name: 'Ufficio' }],
+        apps: [{ app: 'hr', role: 'user' }, { app: 'sales', role: 'admin' }],
         passkeys: [],
         twoFactorEnabled: true,
         twoFactorChannels: 'email,passkey',
@@ -171,12 +175,13 @@ describe('UsersService', () => {
         lastActiveAt: active.updatedAt,
         sessions: [active],
         groups: ['Commerciali', 'Ufficio'],
+        apps: [{ app: 'hr', role: 'user' }, { app: 'sales', role: 'admin' }],
       });
       expect(findFirst.mock.calls[0][0]).toMatchObject({ where: { id: '1' } });
     });
 
     it('never selects tokens or passwords', async () => {
-      findFirst.mockResolvedValue({ id: '1', accounts: [], sessions: [], groups: [] });
+      findFirst.mockResolvedValue({ id: '1', accounts: [], sessions: [], groups: [], apps: [] });
       await service.get('1');
 
       const { with: relations } = findFirst.mock.calls[0][0];
@@ -192,6 +197,7 @@ describe('UsersService', () => {
         accounts: [],
         sessions: [{ updatedAt: lastActive, expiresAt: new Date(0) }],
         groups: [],
+        apps: [],
       });
 
       await expect(service.get('1')).resolves.toMatchObject({
@@ -201,7 +207,7 @@ describe('UsersService', () => {
     });
 
     it('has no last activity without sessions', async () => {
-      findFirst.mockResolvedValue({ id: '1', accounts: [], sessions: [], groups: [] });
+      findFirst.mockResolvedValue({ id: '1', accounts: [], sessions: [], groups: [], apps: [] });
 
       await expect(service.get('1')).resolves.toMatchObject({
         providers: [],
@@ -230,25 +236,39 @@ describe('UsersService', () => {
 
     it('creates the user unverified, sends the link and returns their detail', async () => {
       auth.createUser.mockResolvedValue('u1');
-      findFirst.mockResolvedValue({ id: 'u1', accounts: [], sessions: [], groups: [] });
+      findFirst.mockResolvedValue({ id: 'u1', accounts: [], sessions: [], groups: [], apps: [] });
 
       await expect(service.create(body)).resolves.toMatchObject({
         id: 'u1',
       });
       expect(auth.createUser).toHaveBeenCalledWith(
         { ...body, role: 'user' },
-        { emailVerified: false },
+        { emailVerified: false, apps: undefined },
       );
       expect(auth.sendVerificationEmail).toHaveBeenCalledWith(
         'ada@example.com',
+        {},
       );
       expect(findFirst.mock.calls[0][0].where).toEqual({ id: 'u1' });
+    });
+
+    it('gives only the app it is created from, the link to its origin', async () => {
+      auth.createUser.mockResolvedValue('u1');
+      findFirst.mockResolvedValue({ id: 'u1', accounts: [], sessions: [], groups: [], apps: [] });
+
+      await service.create(body, { app: 'hr', origin: 'https://hr-web.dafne.localhost', acceptLanguage: 'it' });
+
+      expect(auth.createUser).toHaveBeenCalledWith({ ...body, role: 'user' }, { emailVerified: false, apps: ['hr'] });
+      expect(auth.sendVerificationEmail).toHaveBeenCalledWith('ada@example.com', {
+        origin: 'https://hr-web.dafne.localhost',
+        acceptLanguage: 'it',
+      });
     });
 
     it('still returns the user when the email fails', async () => {
       auth.createUser.mockResolvedValue('u1');
       auth.sendVerificationEmail.mockRejectedValue(new Error('no API key'));
-      findFirst.mockResolvedValue({ id: 'u1', accounts: [], sessions: [], groups: [] });
+      findFirst.mockResolvedValue({ id: 'u1', accounts: [], sessions: [], groups: [], apps: [] });
 
       await expect(service.create(body)).resolves.toMatchObject({
         id: 'u1',
@@ -267,6 +287,28 @@ describe('UsersService', () => {
         ConflictException,
       );
       expect(auth.sendVerificationEmail).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('setApps', () => {
+    const admin = { id: 'a1', role: 'admin' };
+    const apps = [{ app: 'sales', role: 'user' as const }];
+
+    it("replaces the user's apps and drops the cached permissions", async () => {
+      query.where.mockResolvedValueOnce([{ role: 'salesrep' }]);
+      findFirst.mockResolvedValue({ id: 'u1', accounts: [], sessions: [], groups: [], apps: [{ app: 'sales', role: 'user' }] });
+
+      await expect(service.setApps('u1', { apps }, admin)).resolves.toMatchObject({ apps });
+      expect(auth.setApps).toHaveBeenCalledWith('u1', apps);
+      expect(permissionsVersion.bump).toHaveBeenCalled();
+    });
+
+    it("refuses, for an admin, a super-admin's and a missing user", async () => {
+      query.where.mockResolvedValueOnce([{ role: 'super-admin' }]);
+      await expect(service.setApps('u1', { apps }, admin)).rejects.toBeInstanceOf(ForbiddenException);
+      query.where.mockResolvedValueOnce([]);
+      await expect(service.setApps('nope', { apps }, admin)).rejects.toBeInstanceOf(NotFoundException);
+      expect(auth.setApps).not.toHaveBeenCalled();
     });
   });
 
@@ -317,7 +359,7 @@ describe('UsersService', () => {
 
     it('updates the user as the admin and returns them', async () => {
       query.where.mockResolvedValueOnce([{ role: 'user' }]);
-      findFirst.mockResolvedValue({ id: 'u1', accounts: [], sessions: [], groups: [] });
+      findFirst.mockResolvedValue({ id: 'u1', accounts: [], sessions: [], groups: [], apps: [] });
 
       await expect(service.update('u1', body, 'admin', headers)).resolves.toMatchObject({ id: 'u1' });
       expect(auth.updateUser).toHaveBeenCalledWith('u1', body, headers);
@@ -341,7 +383,7 @@ describe('UsersService', () => {
       expect(auth.updateUser).not.toHaveBeenCalled();
 
       query.where.mockResolvedValueOnce([{ role: 'super-admin' }]);
-      findFirst.mockResolvedValue({ id: 'u1', accounts: [], sessions: [], groups: [] });
+      findFirst.mockResolvedValue({ id: 'u1', accounts: [], sessions: [], groups: [], apps: [] });
       await expect(service.update('u1', body, 'super-admin', headers)).resolves.toMatchObject({ id: 'u1' });
     });
   });
@@ -384,7 +426,7 @@ describe('UsersService', () => {
   describe('ban and unban', () => {
     const headers = new Headers();
     const admin = { id: 'a1', role: 'admin' };
-    const detail = { id: 'u1', accounts: [], sessions: [], groups: [] };
+    const detail = { id: 'u1', accounts: [], sessions: [], groups: [], apps: [] };
 
     it('bans with the reason and unbans, as the admin', async () => {
       query.where.mockResolvedValue([{ role: 'salesrep' }]);
@@ -420,7 +462,7 @@ describe('UsersService', () => {
 
     it("sets a user's 2FA as the admin, their own included", async () => {
       query.where.mockResolvedValue([{ role: 'salesrep' }]);
-      findFirst.mockResolvedValue({ id: 'a1', accounts: [], sessions: [], groups: [], passkeys: [] });
+      findFirst.mockResolvedValue({ id: 'a1', accounts: [], sessions: [], groups: [], apps: [], passkeys: [] });
 
       await expect(service.setTwoFactor('a1', body, admin, headers)).resolves.toMatchObject({ id: 'a1' });
       expect(auth.setTwoFactor).toHaveBeenCalledWith('a1', body, headers);

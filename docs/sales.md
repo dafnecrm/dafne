@@ -6,7 +6,8 @@ sales orders and invoices, for back-office staff and sales reps.
 Its API and its tasks app check sessions with
 `SessionModule.forRoot({ app: 'sales' })`, and the name keys its
 `app_access` rows and its groups' permissions. Its users are those with
-`sales` in `app_access` (a new user gets it through `DEFAULT_APPS`).
+`sales` in `app_access` (a user created from sales-web gets it, one who
+signs up through `DEFAULT_APPS`).
 
 ## From quotation to invoice
 

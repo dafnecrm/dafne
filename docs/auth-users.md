@@ -23,10 +23,22 @@ The first super-admin comes from `SUPER_ADMIN_EMAILS` ([The auth app](auth.md#st
 ## App access
 
 `auth.app_access` holds one row per user and app, with the user's role in
-it (`user` or `admin`). A new user gets `DEFAULT_APPS`; global admins can
-use every app anyway. The session carries it as `user.apps`, and each
-app's API answers 403 to a user without its row
-([Sign-in and sessions](auth-sign-in.md#what-the-session-carries)).
+it (`user` or `admin`). A user an admin creates from a web app gets only
+that app: the frontend names itself in every call (`APP_NAME`, sent as
+the `x-dafne-app` header by `@dafne/frontend-api`), and the verification
+link goes back to it (its `Origin`, when it is one of
+`AUTH_ALLOWED_HOSTS`; else `BETTER_AUTH_URL`), in the admin's language.
+A user who signs up, or is created without an app, gets `DEFAULT_APPS`.
+Admins give other apps on the user's page (Apps…, `PUT /users/:id/apps`),
+among `APPS` of `apps/auth`. Global admins can use every app anyway.
+
+The session carries the rows as `user.apps`: each app's API answers 403
+to a user without its row
+([Sign-in and sessions](auth-sign-in.md#what-the-session-carries)), and
+each web app's `requireUser()` (`createSessionHelpers({ app: APP_NAME })`
+of `@dafne/frontend-auth`) sends them to `/no-access`, which offers to
+sign in with another account: the session is shared, so they stay signed
+in to their own apps.
 
 ## The API
 
@@ -35,7 +47,9 @@ app's API answers 403 to a user without its row
 | `GET /users/me` | signed-in users | The signed-in user |
 | `GET /users/options[?roles=…&groupId=…]`, `/options/:id` | signed-in users | The users a picker offers (`UserSelect` of `@dafne/frontend-users`): ids, names and roles only, never banned ones in the search (e.g. `?roles=backoffice,salesrep`) |
 | `GET /users`, `/users/:id` | admins | List and detail |
-| `POST /users` | admins | Creates a user, unverified: they get the verification email |
+| `POST /users` | admins | Creates a user, unverified: they get the verification email. With `x-dafne-app`, they can use only that app |
+| `GET /users/apps` | admins | The apps an admin can give (`APPS`, else `DEFAULT_APPS`) |
+| `PUT /users/:id/apps` | admins | Replaces their apps and their role in each (`{ apps: [{ app, role }] }`); only a super-admin sets a super-admin's |
 | `PUT /users/:id` | admins | Replaces their names and role (not the email nor the password) |
 | `POST /users/:id/ban`, `/unban` | admins | A banned user can't sign in, and their sessions end |
 | `PUT /users/:id/two-factor` | admins | Their [two-factor authentication](auth-two-factor.md): on or off, the channels, trusted devices |

@@ -70,6 +70,7 @@ Common options:
 | `--section <title>`   | `frontend-resource`, `frontend-nav`: the sidebar section (default `CRM`, created if missing) |
 | `--admin`             | `frontend-resource`, `frontend-nav`: an admin-only section (default `Admin`) |
 | `--backend-url <url>` | `frontend-app`: its API, `BACKEND_URL` (default `http://localhost:3000`) |
+| `--app-name <name>`   | `frontend-app`: its name in `app_access`, `APP_NAME` (default the name without `-web`) |
 
 Names: a resource or contract can be singular or plural (`invoice`,
 `invoices`, `invoiceItem`); a lib or app is used as given.
@@ -391,7 +392,10 @@ A Next.js app in `apps/<name>`, set up like `apps/sales-web` without its
 resources: the frontend libs, next-intl (English and Italian), sign-in
 through `apps/auth`, sidebar, account page and an empty dashboard. Tagged
 `scope:frontend`. Its URL must be in `TRUSTED_ORIGINS` of `apps/auth`; its
-pages come from `g frontend-resource … --app <name>`.
+pages come from `g frontend-resource … --app <name>`. Its `.env.example`
+has `APP_NAME` (`--app-name`, default the name without `-web`): only the
+users with it in `app_access` get in (the others see `/no-access`), and a
+user created there gets only it.
 
 ### `g frontend-lib`
 
