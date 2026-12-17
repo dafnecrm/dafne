@@ -11,7 +11,7 @@ import {
 } from "@dafne/frontend-ui/components/page-content";
 import { Skeleton } from "@dafne/frontend-ui/components/skeleton";
 import { ProductForm } from "@dafne/frontend-products/components/product-form";
-import { productsTable } from "@/lib/products-table";
+import { productsTable } from "@/lib/products";
 import { listUomOptions } from "@dafne/frontend-products/uoms/server";
 import { loadProduct } from "../load-product";
 

@@ -261,12 +261,12 @@ function importHelpers(file: SourceFile) {
   const text = file.getFullText();
   for (const helper of COMMON_HELPERS) {
     if (text.includes(`${helper}(`)) {
-      ensureNamedImport(file, './common.ts', helper);
+      ensureNamedImport(file, '../common.ts', helper);
     }
   }
   // Message keys (see wiring/messages.ts).
   if (/\bmsg\(/.test(text)) {
-    ensureNamedImport(file, './messages/index.ts', 'msg');
+    ensureNamedImport(file, '../messages/index.ts', 'msg');
   }
 }
 

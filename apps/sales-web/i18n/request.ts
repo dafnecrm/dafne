@@ -6,6 +6,7 @@ import { hasLocale } from "next-intl";
 import { getRequestConfig } from "next-intl/server";
 import { locale as rootLocale } from "next/root-params";
 import { routing } from "./routing";
+import { mergeMessages } from "@dafne/frontend-ui/lib/messages";
 import { ACTIVITIES_MESSAGES } from "@dafne/frontend-activities";
 import { PRODUCTS_MESSAGES } from "@dafne/frontend-products";
 import { SALES_ORDERS_MESSAGES } from "@dafne/frontend-sales-orders";
@@ -48,8 +49,9 @@ export default getRequestConfig(async ({ locale, requestLocale }) => {
     : await currentLocale(requestLocale);
   return {
     locale: resolved,
-    messages: {
-      ...(await import(`../messages/${resolved}.json`)).default,
+    // The libs' catalogs, under this app's messages/<locale>.json: a key
+    // repeated there (e.g. customers.fields.assignedToId) overrides the lib's.
+    messages: mergeMessages((await import(`../messages/${resolved}.json`)).default, {
       // Validation and API error texts, shared with the backend.
       contracts: CONTRACT_MESSAGES[resolved],
       // Customer texts, shipped by @dafne/frontend-customers.
@@ -87,6 +89,6 @@ export default getRequestConfig(async ({ locale, requestLocale }) => {
       emailTemplates: EMAIL_TEMPLATES_MESSAGES[resolved],
       priceConditions: PRICE_CONDITIONS_MESSAGES[resolved],
       salesPriceConditions: SALES_PRICE_CONDITIONS_MESSAGES[resolved],
-    },
+    }),
   };
 });

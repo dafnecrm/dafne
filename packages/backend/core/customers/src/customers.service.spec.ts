@@ -415,7 +415,7 @@ describe('CustomersService', () => {
         service.create(body({ type: 'company', name: 'Acme', email: 'info@acme.test' }), actor('rep1')),
       );
 
-      expect(insert.values.mock.calls[0][0]).toMatchObject({ salesRepId: 'rep1' });
+      expect(insert.values.mock.calls[0][0]).toMatchObject({ assignedToId: 'rep1' });
     });
 
     it('refuses a sales rep without the salesrep role', async () => {
@@ -423,7 +423,7 @@ describe('CustomersService', () => {
 
       await expect(
         service.create(
-          body({ type: 'company', name: 'Acme', email: 'info@acme.test', salesRepId: 'u9' }),
+          body({ type: 'company', name: 'Acme', email: 'info@acme.test', assignedToId: 'u9' }),
           actor('a1'),
         ),
       ).rejects.toBeInstanceOf(BadRequestException);

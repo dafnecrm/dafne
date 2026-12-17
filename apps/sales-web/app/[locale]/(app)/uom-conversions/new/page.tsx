@@ -12,7 +12,7 @@ import {
   PageContentTitle,
 } from "@dafne/frontend-ui/components/page-content";
 import { UomConversionForm } from "@dafne/frontend-products/uom-conversions/components/uom-conversion-form";
-import { uomConversionsTable } from "@/lib/uom-conversions-table";
+import { uomConversionsTable } from "@/lib/products";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations();

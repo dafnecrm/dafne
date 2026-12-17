@@ -9,7 +9,7 @@ import {
   PageContentTitle,
 } from "@dafne/frontend-ui/components/page-content";
 import { SalesOrderTypeForm } from "@dafne/frontend-sales-order-types/components/sales-order-type-form";
-import { salesOrderTypesTable } from "@/lib/sales-order-types-table";
+import { salesOrderTypesTable } from "@/lib/sales-order-types";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations();

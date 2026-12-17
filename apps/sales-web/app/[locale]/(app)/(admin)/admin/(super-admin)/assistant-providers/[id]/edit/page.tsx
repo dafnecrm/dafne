@@ -11,7 +11,7 @@ import {
 } from "@dafne/frontend-ui/components/page-content";
 import { Skeleton } from "@dafne/frontend-ui/components/skeleton";
 import { AssistantProviderForm } from "@dafne/frontend-assistant/assistant-providers/components/assistant-provider-form";
-import { assistantProvidersTable } from "@/lib/assistant-providers-table";
+import { assistantProvidersTable } from "@/lib/assistant";
 import { loadAssistantProvider } from "../load-assistant-provider";
 
 export async function generateMetadata(): Promise<Metadata> {

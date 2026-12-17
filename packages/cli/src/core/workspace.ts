@@ -7,6 +7,7 @@ export const DEFAULT_APP = 'sales-api';
 export const BACKEND = backendApp(DEFAULT_APP);
 /** The default frontend app: the one frontend pages and libs go into. */
 export const DEFAULT_FRONTEND_APP = 'sales-web';
+/** The contracts' sources: common.ts and messages/, then a folder per area (<area>/<plural>.ts). */
 export const CONTRACTS_SRC = 'packages/contracts/src';
 /**
  * The backend's libs, by area (packages/backend/<area>/<lib>): one workspace
@@ -48,6 +49,15 @@ export interface WorkspaceFiles {
   read(path: string): string | undefined;
   list(dir: string): string[];
 }
+
+/** The workspace's apps (folders of apps/ with a package.json). */
+const apps = (files: WorkspaceFiles) => files.list('apps').filter((app) => files.exists(`apps/${app}/package.json`));
+
+/** The backend (Nest) apps a lib can be wired into: those with a root module, apps/<app>/src/<app>.module.ts. */
+export const backendApps = (files: WorkspaceFiles) => apps(files).filter((app) => files.exists(appModule(app)));
+
+/** The frontend (Next) apps a lib can be wired into: those with a next.config.ts. */
+export const frontendApps = (files: WorkspaceFiles) => apps(files).filter((app) => files.exists(`${frontendApp(app)}/next.config.ts`));
 
 /** The areas of tools/boundaries.mjs, each with the areas it may use (in order). */
 export const areaRules = (files: WorkspaceFiles) => parseAreas(files.read(BOUNDARIES));
@@ -105,6 +115,31 @@ export const tableAreaOf = (files: WorkspaceFiles, plural: string) =>
  * else its own lib's, if it has one. Where its frontend lib goes too.
  */
 export const resourceArea = (files: WorkspaceFiles, plural: string) => tableAreaOf(files, plural) ?? areaOf(files, plural);
+
+/**
+ * The packages that own a schema of the database (`"dafne": { "schema" }`
+ * in their package.json, as @dafne/backend-migrator finds them), sorted by
+ * package name.
+ */
+export function schemaPackages(files: WorkspaceFiles): { name: string; schema: string; dir: string }[] {
+  return backendAreas(files)
+    .flatMap((area) => files.list(`${BACKEND_LIBS}/${area}`).map((lib) => backendLib(lib, area)))
+    .flatMap((dir) => {
+      const source = files.read(`${dir}/package.json`);
+      if (source === undefined) {
+        return [];
+      }
+      const pkg = JSON.parse(source) as { name?: string; dafne?: { schema?: string } };
+      return pkg.name && pkg.dafne?.schema ? [{ name: pkg.name, schema: pkg.dafne.schema, dir }] : [];
+    })
+    .sort((a, b) => a.name.localeCompare(b.name));
+}
+
+/** An area's contracts, e.g. packages/contracts/src/sales (exported from its index.ts). */
+export const contractsDir = (area: string) => `${CONTRACTS_SRC}/${area}`;
+/** The area of a resource's contract (`<plural>.ts`), if it has one. */
+export const contractAreaOf = (files: WorkspaceFiles, plural: string) =>
+  knownAreas(files).find((area) => files.exists(`${contractsDir(area)}/${plural}.ts`));
 
 /**
  * A frontend lib's area as given (`--area`): one of tools/boundaries.mjs,

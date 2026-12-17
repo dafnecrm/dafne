@@ -6,9 +6,9 @@ import { findFrontendTarget, frontendLibs, libName } from '../core/frontend-targ
 import { DEFAULT_ID_LENGTH, ID_TYPES, idSpec, type IdSpec, type IdType } from '../core/id.ts';
 import { closest, resourceNames, words } from '../core/names.ts';
 import { findWorkspaceRoot, runNx } from '../core/nx.ts';
-import { knownAreas, DEFAULT_APP, DEFAULT_AREA, libPath, tableAreas, DEFAULT_FRONTEND_APP, frontendApp, frontendAreaOf, frontendLibPath, resourceArea } from '../core/workspace.ts';
+import { backendApps, contractAreaOf, frontendApps, knownAreas, DEFAULT_APP, DEFAULT_AREA, libPath, tableAreas, DEFAULT_FRONTEND_APP, frontendApp, frontendAreaOf, frontendLibPath, resourceArea } from '../core/workspace.ts';
 import { FIELD_SPEC_HELP, formatFieldSpec, parseFieldSpec } from '../fields/parse.ts';
-import { backendLibs, tableFile } from '../pieces/backend.ts';
+import { backendLibs, resourceBackendApps, tableFile } from '../pieces/backend.ts';
 import { crudResources, findPartition, partitionTable, unknownResourceMessage } from '../wiring/changelog.ts';
 import { askNewFields, cancelled, interactive } from './field-prompts.ts';
 
@@ -23,7 +23,7 @@ const KINDS = {
   'backend-fsm': { hint: "a resource's state machine: status column, states, transition, POST :id/status", placeholder: 'invoice' },
   'backend-lib': { hint: 'an empty Nest lib in packages/backend/<area>', placeholder: 'reports' },
   'backend-area': { hint: 'a backend area: packages/backend/<name>, its boundaries and its schema package', placeholder: 'service' },
-  'backend-app': { hint: 'a NestJS app in apps/', placeholder: 'worker' },
+  'backend-app': { hint: 'a NestJS app in apps/, with its area\'s database, sign-in and permissions', placeholder: 'worker' },
   contract: { hint: 'Zod schemas and response types in packages/contracts', placeholder: 'invoice' },
   'frontend-resource': { hint: 'the pages of a resource: list, detail, form, actions, data, sidebar link', placeholder: 'invoice' },
   'frontend-list': { hint: 'the list page of a resource', placeholder: 'invoice' },
@@ -32,7 +32,7 @@ const KINDS = {
   'frontend-actions': { hint: 'server actions, form schema and delete dialog of a resource', placeholder: 'invoice' },
   'frontend-data': { hint: 'API types, fetchers and table config of a resource', placeholder: 'invoice' },
   'frontend-nav': { hint: "a resource's sidebar link", placeholder: 'invoice' },
-  'frontend-lib': { hint: 'an empty lib in packages/frontend/<area>, used by a frontend app', placeholder: 'charts' },
+  'frontend-lib': { hint: 'an empty lib in packages/frontend/<area> used by a frontend app, or an existing lib wired into one', placeholder: 'charts' },
   'frontend-app': { hint: 'a Next.js app in apps/', placeholder: 'billing-web' },
 } as const;
 type Kind = keyof typeof KINDS;
@@ -129,6 +129,38 @@ async function frontendArea(root: string, options: GenerateOptions, initial = DE
       message: 'Which area?',
       initialValue: areas.includes(initial) ? initial : DEFAULT_AREA,
       options: areas.map((area) => ({ value: area, label: area, hint: `packages/frontend/${area}` })),
+    }),
+  );
+}
+
+/**
+ * The app to generate into (a new lib's, a resource's pages): --app
+ * (checked), or asked among the workspace's backend or frontend apps when
+ * there is more than one (unless -y: undefined, the generator's default).
+ */
+async function askApp(
+  root: string,
+  options: GenerateOptions,
+  side: 'backend' | 'frontend',
+  message = 'Which app should the lib be added to?',
+): Promise<string | undefined> {
+  const changes = new Changes(new FsTree(root, false));
+  const apps = side === 'backend' ? backendApps(changes) : frontendApps(changes);
+  if (options.app) {
+    if (!apps.includes(options.app)) {
+      throw new Error(`--app must be one of the ${side} apps: ${apps.join(', ')}.`);
+    }
+    return options.app;
+  }
+  if (!interactive(options) || apps.length < 2) {
+    return undefined;
+  }
+  const initial = side === 'backend' ? DEFAULT_APP : DEFAULT_FRONTEND_APP;
+  return cancelled<string>(
+    await p.select<string>({
+      message,
+      initialValue: apps.includes(initial) ? initial : apps[0],
+      options: apps.map((app) => ({ value: app, label: app, hint: `apps/${app}` })),
     }),
   );
 }
@@ -440,11 +472,11 @@ export function generateCommand() {
     .argument('[name]', 'name: a resource or contract is singular or plural (invoice), a lib or app as it is')
     .option(
       '--app <name>',
-      `the app to generate into (apps/<name>): backend-lib, backend-resource (default ${DEFAULT_APP}); frontend-resource and its parts, frontend-lib (default ${DEFAULT_FRONTEND_APP})`,
+      `the app to generate into (apps/<name>): backend-lib, backend-resource (default ${DEFAULT_APP}); backend-changelog, backend-fsm (default the app the resource's lib is in, asked when several); frontend-resource and its parts, frontend-lib (default ${DEFAULT_FRONTEND_APP})`,
     )
     .option(
       '--area <area>',
-      'backend-resource, backend-lib, frontend-lib, frontend-resource and its parts but nav: area of the new lib, packages/backend/<area> or packages/frontend/<area> (core, sales…, an area of tools/boundaries.mjs; asked when interactive; default sales, for a frontend resource the area of its backend)',
+      'backend-resource, backend-lib, frontend-lib, frontend-resource and its parts but nav: area of the new lib, packages/backend/<area> or packages/frontend/<area> (core, sales…, an area of tools/boundaries.mjs; asked when interactive; default sales, for a frontend resource the area of its backend). backend-app: the area of its database and sign-in (default the name\'s first word; created when missing). contract: its folder, packages/contracts/src/<area> (default its backend\'s area, else asked)',
     )
     .option(
       '--lib <name>',
@@ -494,10 +526,12 @@ Examples:
   dafne g backend-lib reports
   dafne g backend-area service            # packages/backend/service, schema "service"
   dafne g backend-lib reports --area service
-  dafne g backend-app worker --port 3002
+  dafne g backend-app billing-api --port 3002   # area billing, created if missing
+  dafne g backend-app reports --area sales
   dafne g frontend-app billing-web --port 4001
   dafne g frontend-lib charts --app billing-web
   dafne g frontend-lib charts --area core   # packages/frontend/core/charts
+  dafne g frontend-lib user-groups --app billing-web   # an existing lib: wired into the app, with its texts
   dafne g contract report
 
 Same as: nx g @dafne/cli:<kind> <name> ...`,
@@ -525,7 +559,7 @@ Same as: nx g @dafne/cli:<kind> <name> ...`,
       only('--permissions', ['backend-resource'], options.permissions);
       only('--app', [...BACKEND_APP_KINDS, ...FRONTEND_APP_KINDS], options.app);
       only('--lib', [...LIB_KINDS, 'backend-resource'], options.lib);
-      only('--area', ['backend-resource', 'backend-lib', 'frontend-lib', ...LIB_KINDS], options.area);
+      only('--area', ['backend-resource', 'backend-lib', 'backend-app', 'contract', 'frontend-lib', ...LIB_KINDS], options.area);
       only('--tables', ['backend-area'], options.tables);
       only('--statuses', ['backend-fsm'], options.statuses);
       only('--initial', ['backend-fsm'], options.initial);
@@ -536,6 +570,7 @@ Same as: nx g @dafne/cli:<kind> <name> ...`,
       only('--admin', SECTION_KINDS, options.admin);
 
       const args = ['g', `@dafne/cli:${kind}`, name, '--no-interactive'];
+      let app = options.app;
       if (kind === 'backend-resource') {
         const backend = await backendLibOf(root, name, options);
         if (backend) {
@@ -545,6 +580,10 @@ Same as: nx g @dafne/cli:<kind> <name> ...`,
         const area = backend || tableExists(root, name) ? options.area : await backendArea(root, options, true);
         if (area) {
           args.push(`--area=${area}`);
+        }
+        // A new lib: which app it goes into.
+        if (!backend && !tableExists(root, name)) {
+          app = await askApp(root, options, 'backend');
         }
         const id = await resourceId(root, name, options);
         if (id.type !== 'serial') {
@@ -568,14 +607,41 @@ Same as: nx g @dafne/cli:<kind> <name> ...`,
           args.push('--permissions=false');
         }
       }
+      // A new contract goes into its backend's area, else the one given or asked.
+      if (kind === 'contract') {
+        const changes = new Changes(new FsTree(root, false));
+        const plural = resourceNames(name).p.kebab;
+        const area = contractAreaOf(changes, plural) || resourceArea(changes, plural) ? options.area : await backendArea(root, options, false);
+        if (area) {
+          args.push(`--area=${area}`);
+        }
+      }
       if (kind === 'backend-lib') {
         const area = await backendArea(root, options, false);
         if (area) {
           args.push(`--area=${area}`);
         }
+        app = await askApp(root, options, 'backend');
+      }
+      // Its area as given: the generator defaults to the name's first word, and creates a missing one.
+      if (kind === 'backend-app' && options.area) {
+        args.push(`--area=${options.area}`);
       }
       if (kind === 'backend-area' && !(await areaTables(options))) {
         args.push('--tables=false');
+      }
+      // An existing resource: the app its lib is in, asked when several.
+      if ((kind === 'backend-changelog' || kind === 'backend-fsm') && !app && interactive(options)) {
+        const apps = resourceBackendApps(new Changes(new FsTree(root, false)), resourceNames(name));
+        if (apps.length > 1) {
+          app = cancelled<string>(
+            await p.select<string>({
+              message: 'Which app is it for?',
+              initialValue: apps.includes(DEFAULT_APP) ? DEFAULT_APP : apps[0],
+              options: apps.map((value) => ({ value, label: value, hint: `apps/${value}` })),
+            }),
+          );
+        }
       }
       if (kind === 'backend-changelog' && (await changelogPartition(root, name, options))) {
         args.push('--partition');
@@ -589,10 +655,15 @@ Same as: nx g @dafne/cli:<kind> <name> ...`,
           args.push(`--initial=${options.initial}`);
         }
       }
-      if (options.app) {
-        args.push(`--app=${options.app}`);
+      if (kind === 'frontend-lib') {
+        app = await askApp(root, options, 'frontend');
+      } else if (FRONTEND_APP_KINDS.includes(kind)) {
+        app = await askApp(root, options, 'frontend', 'Which app should the pages go into?');
       }
-      const lib = await frontendLibOf(root, kind, name, options);
+      if (app) {
+        args.push(`--app=${app}`);
+      }
+      const lib = await frontendLibOf(root, kind, name, { ...options, app });
       if (lib) {
         args.push(`--lib=${lib}`);
         // A new lib goes into an area: its backend's, else asked.
@@ -606,7 +677,8 @@ Same as: nx g @dafne/cli:<kind> <name> ...`,
       } else if (LIB_KINDS.includes(kind) && options.area) {
         throw new Error('--area is for a new lib (--lib).');
       }
-      if (kind === 'frontend-lib') {
+      // A new lib goes into an area; an existing one is only wired into the app.
+      if (kind === 'frontend-lib' && !frontendAreaOf(new Changes(new FsTree(root, false)), libName(name))) {
         const area = await frontendArea(root, options);
         if (area) {
           args.push(`--area=${area}`);

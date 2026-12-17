@@ -13,6 +13,7 @@
  * Labels are message keys (see i18n/keys.ts), translated by DataTable.
  */
 
+import { isFieldHidden } from "@dafne/frontend-ui/lib/hidden-fields";
 import type { MessageKey } from "@dafne/frontend-ui/lib/message-key";
 
 export interface TableSort {
@@ -60,6 +61,12 @@ export interface DataTableConfig {
   defaultSort: TableSort;
   /** Fields to filter by; others in the URL are ignored. */
   filters: readonly TableFilterDef[];
+  /**
+   * Fields the app hides (its lib/<lib>.ts, `hiddenFields`): no
+   * column (by id, or `meta.field`), filter or sort on them, not even
+   * from the URL. The detail and the form get them from <HiddenFields>.
+   */
+  hidden: readonly string[];
 }
 
 export const DEFAULT_PAGE_SIZES: readonly number[] = [10, 20, 50];
@@ -76,17 +83,31 @@ export function defineDataTable({
     ? DEFAULT_PAGE_SIZE
     : pageSizes[0],
   filters = [],
+  hidden = [],
   ...config
-}: Omit<DataTableConfig, "pageSizes" | "defaultPageSize" | "filters"> &
+}: Omit<
+  DataTableConfig,
+  "pageSizes" | "defaultPageSize" | "filters" | "hidden"
+> &
   Partial<
-    Pick<DataTableConfig, "pageSizes" | "defaultPageSize" | "filters">
+    Pick<
+      DataTableConfig,
+      "pageSizes" | "defaultPageSize" | "filters" | "hidden"
+    >
   >): DataTableConfig {
   if (!pageSizes.includes(defaultPageSize)) {
     throw new Error(
       `${config.path}: default page size ${defaultPageSize} is not in pageSizes`,
     );
   }
-  return { ...config, pageSizes, defaultPageSize, filters };
+  return {
+    ...config,
+    pageSizes,
+    defaultPageSize,
+    filters: filters.filter(({ field }) => !isFieldHidden(hidden, field)),
+    sortable: config.sortable.filter((id) => !isFieldHidden(hidden, id)),
+    hidden,
+  };
 }
 
 /** The current view of a table, read from the URL. */

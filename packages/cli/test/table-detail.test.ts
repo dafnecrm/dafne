@@ -154,12 +154,12 @@ describe('syncDetail', () => {
     const { content } = syncDetail('p.tsx', render('frontend/detail.tsx', view), names, info());
     expect(content).toContain('<DetailSection title={t("activities.sections.details")} groupVariant="grid">');
     expect(content.indexOf('title={t("activities.sections.details")}')).toBeLessThan(content.indexOf('title={t("common.record.title")}'));
-    expect(content).toMatch(/<Detail icon=\{TagIcon\} label=\{t\("activities.fields.type"\)\}>\s*\{optionLabel\(ACTIVITY_TYPE_OPTIONS, activity\.type\)\}/);
+    expect(content).toMatch(/<Detail field="type" icon=\{TagIcon\} label=\{t\("activities.fields.type"\)\}>\s*\{optionLabel\(ACTIVITY_TYPE_OPTIONS, activity\.type\)\}/);
     expect(content).toContain('  const t = useTranslations();\n  const optionLabel = useOptionLabel();\n');
-    expect(content).toMatch(/<Detail icon=\{TextIcon\} label=\{t\("activities.fields.notes"\)\}>\s*\{activity\.notes \?\? "—"\}/);
+    expect(content).toMatch(/<Detail field="notes" icon=\{TextIcon\} label=\{t\("activities.fields.notes"\)\}>\s*\{activity\.notes \?\? "—"\}/);
     expect(content).toContain('<LocalDate value={activity.dueDate} format="longDate" />');
     expect(content).toMatch(
-      /<Detail icon=\{TextIcon\} label=\{t\("activities.fields.description"\)\} wide>\s*\{activity\.description \? \(?\s*<TextEditorContent\s+html=\{activity\.description\}/,
+      /<Detail field="description" icon=\{TextIcon\} label=\{t\("activities.fields.description"\)\} wide>\s*\{activity\.description \? \(?\s*<TextEditorContent\s+html=\{activity\.description\}/,
     );
     expect(content).toMatch(/import \{ TextEditorContent \} from "@dafne\/frontend-ui\/components\/text-editor"/);
     expect(content).not.toContain('activities.fields.deletedAt');
@@ -168,8 +168,8 @@ describe('syncDetail', () => {
 
   it('adds to an existing Details section and skips fields the page reads', () => {
     const source = render('frontend/detail.tsx', view).replace(
-      '<DetailSection title={t("common.record.title")} defaultOpen={false}>',
-      '<DetailSection title={t("activities.sections.details")} groupVariant="grid">\n          <p>{activity.type}</p>\n        </DetailSection>\n        <DetailSection title={t("common.record.title")} defaultOpen={false}>',
+      '<DetailSection title={t("common.record.title")} defaultOpen={false} groupVariant="grid">',
+      '<DetailSection title={t("activities.sections.details")} groupVariant="grid">\n          <p>{activity.type}</p>\n        </DetailSection>\n        <DetailSection title={t("common.record.title")} defaultOpen={false} groupVariant="grid">',
     );
     const { content } = syncDetail('p.tsx', source, names, info());
     expect(content.match(/sections\.details/g)).toHaveLength(1);

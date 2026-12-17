@@ -9,7 +9,7 @@ import {
   PageContentTitle,
 } from "@dafne/frontend-ui/components/page-content";
 import { UomForm } from "@dafne/frontend-products/uoms/components/uom-form";
-import { uomsTable } from "@/lib/uoms-table";
+import { uomsTable } from "@/lib/products";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations();

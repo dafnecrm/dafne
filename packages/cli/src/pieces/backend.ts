@@ -4,14 +4,19 @@ import type { ResourceNames } from '../core/names.ts';
 import { render } from '../core/templates.ts';
 import {
   areaOf,
+  backendApp,
+  backendApps,
   backendAreas,
   backendLib,
   BACKEND_LIBS,
-  CONTRACTS_SRC,
+  contractAreaOf,
+  contractsDir,
   databaseLib,
+  DEFAULT_APP,
   DEFAULT_AREA,
   libPath,
   PLATFORM_AREA,
+  resourceArea,
   tableAreaOf,
   tablesDir,
   type WorkspaceFiles,
@@ -41,7 +46,12 @@ export function backendLibs(changes: Changes): string[] {
     )
     .sort();
 }
-export const contractFile = ({ p }: ResourceNames) => `${CONTRACTS_SRC}/${p.kebab}.ts`;
+/**
+ * A resource's contract: where it is (packages/contracts/src/<area>/<plural>.ts),
+ * else in `area`, else in the area of its backend (table or lib), else DEFAULT_AREA.
+ */
+export const contractFile = (files: WorkspaceFiles, { p }: ResourceNames, area?: string) =>
+  `${contractsDir(contractAreaOf(files, p.kebab) ?? area ?? resourceArea(files, p.kebab) ?? DEFAULT_AREA)}/${p.kebab}.ts`;
 /**
  * A resource's table file: where it is (database-core, database-sales…),
  * else in the schema package of `area` (default DEFAULT_AREA).
@@ -66,6 +76,42 @@ export function serviceFile(changes: Changes, { p }: ResourceNames): string {
     }
   }
   return own;
+}
+
+/**
+ * The backend apps a resource's lib is wired into (the lib's package in
+ * their package.json): its own lib, or the one it's nested in.
+ */
+export function resourceBackendApps(changes: Changes, names: ResourceNames): string[] {
+  const service = serviceFile(changes, names);
+  if (!changes.exists(service)) {
+    return [];
+  }
+  const source = changes.read(`${service.slice(0, service.indexOf('/src/'))}/package.json`);
+  const pkg = source === undefined ? undefined : (JSON.parse(source) as { name?: string }).name;
+  if (!pkg) {
+    return [];
+  }
+  return backendApps(changes).filter((app) => {
+    const json = changes.read(`${backendApp(app)}/package.json`);
+    const deps = json === undefined ? {} : (JSON.parse(json) as { dependencies?: Record<string, string> }).dependencies ?? {};
+    return pkg in deps;
+  });
+}
+
+/**
+ * The backend app of an existing resource: `app` when given, else the one its
+ * lib is wired into (several: an error, pass --app), else DEFAULT_APP.
+ */
+export function resourceBackendApp(changes: Changes, names: ResourceNames, app?: string): string {
+  if (app) {
+    return app;
+  }
+  const apps = resourceBackendApps(changes, names);
+  if (apps.length > 1) {
+    throw new Error(`${names.p.kebab} is in ${apps.join(', ')}: pass --app.`);
+  }
+  return apps[0] ?? DEFAULT_APP;
 }
 
 /**
@@ -98,12 +144,12 @@ export const backendPieces: Record<string, Piece> = {
   contract: {
     description: 'Zod request schemas and response types in packages/contracts',
     deps: [],
-    marker: contractFile,
+    marker: (n, ctx) => contractFile(ctx.changes, n, ctxArea(ctx)),
     generate(ctx) {
-      const file = contractFile(ctx.names);
+      const file = contractFile(ctx.changes, ctx.names, ctxArea(ctx));
       create(ctx, file, 'contract.ts');
       create(ctx, file.replace(/\.ts$/, '.spec.ts'), 'contract.spec.ts');
-      wireContract(ctx.changes, ctx.names);
+      wireContract(ctx.changes, file);
     },
   },
   table: {

@@ -1,5 +1,7 @@
 import { logger, type Tree } from '@nx/devkit';
-import { resourceNames } from '../../core/names.ts';
+import type { Changes } from '../../core/changes.ts';
+import { pagesApps } from '../../core/frontend-target.ts';
+import { resourceNames, type ResourceNames } from '../../core/names.ts';
 import { DEFAULT_FRONTEND_APP } from '../../core/workspace.ts';
 import { syncResourcePages, warnReports } from '../../sync/frontend.ts';
 import { historyOfPages } from '../../sync/history.ts';
@@ -10,12 +12,21 @@ import { runGenerator } from '../run.ts';
 export interface FrontendResourceSyncSchema {
   /** Resource name, singular or plural (e.g. orders). */
   name: string;
-  /** Frontend app of the pages (apps/<app>). */
+  /** Frontend app of the pages (apps/<app>): default the one that has them, else sales-web. */
   app?: string;
   /** Frontend lib the resource is in (packages/frontend/<area>/<lib>); found when left out. */
   lib?: string;
   /** Only add: keep what the contract dropped. */
   keep?: boolean;
+}
+
+/** The app with the resource's pages; with several, --app must say which. */
+function pagesApp(changes: Changes, names: ResourceNames): string {
+  const apps = pagesApps(changes, names);
+  if (apps.length > 1) {
+    throw new Error(`${names.p.kebab} has pages in ${apps.join(', ')}: pass --app.`);
+  }
+  return apps[0] ?? DEFAULT_FRONTEND_APP;
 }
 
 /**
@@ -29,7 +40,7 @@ export interface FrontendResourceSyncSchema {
 export default async function frontendResourceSyncGenerator(tree: Tree, options: FrontendResourceSyncSchema) {
   return runGenerator(tree, {}, (changes) => {
     const names = resourceNames(options.name);
-    const app = options.app ?? DEFAULT_FRONTEND_APP;
+    const app = options.app ?? pagesApp(changes, names);
     // Where the pages are (the lib given, or found; the app by default).
     const target = resolveTarget(changes, names, { app, lib: options.lib });
     const { reports, skipped, leftovers } = syncResourcePages(changes, names, target, { prune: !options.keep });

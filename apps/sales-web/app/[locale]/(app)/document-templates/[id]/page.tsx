@@ -15,7 +15,7 @@ import { Skeleton } from "@dafne/frontend-ui/components/skeleton";
 import { DocumentTemplateDetailActions } from "@dafne/frontend-documents/components/document-template-detail-actions";
 import { DocumentTemplateDetails } from "@dafne/frontend-documents/components/document-template-detail";
 import { listDocumentResources } from "@dafne/frontend-documents/server";
-import { documentTemplatesTable } from "@/lib/document-templates-table";
+import { documentTemplatesTable } from "@/lib/documents";
 import { loadDocumentTemplate } from "./load-document-template";
 
 export async function generateMetadata(): Promise<Metadata> {

@@ -22,7 +22,7 @@ export function syncableContracts(changes: Changes): string[] {
     .map(({ path }) => path.slice(path.lastIndexOf('/') + 1))
     .filter((file) => /^[a-z0-9-]+\.ts$/.test(file))
     .map((file) => file.replace(/\.ts$/, ''))
-    .filter((name) => changes.exists(contractFile(resourceNames(name))));
+    .filter((name) => changes.exists(contractFile(changes, resourceNames(name))));
 }
 
 /**

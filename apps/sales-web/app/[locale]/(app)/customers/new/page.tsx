@@ -10,7 +10,8 @@ import {
   PageContentTitle,
 } from "@dafne/frontend-ui/components/page-content";
 import { CustomerForm } from "@dafne/frontend-customers/components/customer-form";
-import { customersTable } from "@/lib/customers-table";
+import { HiddenFields } from "@dafne/frontend-ui/components/hidden-fields";
+import { customersHiddenFields, customersTable } from "@/lib/customers";
 import { listPaymentTermOptions } from "@dafne/frontend-payment-terms/server";
 import { requireUser } from "@/lib/session";
 
@@ -41,11 +42,14 @@ async function NewCustomer() {
         <PageContentDescription>{t("newDescription")}</PageContentDescription>
       </PageContentHeader>
       <PageContentBody>
-        <CustomerForm
-          path={customersTable.path}
-          paymentTerms={paymentTerms}
-          user={{ id: user.id, role: user.role }}
-        />
+        {/* The fields this app hides (lib/customers.ts). */}
+        <HiddenFields fields={customersHiddenFields}>
+          <CustomerForm
+            path={customersTable.path}
+            paymentTerms={paymentTerms}
+            user={{ id: user.id, role: user.role }}
+          />
+        </HiddenFields>
       </PageContentBody>
     </PageContent>
   );

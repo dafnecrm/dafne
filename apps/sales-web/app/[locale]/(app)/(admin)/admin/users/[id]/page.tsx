@@ -23,7 +23,7 @@ import { UserChangelogButton } from "@dafne/frontend-users/components/user-chang
 import { UserDetailActions } from "@dafne/frontend-users/components/user-detail-actions";
 import { UserDetails } from "@dafne/frontend-users/components/user-detail";
 import { getUser } from "@dafne/frontend-users/server";
-import { usersTable } from "@/lib/users-table";
+import { usersTable } from "@/lib/users";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("users");

@@ -105,8 +105,10 @@ function useCustomerColumns(path: string) {
           );
         },
       }),
-      col.accessor("salesRep", {
-        header: t("salesRepId"),
+      col.accessor("assignedTo", {
+        // Hidden with its field.
+        meta: { field: "assignedToId" },
+        header: t("assignedToId"),
         cell: (info) => info.getValue()?.name ?? "—",
       }),
       col.accessor("type", {

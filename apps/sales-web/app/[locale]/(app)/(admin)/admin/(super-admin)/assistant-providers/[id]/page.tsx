@@ -15,7 +15,7 @@ import { Skeleton } from "@dafne/frontend-ui/components/skeleton";
 import { AssistantProviderDetails } from "@dafne/frontend-assistant/assistant-providers/components/assistant-provider-detail";
 import { AssistantProviderDetailActions } from "@dafne/frontend-assistant/assistant-providers/components/assistant-provider-detail-actions";
 import { AssistantProviderCheckButton } from "@dafne/frontend-assistant/assistant-providers/components/assistant-provider-check";
-import { assistantProvidersTable } from "@/lib/assistant-providers-table";
+import { assistantProvidersTable } from "@/lib/assistant";
 import { loadAssistantProvider } from "./load-assistant-provider";
 
 export async function generateMetadata(): Promise<Metadata> {

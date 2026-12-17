@@ -1,19 +1,45 @@
 import { createFormHook } from "@tanstack/react-form-nextjs";
 import { useLocale } from "next-intl";
-import type { ComponentType } from "react";
+import { createElement, type ComponentType } from "react";
+import { useFieldHidden } from "@dafne/frontend-ui/components/hidden-fields";
 import { z } from "zod";
 import { en, it } from "zod/locales";
 import { FIELD_COMPONENTS, FORM_COMPONENTS } from "./components.ts";
-import { fieldContext, formContext } from "./form-context.ts";
+import { fieldContext, formContext, useFieldContext } from "./form-context.ts";
 
 const ZOD_LOCALES = { en, it };
+
+/**
+ * A field component that renders nothing when the app hides its field
+ * (<HiddenFields>, @dafne/frontend-ui/components/hidden-fields). Its value
+ * stays in the form: an edit keeps what the record has.
+ */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function hideable<C extends ComponentType<any>>(Component: C): C {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const Hideable = (props: any) => {
+    const field = useFieldContext();
+    return useFieldHidden(field.name) ? null : createElement(Component, props);
+  };
+  Hideable.displayName = `Hideable(${Component.displayName ?? Component.name})`;
+  return Hideable as unknown as C;
+}
+
+/** Every component of `components`, hideable. */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function hideableAll<T extends Record<string, ComponentType<any>>>(components: T): T {
+  return Object.fromEntries(
+    Object.entries(components).map(([name, Component]) => [name, hideable(Component)]),
+  ) as T;
+}
 
 /**
  * Builds a form hook (TanStack's createFormHook) with the generic fields
  * plus `fieldComponents` (e.g. a lib's CountrySelectField), and Zod's own
  * messages (too long, wrong type…) in the user's language. Contract
  * messages are keys, translated where they're shown (useErrorText). Every
- * hook shares the same contexts, so the fields work in any of them.
+ * hook shares the same contexts, so the fields work in any of them. Each
+ * field renders nothing when the app hides it (`hideable`).
  */
 export function createAppFormHook<
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -22,7 +48,7 @@ export function createAppFormHook<
   const { useAppForm: useBaseAppForm } = createFormHook({
     fieldContext,
     formContext,
-    fieldComponents: { ...FIELD_COMPONENTS, ...fieldComponents },
+    fieldComponents: hideableAll({ ...FIELD_COMPONENTS, ...fieldComponents }),
     formComponents: FORM_COMPONENTS,
   });
   const useAppForm: typeof useBaseAppForm = (options) => {

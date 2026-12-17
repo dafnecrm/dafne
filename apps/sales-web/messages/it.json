@@ -337,5 +337,10 @@
     "dark": "Scuro",
     "light": "Chiaro",
     "system": "Sistema"
+  },
+  "customers": {
+    "fields": {
+      "assignedToId": "Agente"
+    }
   }
 }

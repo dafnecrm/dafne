@@ -14,7 +14,7 @@ import {
 import { Skeleton } from "@dafne/frontend-ui/components/skeleton";
 import { UserGroupDetails } from "@dafne/frontend-user-groups/components/user-group-detail";
 import { UserGroupDetailActions } from "@dafne/frontend-user-groups/components/user-group-detail-actions";
-import { userGroupsTable } from "@/lib/user-groups-table";
+import { userGroupsTable } from "@/lib/user-groups";
 import { loadUserGroup } from "./load-user-group";
 
 export async function generateMetadata(): Promise<Metadata> {

@@ -1,11 +1,18 @@
-import { Module } from '@nestjs/common';
+import { Logger, Module } from '@nestjs/common';
 import { APP_FILTER, APP_INTERCEPTOR } from '@nestjs/core';
-import { ConfigModule } from '@nestjs/config';
+import { CacheModule, type CacheModuleOptions } from '@nestjs/cache-manager';
+import { createKeyv } from '@keyv/redis';
+import { ConfigModule, ConfigService } from '@nestjs/config';
 import {
   I18nExceptionFilter,
+  LocaleInterceptor,
   PostgresErrorInterceptor,
 } from '@dafne/backend-common';
+import { DatabaseModule } from '@dafne/backend-database';
+import { relations } from '@dafne/backend-database-<%= area %>';
 import { LoggerModule } from '@dafne/backend-logger';
+import { PermissionsModule } from '@dafne/backend-permissions';
+import { CurrentUserInterceptor, SessionModule } from '@dafne/backend-session';
 import { <%= a.pascal %>Controller } from './<%= a.kebab %>.controller.js';
 
 @Module({
@@ -13,11 +20,39 @@ import { <%= a.pascal %>Controller } from './<%= a.kebab %>.controller.js';
     ConfigModule.forRoot({ isGlobal: true, envFilePath: ['.env'] }),
     // pino: request lines and every Nest Logger, configured by LOG_*.
     LoggerModule.forRoot({ app: '<%= a.kebab %>' }),
+    // Shared cache (CACHE_MANAGER): Redis at REDIS_URL, or memory without it.
+    CacheModule.registerAsync({
+      isGlobal: true,
+      inject: [ConfigService],
+      useFactory: (config: ConfigService): CacheModuleOptions => {
+        const ttl = 10 * 60 * 1000;
+        const url = config.get<string>('REDIS_URL');
+        if (!url) {
+          return { ttl };
+        }
+        const redis = createKeyv(url, { namespace: 'dafne' });
+        // Without a listener, a Redis error would crash the process.
+        redis.on('error', (error: unknown) =>
+          new Logger('Cache').warn(`Redis: ${String(error)}`),
+        );
+        return { ttl, stores: [redis] };
+      },
+    }),
+    // The <%= area %> tables, with core's and auth's, and their relations.
+    DatabaseModule.forRoot({ relations }),
+    // The users of the <%= area %> app (app_access: <%= area %>), signed in on apps/auth.
+    SessionModule.forRoot({ app: '<%= area %>' }),
+    // What the user groups may do in this app (@Can, /me/permissions).
+    PermissionsModule,
   ],
   controllers: [<%= a.pascal %>Controller],
   providers: [
     // Errors in the request's language (Accept-Language).
     { provide: APP_FILTER, useClass: I18nExceptionFilter },
+    // Labels (product names…) in the request's language (Accept-Language).
+    { provide: APP_INTERCEPTOR, useClass: LocaleInterceptor },
+    // The signed-in user, for the records' data scope (currentUser()).
+    { provide: APP_INTERCEPTOR, useClass: CurrentUserInterceptor },
     // Constraint errors no service handled: a 409 or 400, not a 500.
     { provide: APP_INTERCEPTOR, useClass: PostgresErrorInterceptor },
   ],

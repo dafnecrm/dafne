@@ -1,6 +1,7 @@
 import { cn } from "cn";
 import { type LucideIcon } from "lucide-react";
 import { type ReactNode } from "react";
+import { HiddenFieldGate } from "@dafne/frontend-ui/components/hidden-fields";
 import {
   Item,
   ItemActions,
@@ -31,6 +32,7 @@ export { DetailSection } from "@dafne/frontend-ui/components/detail-section";
  * value (rich text, notes) the whole row, laid out as a block.
  */
 export function Detail({
+  field,
   icon: Icon,
   label,
   actions,
@@ -38,6 +40,11 @@ export function Detail({
   className,
   children,
 }: {
+  /**
+   * The record's field it shows (e.g. "assignedToId"): nothing is rendered
+   * when the app hides it (<HiddenFields>, components/hidden-fields).
+   */
+  field?: string;
   icon: LucideIcon;
   label: string;
   /** Shown at the end of the row, in ItemActions. */
@@ -47,7 +54,7 @@ export function Detail({
   className?: string;
   children: ReactNode;
 }) {
-  return (
+  const item = (
     <Item
       size="sm"
       // min-w-0: in a grid, let long values truncate instead of overflowing.
@@ -75,4 +82,5 @@ export function Detail({
       {actions && <ItemActions>{actions}</ItemActions>}
     </Item>
   );
+  return field ? <HiddenFieldGate field={field}>{item}</HiddenFieldGate> : item;
 }

@@ -150,7 +150,7 @@ async function ensureStatusColumn(changes: Changes, names: ResourceNames, option
       );
     }
     // The column may predate the contract's last sync.
-    if (!new RegExp(`\\b${names.s.constant}_STATUSES\\b`).test(changes.read(contractFile(names)) ?? '')) {
+    if (!new RegExp(`\\b${names.s.constant}_STATUSES\\b`).test(changes.read(contractFile(changes, names)) ?? '')) {
       await syncContract(changes, names);
     }
     return { statuses: existing.enumValues, columnAdded: false };
@@ -187,7 +187,7 @@ async function syncContract(changes: Changes, names: ResourceNames) {
 
 /** `<s>StatusBodySchema` after the status values, and `nextStatuses` in the detail. */
 function wireContract(changes: Changes, names: ResourceNames) {
-  const path = contractFile(names);
+  const path = contractFile(changes, names);
   const f = fsmNames(names);
   const values = `${names.s.constant}_STATUSES`;
   changes.update(path, (source) =>

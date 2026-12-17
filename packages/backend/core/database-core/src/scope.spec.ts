@@ -14,7 +14,7 @@ const toSql = (condition: Parameters<PgDialect['sqlToQuery']>[0]) =>
 describe('data scope', () => {
   it('sees the customers you created or are the sales rep of', () => {
     const { sql, params } = toSql(visibleCustomer('u1'));
-    expect(sql).toBe('(("core"."customer"."created_by_id" = $1) or ("core"."customer"."sales_rep_id" = $2))');
+    expect(sql).toBe('(("core"."customer"."created_by_id" = $1) or ("core"."customer"."assigned_to_id" = $2))');
     expect(params).toEqual(['u1', 'u1']);
   });
 
@@ -22,7 +22,7 @@ describe('data scope', () => {
     const { sql } = toSql(visibleViaCustomer('u1', quotation));
     expect(sql).toContain('"sales"."quotation"."created_by_id" = $1');
     expect(sql).toContain(
-      '"sales"."quotation"."customer_id" in (select "core"."customer"."id" from "core"."customer" where (("core"."customer"."created_by_id" = $2) or ("core"."customer"."sales_rep_id" = $3)))',
+      '"sales"."quotation"."customer_id" in (select "core"."customer"."id" from "core"."customer" where (("core"."customer"."created_by_id" = $2) or ("core"."customer"."assigned_to_id" = $3)))',
     );
   });
 

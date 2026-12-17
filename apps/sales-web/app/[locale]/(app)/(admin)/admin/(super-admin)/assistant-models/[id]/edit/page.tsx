@@ -12,7 +12,7 @@ import {
 } from "@dafne/frontend-ui/components/page-content";
 import { Skeleton } from "@dafne/frontend-ui/components/skeleton";
 import { AssistantModelForm } from "@dafne/frontend-assistant/assistant-models/components/assistant-model-form";
-import { assistantModelsTable } from "@/lib/assistant-models-table";
+import { assistantModelsTable } from "@/lib/assistant";
 import { loadAssistantModel } from "../load-assistant-model";
 
 export async function generateMetadata(): Promise<Metadata> {

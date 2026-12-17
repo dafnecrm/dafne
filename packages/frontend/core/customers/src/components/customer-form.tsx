@@ -22,6 +22,7 @@ import { LANGUAGES } from "@dafne/contracts";
 import { useState } from "react";
 import Link from "next/link";
 import { Button } from "@dafne/frontend-ui/components/button";
+import { useFieldHidden } from "@dafne/frontend-ui/components/hidden-fields";
 import { FieldGroup } from "@dafne/frontend-ui/components/field";
 import { setServerError } from "@dafne/frontend-forms/client";
 import { useAppForm } from "./form-hook.ts";
@@ -68,8 +69,10 @@ export function CustomerForm({
 }) {
   const t = useTranslations();
   const typeOptions = useOptionLabels(CUSTOMER_TYPE_OPTIONS);
+  // An app that hides the sales rep (hr-web) doesn't default it either.
+  const assignedToHidden = useFieldHidden("assignedToId");
   const form = useAppForm({
-    ...customerFormOpts(user, customer),
+    ...customerFormOpts(user, customer, !assignedToHidden),
     // Validate on submit, then on every change.
     validationLogic: revalidateLogic(),
     validators: { onDynamic: customerSchema },
@@ -222,13 +225,13 @@ export function CustomerForm({
                 </field.SelectField>
               )}
             </form.AppField>
-            <form.AppField name="salesRepId">
+            <form.AppField name="assignedToId">
               {(field) => (
                 <field.UserSelectField
-                  label={t("customers.fields.salesRepId")}
+                  label={t("customers.fields.assignedToId")}
                   option={
-                    customer?.salesRep
-                      ? { ...customer.salesRep, role: null }
+                    customer?.assignedTo
+                      ? { ...customer.assignedTo, role: null }
                       : null
                   }
                   roles={["salesrep"]}

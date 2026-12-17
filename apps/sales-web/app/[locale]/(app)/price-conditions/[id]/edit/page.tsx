@@ -12,7 +12,7 @@ import {
 } from "@dafne/frontend-ui/components/page-content";
 import { Skeleton } from "@dafne/frontend-ui/components/skeleton";
 import { PriceConditionForm } from "@dafne/frontend-pricing/price-conditions/components/price-condition-form";
-import { priceConditionsTable } from "@/lib/price-conditions-table";
+import { priceConditionsTable } from "@/lib/pricing";
 import { loadPriceCondition } from "../load-price-condition";
 
 export async function generateMetadata(): Promise<Metadata> {

@@ -12,7 +12,7 @@ import {
 import { Skeleton } from "@dafne/frontend-ui/components/skeleton";
 import { listUomOptions } from "@dafne/frontend-products/uoms/server";
 import { UomConversionForm } from "@dafne/frontend-products/uom-conversions/components/uom-conversion-form";
-import { uomConversionsTable } from "@/lib/uom-conversions-table";
+import { uomConversionsTable } from "@/lib/products";
 import { loadUomConversion } from "../load-uom-conversion";
 
 export async function generateMetadata(): Promise<Metadata> {

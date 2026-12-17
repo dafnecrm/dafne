@@ -9,7 +9,7 @@ import {
   PageContentTitle,
 } from "@dafne/frontend-ui/components/page-content";
 import { InvoiceForm } from "@dafne/frontend-invoices/components/invoice-form";
-import { invoicesTable } from "@/lib/invoices-table";
+import { invoicesTable } from "@/lib/invoices";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations();

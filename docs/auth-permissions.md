@@ -7,7 +7,7 @@ or `admin` in the app) can do everything.
 
 | Piece | What |
 | ----- | ---- |
-| `PERMISSIONS` (`packages/contracts/src/permissions.ts`) | The catalog: subject → actions, stored as `"Customer.create"` |
+| `PERMISSIONS` (`packages/contracts/src/auth/permissions.ts`) | The catalog: subject → actions, stored as `"Customer.create"` |
 | `auth.user_group_permission` | The groups' permissions, by app (`app`, from `SessionModule.forRoot({ app })`) |
 | `@dafne/permissions` | `abilityFor`: the [CASL](https://casl.js.org) ability both sides build from `{ admin, permissions }` |
 | `@dafne/backend-permissions` (area `auth`) | `@Can`, `PermissionsModule`, `PermissionsService`, the groups' permissions API |

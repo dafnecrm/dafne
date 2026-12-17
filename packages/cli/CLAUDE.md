@@ -31,7 +31,7 @@ erasable syntax (no enums, namespaces or constructor parameter properties;
     create/update/delete and `PermissionsModule` (`Ctx.permissions`, the
     templates' `permissions`; `backend-lib` passes false), then
     `addPermissions`: the subject (`s.pascal`) and its actions in
-    `PERMISSIONS` (`packages/contracts/src/permissions.ts`, appended),
+    `PERMISSIONS` (`packages/contracts/src/auth/permissions.ts`, appended),
     `subjects.<S>` in the user groups' messages (`en.ts`, `it.ts`,
     sorted), and a hand-written migration of
     `@dafne/backend-database-auth` (`addCustomMigration`,
@@ -39,6 +39,10 @@ erasable syntax (no enums, namespaces or constructor parameter properties;
     giving the actions no migration gives yet to the `all_users` group,
     for the app of `SessionModule.forRoot({ app })` (default `sales`);
     `wirePermissionsLib` for the lib's and app's dependencies.
+  - `backend-changelog` and `backend-fsm` work on an existing resource: their
+    backend app is `--app`, else the one its lib is wired into
+    (`resourceBackendApp`, `pieces/backend.ts`: the lib's package in the app's
+    package.json; several is an error, `dafne g` asks), else `sales-api`.
   - `backend-changelog` (and `backend-resource` with `changelog`):
     `addChangelog` (`wiring/changelog.ts`) turns on a resource's change
     log: `<singular>.changelog.ts` (`templates/backend/changelog.ts`,
@@ -91,13 +95,39 @@ erasable syntax (no enums, namespaces or constructor parameter properties;
     migrates on startup with `MIGRATE_ON_START=true` (`@dafne/backend-migrator`),
     logs with pino (`@dafne/backend-logger`) and starts OpenTelemetry
     before the app (`src/telemetry.ts`, a second rspack entry loaded with
-    `node --import`; `@dafne/backend-telemetry`).
-  - `contract`: a contract and its spec.
+    `node --import`; `@dafne/backend-telemetry`). Its `area` (default the
+    name's first word) gives the root module `DatabaseModule.forRoot({
+    relations })` of `@dafne/backend-database-<area>` and
+    `SessionModule.forRoot({ app: '<area>' })`; a missing area is created
+    with `addArea` (backend-area's body), one without a schema package is
+    refused. It also has `PermissionsModule`, the global `CacheModule` it
+    needs, `LocaleInterceptor` and `CurrentUserInterceptor`; the health
+    controller is `@AllowAnonymous()`. The libs (database, the area's
+    schema package, session, permissions) go into the app with
+    `ensureAppLib` (`wiring/backend.ts`: dependency, the npm packages of
+    its workspace dependencies all the way down, references), which
+    `wireLib`, `ensureAppDatabase` and `wirePermissionsLib` use too.
+  - `contract`: a contract and its spec, in `packages/contracts/src/<area>`
+    (`area`, default the area of the resource's backend, `resourceArea`, else
+    `sales`; an existing contract stays where it is).
   - `frontend-lib`: an empty lib in `packages/frontend/<area>/<name>`
     (`area`, default `sales`; a name another area has is refused)
-    (`templates/frontend-lib`), wired into a frontend app, `--app` (default
+    (`templates/frontend-lib`; `src/form-hook.ts`, an empty
+    `createAppFormHook({})` exported as `./form-hook`, `libFormHook`,
+    which `wireResourceLib` adds to a lib from before and the resource
+    form imports, `formHook` in the templates: `../` or `../../`), wired into a frontend app, `--app` (default
     `sales-web`): dependency, `transpilePackages`,
-    `nx.sync.ignoredDependencies`, root reference.
+    `nx.sync.ignoredDependencies`, root reference. An existing lib
+    (no `force`, no other `area`) is only wired: `wireExistingFrontendLib`
+    (`wiring/frontend.ts`) wires it and its `@dafne/frontend-*`
+    dependencies, all the way down, and their texts (`libMessageCatalogs`:
+    each `messages/index.ts` with `<NAME>_MESSAGES`, through the package
+    export next to it, `wireMessages`), and the tables its pages import
+    from the app's `lib/<lib>.ts` and that lacks (`wireLibTableConfigs`:
+    `wireAppTable` with the lib's `define<Plural>Table`, the shortest
+    importing route as `path`, and the hidden fields when the pages
+    import them). The schema has no `area` default,
+    so an existing lib keeps its area.
   - `frontend-resource` and one generator per part, `frontend-data`,
     `frontend-actions`, `frontend-list`, `frontend-detail`, `frontend-form`,
     `frontend-nav`: thin wrappers of `generateFrontendPieces`
@@ -105,7 +135,27 @@ erasable syntax (no enums, namespaces or constructor parameter properties;
     `apps/<app>` (`--app`, default `sales-web`) or in a frontend lib
     (`--lib`; `resolveTarget`: the lib given, else where the resource
     already is, else the app; a new lib goes into `area`, default the
-    area of the resource's backend, `resourceArea`). The list, detail and form are synced with
+    area of the resource's backend, `resourceArea`). A resource in a lib
+    whose app lacks its pages (`--app` another app) is shared
+    (`FrontendCtx.shared`): only the app's side is written (the lib wired
+    with `wireExistingFrontendLib`, its table in `lib/<lib>.ts`, the route
+    pages, the link); the lib's existing files are left as they are,
+    unsynced, and a warning points to the pages other apps have. The
+    whole resource is refused only when this app has its pages. The
+    app configures each lib in one file, `lib/<lib>.ts` (`appConfigFile`,
+    `dataFiles().appConfig`; created from `app/config.ts`, a header):
+    per resource its table, `wireAppTable` (the data piece:
+    `<plural>Table = define<Plural>Table({ path, hidden })`), and its
+    hidden fields, `wireHiddenFields` (`wiring/frontend.ts`, also after
+    any page of a lib target, for a resource from before):
+    `<plural>HiddenFields = hiddenFields<<S>Detail>([])`, before the
+    table, which reads it. The pages import both from `@/lib/<lib>`
+    (the templates' `appLib`). `findFrontendTarget` looks in the libs
+    before the app's `lib/<plural>.ts`, which may be a lib's
+    configuration (`lib/customers.ts`). The lib's
+    route pages wrap the table, the detail and the form in
+    `<HiddenFields fields={<plural>HiddenFields}>`, and the detail sync
+    writes `<Detail field="<key>">`. The list, detail and form are synced with
     the contract; message keys go into the app's catalogs, or the lib's
     for the resource's own namespace. A logged resource (`loggedFields`,
     `wiring/changelog.ts`: `ChangelogModule.forFeature` in its module,
@@ -127,8 +177,10 @@ erasable syntax (no enums, namespaces or constructor parameter properties;
     (texts under `users`) and the lib, and warns when it's missing.
     `addHistory` puts the History item after
     the `<Can>` around Edit. Existing pages: `historyOfPages`
-    (`sync/history.ts`, run by `backend-changelog` on the default app and
-    by `frontend-resource-sync`) adds what they lack with `addHistory`
+    (`sync/history.ts`, run by `backend-changelog` on every app with the
+    resource's pages, `pagesApps` (`core/frontend-target.ts`: its route
+    folder), and by `frontend-resource-sync`, whose app is by default the
+    one with the pages (several: an error; `dafne sync` asks) adds what they lack with `addHistory`
     (the fetcher and action from `templates/frontend/partials`, which the
     data and actions templates include too; the sheet; the History item,
     its state and the sheet placed after Edit and the menu of the detail
@@ -158,6 +210,8 @@ erasable syntax (no enums, namespaces or constructor parameter properties;
 - `src/index.ts`, `src/commands/`: the `dafne` command (commander, clack).
   `generate.ts` asks for what's missing (for a backend resource, a new
   lib or an existing one, the id, the fields, with the questions in `field-prompts.ts`, whether it keeps a change log;
+  for a new lib, `backend-lib`, `backend-resource` in a lib of its own and `frontend-lib`, and for `frontend-resource` and its parts, the app it goes into, `askApp`, among
+  `backendApps` / `frontendApps` of `core/workspace.ts` (a root module, a `next.config.ts`; asked only when there are several, `--app` checked against them);
   for `backend-resource --changelog` and `backend-changelog`, whether it gets a partition of its own; for `backend-fsm`
   without a status column, the statuses; `backend-changelog` and `backend-fsm`
   first check the resource exists, `crudResources`, and offers the closest, `core/names.ts` `closest`) and runs `nx g`: its
@@ -165,7 +219,10 @@ erasable syntax (no enums, namespaces or constructor parameter properties;
   take. `remove.ts` (`dafne remove backend-db-column`: asks for the table
   and the columns, runs the generator, then `db generate` unless
   `--no-migration` or declined) and `sync.ts` (`dafne sync contract`,
-  `dafne sync frontend-resource`) do the same for their generators. `tasks.ts` maps
+  `dafne sync frontend-resource`) do the same for their generators. `db.ts` (`dafne db create | migrate | generate`): `generate`
+  without a package asks among `schemaPackages` (`core/workspace.ts`:
+  the `"dafne": { "schema" }` packages; `-y` or no terminal: the sales one),
+  and checks a package given against them. `tasks.ts` maps
   `dev`, `test`, `build`, `lint`, `typecheck`, `run`, `affected` to
   `nx run-many`/`nx affected` (`core/nx.ts`); `dev` first starts the dev
   proxy (`core/dev-proxy.ts`: `https://<host>.dafne.localhost` → the apps'
@@ -224,7 +281,8 @@ erasable syntax (no enums, namespaces or constructor parameter properties;
   (`resourceRefs`). `dropped.ts` fixes what removed columns leave in the backend
   (default sort, enums, specs).
 - `src/wiring/`: edits to existing files (`backend.ts`: app module,
-  package.json, project references, schema.ts, contracts index;
+  package.json, project references, schema.ts, the contracts' indexes
+  (`wireContract`: the area's `index.ts`, created when missing, and the root's);
   `frontend.ts`: next.config.ts and tsconfig of a frontend app, sidebar
   links (`wireNav`, `lib/navigation.ts`), a lib for a resource
   (`createFrontendLib`, `wireResourceLib`: exports, dependencies, index,
@@ -242,8 +300,8 @@ erasable syntax (no enums, namespaces or constructor parameter properties;
   `CrudController` from `@dafne/backend-crud`, and the syncs find the
   methods by those fixed names: `list`, `get`, `create`, `update`; the
   writes run in `this.hooks` callbacks (`CrudHooks`), still named `body`),
-  `templates/app` (a minimal `apps/sales-api`, without database: wiring a
-  lib of a schema package adds it),
+  `templates/app` (`apps/sales-api` without its resources, the tasks
+  client and the assistant),
   `templates/frontend-lib-resource` (a resource in a lib: copies of
   `packages/frontend/sales/sales-orders` without its order-specific code, `app/`
   for its route pages),
@@ -325,6 +383,12 @@ Templates, names, wiring, relations, messages and formatting:
   `frontendAreaOf` (a `LibTarget` carries its `root` and `area`), list
   them with `frontendLibs`; never build the path with an assumed area.
   The changelog lib is in platform (`hasChangelogFrontend`).
+- **Contracts by area:** `packages/contracts/src/<area>/<plural>.ts`
+  (`contractsDir`), next to `common.ts` and `messages/` at the root, which
+  the templates and the sync import as `../common.ts`,
+  `../messages/index.ts` (the users' as `../auth/users.ts`). Find a
+  contract with `contractFile(files, names)` (`contractAreaOf` scans the
+  areas, then the resource's area), never by building the path.
 
 ## Testing
 
@@ -334,6 +398,11 @@ Templates, names, wiring, relations, messages and formatting:
   when those change.
 - The other tests come from the old CLI (fields, contract/service sync,
   form/list/detail sync).
+- `test/templates.test.ts` checks that `templates/frontend-app/messages`
+  hold every key `apps/sales-web/messages` has in the namespaces the shared
+  libs and the account pages read (`common`, `form`, `auth`, `account`):
+  without them a generated app fails its typecheck. When sales-web gains
+  such keys, add them to the template's `en.json.ejs` and `it.json.ejs`.
 - **Changing a template or a generator:** also check the generated code.
   Never generate into the real workspace to test.
   1. Copy the monorepo into a scratch folder (without `node_modules`,

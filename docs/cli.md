@@ -42,7 +42,7 @@ The kind is the name of the generator: `backend-*`, `frontend-*` or
 | `backend-fsm`       | a resource's state machine: status column, states, transition, `POST :id/status` |
 | `backend-lib`       | an empty Nest lib, `@dafne/backend-<name>`                              |
 | `backend-area`      | a backend area: its rule in `tools/boundaries.mjs` and its schema package |
-| `backend-app`       | a NestJS app in `apps/<name>`                                           |
+| `backend-app`       | a NestJS app in `apps/<name>`, with its area's database, sign-in and permissions |
 | `contract`          | a contract in `packages/contracts`                                     |
 | `frontend-resource` | the pages of a resource: list, detail, form, actions, data, sidebar link |
 | `frontend-list`     | its list page (and the parts it needs)                                 |
@@ -61,9 +61,9 @@ Common options:
 | `--dry-run`           | show what would change, write nothing                             |
 | `--force`             | overwrite files that already exist (otherwise creating one fails) |
 | `-y`, `--yes`         | never prompt                                                      |
-| `--app <name>`        | the app to generate into: `backend-lib`, `backend-resource` (default `sales-api`); `frontend-resource`, its parts and `frontend-lib` (default `sales-web`) |
+| `--app <name>`        | the app to generate into: `backend-lib`, `backend-resource` (default `sales-api`); `frontend-resource`, its parts and `frontend-lib` (default `sales-web`); `backend-changelog`, `backend-fsm`: the app the resource's lib is in (by default the one whose package.json has it, asked when several; else `sales-api`). For a new lib (`backend-lib`, `backend-resource` in a lib of its own, `frontend-lib`) and for `frontend-resource` and its parts it's asked when left out and the workspace has more than one such app; it must be one of them |
 | `--lib <name>`        | `frontend-resource` and its parts but `nav`: the frontend lib for the code (`packages/frontend/<name>`, created if missing); asked when left out, the app with `-y`. `backend-resource`: an existing backend lib for the module (`packages/backend/<area>/<name>/src/<plural>`); asked when left out, a new lib with `-y` |
-| `--area <area>`       | `backend-resource`, `backend-lib`: the area of a new lib (`packages/backend/<area>`; a resource's table goes to `database-<area>`: `core`, `sales` or an area of `g backend-area`); asked when left out, `sales` with `-y`. An existing lib keeps its own |
+| `--area <area>`       | `backend-resource`, `backend-lib`: the area of a new lib (`packages/backend/<area>`; a resource's table goes to `database-<area>`: `core`, `sales` or an area of `g backend-area`); asked when left out, `sales` with `-y`. An existing lib keeps its own. `backend-app`: the area of its database and sign-in (default the name's first word; created when missing) |
 | `--port <port>`       | `backend-app` (3001; `PORT` overrides it), `frontend-app` (4001)  |
 | `--field <spec>`      | `backend-resource`: a field of the new table, repeatable          |
 | `--icon <name>`       | `frontend-resource`, `frontend-list`, `frontend-nav`: a lucide-react icon (default `FileIcon`) |
@@ -102,7 +102,7 @@ It creates, following the patterns of the `customers` resource:
   (as `sales-order-types` in `sales-orders`): the lib's index exports
   the module and the service, the lib gets the dependencies a new
   lib would have, and the app imports the module from `@dafne/backend-<lib>`;
-- `packages/contracts/src/<plural>.ts` and its spec;
+- `packages/contracts/src/<area>/<plural>.ts` and its spec, exported from the area's `index.ts`;
 - `packages/backend/<area>/database-<area>/src/tables/<plural>.ts`
   (`packages/backend/sales/database-sales/…`, or `core/database-core/…`).
 
@@ -203,7 +203,7 @@ Gives an existing resource a state machine (`@dafne/backend-fsm`):
   references.
 
 Left to you: who may change the status (a `changeStatus` permission in
-`packages/contracts/src/permissions.ts` and `@Can` on the route), the
+`packages/contracts/src/auth/permissions.ts` and `@Can` on the route), the
 migration when the column is new (`pnpm dafne db generate`), and the
 pages (`pnpm dafne sync frontend-resource <resource>`). Running it again
 changes nothing.
@@ -248,27 +248,48 @@ The name is one lowercase word: it names the folder, the tag
 resource's table may point to core's and auth's tables, never the other
 way, nor to another scenario's.
 
-The area's libs belong in an app of their own (`g backend-app`, then
-`--app`): `sales-api`'s database holds the sales, core and auth tables
-only, and the CLI warns when a lib of another area is wired into it. The
-first lib with tables wired into the new app gives it
-`DatabaseModule.forRoot({ relations })` with the area's relations.
+The area's libs belong in an app of their own (`g backend-app <name>-api`,
+which creates the area when it's missing, then `--app`): `sales-api`'s
+database holds the sales, core and auth tables only, and the CLI warns
+when a lib of another area is wired into it.
 
 ### `g backend-app`
 
 ```sh
-dafne g backend-app worker --port 3002
+dafne g backend-app billing-api --port 3002   # area billing (created if missing)
+dafne g backend-app reports --area sales      # an app over the sales tables
 ```
 
-A NestJS app in `apps/<name>`, set up like a minimal `apps/sales-api`:
-rspack build, vitest, oxlint, Prettier, a root module and a controller.
-Its `main.ts` migrates on startup with `MIGRATE_ON_START=true`.
+A NestJS app in `apps/<name>`, set up like `apps/sales-api` without its
+resources: rspack build, vitest, oxlint, Prettier, a root module and a
+health controller (`GET /`, open). Its `main.ts` migrates on startup with
+`MIGRATE_ON_START=true`. The root module comes with:
+
+- `DatabaseModule.forRoot({ relations })`, the relations of its area
+  (`--area`, default the name's first word: `billing-api` → `billing`).
+  A missing area is created as `g backend-area` does (rule and schema
+  package); an area without a schema package (`platform`…) is refused.
+- `SessionModule.forRoot({ app: '<area>' })` and `CurrentUserInterceptor`:
+  every route needs a session of apps/auth (`AUTH_URL`) and a `<area>` row
+  in `app_access`.
+- `PermissionsModule` (`@Can`, `/me/permissions`) and the global
+  `CacheModule` it needs (Redis at `REDIS_URL`, memory without it).
+- `LocaleInterceptor`, `I18nExceptionFilter`, `PostgresErrorInterceptor`.
+
+Its `package.json` lists these libs and their npm packages (down through
+their workspace dependencies), and `.env.example` the variables.
 
 ### `g contract`
 
 ```sh
-dafne g contract report              # packages/contracts/src/reports.ts + spec
+dafne g contract report              # packages/contracts/src/sales/reports.ts + spec
+dafne g contract brand --area core   # packages/contracts/src/core/brands.ts
 ```
+
+The contract goes into its area's folder (`packages/contracts/src/<area>`,
+exported from its `index.ts`): `--area`, by default the area of the
+resource's backend (table or lib), else asked (`sales` with `-y`). A contract
+that exists stays where it is.
 
 ### `g frontend-resource` and its parts
 
@@ -278,6 +299,7 @@ dafne g frontend-resource invoice --app billing-web    # in another frontend app
 dafne g frontend-resource invoice --lib invoices       # in packages/frontend/sales/invoices
 dafne g frontend-resource widget --lib widgets --area core   # a new lib in core
 dafne g frontend-detail invoice                        # one part, where the resource is
+dafne g frontend-resource customer --app hr-web        # a lib's resource in one more app
 ```
 
 The pages of a resource in `apps/<app>` (default `sales-web`), following
@@ -291,6 +313,30 @@ the patterns of `customers`. Each part is a generator of its own:
 | `detail`  | `<singular>-detail.tsx` and its actions, `[id]/page.tsx`, `[id]/load-<singular>.ts` | data, actions    |
 | `form`    | `<singular>-form.tsx`, `new/page.tsx`, `[id]/edit/page.tsx`                     | data, actions, detail |
 | `nav`     | a link in `lib/navigation.ts`                                                  | –                    |
+
+A resource that is in a lib already (as `customers`, in
+`packages/frontend/core/customers`) goes into another app with `--app`:
+only the app's side is written (the lib wired into the app, its table in
+`lib/<lib>.ts`, the route pages, the link), the lib stays as it
+is. The pages come from the templates: when the lib's components have
+changed since, adjust them as the other apps' pages are (the generator
+warns). It's refused only when that app has the pages already.
+
+Each app can leave fields of a lib's resource out, e.g. hr-web the
+customers' sales rep. They're the app's own definition, one per resource
+in its configuration of the lib, `lib/<lib>.ts` (the generator adds it,
+with none hidden, before the resource's table):
+
+```ts
+export const customersHiddenFields = hiddenFields<CustomerDetail>(["assignedToId"]);
+```
+
+The app's table config takes it (`define<Plural>Table({ path, hidden:
+customersHiddenFields })`): no column, filter or sort on those fields,
+not even from the URL. The generated pages (list, detail, new, edit)
+pass it to `<HiddenFields>`: the form leaves those fields out, and
+`<Detail field="…">` (which the sync writes) renders nothing. The API
+still has them.
 
 A resource that keeps a change log (`ChangelogModule.forFeature` in its
 module, from `g backend-changelog`) also gets its history: `data` adds
@@ -308,7 +354,7 @@ delete state or menu) gets a warning: open the sheet from it by hand.
 
 Pages live in `app/[locale]/(app)/<plural>/`. A part also generates the
 parts it needs, if they're missing. The list, detail and form are synced
-with the contract (`packages/contracts/src/<plural>.ts`): they get its
+with the contract (`packages/contracts/src/<area>/<plural>.ts`): they get its
 fields, enum options included, so generate the backend first
 (`g backend-resource`). The message keys go into the app's catalogs
 (`messages/en.json`, `it.json`); Italian texts start in English.
@@ -326,7 +372,7 @@ terminal); an existing lib stays in its own. A lib follows `packages/frontend/sa
 | `packages/frontend/<area>/<lib>/src`     | `types.ts`, `server.ts` (fetchers), `<plural>-table.ts` (`define<Plural>Table({ path })`), `actions.ts`, `schema.ts`, `index.ts` |
 | `…/src/components`                       | `<singular>-dialogs`, `<plural>-table`, `<singular>-table-actions`, `<singular>-detail` and its actions, `<singular>-form` |
 | `…/src/messages`                         | `en.ts`, `it.ts`, `index.ts`: the resource's texts, `<PLURAL>_MESSAGES`, `<Plural>MessageKey` |
-| `apps/<app>`                             | the route pages, `[id]/load-<singular>.ts`, `lib/<plural>-table.ts` (the app's table), the sidebar link |
+| `apps/<app>`                             | the route pages, `[id]/load-<singular>.ts`, `lib/<lib>.ts` (the app's configuration of the lib: each resource's table and hidden fields), the sidebar link |
 
 When the lib is named otherwise than the resource, its files go in
 `src/<plural>` and its exports under `./<plural>`. A new lib is created as
@@ -353,14 +399,34 @@ pages come from `g frontend-resource … --app <name>`.
 dafne g frontend-lib charts                    # @dafne/frontend-charts, in packages/frontend/sales
 dafne g frontend-lib charts --area core        # in packages/frontend/core
 dafne g frontend-lib charts --app billing-web  # used by another frontend app
+dafne g frontend-lib user-groups --app hr-web  # an existing lib: wired into the app
 ```
 
 An empty lib in `packages/frontend/<area>/<name>` (`--area`, an area of
 `tools/boundaries.mjs`, asked in a terminal, default `sales`), set up like
 `packages/frontend/auth/auth`, tagged `scope:frontend` and `area:<area>`,
-and wired into the
+with its forms' hook, `src/form-hook.ts` (`export const useAppForm =
+createAppFormHook({})`, exported as `./form-hook`: the lib's own fields,
+a picker for instance, go into it), which the forms of its resources
+use, and wired into the
 frontend app (default `apps/sales-web`): dependency, `transpilePackages` in
 `next.config.ts`, `nx.sync.ignoredDependencies`, root project reference.
+
+On a lib that exists (without `--force`, which would overwrite it with an
+empty one), nothing in the lib changes: it's only wired into the app, with
+the frontend libs it depends on (`@dafne/frontend-*` in its package.json,
+all the way down, since Next compiles their sources too), and the texts of
+each: every `messages/index.ts` exporting `<NAME>_MESSAGES` and its
+`<Name>Messages` type is merged into the app's `i18n/request.ts` and
+`i18n/global.d.ts` under `<name>` (`USER_GROUPS_MESSAGES`: `userGroups`),
+imported through the package export next to it (`.`, `./chat`…). The
+app's `messages/<locale>.json` is merged over them (`mergeMessages`):
+repeating a lib's key there overrides its text in that app only. When the
+app's pages import a table of the lib (`<plural>Table` from `@/lib/<lib>`)
+that the app's `lib/<lib>.ts` lacks, it's added as in `apps/sales-web/lib`
+(`define<Plural>Table({ path })`, the path of the shortest of those pages,
+with `<plural>HiddenFields` when the pages import it too).
+Its pages (routes, sidebar links) aren't copied: they stay to you.
 
 ### After generating
 
@@ -369,7 +435,7 @@ The generator prints the next steps. Usually:
 ```sh
 pnpm install          # links the new package
 pnpm nx sync          # TypeScript project references
-pnpm dafne db generate   # after a new table: its migration
+pnpm dafne db generate   # after a new table: its migration (asks the schema package)
 pnpm dafne typecheck @dafne/sales-web   # after new pages: also generates their route types
 ```
 
@@ -432,7 +498,7 @@ dafne sync contract --all --dry-run      # every table that has a contract
 dafne sync contract sales-orders --no-service  # only the contract and its spec
 ```
 
-Brings `packages/contracts/src/<plural>.ts` in line with
+Brings `packages/contracts/src/<area>/<plural>.ts` in line with
 `packages/backend/<area>/database-<area>/src/tables/<plural>.ts`: the body schema, the
 sort and filter fields, the list query and the response types (child
 tables, e.g. customer addresses, too). New columns are added, columns gone
@@ -453,13 +519,16 @@ body) is skipped. Then `dafne sync frontend-resource <resource>`.
 ### `sync frontend-resource`
 
 ```sh
-dafne sync frontend-resource orders
+dafne sync frontend-resource orders      # in the app that has its pages (asked when several)
 dafne sync frontend-resource invoices --app billing-web --dry-run
 dafne sync frontend-resource orders --keep   # only add, keep what the contract dropped
 dafne sync frontend-resource sales-orders    # a resource in a lib: found by itself (or --lib)
 ```
 
-Brings the pages of a resource in `apps/<app>` (default `sales-web`), or in
+Brings the pages of a resource in `apps/<app>` (`--app`, by default the
+frontend app that has its route folder, `app/[locale]/(app)/<plural>`: asked
+when several do, and without a resource the list shows every app's; else
+`sales-web`), or in
 a frontend lib (its components, table config, schema and texts), in line
 with its contract: the form with the body, the list and the detail with the
 responses. Fields the contract gained are added; those it dropped are
@@ -530,8 +599,9 @@ and the `DAFNE_*` variables (shell only): see
 ```sh
 dafne db create                          # the database and its owner (MIGRATIONS_DATABASE_URL), as ADMIN_DATABASE_URL
 dafne db migrate                         # apply every schema's pending migrations
-dafne db generate                        # a migration of @dafne/backend-database-sales (the sales schema)
-dafne db generate <package> --name x     # of another schema package
+dafne db generate --name x               # a migration from the table changes: asks which schema package
+dafne db generate <package> --name x     # of that schema package (e.g. @dafne/backend-database-hr)
+dafne db generate -y --name x            # without asking: @dafne/backend-database-sales
 dafne db generate --custom --name x      # an empty migration, for SQL by hand
 ```
 

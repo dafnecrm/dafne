@@ -2,10 +2,10 @@ import * as p from '@clack/prompts';
 import { Command } from 'commander';
 import { FsTree } from 'nx/src/generators/tree.js';
 import { Changes } from '../core/changes.ts';
-import { findFrontendTarget, frontendLibs, libName } from '../core/frontend-target.ts';
+import { findFrontendTarget, frontendLibs, libName, pagesApps } from '../core/frontend-target.ts';
 import { resourceNames } from '../core/names.ts';
 import { findWorkspaceRoot, runNx } from '../core/nx.ts';
-import { DEFAULT_FRONTEND_APP, frontendApp, frontendLibPath } from '../core/workspace.ts';
+import { DEFAULT_FRONTEND_APP, frontendApp, frontendApps, frontendLibPath } from '../core/workspace.ts';
 import { syncableContracts } from '../generators/contract-sync/generator.ts';
 import { contractFile } from '../pieces/backend.ts';
 import { API_TAGS } from '../sync/table.ts';
@@ -57,7 +57,7 @@ function frontendResources(changes: Changes, app: string): { name: string; where
   }
   return [...candidates].sort().flatMap((name) => {
     const names = resourceNames(name);
-    if (names.p.kebab !== name || !changes.exists(contractFile(names))) {
+    if (names.p.kebab !== name || !changes.exists(contractFile(changes, names))) {
       return [];
     }
     const target = findFrontendTarget(changes, names, app);
@@ -142,7 +142,7 @@ Same as: nx g @dafne/cli:contract-sync <resource> ...`,
       "Update a resource's pages (form, list, detail) from its contract: add the fields they lack, remove those the contract dropped",
     )
     .argument('[resource]', 'resource name, singular or plural (e.g. orders)')
-    .option('--app <name>', `frontend app of the pages (default ${DEFAULT_FRONTEND_APP})`)
+    .option('--app <name>', `frontend app of the pages (default: the one that has them, asked when several; else ${DEFAULT_FRONTEND_APP})`)
     .option('--lib <name>', 'frontend lib the resource is in (default: found by itself)')
     .option('--keep', 'only add: keep (and report) what the contract dropped')
     .option('--dry-run', 'show what would change, write nothing')
@@ -151,7 +151,7 @@ Same as: nx g @dafne/cli:contract-sync <resource> ...`,
       'after',
       `
 Examples:
-  dafne sync frontend-resource orders
+  dafne sync frontend-resource orders      # in the app that has its pages
   dafne sync frontend-resource invoices --app billing-web --dry-run
   dafne sync frontend-resource sales-orders   # in packages/frontend/sales-orders
 
@@ -164,30 +164,55 @@ Same as: nx g @dafne/cli:frontend-resource-sync <resource> ...`,
     )
     .action(async (resourceArg: string | undefined, options: FrontendSyncOptions) => {
       const root = findWorkspaceRoot();
-      const app = options.app ?? DEFAULT_FRONTEND_APP;
+      const changes = new Changes(new FsTree(root, false));
       if (interactive(options)) {
         p.intro('dafne sync frontend-resource');
       }
       let resource = resourceArg;
+      let app = options.app;
       if (!resource) {
         if (!interactive(options)) {
           throw new Error('Missing argument: the resource (e.g. orders).');
         }
-        const choices = frontendResources(new Changes(new FsTree(root, false)), app);
+        // The resources of the app given, else of every frontend app that has pages.
+        const apps = app ? [app] : frontendApps(changes);
+        const choices = apps.flatMap((inApp) =>
+          frontendResources(changes, inApp)
+            .filter(({ name }) => app || pagesApps(changes, resourceNames(name)).includes(inApp))
+            .map((choice) => ({ ...choice, app: inApp })),
+        );
         if (!choices.length) {
-          throw new Error(`${frontendApp(app)} has no resource pages to sync.`);
+          throw new Error(`${apps.map(frontendApp).join(', ')}: no resource pages to sync.`);
         }
-        resource = cancelled<string>(
+        const several = new Set(choices.map((choice) => choice.app)).size > 1;
+        const picked = cancelled<string>(
           await p.select<string>({
             message: 'Resource',
-            options: choices.map(({ name, where }) => ({ value: name, label: name, hint: where })),
+            options: choices.map(({ name, where, app: inApp }) => ({
+              value: `${inApp} ${name}`,
+              label: several ? `${name} (${inApp})` : name,
+              hint: where,
+            })),
           }),
         );
+        [app, resource] = picked.split(' ');
+      } else if (!app && interactive(options)) {
+        // Pages in several apps: which one.
+        const apps = pagesApps(changes, resourceNames(resource));
+        if (apps.length > 1) {
+          app = cancelled<string>(
+            await p.select<string>({
+              message: 'Which app\'s pages?',
+              initialValue: apps.includes(DEFAULT_FRONTEND_APP) ? DEFAULT_FRONTEND_APP : apps[0],
+              options: apps.map((value) => ({ value, label: value, hint: frontendApp(value) })),
+            }),
+          );
+        }
       }
 
       const args = ['g', '@dafne/cli:frontend-resource-sync', resource, '--no-interactive'];
-      if (options.app) {
-        args.push(`--app=${options.app}`);
+      if (app) {
+        args.push(`--app=${app}`);
       }
       if (options.lib) {
         args.push(`--lib=${libName(options.lib)}`);

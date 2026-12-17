@@ -43,13 +43,13 @@ export function resourceFiles(changes: Changes, names: ResourceNames, target: Fr
   const data = dataFiles(names, t);
   // A lib's top-level modules and components/ (not the folders of its other resources).
   const top = (dir: string) => changes.list(dir).filter((name) => /\.tsx?$/.test(name)).map((name) => `${dir}/${name}`);
-  const own = t.kind === 'app' ? [data.lib, data.table] : [...top(t.dir), ...filesIn(changes, `${t.dir}/components`), data.appTable!];
+  const own = t.kind === 'app' ? [data.lib, data.table] : [...top(t.dir), ...filesIn(changes, `${t.dir}/components`), data.appConfig!];
   return [...new Set([...filesIn(changes, routeDir(names, t)), ...own])].filter((path) => changes.exists(path));
 }
 
 /** The contract and the table of a resource, or undefined without a contract. */
 function contractOf(changes: Changes, names: ResourceNames) {
-  const contractPath = contractFile(names);
+  const contractPath = contractFile(changes, names);
   const contract = changes.read(contractPath);
   if (contract === undefined) {
     return undefined;
@@ -199,7 +199,7 @@ export function syncResourcePages(changes: Changes, names: ResourceNames, target
   const t = toTarget(target);
   const source = contractOf(changes, names);
   if (!source) {
-    throw new Error(`${contractFile(names)} not found: generate the backend first (dafne g backend-resource ${names.p.kebab}).`);
+    throw new Error(`${contractFile(changes, names)} not found: generate the backend first (dafne g backend-resource ${names.p.kebab}).`);
   }
   const reports: FrontendReports = [];
   const skipped: string[] = [];

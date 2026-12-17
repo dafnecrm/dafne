@@ -1,4 +1,4 @@
-import type { <%= s.pascal %>SortField } from "@dafne/contracts";
+import type { <%= s.pascal %>Detail, <%= s.pascal %>SortField } from "@dafne/contracts";
 import {
   defineDataTable,
   type DataTableConfig,
@@ -13,6 +13,11 @@ export type <%= p.pascal %>TableConfig = DataTableConfig & { path: string };
 export interface <%= p.pascal %>TableOptions {
   /** Path of the app's <%= p.lower %> list page, e.g. "/<%= p.kebab %>". */
   path: string;
+  /**
+   * Fields this app hides, its `<%= p.camel %>HiddenFields`
+   * (the app's lib/<lib>.ts): no column, filter or sort on them.
+   */
+  hidden?: readonly Extract<keyof <%= s.pascal %>Detail, string>[];
 }
 
 /**
@@ -25,9 +30,11 @@ export interface <%= p.pascal %>TableOptions {
  */
 export function define<%= p.pascal %>Table({
   path,
+  hidden = [],
 }: <%= p.pascal %>TableOptions): <%= p.pascal %>TableConfig {
   const config = defineDataTable({
     path,
+    hidden,
     // The backend allows up to 100.
     pageSizes: [10, 20, 50],
     sortable: ["id", "createdAt", "updatedAt"] satisfies <%= s.pascal %>SortField[],

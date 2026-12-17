@@ -17,7 +17,7 @@ import { Skeleton } from "@dafne/frontend-ui/components/skeleton";
 import { getTableParams } from "@dafne/frontend-data-table";
 import { InvoicesTable } from "@dafne/frontend-invoices/components/invoices-table";
 import { listInvoices } from "@dafne/frontend-invoices/server";
-import { invoicesTable } from "@/lib/invoices-table";
+import { invoicesTable } from "@/lib/invoices";
 import { requireUser } from "@/lib/session";
 import { Can } from "@dafne/frontend-permissions";
 

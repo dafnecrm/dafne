@@ -11,7 +11,7 @@ import {
 } from "@dafne/frontend-ui/components/page-content";
 import { Skeleton } from "@dafne/frontend-ui/components/skeleton";
 import { InvoiceForm } from "@dafne/frontend-invoices/components/invoice-form";
-import { invoicesTable } from "@/lib/invoices-table";
+import { invoicesTable } from "@/lib/invoices";
 import { loadInvoice } from "../load-invoice";
 
 export async function generateMetadata(): Promise<Metadata> {

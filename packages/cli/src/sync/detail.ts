@@ -38,7 +38,7 @@ function detailCode(names: ResourceNames, record: string, field: ResponseField, 
     const html = `<TextEditorContent html={${value}} className="font-normal" />`;
     body = field.optional ? `{${value} ? ${html} : "—"}` : html;
     return {
-      code: `<Detail icon={${ICONS[field.kind]}} label=${label} wide>\n  ${body}\n</Detail>`,
+      code: `<Detail field="${field.key}" icon={${ICONS[field.kind]}} label=${label} wide>\n  ${body}\n</Detail>`,
       imports,
     };
   }
@@ -69,7 +69,8 @@ function detailCode(names: ResourceNames, record: string, field: ResponseField, 
     default:
       body = field.optional ? `{${value} ?? "—"}` : `{${value}}`;
   }
-  return { code: `<Detail icon={${ICONS[field.kind]}} label=${label}>\n  ${body}\n</Detail>`, imports };
+  // field: hidden with it, in an app that hides it (<HiddenFields>).
+  return { code: `<Detail field="${field.key}" icon={${ICONS[field.kind]}} label=${label}>\n  ${body}\n</Detail>`, imports };
 }
 
 /** "Details" or "Record": a section's title, as text or as its message key. */

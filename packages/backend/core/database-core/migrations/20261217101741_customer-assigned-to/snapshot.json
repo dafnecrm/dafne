@@ -1,0 +1,68 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "571a72fa-3bc2-4a2f-a3a3-9f45985537a6",
+  "prevIds": [
+    "caa2ada2-872b-400d-90da-23366639b753"
+  ],
+  "footprints": [
+    {
+      "statementType": "rename_column",
+      "statementTarget": [
+        "column",
+        "core",
+        "customer",
+        "sales_rep_id"
+      ],
+      "writes": [
+        "s|col|core.customer.sales_rep_id",
+        "n|col|core.customer.sales_rep_id",
+        "s|col|core.customer.assigned_to_id",
+        "n|col|core.customer.assigned_to_id"
+      ],
+      "reads": [
+        "n|tbl|core.customer",
+        "n|sch|core"
+      ]
+    },
+    {
+      "statementType": "rename_index",
+      "statementTarget": [
+        "index",
+        "core",
+        "customer",
+        "customer_salesRepId_idx"
+      ],
+      "writes": [
+        "s|idx|core.customer_salesRepId_idx",
+        "n|idx|core.customer_salesRepId_idx",
+        "n|rel|core.customer_salesRepId_idx",
+        "s|idx|core.customer_assignedToId_idx",
+        "n|idx|core.customer_assignedToId_idx",
+        "n|rel|core.customer_assignedToId_idx"
+      ],
+      "reads": [
+        "e|tbl|core.customer",
+        "n|sch|core",
+        "e|col|core.customer.assigned_to_id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "rename",
+      "key": "columns\u0000[\"core\",\"customer\",\"sales_rep_id\"]",
+      "set": {
+        "name": "assigned_to_id"
+      }
+    },
+    {
+      "op": "rename",
+      "key": "indexes\u0000[\"core\",\"customer_salesRepId_idx\"]",
+      "set": {
+        "name": "customer_assignedToId_idx"
+      }
+    }
+  ]
+}

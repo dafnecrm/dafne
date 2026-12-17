@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/schema",
   "$id": "DafneBackendApp",
   "title": "Backend app",
-  "description": "A NestJS app in apps/<name>, set up like apps/sales-api but empty.",
+  "description": "A NestJS app in apps/<name>, set up like apps/sales-api: its area's database, sign-in and permissions, no resources.",
   "type": "object",
   "properties": {
     "name": {
@@ -12,6 +12,10 @@
       "x-prompt": "App name (e.g. worker)"
     },
     "port": { "type": "number", "description": "Default port (PORT overrides it).", "default": 3001 },
+    "area": {
+      "type": "string",
+      "description": "Its area: the tables of its database and the app its users sign in to (default: the name's first word, e.g. billing-api → billing). Created when missing."
+    },
     "force": { "type": "boolean", "description": "Overwrite files that already exist.", "default": false }
   },
   "required": ["name"]

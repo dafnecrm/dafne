@@ -1,9 +1,11 @@
+import { AllowAnonymous } from '@dafne/backend-session';
 import { Controller, Get } from '@nestjs/common';
 
 @Controller()
 export class <%= a.pascal %>Controller {
-  /** Health check. */
+  /** Health check: open, the other routes need a session. */
   @Get()
+  @AllowAnonymous()
   status(): { status: 'ok' } {
     return { status: 'ok' };
   }

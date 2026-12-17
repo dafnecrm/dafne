@@ -77,8 +77,12 @@ export const TYPE_OPTIONS = [
   { value: "company", label: "customers.type.company" },
 ] satisfies { value: CustomerType; label: CustomersMessageKey }[];
 
-/** Form values for a new customer, or for editing `customer`. */
-export function customerFormOpts(user: UserWithRole, customer?: CustomerDetail) {
+/**
+ * Form values for a new customer, or for editing `customer`. With
+ * `assignedTo` (unless the app hides it), a new customer's rep is the user,
+ * when a sales rep.
+ */
+export function customerFormOpts(user: UserWithRole, customer?: CustomerDetail, assignedTo = true) {
   const defaultUserRoles: UserRole[] = ["salesrep"];
   return formOptions({
     defaultValues: {
@@ -101,7 +105,7 @@ export function customerFormOpts(user: UserWithRole, customer?: CustomerDetail) 
       notes: customer?.notes ?? "",
       language: customer?.language ?? "",
       paymentTermId: customer?.paymentTermId ?? "",
-      salesRepId: customer?.salesRepId ?? (defaultUserRoles.includes(user.role as UserRole) ? user.id : ""),
+      assignedToId: customer?.assignedToId ?? (assignedTo && defaultUserRoles.includes(user.role as UserRole) ? user.id : ""),
     } satisfies CustomerFormValues as CustomerFormValues,
   });
 }

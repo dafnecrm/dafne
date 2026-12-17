@@ -15,8 +15,9 @@ import { Skeleton } from "@dafne/frontend-ui/components/skeleton";
 import { CustomerDetails } from "@dafne/frontend-customers/components/customer-detail";
 import { CustomerDetailActions } from "@dafne/frontend-customers/components/customer-detail-actions";
 import { CustomerSalesOrdersDetailSection } from "@dafne/frontend-sales-orders/components/customer-sales-orders";
-import { customersTable } from "@/lib/customers-table";
-import { salesOrdersTable } from "@/lib/sales-orders-table";
+import { HiddenFields } from "@dafne/frontend-ui/components/hidden-fields";
+import { customersHiddenFields, customersTable } from "@/lib/customers";
+import { salesOrdersTable } from "@/lib/sales-orders";
 import { loadCustomer } from "./load-customer";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -67,12 +68,15 @@ async function CustomerProfile({
       </PageContentHeader>
 
       <PageContentBody>
-        <CustomerDetails customer={customer} path={customersTable.path}>
-          <CustomerSalesOrdersDetailSection
-            customerId={customer.id}
-            path={salesOrdersTable.path}
-          />
-        </CustomerDetails>
+        {/* The fields this app hides (lib/customers.ts). */}
+        <HiddenFields fields={customersHiddenFields}>
+          <CustomerDetails customer={customer} path={customersTable.path}>
+            <CustomerSalesOrdersDetailSection
+              customerId={customer.id}
+              path={salesOrdersTable.path}
+            />
+          </CustomerDetails>
+        </HiddenFields>
       </PageContentBody>
     </PageContent>
   );

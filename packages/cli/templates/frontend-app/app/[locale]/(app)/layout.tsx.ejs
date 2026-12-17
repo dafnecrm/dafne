@@ -13,6 +13,8 @@ import {
   SidebarProvider,
   SidebarTrigger,
 } from "@dafne/frontend-ui/components/sidebar";
+import { PermissionsProvider } from "@dafne/frontend-permissions";
+import { loadMyPermissions } from "@dafne/frontend-permissions/server";
 import { getCurrentUser, isAdmin, requireUser } from "@/lib/session";
 
 /** Layout for pages that need a signed-in user. */
@@ -45,7 +47,10 @@ export default function AppLayout({ children }: { children: ReactNode }) {
             <PageBreadcrumb />
             <ThemeToggle className="ml-auto" />
           </header>
-          <div className="flex flex-1 flex-col gap-4 p-4 pt-0">{children}</div>
+          {/* What the user can do (<Can>): the promise, not awaited. */}
+          <PermissionsProvider permissions={loadMyPermissions()}>
+            <div className="flex flex-1 flex-col gap-4 p-4 pt-1">{children}</div>
+          </PermissionsProvider>
         </BreadcrumbProvider>
       </SidebarInset>
     </SidebarProvider>

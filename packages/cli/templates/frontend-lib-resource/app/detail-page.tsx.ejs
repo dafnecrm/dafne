@@ -14,7 +14,8 @@ import {
 import { Skeleton } from "@dafne/frontend-ui/components/skeleton";
 import { <%= s.pascal %>Details } from "<%= pkg %>/components/<%= s.kebab %>-detail";
 import { <%= s.pascal %>DetailActions } from "<%= pkg %>/components/<%= s.kebab %>-detail-actions";
-import { <%= p.camel %>Table } from "@/lib/<%= p.kebab %>-table";
+import { HiddenFields } from "@dafne/frontend-ui/components/hidden-fields";
+import { <%= p.camel %>HiddenFields, <%= p.camel %>Table } from "@/lib/<%= appLib %>";
 import { load<%= s.pascal %> } from "./load-<%= s.kebab %>";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -59,7 +60,10 @@ async function <%= s.pascal %>Profile({
         </PageContentAction>
       </PageContentHeader>
       <PageContentBody>
-        <<%= s.pascal %>Details <%= s.camel %>={<%= s.camel %>} />
+        {/* The fields this app hides (lib/<%= appLib %>.ts). */}
+        <HiddenFields fields={<%= p.camel %>HiddenFields}>
+          <<%= s.pascal %>Details <%= s.camel %>={<%= s.camel %>} />
+        </HiddenFields>
       </PageContentBody>
     </PageContent>
   );

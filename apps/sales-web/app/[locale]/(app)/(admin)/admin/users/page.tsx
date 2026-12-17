@@ -20,7 +20,7 @@ import { isAdmin, requireUser } from "@/lib/session";
 import { NotAllowed } from "@dafne/frontend-users/components/not-allowed";
 import { UsersTable } from "@dafne/frontend-users/components/users-table";
 import { listUsers } from "@dafne/frontend-users/server";
-import { usersTable } from "@/lib/users-table";
+import { usersTable } from "@/lib/users";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("users");

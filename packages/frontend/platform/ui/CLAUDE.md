@@ -7,7 +7,7 @@ Next (`transpilePackages`).
 - Imports by path, no index: `@dafne/frontend-ui/components/<name>`
   (`src/components/<name>.tsx`), `@dafne/frontend-ui/lib/<name>`
   (`src/lib/<name>.ts`: utils, dates, theme, message-key, currencies,
-  country-name, nav-items), `@dafne/frontend-ui/hooks/<name>` (`src/hooks/<name>.ts`:
+  country-name, nav-items, messages), `@dafne/frontend-ui/hooks/<name>` (`src/hooks/<name>.ts`:
   use-mobile, use-option-labels). The folder decides the path: a `.ts` file
   under `lib/` isn't found as `components/<name>`. The components import
   each other the same way (tsconfig `paths` points the package name at
@@ -37,6 +37,23 @@ Next (`transpilePackages`).
   `ComboboxInput` becomes a button showing the value (`ComboboxPrimitive.Value`),
   and the drawer holds a search box and the list (Base UI's `inline`
   mode); a custom input (not `ComboboxInput`) needs `drawer={false}`.
+- `components/hidden-fields`: the fields an app hides in a shared
+  resource's pages. `<HiddenFields fields>` (a client provider the pages
+  wrap around the table, the detail and the form), `useHiddenFields()`
+  (DataTable), `useFieldHidden(name)` (the form hook), and
+  `HiddenFieldGate`, which `<Detail field="…">` renders through, so a
+  detail in a server component hides too. `lib/hidden-fields` is plain
+  code: `hiddenFields<Detail>([...])`, the typed list an app's
+  `lib/<lib>.ts` (its configuration of the resource's lib) defines per
+  resource (its table config takes it
+  as `hidden`, its pages pass it to `<HiddenFields>`), and
+  `isFieldHidden` (a field, or one inside it).
+- `lib/messages`: `mergeMessages(app, libs)`, the app's messages
+  (`i18n/request.ts`): the libs' catalogs with the app's JSON deep-merged
+  on top, so an app overrides a lib's text by repeating its key; and
+  `AppMessages<typeof en, Libs>`, the app's `Messages` type (its
+  `i18n/messages.check.ts` fails on an override of a key the lib
+  doesn't have).
 - New shadcn components: `pnpm --filter @dafne/frontend-ui shadcn:add
   <name>` (`components.json` here). It writes the CSS variables into
   `src/styles/globals.css`.

@@ -90,7 +90,7 @@ export const it: ContractMessages = {
     notFound: 'Cliente non trovato',
     paymentTermId: { notFound: "Scegli il termine di pagamento dall'elenco" },
     phone: { invalid: 'Inserisci un numero di telefono valido' },
-    salesRepId: { invalid: 'Scegli un utente con il ruolo di agente di commercio' },
+    assignedToId: { invalid: 'Scegli un utente con il ruolo di agente di commercio' },
     type: {
       locked: 'Il tipo non può essere cambiato dopo la creazione del cliente',
       required: 'Scegli il tipo',

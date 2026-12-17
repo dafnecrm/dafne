@@ -9,7 +9,7 @@ import {
   PageContentTitle,
 } from "@dafne/frontend-ui/components/page-content";
 import { EmailTemplateForm } from "@dafne/frontend-notifications/email-templates/components/email-template-form";
-import { emailTemplatesTable } from "@/lib/email-templates-table";
+import { emailTemplatesTable } from "@/lib/notifications";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations();

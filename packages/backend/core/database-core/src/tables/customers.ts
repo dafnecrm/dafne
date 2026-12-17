@@ -54,7 +54,7 @@ export const customer = coreSchema.table(
      * role): they see it and its quotations, orders and invoices
      * (docs/auth-data-scope.md).
      */
-    salesRepId: varchar('sales_rep_id', { length: 36 }).references(
+    assignedToId: varchar('assigned_to_id', { length: 36 }).references(
       () => user.id,
       { onDelete: 'set null' },
     ),
@@ -79,7 +79,7 @@ export const customer = coreSchema.table(
   (table) => [
     index('customer_deletedAt_idx').on(table.deletedAt),
     index('customer_name_idx').on(table.name),
-    index('customer_salesRepId_idx').on(table.salesRepId),
+    index('customer_assignedToId_idx').on(table.assignedToId),
     uniqueIndex('customer_email_unique_idx').on(table.email),
   ],
 );
@@ -138,10 +138,10 @@ export const customerRelations = defineRelationsPart(
         to: r.user.id,
         alias: 'customerUpdatedBy',
       }),
-      salesRep: r.one.user({
-        from: r.customer.salesRepId,
+      assignedTo: r.one.user({
+        from: r.customer.assignedToId,
         to: r.user.id,
-        alias: 'customerSalesRep',
+        alias: 'customerAssignedTo',
       }),
       paymentTerm: r.one.paymentTerm({
         from: r.customer.paymentTermId,

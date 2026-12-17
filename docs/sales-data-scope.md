@@ -8,7 +8,7 @@ countries, payment terms, order types, templates) is never scoped.
 
 | Records | Visible to a sales rep when |
 | --- | --- |
-| customers | they created it, or are its sales rep (`customer.sales_rep_id`) |
+| customers | they created it, or are its sales rep (`customer.assigned_to_id`) |
 | quotations, sales orders, invoices | they created it, or its customer is visible |
 | activities | they created it, or it's assigned to them |
 

@@ -11,7 +11,7 @@ import {
 } from "@dafne/frontend-ui/components/page-content";
 import { Skeleton } from "@dafne/frontend-ui/components/skeleton";
 import { QuotationForm } from "@dafne/frontend-quotations/components/quotation-form";
-import { quotationsTable } from "@/lib/quotations-table";
+import { quotationsTable } from "@/lib/quotations";
 import { loadQuotation } from "../load-quotation";
 import { requireUser } from "@/lib/session";
 import { UserRole } from "@dafne/contracts";

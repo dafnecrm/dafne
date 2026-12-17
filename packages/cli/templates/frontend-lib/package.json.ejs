@@ -5,11 +5,15 @@
   "license": "AGPL-3.0-only",
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./form-hook": "./src/form-hook.ts"
   },
   "scripts": {
     "lint": "eslint src",
     "test": "vitest run --passWithNoTests"
+  },
+  "dependencies": {
+    "@dafne/frontend-forms": "workspace:*"
   },
   "peerDependencies": {
     "next": "catalog:",

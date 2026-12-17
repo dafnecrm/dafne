@@ -337,5 +337,10 @@
     "dark": "Dark",
     "light": "Light",
     "system": "System"
+  },
+  "customers": {
+    "fields": {
+      "assignedToId": "Sales rep"
+    }
   }
 }

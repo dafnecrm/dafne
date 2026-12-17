@@ -24,7 +24,7 @@ export async function syncOne(
 ): Promise<SyncReport> {
   const names = resourceNames(name);
   const tablePath = tableFile(changes, names);
-  const contractPath = contractFile(names);
+  const contractPath = contractFile(changes, names);
   const table = changes.read(tablePath);
   if (table === undefined) {
     throw new Error(`${tablePath} not found.`);

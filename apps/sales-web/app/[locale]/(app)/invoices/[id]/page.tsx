@@ -14,9 +14,9 @@ import {
 import { Skeleton } from "@dafne/frontend-ui/components/skeleton";
 import { InvoiceDetails } from "@dafne/frontend-invoices/components/invoice-detail";
 import { InvoiceDetailActions } from "@dafne/frontend-invoices/components/invoice-detail-actions";
-import { invoicesTable } from "@/lib/invoices-table";
-import { customersTable } from "@/lib/customers-table";
-import { salesOrdersTable } from "@/lib/sales-orders-table";
+import { invoicesTable } from "@/lib/invoices";
+import { customersTable } from "@/lib/customers";
+import { salesOrdersTable } from "@/lib/sales-orders";
 import { loadInvoice } from "./load-invoice";
 import { listTemplatesFor } from "@dafne/frontend-documents/server";
 

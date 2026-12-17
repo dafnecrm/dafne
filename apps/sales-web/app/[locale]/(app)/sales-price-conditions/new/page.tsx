@@ -12,7 +12,7 @@ import {
   PageContentTitle,
 } from "@dafne/frontend-ui/components/page-content";
 import { SalesPriceConditionForm } from "@dafne/frontend-sales-pricing/sales-price-conditions/components/sales-price-condition-form";
-import { salesPriceConditionsTable } from "@/lib/sales-price-conditions-table";
+import { salesPriceConditionsTable } from "@/lib/sales-pricing";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations();

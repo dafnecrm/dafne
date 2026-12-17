@@ -17,7 +17,7 @@ import { Skeleton } from "@dafne/frontend-ui/components/skeleton";
 import { getTableParams } from "@dafne/frontend-data-table";
 import { SalesOrderTypesTable } from "@dafne/frontend-sales-order-types/components/sales-order-types-table";
 import { listSalesOrderTypes } from "@dafne/frontend-sales-order-types/server";
-import { salesOrderTypesTable } from "@/lib/sales-order-types-table";
+import { salesOrderTypesTable } from "@/lib/sales-order-types";
 import { requireUser } from "@/lib/session";
 
 export async function generateMetadata(): Promise<Metadata> {
