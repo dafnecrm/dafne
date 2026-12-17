@@ -15,7 +15,8 @@
     "affected": "nx affected -t lint typecheck test build",
     "graph": "nx graph",
     "dafne": "node packages/cli/src/index.ts",
-    "boundaries": "node tools/check-boundaries.mjs"
+    "boundaries": "node tools/check-boundaries.mjs",
+    "apps-check": "node tools/apps-check.mjs"
   },
   "devDependencies": {
     "@dafne/cli": "workspace:*",

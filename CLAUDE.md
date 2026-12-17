@@ -34,6 +34,10 @@ keep it in line when these rules change. Each project has its own
   status | logs` handles them alone.
 - `pnpm build | test | lint | typecheck`: `nx run-many` over all projects.
 - `pnpm affected`: lint, typecheck, test and build only what changed.
+- `pnpm ports` (`tools/env-ports.mjs`): every app's HTTP port (`PORT` of
+  its `.env`, else `dafne.dev.port`) and `DATABASE_URL` (password
+  masked), and the ports two apps, or an app and a `compose.yaml`
+  service, both claim (exit 1).
 - `pnpm nx <target> <project>`, e.g. `pnpm nx test @dafne/sales-api`.
 - `pnpm dafne dev` starts `@dafne/auth`, `@dafne/sales-api`, `@dafne/sales-tasks` and `@dafne/sales-web`
   (migrating first, with `MIGRATIONS_DATABASE_URL`), each at
