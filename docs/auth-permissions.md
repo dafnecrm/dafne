@@ -20,15 +20,18 @@ admins (`@Roles(['admin'])`):
 
 | Route | What |
 | ----- | ---- |
+| `GET /permissions` | What a group can be given in this app: every action of the subjects its routes check with `@Can` (`PermissionCatalog`) |
 | `GET /user-groups/:id/permissions` | The group's permissions in this app |
-| `PUT /user-groups/:id/permissions` | Replaces them |
+| `PUT /user-groups/:id/permissions` | Replaces them (400 for one outside `GET /permissions`) |
 | `GET /me/permissions` | The signed-in user's, in this app (any user) |
 
 The admins manage them on the group's page, in `apps/auth/web`
 (`/admin/user-groups`, Administration → User groups; the apps' sidebars
 link there), which calls apps/auth/api (the group, its members) and every
 app's API in its `APP_API_URLS` (`sales=http://localhost:3001,…`): one
-permissions grid per app, each saved to that app's API.
+permissions grid per app, with only that app's subjects (its `GET
+/permissions`: no sales customers in hr, no hr departments in sales), each
+saved to that app's API.
 
 The all-users group ("Tutti gli utenti", `all_users`) applies to every
 user of the app: the migration that introduced permissions gave it every

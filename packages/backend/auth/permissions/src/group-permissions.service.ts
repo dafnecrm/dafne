@@ -1,4 +1,4 @@
-import { Inject, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectDrizzle } from '@nestjs/drizzle';
 import { and, asc, eq, isNull } from 'drizzle-orm';
 import {
@@ -7,6 +7,7 @@ import {
   type GroupPermissionsBody,
   type Permission,
 } from '@dafne/contracts';
+import { PermissionCatalog } from './permission-catalog.js';
 import { PermissionsService } from './permissions.service.js';
 import type { TransactionOf } from '@dafne/backend-database';
 import {
@@ -31,6 +32,7 @@ export class GroupPermissionsService {
     @InjectDrizzle() private readonly db: AuthDatabase,
     private readonly permissions: PermissionsService,
     @Inject(SESSION_OPTIONS) private readonly session: SessionOptions,
+    private readonly catalog: PermissionCatalog,
   ) {}
 
   /** This app's rows of a group. */
@@ -60,8 +62,14 @@ export class GroupPermissionsService {
     return { groupId, permissions: rows.map((row) => row.permission as Permission) };
   }
 
-  /** Replaces a group's permissions. 404 if the group doesn't exist. */
+  /**
+   * Replaces a group's permissions. 404 if the group doesn't exist, 400 for
+   * one this app doesn't check (PermissionCatalog: another app's subject).
+   */
   async replace(groupId: number, body: GroupPermissionsBody): Promise<GroupPermissions> {
+    if (!body.permissions.every((permission) => this.catalog.has(permission))) {
+      throw new BadRequestException(msg('permissions.unknown'));
+    }
     const saved = await this.db.transaction(async (tx) => {
       await this.assertGroup(tx, groupId);
       await tx.delete(userGroupPermission).where(this.ofGroup(groupId));

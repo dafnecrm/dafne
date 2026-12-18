@@ -8,7 +8,7 @@ import {
   type UserGroupBody,
 } from "@dafne/contracts";
 import type { UserOption } from "./actions.ts";
-import type { UserGroupDetail } from "./types.ts";
+import type { PermissionsByApp, UserGroupDetail } from "./types.ts";
 
 /**
  * Form values: text fields as strings ("" when blank), the members as the
@@ -66,15 +66,22 @@ export interface UserGroupBodies {
 
 /**
  * Form values for a new user group, or for editing `userGroup`: one
- * permissions grid per app of `apps` (the apps' APIs, APP_API_URLS).
+ * permissions grid per app of `catalogs` (what each app's API lets a group
+ * be given, getPermissionCatalogs). A permission outside its app's catalog
+ * is dropped, so saving removes it.
  */
-export function userGroupFormOpts(apps: readonly string[], userGroup?: UserGroupDetail) {
+export function userGroupFormOpts(catalogs: PermissionsByApp, userGroup?: UserGroupDetail) {
   return formOptions({
     defaultValues: {
       name: userGroup?.name ?? "",
       description: userGroup?.description ?? "",
       members: userGroup?.members ?? [],
-      permissions: Object.fromEntries(apps.map((app) => [app, userGroup?.permissions[app] ?? []])),
+      permissions: Object.fromEntries(
+        Object.entries(catalogs).map(([app, catalog]) => [
+          app,
+          (userGroup?.permissions[app] ?? []).filter((permission) => catalog.includes(permission)),
+        ]),
+      ),
     } satisfies UserGroupFormValues as UserGroupFormValues,
   });
 }

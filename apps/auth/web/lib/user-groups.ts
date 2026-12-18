@@ -1,5 +1,6 @@
 import { APP_API_URLS } from "@dafne/frontend-api/env";
 import { defineUserGroupsTable } from "@dafne/frontend-user-groups";
+import { getPermissionCatalogs } from "@dafne/frontend-user-groups/server";
 
 /*
  * This app's configuration of @dafne/frontend-user-groups: its tables (path,
@@ -18,3 +19,9 @@ export const userGroupsTable = defineUserGroupsTable({ path: "/admin/user-groups
  * Server only: the browser has no environment.
  */
 export const userGroupApps = () => Object.keys(APP_API_URLS);
+
+/**
+ * What a group can be given in each of userGroupApps (their APIs' GET
+ * /permissions): the form's grids. Server only.
+ */
+export const userGroupCatalogs = () => getPermissionCatalogs(userGroupApps());

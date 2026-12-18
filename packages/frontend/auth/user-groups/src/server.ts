@@ -1,8 +1,8 @@
 import { appFetch, authFetch } from "@dafne/frontend-api/server";
-import type { GroupPermissions, Json } from "@dafne/contracts";
+import type { AppPermissions, GroupPermissions, Json } from "@dafne/contracts";
 import type { TableFilters, TableSort } from "@dafne/frontend-data-table";
 import { USER_GROUPS_DEFAULT_SORT } from "./user-groups-table.ts";
-import type { MyUserGroup, UserGroupDetail, UserGroupsList } from "./types.ts";
+import type { MyUserGroup, PermissionsByApp, UserGroupDetail, UserGroupsList } from "./types.ts";
 
 /*
  * Reads, for server components (authFetch and backendFetch forward the
@@ -28,6 +28,18 @@ export async function getUserGroup(id: string, apps: readonly string[]): Promise
     ...group,
     permissions: Object.fromEntries(apps.map((app, i) => [app, granted[i].permissions])),
   };
+}
+
+/**
+ * What a group can be given in each of `apps` (their APIs' GET
+ * /permissions): the subjects each app checks, e.g. not sales' customers in
+ * hr. The form shows one grid each.
+ */
+export async function getPermissionCatalogs(apps: readonly string[]): Promise<PermissionsByApp> {
+  const catalogs = await Promise.all(
+    apps.map((app) => appFetch(app, "/permissions").then((res) => res.json() as Promise<Json<AppPermissions>>)),
+  );
+  return Object.fromEntries(apps.map((app, i) => [app, catalogs[i].permissions]));
 }
 
 /**
