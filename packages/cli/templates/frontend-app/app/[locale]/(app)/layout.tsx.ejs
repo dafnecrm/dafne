@@ -1,6 +1,7 @@
 import { Suspense, type CSSProperties, type ReactNode } from "react";
 import { AppSidebar, NavSections } from "@/components/app-sidebar";
-import { NavUser } from "@/components/nav-user";
+import { NavUser } from "@dafne/frontend-auth/components/nav-user";
+import { routing } from "@/i18n/routing";
 import {
   BreadcrumbProvider,
   PageBreadcrumb,
@@ -89,5 +90,5 @@ async function AdminNav() {
 
 async function SidebarUser() {
   const { name, firstname, lastname, email, image } = await requireUser();
-  return <NavUser user={{ name, firstname, lastname, email, image }} links={ACCOUNT_LINKS} />;
+  return <NavUser user={{ name, firstname, lastname, email, image }} links={ACCOUNT_LINKS} locales={routing.locales} />;
 }

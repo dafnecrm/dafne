@@ -1,6 +1,7 @@
 import { Suspense, type CSSProperties, type ReactNode } from "react";
 import { AppSidebar, NavSections } from "@/components/app-sidebar";
-import { NavUser } from "@/components/nav-user";
+import { NavUser } from "@dafne/frontend-auth/components/nav-user";
+import { routing } from "@/i18n/routing";
 import {
   BreadcrumbProvider,
   PageBreadcrumb,
@@ -109,7 +110,7 @@ async function SidebarUser() {
     <>
       {/* The browser's telemetry carries the user's id only. */}
       <TelemetryUser id={id} />
-      <NavUser user={{ name, firstname, lastname, email, image, role }} links={ACCOUNT_LINKS} />
+      <NavUser user={{ name, firstname, lastname, email, image, role }} links={ACCOUNT_LINKS} locales={routing.locales} />
     </>
   );
 }

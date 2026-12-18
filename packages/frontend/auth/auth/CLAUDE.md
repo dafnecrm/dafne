@@ -18,6 +18,11 @@ Next compiles them (`transpilePackages`). Relative imports end in `.ts`.
 - `./server`: `createSessionHelpers({ backendUrl, appUrl })` →
   `getCurrentUser` / `requireUser` (uses `next/headers`). The app creates
   them once (`apps/sales/web/lib/session.ts`).
+- `./components/nav-user`: `NavUser`, the user menu of every app's sidebar
+  footer (account, password, language, sign out). The app passes its
+  `links` (`accountUrl`, `passwordUrl`, `signInUrl`; auth-web its own
+  pages, `internal`) and `locales` (`routing.locales`). Texts: the app's
+  `account.menu.*`, and `users.role.*` when `user.role` is given.
 - User fields and plugins are inferred from `@dafne/auth-options`
   (type only). When the backend adds a server plugin, add its client
   counterpart in `src/plugins.ts`.

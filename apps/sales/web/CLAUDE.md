@@ -79,7 +79,7 @@ a workspace dependency compiled by Next (`transpilePackages`).
 English and Italian (`i18n/routing.ts`; English is the default). Every
 route lives under `app/[locale]/`, but the locale is never in the URL: the
 proxy (`proxy.ts`) picks it from the `NEXT_LOCALE` cookie (set by the
-language menu in `nav-user.tsx`), else `Accept-Language`, and rewrites
+language menu of `NavUser`, `@dafne/frontend-auth/components/nav-user`), else `Accept-Language`, and rewrites
 `/customers` to `/it/customers`. Links and redirects stay unprefixed
 (`/customers`). Pages are prerendered once per locale.
 

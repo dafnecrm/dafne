@@ -1,14 +1,15 @@
 {
   "name": "@dafne/frontend-auth",
   "version": "0.0.1",
-  "description": "Better Auth for the frontend: browser client, server session helpers, cookies and error messages",
+  "description": "Better Auth for the frontend: browser client, server session helpers, cookies, error messages and the user menu",
   "private": true,
   "license": "AGPL-3.0-only",
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
     "./client": "./src/client.ts",
-    "./server": "./src/server.ts"
+    "./server": "./src/server.ts",
+    "./components/*": "./src/components/*.tsx"
   },
   "scripts": {
     "lint": "eslint src",
@@ -17,8 +18,10 @@
   "dependencies": {
     "@better-auth/passkey": "catalog:",
     "@dafne/contracts": "workspace:*",
+    "@dafne/frontend-ui": "workspace:*",
     "@simplewebauthn/browser": "catalog:",
-    "better-auth": "catalog:"
+    "better-auth": "catalog:",
+    "lucide-react": "catalog:"
   },
   "peerDependencies": {
     "next": "catalog:",

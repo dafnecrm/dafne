@@ -21,7 +21,8 @@ API in `APP_API_URLS` (`appFetch`). Docs: `../../../docs/auth-sign-in.md`
   `/account/password`. Laid out as the apps: a sidebar
   (`components/app-sidebar.tsx`, the pages in `lib/navigation.ts`, "Back
   to the app" when there's a return URL; the user in its footer,
-  `components/nav-user.tsx`) and a header with the breadcrumb
+  `components/nav-user.tsx`, the shared `NavUser` of
+  `@dafne/frontend-auth` with this app's links, `internal`) and a header with the breadcrumb
   (`components/page-breadcrumb.tsx`; pages name their record's level with
   `<BreadcrumbLabel>`).
 - `app/[locale]/(app)/admin`: for global admins (`isAdmin`; the API
