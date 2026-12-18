@@ -4,7 +4,7 @@
   "private": true,
   "license": "AGPL-3.0-only",
   "dafne": {
-    "dev": { "host": "auth", "port": 3001 }
+    "dev": { "host": "auth", "port": 3000 }
   },
   "type": "module",
   "scripts": {

@@ -9,7 +9,7 @@ more can be made by hand, for the items not invoiced yet.
 | `@dafne/backend-invoices` | `InvoicesController` (`/invoices`), `InvoicesService`, the state machine, its hook, the PDF source |
 | `sales.invoice`, `sales.invoice_item` | The invoice and its items (`@dafne/backend-database-sales`) |
 | `@dafne/contracts` (`invoices.ts`) | Bodies, queries, responses, `INVOICE_STATUSES` |
-| `@dafne/frontend-invoices` | The pages (`/invoices` in `apps/sales-web`) |
+| `@dafne/frontend-invoices` | The pages (`/invoices` in `apps/sales/web`) |
 
 ## An invoice
 

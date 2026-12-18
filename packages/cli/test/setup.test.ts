@@ -52,8 +52,8 @@ describe('planEnvChanges and applyEnvChanges', () => {
     expect(currentAnswers(root).password).toBe(password);
     const urls = [
       env(root, 'apps/auth/.env').DATABASE_URL,
-      env(root, 'apps/sales-api/.env').DATABASE_URL,
-      env(root, 'apps/sales-tasks/.env').DATABASE_URL,
+      env(root, 'apps/sales/api/.env').DATABASE_URL,
+      env(root, 'apps/sales/tasks/.env').DATABASE_URL,
       env(root, 'packages/backend/platform/migrator/.env').MIGRATIONS_DATABASE_URL,
     ];
     expect(new Set(urls).size).toBe(1);
@@ -62,12 +62,12 @@ describe('planEnvChanges and applyEnvChanges', () => {
   it('keeps the values of an existing file it does not ask about', () => {
     const root = exampleRoot();
     applyEnvChanges(root, planEnvChanges(root, DEFAULT_ANSWERS));
-    const file = join(root, 'apps/sales-api/.env');
+    const file = join(root, 'apps/sales/api/.env');
     writeFileSync(file, `${readFileSync(file, 'utf8')}ANTHROPIC_API_KEY=sk-1\nLOG_LEVEL=info\n`);
     const before = readFileSync(file, 'utf8');
     const changes = planEnvChanges(root, { ...currentAnswers(root), redisUrl: 'redis://cache:6380' });
-    const salesApi = changes.find((change) => change.file === 'apps/sales-api/.env');
-    expect(salesApi).toEqual({ file: 'apps/sales-api/.env', action: 'update', values: { REDIS_URL: 'redis://cache:6380' } });
+    const salesApi = changes.find((change) => change.file === 'apps/sales/api/.env');
+    expect(salesApi).toEqual({ file: 'apps/sales/api/.env', action: 'update', values: { REDIS_URL: 'redis://cache:6380' } });
     applyEnvChanges(root, changes);
     expect(readFileSync(file, 'utf8')).toBe(before.replace('REDIS_URL=redis://redis.dafne.localhost:6379', 'REDIS_URL=redis://cache:6380'));
   });

@@ -65,7 +65,7 @@ describe('runSetup', () => {
     const io: SetupIo = { ...fakeIo(ANSWERS).io, ask: async (current) => ({ ...current, services: 'docker' }) };
     await runSetup(root, {}, io, fakeSteps().steps, noProblems);
     const migrator = readEnv(readFileSync(join(root, 'packages/backend/platform/migrator/.env'), 'utf8'));
-    const salesApi = readEnv(readFileSync(join(root, 'apps/sales-api/.env'), 'utf8'));
+    const salesApi = readEnv(readFileSync(join(root, 'apps/sales/api/.env'), 'utf8'));
     expect(migrator.ADMIN_DATABASE_URL).toBe(DEFAULT_ANSWERS.adminDatabaseUrl);
     expect(salesApi.REDIS_URL).toBe(DEFAULT_ANSWERS.redisUrl);
     expect(salesApi.GOTENBERG_URL).toBe(DEFAULT_ANSWERS.gotenbergUrl);

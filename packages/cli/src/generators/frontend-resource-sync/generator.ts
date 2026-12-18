@@ -12,7 +12,7 @@ import { runGenerator } from '../run.ts';
 export interface FrontendResourceSyncSchema {
   /** Resource name, singular or plural (e.g. orders). */
   name: string;
-  /** Frontend app of the pages (apps/<app>): default the one that has them, else sales-web. */
+  /** Frontend app of the pages (apps/<area>/<app>): default the one that has them, else sales-web. */
   app?: string;
   /** Frontend lib the resource is in (packages/frontend/<area>/<lib>); found when left out. */
   lib?: string;

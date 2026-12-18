@@ -107,7 +107,8 @@ export function DetailSection({
    * starts open) and `false` when it closes, e.g. to load its data lazily.
    */
   onOpenChange?: (open: boolean) => void;
-  children: ReactNode;
+  /** The details; none in a form whose resource has no fields yet. */
+  children?: ReactNode;
 } & VariantProps<typeof detailSectionVariants>
   & VariantProps<typeof detailGroupVariants>) {
   const startsOpen = defaultOpen || !title;

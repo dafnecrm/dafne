@@ -4,7 +4,7 @@ import { ActivityReminderTask } from './activity-reminder.task.js';
 
 /**
  * The activities' scheduled tasks (`@Task` providers): only
- * apps/sales-tasks imports it, next to TasksModule.
+ * apps/sales/tasks imports it, next to TasksModule.
  */
 @Module({
   imports: [EmailsClientModule],

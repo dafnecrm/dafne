@@ -31,7 +31,7 @@ browser ──► sales-web ──/api/auth/*──► apps/auth ──► auth 
 ```sh
 cp .env.example .env          # then fill it in
 pnpm dafne db migrate         # creates/migrates the auth schema (and the others)
-pnpm nx dev @dafne/auth       # http://localhost:3001; `pnpm dafne dev` starts it with the CRM, at https://auth.dafne.localhost
+pnpm nx dev @dafne/auth       # http://localhost:3000; `pnpm dafne dev` starts it with the CRM, at https://auth.dafne.localhost
 ```
 
 On startup it creates the admin from `ADMIN_EMAIL` / `ADMIN_PASSWORD`.

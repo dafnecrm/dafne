@@ -2,7 +2,7 @@ import type { Tree } from '@nx/devkit';
 import type { Changes } from '../core/changes.ts';
 import { appTarget, findFrontendTarget, libName, libTarget, pagesApps, routeDir, type FrontendTarget } from '../core/frontend-target.ts';
 import { resourceNames, type ResourceNames } from '../core/names.ts';
-import { checkArea, DEFAULT_FRONTEND_APP, frontendPackage, resourceArea } from '../core/workspace.ts';
+import { checkArea, DEFAULT_FRONTEND_APP, frontendApp, frontendPackage, resourceArea } from '../core/workspace.ts';
 import { FRONTEND_RESOURCE, frontendOptions, frontendPieces, type FrontendOptions } from '../pieces/frontend.ts';
 import { generatePieces } from '../pieces/pieces.ts';
 import { dataFiles } from '../sync/frontend.ts';
@@ -15,7 +15,7 @@ import { runGenerator } from './run.ts';
 export interface FrontendPieceSchema extends Partial<FrontendOptions> {
   /** Resource name, singular or plural (e.g. invoice). */
   name: string;
-  /** Frontend app the pages go into (apps/<app>). */
+  /** Frontend app the pages go into (apps/<area>/<app>). */
   app?: string;
   /** Frontend lib (packages/frontend/<area>/<lib>) the code goes into; the route pages stay in the app. */
   lib?: string;
@@ -42,7 +42,7 @@ export function resolveTarget(changes: Changes, names: ResourceNames, options: {
     return found;
   }
   if (found) {
-    const where = found.kind === 'app' ? `apps/${app}` : found.root;
+    const where = found.kind === 'app' ? frontendApp(app) : found.root;
     throw new Error(`The frontend of "${names.p.kebab}" is in ${where} already: generate its parts there (leave out --lib).`);
   }
   const area = options.area ? checkArea(changes, options.area) : resourceArea(changes, names.p.kebab);
@@ -51,7 +51,7 @@ export function resolveTarget(changes: Changes, names: ResourceNames, options: {
 
 /**
  * Generates frontend pieces of a resource (`FRONTEND_RESOURCE` for the
- * whole resource), plus the missing pieces they depend on, in apps/<app>
+ * whole resource), plus the missing pieces they depend on, in apps/<area>/<app>
  * or in a lib (`lib`, or the one the resource is in already). The pages
  * are synced with the contract's fields, and their message keys added to
  * the catalogs (the app's, or the lib's for the resource's own texts).
@@ -76,7 +76,7 @@ export function generateFrontendPieces(tree: Tree, options: FrontendPieceSchema,
       // The pages come from the templates, the lib's components may have changed since.
       const others = pagesApps(changes, names).filter((other) => other !== app);
       const compare = others.length ? `: compare them with ${others.map((other) => routeDir(names, other)).join(', ')}` : '';
-      changes.warn(`The pages of "${names.p.kebab}" in apps/${app} come from the templates: if the lib's components changed since, the pages need the same changes${compare}.`);
+      changes.warn(`The pages of "${names.p.kebab}" in ${frontendApp(app)} come from the templates: if the lib's components changed since, the pages need the same changes${compare}.`);
     }
     const newLib = target.kind === 'lib' && !changes.exists(`${target.root}/package.json`);
 

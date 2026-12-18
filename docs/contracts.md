@@ -100,7 +100,7 @@ them too (`new NotFoundException(msg('customers.notFound'))`). Keys follow
   request's language (`Accept-Language`, default `en`), and keeps a single
   key as `messageKey`, so a client can tell what the error is about.
 - **The frontend** merges the catalog into its messages under `contracts`
-  (`apps/sales-web/i18n/request.ts`), and its forms validate with the
+  (`apps/sales/web/i18n/request.ts`), and its forms validate with the
   same schemas (`formSchema<Values>()(customerBodySchema)`,
   `@dafne/frontend-forms`), so a field shows the same text either side
   finds it wrong.

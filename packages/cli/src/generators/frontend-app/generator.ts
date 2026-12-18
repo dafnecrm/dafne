@@ -1,7 +1,7 @@
 import type { Tree } from '@nx/devkit';
 import { casings, words } from '../../core/names.ts';
 import { readTemplate, render, templateFiles } from '../../core/templates.ts';
-import { frontendApp } from '../../core/workspace.ts';
+import { appToRoot, frontendApp } from '../../core/workspace.ts';
 import { runGenerator } from '../run.ts';
 
 export interface FrontendAppSchema {
@@ -20,7 +20,7 @@ const TEMPLATES = 'frontend-app';
 const DOTFILES = new Set(['gitignore', 'env.example']);
 
 /**
- * A Next.js app in apps/<name>, set up like apps/sales-web (frontend libs,
+ * A Next.js app in apps/<area>/<rest> (appDir: billing-web → apps/billing/web), set up like apps/sales/web (frontend libs,
  * next-intl in English and Italian, sign-in through apps/auth, sidebar,
  * account page) but with no resources: their pages come from
  * `dafne g frontend-resource <name> --app <app>`. The name is used as it is.
@@ -38,7 +38,7 @@ export default async function frontendAppGenerator(tree: Tree, options: Frontend
     if (!/^[a-z][a-z0-9-]*$/.test(app)) {
       throw new Error(`"${app}" is not an app name (lowercase letters, digits and dashes).`);
     }
-    const data = { a, port, app, backendUrl: options.backendUrl ?? 'http://localhost:3000' };
+    const data = { a, port, app, dir, root: appToRoot(a.kebab), backendUrl: options.backendUrl ?? 'http://localhost:3001' };
 
     for (const file of templateFiles(TEMPLATES)) {
       if (!file.endsWith('.ejs')) {

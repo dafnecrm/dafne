@@ -5,7 +5,7 @@ import type { ResourceNames } from '../core/names.ts';
 export interface Ctx {
   changes: Changes;
   names: ResourceNames;
-  /** The app the resource goes into (apps/<app>): a backend app for backend pieces, a frontend one for frontend pieces. */
+  /** The app the resource goes into (apps/<area>/<app>): a backend app for backend pieces, a frontend one for frontend pieces. */
   app: string;
   /**
    * Backend pieces: the lib the resource's module goes into

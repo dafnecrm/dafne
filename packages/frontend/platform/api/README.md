@@ -1,6 +1,6 @@
 # @dafne/frontend-api
 
-Calls the Nest API (`apps/sales-api`) from the frontend's server.
+Calls the Nest API (`apps/sales/api`) from the frontend's server.
 
 ## Entry points
 
@@ -26,8 +26,8 @@ const customer: CustomerDetail = await res.json();
 
 ## Configuration
 
-`BACKEND_URL` (default `http://localhost:3000`), `AUTH_URL` (default
-`http://localhost:3001`) and `APP_URL` (default
+`BACKEND_URL` (default `http://localhost:3001`), `AUTH_URL` (default
+`http://localhost:3000`) and `APP_URL` (default
 `https://sales-web.dafne.localhost`, the host `dafne dev` serves; it must be
 one of `apps/auth`'s `AUTH_ALLOWED_HOSTS` or `TRUSTED_ORIGINS`).
 
@@ -40,5 +40,5 @@ pnpm nx test @dafne/frontend-api
 pnpm nx typecheck @dafne/frontend-api
 ```
 
-There is no build: `apps/sales-web` compiles the sources (`transpilePackages`
+There is no build: `apps/sales/web` compiles the sources (`transpilePackages`
 in its `next.config.ts`).

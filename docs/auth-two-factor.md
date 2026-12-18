@@ -82,7 +82,7 @@ check passkeys against the pending sign-in.
 | `getSecuritySettings`, `saveSecuritySettings` | `src/security-settings.ts` |
 | `PUT /users/:id/two-factor`, `/security-settings` | `@dafne/backend-users` |
 | The contracts | `@dafne/contracts` (`two-factor.ts`, `security-settings.ts`) |
-| The `/two-factor` page, Account → Passkeys | `apps/sales-web` |
+| The `/two-factor` page, Account → Passkeys | `apps/sales/web` |
 | `getTwoFactorChallenge`, `verifyTwoFactorPasskey` | `@dafne/frontend-auth/client` |
 | The user's 2FA section and dialog, the Security page | `@dafne/frontend-users` |
 

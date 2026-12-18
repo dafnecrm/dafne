@@ -11,7 +11,7 @@ SessionModule.forRoot({ app: 'sales' }),
 This registers a global `SessionGuard`. For each request it:
 
 1. reads the cookie and asks `AUTH_URL/api/auth/get-session` (default
-   `http://localhost:3001`; cached for 5 seconds per cookie);
+   `http://localhost:3000`; cached for 5 seconds per cookie);
 2. answers **401** without a session, **403** if the user can't use this
    app (no `app_access` row for it, and not a global admin);
 3. puts the session on the request: the user, with `apps` and `groups`

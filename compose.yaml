@@ -54,7 +54,7 @@ services:
     restart: unless-stopped
 
   # Converts the documents filled from the uploaded Word templates
-  # (@dafne/backend-documents) to PDF: GOTENBERG_URL of apps/sales-api/.env.
+  # (@dafne/backend-documents) to PDF: GOTENBERG_URL of apps/sales/api/.env.
   gotenberg:
     image: gotenberg/gotenberg:8
     ports:
@@ -88,7 +88,7 @@ services:
     restart: unless-stopped
 
   # Receives the browser's telemetry (Grafana Faro, @dafne/frontend-logger)
-  # and forwards it to otel: FARO_URL of apps/sales-web/.env. Its UI (the
+  # and forwards it to otel: FARO_URL of apps/sales/web/.env. Its UI (the
   # components and their health, live debugging) at
   # http://faro.dafne.localhost:12345; its own metrics go to otel's Prometheus.
   alloy:

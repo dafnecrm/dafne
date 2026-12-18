@@ -2,6 +2,8 @@ import { BOUNDARIES, parseAreas } from './areas.ts';
 
 /* The layout of a Dafne workspace, relative to its root (the Nx workspace root). */
 
+/** The apps' folder: apps/<app>, or apps/<area>/<app> (appDir). */
+export const APPS = 'apps';
 /** The default backend app: the one the CLI wires new libs into. */
 export const DEFAULT_APP = 'sales-api';
 export const BACKEND = backendApp(DEFAULT_APP);
@@ -26,19 +28,32 @@ export const PLATFORM_AREA = 'platform';
  */
 export const FRONTEND_LIBS = 'packages/frontend';
 
-/** A backend app's folder, e.g. apps/sales-api. */
-export function backendApp(app: string) {
-  return `apps/${app}`;
+/**
+ * An app's folder, by area as the libs: apps/<area>/<rest of the name>,
+ * the area being the name's first word (sales-api → apps/sales/api,
+ * sales-web → apps/sales/web); a one-word name stays at the top
+ * (auth → apps/auth, site → apps/site).
+ */
+export function appDir(app: string) {
+  const dash = app.indexOf('-');
+  return dash < 0 ? `${APPS}/${app}` : `${APPS}/${app.slice(0, dash)}/${app.slice(dash + 1)}`;
 }
-/** A backend app's root module, e.g. apps/sales-api/src/sales-api.module.ts. */
+/** The way from an app's folder back to the workspace root, e.g. ../../../ for apps/sales/api. */
+export const appToRoot = (app: string) => '../'.repeat(appDir(app).split('/').length);
+
+/** A backend app's folder, e.g. apps/sales/api. */
+export function backendApp(app: string) {
+  return appDir(app);
+}
+/** A backend app's root module, e.g. apps/sales/api/src/sales-api.module.ts. */
 export function appModule(app: string) {
   return `${backendApp(app)}/src/${app}.module.ts`;
 }
 /** A backend app's package name, e.g. @dafne/sales-api. */
 export const appPackage = (app: string) => `@dafne/${app}`;
 
-/** A frontend (Next) app's folder, e.g. apps/sales-web. */
-export const frontendApp = (app: string) => `apps/${app}`;
+/** A frontend (Next) app's folder, e.g. apps/sales/web. */
+export const frontendApp = (app: string) => appDir(app);
 
 /** A backend lib's folder in an area, e.g. packages/backend/core/customers. */
 export const backendLib = (lib: string, area: string) => `${BACKEND_LIBS}/${area}/${lib}`;
@@ -50,10 +65,22 @@ export interface WorkspaceFiles {
   list(dir: string): string[];
 }
 
-/** The workspace's apps (folders of apps/ with a package.json). */
-const apps = (files: WorkspaceFiles) => files.list('apps').filter((app) => files.exists(`apps/${app}/package.json`));
+/**
+ * The workspace's apps, named after their folder (appDir): apps/<app>, or
+ * apps/<area>/<rest> (<area>-<rest>), with a package.json.
+ */
+export const workspaceApps = (files: WorkspaceFiles) =>
+  files.list(APPS).flatMap((dir) =>
+    files.exists(`${APPS}/${dir}/package.json`)
+      ? [dir]
+      : files
+          .list(`${APPS}/${dir}`)
+          .filter((sub) => files.exists(`${APPS}/${dir}/${sub}/package.json`))
+          .map((sub) => `${dir}-${sub}`),
+  );
+const apps = workspaceApps;
 
-/** The backend (Nest) apps a lib can be wired into: those with a root module, apps/<app>/src/<app>.module.ts. */
+/** The backend (Nest) apps a lib can be wired into: those with a root module, <appDir>/src/<app>.module.ts. */
 export const backendApps = (files: WorkspaceFiles) => apps(files).filter((app) => files.exists(appModule(app)));
 
 /** The frontend (Next) apps a lib can be wired into: those with a next.config.ts. */
@@ -176,3 +203,57 @@ export const frontendLibPath = (files: WorkspaceFiles, lib: string, area = DEFAU
   frontendLib(lib, frontendAreaOf(files, lib) ?? area);
 /** A frontend lib's package name, e.g. @dafne/frontend-auth. */
 export const frontendPackage = (lib: string) => `@dafne/frontend-${lib}`;
+
+/** The ports a backend app may take: 3xxx (the frontends take 4xxx). */
+export const BACKEND_PORTS = { from: 3000, to: 3999 };
+
+/** The `PORT=` of a .env file, if any. */
+const envPort = (source: string | undefined) => /^\s*(?:export\s+)?PORT\s*=\s*["']?(\d+)/m.exec(source ?? '')?.[1];
+
+/**
+ * The ports the workspace claims: each app's "dafne.dev.port", `--port N`
+ * of its scripts, `PORT` of its .env and .env.example and the default of
+ * its src/main.ts (`PORT ?? N`), and the host ports of compose.yaml
+ * (`${DAFNE_X_PORT:-N}` or `"N:…"`).
+ */
+export function usedPorts(files: WorkspaceFiles): Set<number> {
+  const ports = new Set<number>();
+  const add = (port: string | number | undefined) => {
+    if (port !== undefined && Number.isInteger(Number(port))) {
+      ports.add(Number(port));
+    }
+  };
+  for (const app of workspaceApps(files)) {
+    const dir = appDir(app);
+    const pkg = files.read(`${dir}/package.json`);
+    if (pkg) {
+      const json = JSON.parse(pkg) as { dafne?: { dev?: { port?: number } }; scripts?: Record<string, string> };
+      add(json.dafne?.dev?.port);
+      for (const script of Object.values(json.scripts ?? {})) {
+        add(/--port[ =](\d+)/.exec(script)?.[1]);
+      }
+    }
+    add(envPort(files.read(`${dir}/.env`)));
+    add(envPort(files.read(`${dir}/.env.example`)));
+    add(/\bPORT\s*\?\?\s*(\d+)/.exec(files.read(`${dir}/src/main.ts`) ?? '')?.[1]);
+  }
+  const compose = files.read('compose.yaml') ?? '';
+  for (const match of compose.matchAll(/_PORT:-(\d+)\}/g)) {
+    add(match[1]);
+  }
+  for (const match of compose.matchAll(/^\s*-\s*["']?(?:[\d.]+:|\[[^\]]*\]:)?(\d+):\d+/gm)) {
+    add(match[1]);
+  }
+  return ports;
+}
+
+/** The first port of `range` no app or service of the workspace claims. */
+export function nextFreePort(files: WorkspaceFiles, range = BACKEND_PORTS): number {
+  const used = usedPorts(files);
+  for (let port = range.from; port <= range.to; port++) {
+    if (!used.has(port)) {
+      return port;
+    }
+  }
+  throw new Error(`No free port between ${range.from} and ${range.to}: pass --port.`);
+}

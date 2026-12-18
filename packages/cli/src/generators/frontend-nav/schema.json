@@ -11,7 +11,7 @@
       "$default": { "$source": "argv", "index": 0 },
       "x-prompt": "Resource name (e.g. invoice)"
     },
-    "app": { "type": "string", "description": "Frontend app the pages go into (apps/<app>).", "default": "sales-web" },
+    "app": { "type": "string", "description": "Frontend app the pages go into (apps/<area>/<app>).", "default": "sales-web" },
     "icon": { "type": "string", "description": "lucide-react icon for the sidebar and the empty list (e.g. ReceiptIcon).", "default": "FileIcon" },
     "section": { "type": "string", "description": "Sidebar section, created if missing (default CRM, or Admin with admin)." },
     "admin": { "type": "boolean", "description": "Put the link in an admin-only section.", "default": false },

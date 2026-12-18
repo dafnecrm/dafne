@@ -6,9 +6,9 @@ activities' reminders to their assignee.
 
 | Piece | Where |
 | ----- | ----- |
-| `EmailsClientModule`, `EmailTemplatesModule` (`/email-templates`) | `apps/sales-api` |
-| `EmailsWorkerModule`, `NotificationsTasksModule` (`notifications.cleanup`) | `apps/sales-tasks` ([Sales tasks](sales-tasks.md)) |
-| `@dafne/frontend-notifications` (Settings → Email templates, `/email-templates`) | `apps/sales-web` |
+| `EmailsClientModule`, `EmailTemplatesModule` (`/email-templates`) | `apps/sales/api` |
+| `EmailsWorkerModule`, `NotificationsTasksModule` (`notifications.cleanup`) | `apps/sales/tasks` ([Sales tasks](sales-tasks.md)) |
+| `@dafne/frontend-notifications` (Settings → Email templates, `/email-templates`) | `apps/sales/web` |
 
 ## Events
 

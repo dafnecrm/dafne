@@ -70,7 +70,7 @@ way ([Databases](databases.md)).
 
 | Variable | What |
 | -------- | ---- |
-| `PORT` | 3001 (`https://auth.dafne.localhost` under `dafne dev`) |
+| `PORT` | 3000 (`https://auth.dafne.localhost` under `dafne dev`) |
 | `DATABASE_URL` | The Dafne database: its owner in development, `dafne_auth` in production ([Roles and grants](databases.md#roles-and-grants)) |
 | `REDIS_URL` | The cache the apps share: a group change drops their cached permissions at once (without it, within a minute) |
 | `BETTER_AUTH_SECRET` | Better Auth's secret (32+ characters) |

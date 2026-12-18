@@ -7,10 +7,10 @@ keep it in line when these rules change. Each project has its own
 
 | Folder               | Package            | What                                              |
 | -------------------- | ------------------ | ------------------------------------------------- |
-| `apps/sales-api`           | `@dafne/sales-api`       | NestJS API of the sales app                            |
-| `apps/sales-tasks`         | `@dafne/sales-tasks`     | Scheduled tasks of the sales app (BullMQ worker, admin API) |
+| `apps/sales/api`           | `@dafne/sales-api`       | NestJS API of the sales app                            |
+| `apps/sales/tasks`         | `@dafne/sales-tasks`     | Scheduled tasks of the sales app (BullMQ worker, admin API) |
 | `packages/backend/<area>/*` | `@dafne/backend-*` | The backend's Nest libs, by area: `platform`, `auth`, `tasks`, `notifications`, `core`, `sales` |
-| `apps/sales-web`      | `@dafne/sales-web`  | Next.js app                                       |
+| `apps/sales/web`      | `@dafne/sales-web`  | Next.js app                                       |
 | `apps/site`          | `@dafne/site`      | Documentation site (Astro Starlight, `docs/*.md`), on GitHub Pages |
 | `packages/frontend/<area>/*` | `@dafne/frontend-*` | The frontend's libs, by area as the backend's (auth, customers, sales-orders…), TypeScript sources compiled by Next |
 | `packages/contracts` | `@dafne/contracts` | API schemas (Zod) and response types, shared      |
@@ -19,6 +19,10 @@ keep it in line when these rules change. Each project has its own
 | `packages/cli`       | `@dafne/cli`       | `dafne`: Nx generators (backend, frontend libs) and task runner |
 
 `apps/` holds what runs or deploys, `packages/` what is shared or published.
+A scenario's apps are grouped by area, like the libs: `apps/<area>/<app>`,
+the folder dropping the area from the package's name (`@dafne/sales-api` in
+`apps/sales/api`); `apps/auth` and `apps/site`, in no scenario, stay at the
+top. The CLI's `--app` takes the name (`sales-api`), not the folder.
 
 ## Commands (from the root)
 
@@ -90,13 +94,13 @@ keep it in line when these rules change. Each project has its own
   `messages/` at the root), all exported from `@dafne/contracts`.
 - **`@dafne/contracts` ships TypeScript sources** (no build): Next compiles
   it through `transpilePackages`, the backend bundles it through
-  `apps/sales-api/rspack.config.js`. The frontend libs (`packages/frontend/<area>/*`)
+  `apps/sales/api/rspack.config.js`. The frontend libs (`packages/frontend/<area>/*`)
   ship sources too: they are in the frontend's `transpilePackages` and in
   the `nx.sync.ignoredDependencies` of its `tsconfig.json` (`dafne g
   frontend-lib` adds them).
 - **The app lists every runtime dependency of its libs** too: rspack
   bundles the `@dafne/*` sources, but loads npm packages from
-  `apps/sales-api/node_modules` at runtime.
+  `apps/sales/api/node_modules` at runtime.
 - **Project boundaries**: every project has one scope tag (`nx.tags`):
   `scope:frontend`, `scope:backend`, `scope:shared` (contracts,
   auth-options), `scope:tooling` (the CLIs) or `scope:docs` (the

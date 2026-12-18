@@ -5,13 +5,16 @@ import { AREA_NAME } from '../../core/areas.ts';
 import {
   appModule,
   appPackage,
+  appToRoot,
   areaRules,
   backendApp,
   backendLib,
   backendPackage,
+  BACKEND_PORTS,
   databaseLib,
   databasePackage,
   libPath,
+  nextFreePort,
   PLATFORM_AREA,
   tableAreas,
 } from '../../core/workspace.ts';
@@ -21,7 +24,7 @@ import { runGenerator } from '../run.ts';
 
 export interface BackendAppSchema {
   name: string;
-  /** Default port of `nest start` (PORT overrides it). */
+  /** Default port of `nest start` (PORT overrides it): the first free 3xxx port of the workspace when missing. */
   port?: number;
   /**
    * Its area (one lowercase word): the tables of its database
@@ -56,7 +59,7 @@ const AUTH_AREA = 'auth';
 const AUTH_LIBS = ['session', 'permissions'];
 
 /**
- * A NestJS app in apps/<name>, built like apps/sales-api (nest + rspack, vitest
+ * A NestJS app in apps/<area>/<rest> (appDir: billing-api → apps/billing/api), built like apps/sales/api (nest + rspack, vitest
  * with SWC, oxlint): a root module with the database of its area (created
  * when missing), the sessions of apps/auth, the permissions and the cache
  * they need, and a health controller.
@@ -81,7 +84,7 @@ export default async function backendAppGenerator(tree: Tree, options: BackendAp
     }
 
     const dir = backendApp(a.kebab);
-    const data = { a, area, port: options.port ?? 3001 };
+    const data = { a, area, port: options.port ?? nextFreePort(changes, BACKEND_PORTS), root: appToRoot(a.kebab), dir };
     for (const [template, path] of Object.entries(FILES)) {
       changes.create(`${dir}/${path(a.kebab)}`, render(`app/${template}`, data));
     }

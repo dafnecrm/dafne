@@ -112,7 +112,7 @@ OpenTelemetry and pino send logs, traces and browser telemetry to Grafana
 | [Sales pricing](sales-pricing.md)       | The sales order type dimension, when quotations and orders are priced, repricing |
 | [Sales documents](sales-documents.md)   | The PDFs of quotations, sales orders and invoices |
 | [Sales notifications](sales-notifications.md) | The sales emails: events, sending a quotation or an invoice, configuration |
-| [Sales tasks](sales-tasks.md)           | `apps/sales-tasks`: its modules and tasks, adding a task, configuration, deploying |
+| [Sales tasks](sales-tasks.md)           | `apps/sales/tasks`: its modules and tasks, adding a task, configuration, deploying |
 | [Sales assistant](sales-assistant.md)   | The assistant in sales-api and sales-web, the sales tools, the seeded agent, model eval |
 
 ### CLI

@@ -5,7 +5,7 @@ import { AREA_CONSTRAINTS, AREAS, DEP_CONSTRAINTS } from "../../tools/boundaries
 
 /*
  * ESLint of the frontend: the libs in packages/frontend/<area>/* use this file as
- * it is (`eslint src`); the apps (apps/sales-web) add Next's rules on top of
+ * it is (`eslint src`); the apps (apps/sales/web) add Next's rules on top of
  * `boundaries`.
  */
 

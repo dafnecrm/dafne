@@ -22,8 +22,8 @@ sent to the customer when they go to sent
 
 ## In the apps
 
-- `apps/sales-api` imports `DocumentsModule`; it needs `GOTENBERG_URL`.
-- `apps/sales-web` has the templates' pages (`app/[locale]/(app)/document-templates`,
+- `apps/sales/api` imports `DocumentsModule`; it needs `GOTENBERG_URL`.
+- `apps/sales/web` has the templates' pages (`app/[locale]/(app)/document-templates`,
   with `@dafne/frontend-documents`' components) and the route handlers
   that relay the files (`app/[locale]/api/documents/[resource]/[id]/pdf`,
   `api/document-templates/[id]/file|preview`).

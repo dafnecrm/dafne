@@ -17,7 +17,7 @@ export class SessionClient {
   private readonly cache = new Map<string, { session: UserSession | null; until: number }>();
 
   constructor(config: ConfigService) {
-    const auth = config.get<string>('AUTH_URL') ?? 'http://localhost:3001';
+    const auth = config.get<string>('AUTH_URL') ?? 'http://localhost:3000';
     this.url = `${auth.replace(/\/$/, '')}/api/auth/get-session`;
   }
 

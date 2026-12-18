@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/schema",
   "$id": "DafneBackendApp",
   "title": "Backend app",
-  "description": "A NestJS app in apps/<name>, set up like apps/sales-api: its area's database, sign-in and permissions, no resources.",
+  "description": "A NestJS app in apps/<area>/<name>, set up like apps/sales/api: its area's database, sign-in and permissions, no resources.",
   "type": "object",
   "properties": {
     "name": {
@@ -11,7 +11,7 @@
       "$default": { "$source": "argv", "index": 0 },
       "x-prompt": "App name (e.g. worker)"
     },
-    "port": { "type": "number", "description": "Default port (PORT overrides it).", "default": 3001 },
+    "port": { "type": "number", "description": "Default port (PORT overrides it). Default: the first 3xxx port no app or compose service claims." },
     "area": {
       "type": "string",
       "description": "Its area: the tables of its database and the app its users sign in to (default: the name's first word, e.g. billing-api → billing). Created when missing."

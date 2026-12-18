@@ -9,7 +9,7 @@ import { BACKEND_LIBS, CONTRACTS_SRC, DEFAULT_FRONTEND_APP, FRONTEND_LIBS, front
 /*
  * Translated texts. Generated code holds message keys, never text:
  *   - the frontend calls t("invoices.fields.name"), and table configs hold
- *     keys as labels; the texts are in apps/<frontend app>/messages/<locale>.json;
+ *     keys as labels; the texts are in apps/<area>/<frontend app>/messages/<locale>.json;
  *   - contracts and services use msg('invoices.name.required'); the texts
  *     are in packages/contracts/src/messages/<locale>.ts.
  * After a run, `syncMessages` adds the keys the changed files use and the
@@ -135,7 +135,7 @@ function jsonHas(tree: unknown, key: string): boolean {
   return true;
 }
 
-/** Adds the missing keys to apps/<app>/messages/<locale>.json. Returns how many. */
+/** Adds the missing keys to apps/<area>/<app>/messages/<locale>.json. Returns how many. */
 export function ensureFrontendMessages(changes: Changes, messages: MessageMap, app = DEFAULT_FRONTEND_APP): number {
   let added = 0;
   for (const locale of LOCALES) {

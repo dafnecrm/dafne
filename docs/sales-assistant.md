@@ -2,9 +2,9 @@
 
 # Sales assistant
 
-The sales app runs the [AI assistant](assistant.md) in `apps/sales-api`,
+The sales app runs the [AI assistant](assistant.md) in `apps/sales/api`,
 with core's tools and its own (quotations, orders), and shows it in
-`apps/sales-web`.
+`apps/sales/web`.
 
 ```
 sales-web panel ─SSE─> route handler (/api/assistant/:id/messages) ─cookie─> sales-api /assistant
@@ -18,9 +18,9 @@ sales-web panel ─SSE─> route handler (/api/assistant/:id/messages) ─cookie
 
 | Piece | What |
 | ----- | ---- |
-| `apps/sales-api` | Imports `AssistantModule`, `AssistantSalesModule` and the providers', models' and agents' modules; holds the providers' keys (`ANTHROPIC_API_KEY`…) and `ASSISTANT_RATE_LIMIT` |
+| `apps/sales/api` | Imports `AssistantModule`, `AssistantSalesModule` and the providers', models' and agents' modules; holds the providers' keys (`ANTHROPIC_API_KEY`…) and `ASSISTANT_RATE_LIMIT` |
 | `@dafne/backend-assistant-sales` (area `sales`) | `SalesAssistantToolkit`, added by `AssistantSalesModule` (`AssistantToolsModule.forFeature`), and the model eval |
-| `apps/sales-web` | The panel (`components/assistant-button.tsx`, ⌘J), the route handler (`app/[locale]/api/assistant/[conversationId]/messages/route.ts`), the super-admins' pages (`/admin/assistant-*`, under `app/[locale]/(app)/(admin)/admin/(super-admin)`) |
+| `apps/sales/web` | The panel (`components/assistant-button.tsx`, ⌘J), the route handler (`app/[locale]/api/assistant/[conversationId]/messages/route.ts`), the super-admins' pages (`/admin/assistant-*`, under `app/[locale]/(app)/(admin)/admin/(super-admin)`) |
 
 The first core migration (`@dafne/backend-database-core`) seeds an
 Anthropic provider, a local Ollama ("Ollama (locale)") with `qwen3:8b`,

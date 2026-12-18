@@ -12,9 +12,9 @@ import { readEnv, setEnv } from './env-file.ts';
 
 export const ENV_FILES = [
   'apps/auth/.env',
-  'apps/sales-api/.env',
-  'apps/sales-tasks/.env',
-  'apps/sales-web/.env',
+  'apps/sales/api/.env',
+  'apps/sales/tasks/.env',
+  'apps/sales/web/.env',
   'packages/backend/platform/migrator/.env',
 ] as const;
 

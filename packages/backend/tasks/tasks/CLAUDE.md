@@ -6,7 +6,7 @@ the `tasks` schema (`@dafne/backend-database-tasks`).
 - `TasksClientModule` (any backend): the queue (`sales-tasks`, Redis at
   `REDIS_URL`, prefix `dafne`), `TaskRuns` (the runs' table) and
   `TasksClient.trigger`. Needs the app's `DatabaseModule`.
-- `TasksModule` (only `apps/sales-tasks`): `TasksRegistry` (the `@Task`
+- `TasksModule` (only `apps/sales/tasks`): `TasksRegistry` (the `@Task`
   providers, via `DiscoveryService`), `TasksWorker` (runs jobs, timeouts,
   logs), `TasksScheduler` (rows from code, BullMQ job schedulers, lost
   runs), `TasksService` + `TasksController` (admins), `tasks.cleanup`.

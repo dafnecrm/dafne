@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /*
  * Lists every app's HTTP port and database URL, read from its `.env`
- * (apps/<app>/.env), the backend URLs of the frontend apps (a
+ * (apps/<app>/.env or apps/<area>/<app>/.env), the backend URLs of the frontend apps (a
  * `next.config.*`) with the app each one reaches, and the ports two of
  * them claim: two apps, or an app and a service of compose.yaml (db,
  * redis, gotenberg, the Grafana stack). Exits 1 on a conflict or on a
@@ -82,13 +82,27 @@ function targetOf(url, appList) {
   return { app: "external" };
 }
 
-/** The apps: every apps/<app> with a package.json, its .env and port. */
-function apps() {
+/** The apps' folders: apps/<app>, or apps/<area>/<app> (one level down), with a package.json. */
+function appDirs() {
   const dir = join(root, "apps");
+  const hasPackage = (path) => existsSync(join(path, "package.json"));
   return readdirSync(dir, { withFileTypes: true })
-    .filter((entry) => entry.isDirectory() && existsSync(join(dir, entry.name, "package.json")))
-    .map((entry) => {
-      const appDir = join(dir, entry.name);
+    .filter((entry) => entry.isDirectory())
+    .flatMap((entry) => {
+      const path = join(dir, entry.name);
+      if (hasPackage(path)) {
+        return [path];
+      }
+      return readdirSync(path, { withFileTypes: true })
+        .filter((sub) => sub.isDirectory() && hasPackage(join(path, sub.name)))
+        .map((sub) => join(path, sub.name));
+    });
+}
+
+/** The apps, named after their package (@dafne/sales-api → sales-api), with their .env and port. */
+function apps() {
+  return appDirs()
+    .map((appDir) => {
       const pkg = JSON.parse(readFileSync(join(appDir, "package.json"), "utf8"));
       const hasEnv = existsSync(join(appDir, ".env"));
       const env = readEnv(join(appDir, ".env"));
@@ -104,7 +118,7 @@ function apps() {
         source = "package.json";
       }
       return {
-        name: entry.name,
+        name: pkg.name.replace(/^@dafne\//, ""),
         hasEnv,
         port,
         source,

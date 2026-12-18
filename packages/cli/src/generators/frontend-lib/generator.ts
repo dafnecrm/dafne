@@ -6,7 +6,7 @@ import { runGenerator } from '../run.ts';
 
 export interface FrontendLibSchema {
   name: string;
-  /** Frontend app the lib is registered in (apps/<app>). */
+  /** Frontend app the lib is registered in (apps/<area>/<app>). */
   app?: string;
   /** Its area (packages/frontend/<area>, tag `area:<area>`), default sales. */
   area?: string;

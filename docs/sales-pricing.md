@@ -8,7 +8,7 @@ sales order type.
 | ----- | ---- |
 | `@dafne/backend-sales-pricing` (table `sales.sales_price_condition`) | The sales dimension, `SalesOrderTypeDimension` (`PricingModule.forFeature`), and the sales conditions' resource (`/sales-price-conditions`, `SalesPriceConditionsService`) |
 | `@dafne/backend-quotations`, `@dafne/backend-sales-orders` | Price their items with `pricer` and `priceItems` |
-| `@dafne/frontend-sales-pricing` | The sales condition pages (`/sales-price-conditions` in `apps/sales-web`), `PriceConditionFields` with the type in its `scope` slot |
+| `@dafne/frontend-sales-pricing` | The sales condition pages (`/sales-price-conditions` in `apps/sales/web`), `PriceConditionFields` with the type in its `scope` slot |
 
 ## The sales dimension
 

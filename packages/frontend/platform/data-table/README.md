@@ -12,7 +12,7 @@ the backend. On [TanStack Table](https://tanstack.com/table).
 
 ## Usage
 
-Each resource defines its config in the app (`apps/sales-web/lib/<lib>.ts`
+Each resource defines its config in the app (`apps/sales/web/lib/<lib>.ts`
 for a frontend lib's resources, `lib/<resource>-table.ts` for the app's own):
 
 ```ts
@@ -66,5 +66,5 @@ pnpm nx test @dafne/frontend-data-table
 pnpm nx typecheck @dafne/frontend-data-table
 ```
 
-There is no build: `apps/sales-web` compiles the sources (`transpilePackages`
+There is no build: `apps/sales/web` compiles the sources (`transpilePackages`
 in its `next.config.ts`).

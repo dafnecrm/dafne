@@ -13,10 +13,10 @@ drizzle-kit.
 | -------- | --------------------------------------------- | ----------------------------------------------------- |
 | `auth`   | `@dafne/backend-database-auth` (`apps/auth`)  | Users, sessions, accounts, verification, `app_access`, user groups, their members and their permissions (by app) |
 | `core`   | `@dafne/backend-database-core`                | The data every scenario shares: customers and their addresses, products, units and their conversions, countries, payment terms, document templates, activities, the assistant's settings and chats |
-| `sales`  | `@dafne/backend-database-sales` (`apps/sales-api`) | The sales scenario: sales order types, quotations, sales orders, invoices, with their items |
+| `sales`  | `@dafne/backend-database-sales` (`apps/sales/api`) | The sales scenario: sales order types, quotations, sales orders, invoices, with their items |
 | `<app>`  | the app's schema package                      | One per new scenario                                  |
 | `changelog` | `@dafne/backend-database-changelog`        | The change log of the CRUD resources ([below](#the-change-log)) |
-| `tasks`  | `@dafne/backend-database-tasks` (`apps/sales-tasks`) | The scheduled tasks' settings, runs and logs ([Scheduled tasks](tasks.md)) |
+| `tasks`  | `@dafne/backend-database-tasks` (`apps/sales/tasks`) | The scheduled tasks' settings, runs and logs ([Scheduled tasks](tasks.md)) |
 | `notifications` | `@dafne/backend-database-notifications` | The emails enqueued with `EmailsClient`, one row per key, and their outcome; the email templates (each event's Resend template, by language) ([Notifications](notifications.md)) |
 
 Rules:
@@ -65,7 +65,7 @@ libs import from it only.
 `@dafne/backend-database` (`platform`) is the connection:
 `DatabaseModule.forRoot({ relations })` (global, connects to
 `DATABASE_URL` with node-postgres), called **once, by the app**, with the
-relations of its scenario (`apps/sales-api`: `@dafne/backend-database-sales`'s).
+relations of its scenario (`apps/sales/api`: `@dafne/backend-database-sales`'s).
 The libs don't import it: they inject the connection with
 `@InjectDrizzle() private readonly db: Database`, typed by their area's
 package (a core lib sees the core and auth tables). It doesn't migrate.

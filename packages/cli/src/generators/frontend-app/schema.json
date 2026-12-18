@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/schema",
   "$id": "DafneFrontendApp",
   "title": "Frontend app",
-  "description": "A Next.js app in apps/<name>, set up like apps/sales-web: sign-in, account and an empty dashboard.",
+  "description": "A Next.js app in apps/<area>/<name>, set up like apps/sales/web: sign-in, account and an empty dashboard.",
   "type": "object",
   "properties": {
     "name": {
@@ -13,7 +13,7 @@
     },
     "port": { "type": "number", "description": "Port of next dev (and APP_URL).", "default": 4001 },
     "appName": { "type": "string", "description": "Its name in app_access (APP_NAME in .env.example). Default: the name without -web." },
-    "backendUrl": { "type": "string", "description": "The app's API (BACKEND_URL in .env.example).", "default": "http://localhost:3000" },
+    "backendUrl": { "type": "string", "description": "The app's API (BACKEND_URL in .env.example).", "default": "http://localhost:3001" },
     "force": { "type": "boolean", "description": "Overwrite files that already exist.", "default": false }
   },
   "required": ["name"]

@@ -3,7 +3,7 @@ import type { Changes } from '../core/changes.ts';
 import { closest, resourceNames, words, type ResourceNames } from '../core/names.ts';
 import { render } from '../core/templates.ts';
 import { posix } from 'node:path';
-import { backendApp, backendLib, backendPackage, DEFAULT_APP, libPath, PLATFORM_AREA } from '../core/workspace.ts';
+import { appToRoot, backendApp, backendLib, backendPackage, DEFAULT_APP, libPath, PLATFORM_AREA } from '../core/workspace.ts';
 import { contractFile, serviceFile } from '../pieces/backend.ts';
 import { listResources } from '../fields/operations.ts';
 import { readBody } from '../sync/body.ts';
@@ -313,7 +313,7 @@ function wireChangelogLib(changes: Changes, lib: string, app: string) {
   for (const tsconfig of ['tsconfig.json', 'tsconfig.build.json']) {
     if (changes.exists(`${appDir}/${tsconfig}`)) {
       for (const ref of [CHANGELOG_DIR, CHANGELOG_DB_DIR]) {
-        ensureReference(changes, `${appDir}/${tsconfig}`, `../../${ref}`);
+        ensureReference(changes, `${appDir}/${tsconfig}`, `${appToRoot(app)}${ref}`);
       }
     }
   }

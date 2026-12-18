@@ -1,6 +1,6 @@
 # @dafne/backend-session
 
-Sign-in for the apps' APIs (e.g. `apps/sales-api`), without Better Auth in
+Sign-in for the apps' APIs (e.g. `apps/sales/api`), without Better Auth in
 them. The session is `apps/auth`'s.
 
 ## How it works
@@ -40,7 +40,7 @@ changes its import.
 
 ## Configuration
 
-`AUTH_URL` (default `http://localhost:3001`).
+`AUTH_URL` (default `http://localhost:3000`).
 
 ## Tasks
 

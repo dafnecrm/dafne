@@ -6,7 +6,7 @@ import { findFrontendTarget, frontendLibs, libName } from '../core/frontend-targ
 import { DEFAULT_ID_LENGTH, ID_TYPES, idSpec, type IdSpec, type IdType } from '../core/id.ts';
 import { closest, resourceNames, words } from '../core/names.ts';
 import { findWorkspaceRoot, runNx } from '../core/nx.ts';
-import { backendApps, contractAreaOf, frontendApps, knownAreas, DEFAULT_APP, DEFAULT_AREA, libPath, tableAreas, DEFAULT_FRONTEND_APP, frontendApp, frontendAreaOf, frontendLibPath, resourceArea } from '../core/workspace.ts';
+import { appDir, backendApps, contractAreaOf, frontendApps, knownAreas, DEFAULT_APP, DEFAULT_AREA, libPath, tableAreas, DEFAULT_FRONTEND_APP, frontendApp, frontendAreaOf, frontendLibPath, resourceArea } from '../core/workspace.ts';
 import { FIELD_SPEC_HELP, formatFieldSpec, parseFieldSpec } from '../fields/parse.ts';
 import { backendLibs, resourceBackendApps, tableFile } from '../pieces/backend.ts';
 import { crudResources, findPartition, partitionTable, unknownResourceMessage } from '../wiring/changelog.ts';
@@ -161,7 +161,7 @@ async function askApp(
     await p.select<string>({
       message,
       initialValue: apps.includes(initial) ? initial : apps[0],
-      options: apps.map((app) => ({ value: app, label: app, hint: `apps/${app}` })),
+      options: apps.map((app) => ({ value: app, label: app, hint: appDir(app) })),
     }),
   );
 }
@@ -473,7 +473,7 @@ export function generateCommand() {
     .argument('[name]', 'name: a resource or contract is singular or plural (invoice), a lib or app as it is')
     .option(
       '--app <name>',
-      `the app to generate into (apps/<name>): backend-lib, backend-resource (default ${DEFAULT_APP}); backend-changelog, backend-fsm (default the app the resource's lib is in, asked when several); frontend-resource and its parts, frontend-lib (default ${DEFAULT_FRONTEND_APP})`,
+      `the app to generate into (apps/<area>/<name>): backend-lib, backend-resource (default ${DEFAULT_APP}); backend-changelog, backend-fsm (default the app the resource's lib is in, asked when several); frontend-resource and its parts, frontend-lib (default ${DEFAULT_FRONTEND_APP})`,
     )
     .option(
       '--area <area>',
@@ -641,7 +641,7 @@ Same as: nx g @dafne/cli:<kind> <name> ...`,
             await p.select<string>({
               message: 'Which app is it for?',
               initialValue: apps.includes(DEFAULT_APP) ? DEFAULT_APP : apps[0],
-              options: apps.map((value) => ({ value, label: value, hint: `apps/${value}` })),
+              options: apps.map((value) => ({ value, label: value, hint: appDir(value) })),
             }),
           );
         }

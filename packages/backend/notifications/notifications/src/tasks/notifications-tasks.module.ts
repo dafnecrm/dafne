@@ -4,7 +4,7 @@ import { EmailsCleanupTask } from './emails-cleanup.task.js';
 
 /**
  * The notifications' scheduled tasks (`@Task` providers): only
- * apps/sales-tasks imports it, next to TasksModule.
+ * apps/sales/tasks imports it, next to TasksModule.
  */
 @Module({
   imports: [EmailsClientModule],

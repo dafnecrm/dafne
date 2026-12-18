@@ -42,7 +42,7 @@ The kind is the name of the generator: `backend-*`, `frontend-*` or
 | `backend-fsm`       | a resource's state machine: status column, states, transition, `POST :id/status` |
 | `backend-lib`       | an empty Nest lib, `@dafne/backend-<name>`                              |
 | `backend-area`      | a backend area: its rule in `tools/boundaries.mjs` and its schema package |
-| `backend-app`       | a NestJS app in `apps/<name>`, with its area's database, sign-in and permissions |
+| `backend-app`       | a NestJS app in `apps/<area>/<name>` (`billing-api` → `apps/billing/api`), with its area's database, sign-in and permissions |
 | `contract`          | a contract in `packages/contracts`                                     |
 | `frontend-resource` | the pages of a resource: list, detail, form, actions, data, sidebar link |
 | `frontend-list`     | its list page (and the parts it needs)                                 |
@@ -52,7 +52,7 @@ The kind is the name of the generator: `backend-*`, `frontend-*` or
 | `frontend-data`     | its API types, fetchers and table config (`lib/<plural>.ts`)           |
 | `frontend-nav`      | its link in the sidebar                                                |
 | `frontend-lib`      | an empty frontend lib, `@dafne/frontend-<name>`                         |
-| `frontend-app`      | a Next.js app in `apps/<name>`                                          |
+| `frontend-app`      | a Next.js app in `apps/<area>/<name>` (`billing-web` → `apps/billing/web`)                                      |
 
 Common options:
 
@@ -64,12 +64,12 @@ Common options:
 | `--app <name>`        | the app to generate into: `backend-lib`, `backend-resource` (default `sales-api`); `frontend-resource`, its parts and `frontend-lib` (default `sales-web`); `backend-changelog`, `backend-fsm`: the app the resource's lib is in (by default the one whose package.json has it, asked when several; else `sales-api`). For a new lib (`backend-lib`, `backend-resource` in a lib of its own, `frontend-lib`) and for `frontend-resource` and its parts it's asked when left out and the workspace has more than one such app; it must be one of them |
 | `--lib <name>`        | `frontend-resource` and its parts but `nav`: the frontend lib for the code (`packages/frontend/<name>`, created if missing); asked when left out, the app with `-y`. `backend-resource`: an existing backend lib for the module (`packages/backend/<area>/<name>/src/<plural>`); asked when left out, a new lib with `-y` |
 | `--area <area>`       | `backend-resource`, `backend-lib`: the area of a new lib (`packages/backend/<area>`; a resource's table goes to `database-<area>`: `core`, `sales` or an area of `g backend-area`); asked when left out, `sales` with `-y`. An existing lib keeps its own. `backend-app`: the area of its database and sign-in (default the name's first word; created when missing) |
-| `--port <port>`       | `backend-app` (3001; `PORT` overrides it), `frontend-app` (4001)  |
+| `--port <port>`       | `backend-app` (the first free 3xxx port; `PORT` overrides it), `frontend-app` (4001)  |
 | `--field <spec>`      | `backend-resource`: a field of the new table, repeatable          |
 | `--icon <name>`       | `frontend-resource`, `frontend-list`, `frontend-nav`: a lucide-react icon (default `FileIcon`) |
 | `--section <title>`   | `frontend-resource`, `frontend-nav`: the sidebar section (default `CRM`, created if missing) |
 | `--admin`             | `frontend-resource`, `frontend-nav`: an admin-only section (default `Admin`) |
-| `--backend-url <url>` | `frontend-app`: its API, `BACKEND_URL` (default `http://localhost:3000`) |
+| `--backend-url <url>` | `frontend-app`: its API, `BACKEND_URL` (default `http://localhost:3001`) |
 | `--app-name <name>`   | `frontend-app`: its name in `app_access`, `APP_NAME` (default the name without `-web`) |
 
 Names: a resource or contract can be singular or plural (`invoice`,
@@ -261,8 +261,10 @@ dafne g backend-app billing-api --port 3002   # area billing (created if missing
 dafne g backend-app reports --area sales      # an app over the sales tables
 ```
 
-A NestJS app in `apps/<name>`, set up like `apps/sales-api` without its
-resources: rspack build, vitest, oxlint, Prettier, a root module and a
+A NestJS app in the folder its name gives, split at the first dash
+(`billing-api` → `apps/billing/api`, a one-word name like `reports` →
+`apps/reports`; `--area` doesn't change the folder), set up like
+`apps/sales/api` without its resources: rspack build, vitest, oxlint, Prettier, a root module and a
 health controller (`GET /`, open). Its `main.ts` migrates on startup with
 `MIGRATE_ON_START=true`. The root module comes with:
 
@@ -303,7 +305,7 @@ dafne g frontend-detail invoice                        # one part, where the res
 dafne g frontend-resource customer --app hr-web        # a lib's resource in one more app
 ```
 
-The pages of a resource in `apps/<app>` (default `sales-web`), following
+The pages of a resource in `apps/<area>/<app>` (default `sales-web`), following
 the patterns of `customers`. Each part is a generator of its own:
 
 | Part      | Files                                                                         | Needs                |
@@ -373,7 +375,7 @@ terminal); an existing lib stays in its own. A lib follows `packages/frontend/sa
 | `packages/frontend/<area>/<lib>/src`     | `types.ts`, `server.ts` (fetchers), `<plural>-table.ts` (`define<Plural>Table({ path })`), `actions.ts`, `schema.ts`, `index.ts` |
 | `…/src/components`                       | `<singular>-dialogs`, `<plural>-table`, `<singular>-table-actions`, `<singular>-detail` and its actions, `<singular>-form` |
 | `…/src/messages`                         | `en.ts`, `it.ts`, `index.ts`: the resource's texts, `<PLURAL>_MESSAGES`, `<Plural>MessageKey` |
-| `apps/<app>`                             | the route pages, `[id]/load-<singular>.ts`, `lib/<lib>.ts` (the app's configuration of the lib: each resource's table and hidden fields), the sidebar link |
+| `apps/<area>/<app>`                             | the route pages, `[id]/load-<singular>.ts`, `lib/<lib>.ts` (the app's configuration of the lib: each resource's table and hidden fields), the sidebar link |
 
 When the lib is named otherwise than the resource, its files go in
 `src/<plural>` and its exports under `./<plural>`. A new lib is created as
@@ -388,7 +390,8 @@ point and the texts' place in the app (`i18n/request.ts`,
 dafne g frontend-app billing-web --port 4001 --backend-url http://localhost:3002
 ```
 
-A Next.js app in `apps/<name>`, set up like `apps/sales-web` without its
+A Next.js app in the folder its name gives, split at the first dash
+(`billing-web` → `apps/billing/web`), set up like `apps/sales/web` without its
 resources: the frontend libs, next-intl (English and Italian), sign-in
 through `apps/auth`, sidebar, account page and an empty dashboard. Tagged
 `scope:frontend`. Its URL must be in `TRUSTED_ORIGINS` of `apps/auth`; its
@@ -413,7 +416,7 @@ with its forms' hook, `src/form-hook.ts` (`export const useAppForm =
 createAppFormHook({})`, exported as `./form-hook`: the lib's own fields,
 a picker for instance, go into it), which the forms of its resources
 use, and wired into the
-frontend app (default `apps/sales-web`): dependency, `transpilePackages` in
+frontend app (default `apps/sales/web`): dependency, `transpilePackages` in
 `next.config.ts`, `nx.sync.ignoredDependencies`, root project reference.
 
 On a lib that exists (without `--force`, which would overwrite it with an
@@ -427,7 +430,7 @@ imported through the package export next to it (`.`, `./chat`…). The
 app's `messages/<locale>.json` is merged over them (`mergeMessages`):
 repeating a lib's key there overrides its text in that app only. When the
 app's pages import a table of the lib (`<plural>Table` from `@/lib/<lib>`)
-that the app's `lib/<lib>.ts` lacks, it's added as in `apps/sales-web/lib`
+that the app's `lib/<lib>.ts` lacks, it's added as in `apps/sales/web/lib`
 (`define<Plural>Table({ path })`, the path of the shortest of those pages,
 with `<plural>HiddenFields` when the pages import it too).
 Its pages (routes, sidebar links) aren't copied: they stay to you.
@@ -529,7 +532,7 @@ dafne sync frontend-resource orders --keep   # only add, keep what the contract 
 dafne sync frontend-resource sales-orders    # a resource in a lib: found by itself (or --lib)
 ```
 
-Brings the pages of a resource in `apps/<app>` (`--app`, by default the
+Brings the pages of a resource in `apps/<area>/<app>` (`--app`, by default the
 frontend app that has its route folder, `app/[locale]/(app)/<plural>`: asked
 when several do, and without a resource the list shows every app's; else
 `sales-web`), or in
@@ -569,8 +572,8 @@ any later change to what it asks: running it again is safe.
    `secret`), the admin's email and password, whether the admin is a
    super-admin, and a Resend API key (optional). Passwords are asked
    hidden; an empty answer keeps the current one.
-3. **Writes the 5 `.env` files** (`apps/auth`, `apps/sales-api`,
-   `apps/sales-tasks`, `apps/sales-web`, `packages/backend/platform/migrator`)
+3. **Writes the 5 `.env` files** (`apps/auth`, `apps/sales/api`,
+   `apps/sales/tasks`, `apps/sales/web`, `packages/backend/platform/migrator`)
    after showing, file by file, the keys that change (passwords, keys and
    secrets hidden) and asking to confirm.
 4. **Offers**, one by one, `services up` (Docker only), `db create` and

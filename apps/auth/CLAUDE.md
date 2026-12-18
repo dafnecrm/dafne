@@ -21,7 +21,7 @@ code of its own: it composes `@dafne/backend-auth`, `@dafne/backend-users`,
 
 ## Logs and telemetry
 
-As in `apps/sales-api`: `LoggerModule.forRoot({ app: 'auth' })` with
+As in `apps/sales/api`: `LoggerModule.forRoot({ app: 'auth' })` with
 `useAppLogger(app)` (pino), and `src/telemetry.ts` built as
 `dist/telemetry.js`, loaded with `node --import` (OpenTelemetry, off without
 `OTEL_EXPORTER_OTLP_ENDPOINT`). See `../../docs/observability.md`.

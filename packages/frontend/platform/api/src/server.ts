@@ -5,14 +5,14 @@ import { BackendError, errorMessage, type BackendErrorBody } from "./errors.ts";
 
 export { BackendError } from "./errors.ts";
 
-/** Base URL of the app's Nest API (e.g. apps/sales-api). */
-export const BACKEND_URL = process.env.BACKEND_URL ?? "http://localhost:3000";
+/** Base URL of the app's Nest API (e.g. apps/sales/api). */
+export const BACKEND_URL = process.env.BACKEND_URL ?? "http://localhost:3001";
 
-/** Base URL of the app's scheduled tasks (e.g. apps/sales-tasks: /tasks, for admins). */
+/** Base URL of the app's scheduled tasks (e.g. apps/sales/tasks: /tasks, for admins). */
 export const TASKS_URL = process.env.TASKS_URL ?? "http://localhost:3002";
 
 /** Base URL of apps/auth: sign-in (Better Auth) and users, shared by the apps. */
-export const AUTH_URL = process.env.AUTH_URL ?? "http://localhost:3001";
+export const AUTH_URL = process.env.AUTH_URL ?? "http://localhost:3000";
 
 /**
  * Public URL of this app. Sent as the `Origin` header so Better Auth's CSRF

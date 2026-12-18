@@ -91,7 +91,9 @@ erasable syntax (no enums, namespaces or constructor parameter properties;
     tables and `coreRelationParts`, `src/auth.ts`, `src/tables/<area>.ts`)
     and the root reference. No migration: the first `db generate` after
     a table creates the schema.
-  - `backend-app`: a Nest app in `apps/<name>` (`templates/app`), which
+  - `backend-app`: a Nest app in `apps/<area>/<name>` (`templates/app`), on `--port`, else the first 3xxx port no app or `compose.yaml` service claims
+    (`nextFreePort`, `usedPorts` of `core/workspace.ts`: `dafne.dev.port`, `--port N` of
+    the scripts, `PORT` of `.env` and `.env.example`, `PORT ?? N` of `src/main.ts`), which
     migrates on startup with `MIGRATE_ON_START=true` (`@dafne/backend-migrator`),
     logs with pino (`@dafne/backend-logger`) and starts OpenTelemetry
     before the app (`src/telemetry.ts`, a second rspack entry loaded with
@@ -132,7 +134,7 @@ erasable syntax (no enums, namespaces or constructor parameter properties;
     `frontend-actions`, `frontend-list`, `frontend-detail`, `frontend-form`,
     `frontend-nav`: thin wrappers of `generateFrontendPieces`
     (`src/generators/frontend-pieces.ts`) over the frontend pieces, in
-    `apps/<app>` (`--app`, default `sales-web`) or in a frontend lib
+    `apps/<area>/<app>` (`--app`, default `sales-web`) or in a frontend lib
     (`--lib`; `resolveTarget`: the lib given, else where the resource
     already is, else the app; a new lib goes into `area`, default the
     area of the resource's backend, `resourceArea`). A resource in a lib
@@ -186,7 +188,7 @@ erasable syntax (no enums, namespaces or constructor parameter properties;
     its state and the sheet placed after Edit and the menu of the detail
     actions, warned when those aren't found) and `syncHistoryFields`
     (the logged fields the sheet's `fields` lacks).
-  - `frontend-app`: a Next app in `apps/<name>` (`templates/frontend-app`,
+  - `frontend-app`: a Next app in `apps/<area>/<name>` (`templates/frontend-app`,
     every file rendered, binaries copied as they are).
   - `remove-backend-db-column`: `removeField` for each column, then
     `syncOne` (with the dropped columns) and `syncDropped`
@@ -300,12 +302,12 @@ erasable syntax (no enums, namespaces or constructor parameter properties;
   `CrudController` from `@dafne/backend-crud`, and the syncs find the
   methods by those fixed names: `list`, `get`, `create`, `update`; the
   writes run in `this.hooks` callbacks (`CrudHooks`), still named `body`),
-  `templates/app` (`apps/sales-api` without its resources, the tasks
+  `templates/app` (`apps/sales/api` without its resources, the tasks
   client and the assistant),
   `templates/frontend-lib-resource` (a resource in a lib: copies of
   `packages/frontend/sales/sales-orders` without its order-specific code, `app/`
   for its route pages),
-  `templates/frontend-app` (`apps/sales-web` without its resources and
+  `templates/frontend-app` (`apps/sales/web` without its resources and
   users pages), `templates/frontend-lib` (set up like
   `packages/frontend/auth/auth`). Dotfiles are stored without the dot.
 
@@ -314,7 +316,7 @@ erasable syntax (no enums, namespaces or constructor parameter properties;
 Templates, names, wiring, relations, messages and formatting:
 
 - **Templates copy `customers`** (and `packages/frontend/sales/sales-orders` for
-  a resource in a lib, `apps/sales-api`, `apps/sales-web` for the apps). When those
+  a resource in a lib, `apps/sales/api`, `apps/sales/web` for the apps). When those
   patterns change, update the templates. They are rendered by
   `core/templates.ts` (EJS, escaping off), not by devkit's `generateFiles`,
   which escapes `<%= %>`.
@@ -359,9 +361,16 @@ Templates, names, wiring, relations, messages and formatting:
   again after each edit, never reuses a list collected before.
 - **Scope tags:** generated packages get their `nx.tags` (`scope:backend`,
   `scope:frontend`, and a lib's `area:<area>`), see `../../tools/boundaries.mjs`.
-- Fixed paths are in `core/workspace.ts` (`apps/<app>`, `packages/backend`,
+- Fixed paths are in `core/workspace.ts` (`apps`, `packages/backend`,
   `packages/frontend`, `packages/contracts`). The default apps are
   `sales-api` (backend) and `sales-web` (frontend).
+- **Apps by area:** an app is named by its package (`sales-api`), its
+  folder comes from `appDir` (the name split at its first dash:
+  `apps/sales/api`; a one-word name stays at the top, `apps/auth`), and
+  `workspaceApps` lists both depths back as names. Never build an app's
+  path by hand (`apps/${app}`): use `backendApp` / `frontendApp`. Paths
+  from an app back to the root (tsconfig references, the templates' `root`)
+  come from `appToRoot`, never a fixed `../../`.
 - **Backend areas:** the areas and what each uses are read from
   `tools/boundaries.mjs` (`areaRules`, `knownAreas`; the fixture has a
   copy, and a tree without it gets this repo's areas), never listed in
@@ -399,7 +408,7 @@ Templates, names, wiring, relations, messages and formatting:
 - The other tests come from the old CLI (fields, contract/service sync,
   form/list/detail sync).
 - `test/templates.test.ts` checks that `templates/frontend-app/messages`
-  hold every key `apps/sales-web/messages` has in the namespaces the shared
+  hold every key `apps/sales/web/messages` has in the namespaces the shared
   libs and the account pages read (`common`, `form`, `auth`, `account`):
   without them a generated app fails its typecheck. When sales-web gains
   such keys, add them to the template's `en.json.ejs` and `it.json.ejs`.

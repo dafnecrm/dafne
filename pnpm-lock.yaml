@@ -582,7 +582,7 @@ importers:
         specifier: ^3.0.0
         version: 3.0.0
 
-  apps/sales-api:
+  apps/sales/api:
     dependencies:
       '@ai-sdk/anthropic':
         specifier: 'catalog:'
@@ -598,112 +598,112 @@ importers:
         version: 7.1.3
       '@dafne/backend-activities':
         specifier: workspace:*
-        version: link:../../packages/backend/core/activities
+        version: link:../../../packages/backend/core/activities
       '@dafne/backend-assistant':
         specifier: workspace:*
-        version: link:../../packages/backend/core/assistant
+        version: link:../../../packages/backend/core/assistant
       '@dafne/backend-assistant-sales':
         specifier: workspace:*
-        version: link:../../packages/backend/sales/assistant-sales
+        version: link:../../../packages/backend/sales/assistant-sales
       '@dafne/backend-changelog':
         specifier: workspace:*
-        version: link:../../packages/backend/platform/changelog
+        version: link:../../../packages/backend/platform/changelog
       '@dafne/backend-common':
         specifier: workspace:*
-        version: link:../../packages/backend/platform/common
+        version: link:../../../packages/backend/platform/common
       '@dafne/backend-crud':
         specifier: workspace:*
-        version: link:../../packages/backend/platform/crud
+        version: link:../../../packages/backend/platform/crud
       '@dafne/backend-customers':
         specifier: workspace:*
-        version: link:../../packages/backend/core/customers
+        version: link:../../../packages/backend/core/customers
       '@dafne/backend-dashboard':
         specifier: workspace:*
-        version: link:../../packages/backend/sales/dashboard
+        version: link:../../../packages/backend/sales/dashboard
       '@dafne/backend-database':
         specifier: workspace:*
-        version: link:../../packages/backend/platform/database
+        version: link:../../../packages/backend/platform/database
       '@dafne/backend-database-auth':
         specifier: workspace:*
-        version: link:../../packages/backend/auth/database-auth
+        version: link:../../../packages/backend/auth/database-auth
       '@dafne/backend-database-changelog':
         specifier: workspace:*
-        version: link:../../packages/backend/platform/database-changelog
+        version: link:../../../packages/backend/platform/database-changelog
       '@dafne/backend-database-core':
         specifier: workspace:*
-        version: link:../../packages/backend/core/database-core
+        version: link:../../../packages/backend/core/database-core
       '@dafne/backend-database-notifications':
         specifier: workspace:*
-        version: link:../../packages/backend/notifications/database-notifications
+        version: link:../../../packages/backend/notifications/database-notifications
       '@dafne/backend-database-sales':
         specifier: workspace:*
-        version: link:../../packages/backend/sales/database-sales
+        version: link:../../../packages/backend/sales/database-sales
       '@dafne/backend-database-tasks':
         specifier: workspace:*
-        version: link:../../packages/backend/tasks/database-tasks
+        version: link:../../../packages/backend/tasks/database-tasks
       '@dafne/backend-documents':
         specifier: workspace:*
-        version: link:../../packages/backend/core/documents
+        version: link:../../../packages/backend/core/documents
       '@dafne/backend-fsm':
         specifier: workspace:*
-        version: link:../../packages/backend/platform/fsm
+        version: link:../../../packages/backend/platform/fsm
       '@dafne/backend-geo':
         specifier: workspace:*
-        version: link:../../packages/backend/core/geo
+        version: link:../../../packages/backend/core/geo
       '@dafne/backend-invoices':
         specifier: workspace:*
-        version: link:../../packages/backend/sales/invoices
+        version: link:../../../packages/backend/sales/invoices
       '@dafne/backend-logger':
         specifier: workspace:*
-        version: link:../../packages/backend/platform/logger
+        version: link:../../../packages/backend/platform/logger
       '@dafne/backend-migrator':
         specifier: workspace:*
-        version: link:../../packages/backend/platform/migrator
+        version: link:../../../packages/backend/platform/migrator
       '@dafne/backend-notifications':
         specifier: workspace:*
-        version: link:../../packages/backend/notifications/notifications
+        version: link:../../../packages/backend/notifications/notifications
       '@dafne/backend-permissions':
         specifier: workspace:*
-        version: link:../../packages/backend/auth/permissions
+        version: link:../../../packages/backend/auth/permissions
       '@dafne/backend-pricing':
         specifier: workspace:*
-        version: link:../../packages/backend/core/pricing
+        version: link:../../../packages/backend/core/pricing
       '@dafne/backend-products':
         specifier: workspace:*
-        version: link:../../packages/backend/core/products
+        version: link:../../../packages/backend/core/products
       '@dafne/backend-quotations':
         specifier: workspace:*
-        version: link:../../packages/backend/sales/quotations
+        version: link:../../../packages/backend/sales/quotations
       '@dafne/backend-sales-order-types':
         specifier: workspace:*
-        version: link:../../packages/backend/sales/sales-order-types
+        version: link:../../../packages/backend/sales/sales-order-types
       '@dafne/backend-sales-orders':
         specifier: workspace:*
-        version: link:../../packages/backend/sales/sales-orders
+        version: link:../../../packages/backend/sales/sales-orders
       '@dafne/backend-sales-pricing':
         specifier: workspace:*
-        version: link:../../packages/backend/sales/sales-pricing
+        version: link:../../../packages/backend/sales/sales-pricing
       '@dafne/backend-session':
         specifier: workspace:*
-        version: link:../../packages/backend/auth/session
+        version: link:../../../packages/backend/auth/session
       '@dafne/backend-tasks':
         specifier: workspace:*
-        version: link:../../packages/backend/tasks/tasks
+        version: link:../../../packages/backend/tasks/tasks
       '@dafne/backend-telemetry':
         specifier: workspace:*
-        version: link:../../packages/backend/platform/telemetry
+        version: link:../../../packages/backend/platform/telemetry
       '@dafne/backend-uom':
         specifier: workspace:*
-        version: link:../../packages/backend/core/uom
+        version: link:../../../packages/backend/core/uom
       '@dafne/backend-user-groups':
         specifier: workspace:*
-        version: link:../../packages/backend/auth/user-groups
+        version: link:../../../packages/backend/auth/user-groups
       '@dafne/contracts':
         specifier: workspace:*
-        version: link:../../packages/contracts
+        version: link:../../../packages/contracts
       '@dafne/permissions':
         specifier: workspace:*
-        version: link:../../packages/permissions
+        version: link:../../../packages/permissions
       '@keyv/redis':
         specifier: ^6.1.0
         version: 6.1.0(@opentelemetry/api@1.10.0)(keyv@6.1.0)
@@ -874,68 +874,68 @@ importers:
         specifier: ^3.0.0
         version: 3.0.0
 
-  apps/sales-tasks:
+  apps/sales/tasks:
     dependencies:
       '@dafne/backend-activities':
         specifier: workspace:*
-        version: link:../../packages/backend/core/activities
+        version: link:../../../packages/backend/core/activities
       '@dafne/backend-changelog':
         specifier: workspace:*
-        version: link:../../packages/backend/platform/changelog
+        version: link:../../../packages/backend/platform/changelog
       '@dafne/backend-common':
         specifier: workspace:*
-        version: link:../../packages/backend/platform/common
+        version: link:../../../packages/backend/platform/common
       '@dafne/backend-crud':
         specifier: workspace:*
-        version: link:../../packages/backend/platform/crud
+        version: link:../../../packages/backend/platform/crud
       '@dafne/backend-database':
         specifier: workspace:*
-        version: link:../../packages/backend/platform/database
+        version: link:../../../packages/backend/platform/database
       '@dafne/backend-database-auth':
         specifier: workspace:*
-        version: link:../../packages/backend/auth/database-auth
+        version: link:../../../packages/backend/auth/database-auth
       '@dafne/backend-database-changelog':
         specifier: workspace:*
-        version: link:../../packages/backend/platform/database-changelog
+        version: link:../../../packages/backend/platform/database-changelog
       '@dafne/backend-database-core':
         specifier: workspace:*
-        version: link:../../packages/backend/core/database-core
+        version: link:../../../packages/backend/core/database-core
       '@dafne/backend-database-notifications':
         specifier: workspace:*
-        version: link:../../packages/backend/notifications/database-notifications
+        version: link:../../../packages/backend/notifications/database-notifications
       '@dafne/backend-database-sales':
         specifier: workspace:*
-        version: link:../../packages/backend/sales/database-sales
+        version: link:../../../packages/backend/sales/database-sales
       '@dafne/backend-database-tasks':
         specifier: workspace:*
-        version: link:../../packages/backend/tasks/database-tasks
+        version: link:../../../packages/backend/tasks/database-tasks
       '@dafne/backend-fsm':
         specifier: workspace:*
-        version: link:../../packages/backend/platform/fsm
+        version: link:../../../packages/backend/platform/fsm
       '@dafne/backend-logger':
         specifier: workspace:*
-        version: link:../../packages/backend/platform/logger
+        version: link:../../../packages/backend/platform/logger
       '@dafne/backend-migrator':
         specifier: workspace:*
-        version: link:../../packages/backend/platform/migrator
+        version: link:../../../packages/backend/platform/migrator
       '@dafne/backend-notifications':
         specifier: workspace:*
-        version: link:../../packages/backend/notifications/notifications
+        version: link:../../../packages/backend/notifications/notifications
       '@dafne/backend-quotations':
         specifier: workspace:*
-        version: link:../../packages/backend/sales/quotations
+        version: link:../../../packages/backend/sales/quotations
       '@dafne/backend-session':
         specifier: workspace:*
-        version: link:../../packages/backend/auth/session
+        version: link:../../../packages/backend/auth/session
       '@dafne/backend-tasks':
         specifier: workspace:*
-        version: link:../../packages/backend/tasks/tasks
+        version: link:../../../packages/backend/tasks/tasks
       '@dafne/backend-telemetry':
         specifier: workspace:*
-        version: link:../../packages/backend/platform/telemetry
+        version: link:../../../packages/backend/platform/telemetry
       '@dafne/contracts':
         specifier: workspace:*
-        version: link:../../packages/contracts
+        version: link:../../../packages/contracts
       '@nestjs/bullmq':
         specifier: 'catalog:'
         version: 12.0.2(@nestjs/common@12.3.2(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0))(@nestjs/core@12.3.2)(bullmq@6.7.10(ioredis@5.11.1(supports-color@7.2.0))(pg@8.23.1))
@@ -1052,92 +1052,92 @@ importers:
         specifier: ^3.0.0
         version: 3.0.0
 
-  apps/sales-web:
+  apps/sales/web:
     dependencies:
       '@base-ui/react':
         specifier: 'catalog:'
         version: 1.9.0(@date-fns/tz@1.5.0)(@types/react@19.3.0)(date-fns@4.4.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
       '@dafne/contracts':
         specifier: workspace:*
-        version: link:../../packages/contracts
+        version: link:../../../packages/contracts
       '@dafne/frontend-activities':
         specifier: workspace:*
-        version: link:../../packages/frontend/core/activities
+        version: link:../../../packages/frontend/core/activities
       '@dafne/frontend-api':
         specifier: workspace:*
-        version: link:../../packages/frontend/platform/api
+        version: link:../../../packages/frontend/platform/api
       '@dafne/frontend-assistant':
         specifier: workspace:*
-        version: link:../../packages/frontend/core/assistant
+        version: link:../../../packages/frontend/core/assistant
       '@dafne/frontend-auth':
         specifier: workspace:*
-        version: link:../../packages/frontend/auth/auth
+        version: link:../../../packages/frontend/auth/auth
       '@dafne/frontend-changelog':
         specifier: workspace:*
-        version: link:../../packages/frontend/platform/changelog
+        version: link:../../../packages/frontend/platform/changelog
       '@dafne/frontend-customers':
         specifier: workspace:*
-        version: link:../../packages/frontend/core/customers
+        version: link:../../../packages/frontend/core/customers
       '@dafne/frontend-data-table':
         specifier: workspace:*
-        version: link:../../packages/frontend/platform/data-table
+        version: link:../../../packages/frontend/platform/data-table
       '@dafne/frontend-documents':
         specifier: workspace:*
-        version: link:../../packages/frontend/core/documents
+        version: link:../../../packages/frontend/core/documents
       '@dafne/frontend-forms':
         specifier: workspace:*
-        version: link:../../packages/frontend/platform/forms
+        version: link:../../../packages/frontend/platform/forms
       '@dafne/frontend-geo':
         specifier: workspace:*
-        version: link:../../packages/frontend/core/geo
+        version: link:../../../packages/frontend/core/geo
       '@dafne/frontend-invoices':
         specifier: workspace:*
-        version: link:../../packages/frontend/sales/invoices
+        version: link:../../../packages/frontend/sales/invoices
       '@dafne/frontend-logger':
         specifier: workspace:*
-        version: link:../../packages/frontend/platform/logger
+        version: link:../../../packages/frontend/platform/logger
       '@dafne/frontend-notifications':
         specifier: workspace:*
-        version: link:../../packages/frontend/notifications/notifications
+        version: link:../../../packages/frontend/notifications/notifications
       '@dafne/frontend-payment-terms':
         specifier: workspace:*
-        version: link:../../packages/frontend/core/payment-terms
+        version: link:../../../packages/frontend/core/payment-terms
       '@dafne/frontend-permissions':
         specifier: workspace:*
-        version: link:../../packages/frontend/auth/permissions
+        version: link:../../../packages/frontend/auth/permissions
       '@dafne/frontend-pricing':
         specifier: workspace:*
-        version: link:../../packages/frontend/core/pricing
+        version: link:../../../packages/frontend/core/pricing
       '@dafne/frontend-products':
         specifier: workspace:*
-        version: link:../../packages/frontend/core/products
+        version: link:../../../packages/frontend/core/products
       '@dafne/frontend-quotations':
         specifier: workspace:*
-        version: link:../../packages/frontend/sales/quotations
+        version: link:../../../packages/frontend/sales/quotations
       '@dafne/frontend-sales-order-types':
         specifier: workspace:*
-        version: link:../../packages/frontend/sales/sales-order-types
+        version: link:../../../packages/frontend/sales/sales-order-types
       '@dafne/frontend-sales-orders':
         specifier: workspace:*
-        version: link:../../packages/frontend/sales/sales-orders
+        version: link:../../../packages/frontend/sales/sales-orders
       '@dafne/frontend-sales-pricing':
         specifier: workspace:*
-        version: link:../../packages/frontend/sales/sales-pricing
+        version: link:../../../packages/frontend/sales/sales-pricing
       '@dafne/frontend-tasks':
         specifier: workspace:*
-        version: link:../../packages/frontend/tasks/tasks
+        version: link:../../../packages/frontend/tasks/tasks
       '@dafne/frontend-ui':
         specifier: workspace:*
-        version: link:../../packages/frontend/platform/ui
+        version: link:../../../packages/frontend/platform/ui
       '@dafne/frontend-user-groups':
         specifier: workspace:*
-        version: link:../../packages/frontend/auth/user-groups
+        version: link:../../../packages/frontend/auth/user-groups
       '@dafne/frontend-users':
         specifier: workspace:*
-        version: link:../../packages/frontend/auth/users
+        version: link:../../../packages/frontend/auth/users
       '@dafne/permissions':
         specifier: workspace:*
-        version: link:../../packages/permissions
+        version: link:../../../packages/permissions
       '@opentelemetry/api':
         specifier: 'catalog:'
         version: 1.10.0

@@ -5,7 +5,7 @@
     "backend-app": {
       "factory": "./src/generators/backend-app/generator.ts",
       "schema": "./src/generators/backend-app/schema.json",
-      "description": "A NestJS app in apps/<name>, set up like apps/sales-api."
+      "description": "A NestJS app in apps/<area>/<name>, set up like apps/sales/api."
     },
     "backend-area": {
       "factory": "./src/generators/backend-area/generator.ts",
@@ -40,12 +40,12 @@
     "frontend-lib": {
       "factory": "./src/generators/frontend-lib/generator.ts",
       "schema": "./src/generators/frontend-lib/schema.json",
-      "description": "An empty frontend lib in packages/frontend/<area>/<name> (TypeScript sources), registered in apps/sales-web."
+      "description": "An empty frontend lib in packages/frontend/<area>/<name> (TypeScript sources), registered in apps/sales/web."
     },
     "frontend-app": {
       "factory": "./src/generators/frontend-app/generator.ts",
       "schema": "./src/generators/frontend-app/schema.json",
-      "description": "A Next.js app in apps/<name>, set up like apps/sales-web: sign-in, account and an empty dashboard."
+      "description": "A Next.js app in apps/<area>/<name>, set up like apps/sales/web: sign-in, account and an empty dashboard."
     },
     "frontend-resource": {
       "factory": "./src/generators/frontend-resource/generator.ts",

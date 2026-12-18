@@ -2,7 +2,7 @@
  * The shared look of every frontend app: the shadcn theme (variables for
  * light and dark), Tailwind's colors bound to them, base styles and the text
  * editor's content. An app imports it after Tailwind, then overrides the
- * variables it wants (see apps/sales-web/app/globals.css):
+ * variables it wants (see apps/sales/web/app/globals.css):
  *
  *   @import "tailwindcss";
  *   @import "@dafne/frontend-ui/styles/globals.css";

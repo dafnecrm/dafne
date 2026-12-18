@@ -11,7 +11,7 @@ imports end in `.ts`.
   the client table, `<DataTable filterControls={{ field: Control }}>`,
   never from the config: the config is plain data the server page passes
   to the client, and components can't cross that boundary.
-- Each resource's config stays in the app: `apps/sales-web/lib/<lib>.ts`
+- Each resource's config stays in the app: `apps/sales/web/lib/<lib>.ts`
   for a lib's resources (`customersTable` in `lib/customers.ts`, the
   assistant's three tables in `lib/assistant.ts`),
   `lib/<resource>-table.ts` with the columns for one of the app's own. Labels are the app's message keys.

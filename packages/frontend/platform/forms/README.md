@@ -38,5 +38,5 @@ pnpm nx test @dafne/frontend-forms
 pnpm nx typecheck @dafne/frontend-forms
 ```
 
-There is no build: `apps/sales-web` compiles the sources (`transpilePackages`
+There is no build: `apps/sales/web` compiles the sources (`transpilePackages`
 in its `next.config.ts`).
