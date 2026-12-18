@@ -11,7 +11,7 @@
       "$default": { "$source": "argv", "index": 0 },
       "x-prompt": "App name (e.g. billing-web)"
     },
-    "port": { "type": "number", "description": "Port of next dev (and APP_URL).", "default": 4001 },
+    "port": { "type": "number", "description": "Port of next dev. Default: the first 4xxx port no app or compose service claims." },
     "appName": { "type": "string", "description": "Its name in app_access (APP_NAME in .env.example). Default: the name without -web." },
     "backendUrl": { "type": "string", "description": "The app's API (BACKEND_URL in .env.example).", "default": "http://localhost:3001" },
     "force": { "type": "boolean", "description": "Overwrite files that already exist.", "default": false }

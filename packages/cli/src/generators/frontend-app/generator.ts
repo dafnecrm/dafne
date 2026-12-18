@@ -1,12 +1,12 @@
 import type { Tree } from '@nx/devkit';
 import { casings, words } from '../../core/names.ts';
 import { readTemplate, render, templateFiles } from '../../core/templates.ts';
-import { appToRoot, frontendApp } from '../../core/workspace.ts';
+import { appToRoot, FRONTEND_PORTS, frontendApp, nextFreePort } from '../../core/workspace.ts';
 import { runGenerator } from '../run.ts';
 
 export interface FrontendAppSchema {
   name: string;
-  /** Port of `next dev` and of APP_URL. */
+  /** Port of `next dev`: the first free 4xxx port of the workspace when missing. */
   port?: number;
   /** The app's API, BACKEND_URL in .env.example. */
   backendUrl?: string;
@@ -33,7 +33,7 @@ export default async function frontendAppGenerator(tree: Tree, options: Frontend
     }
     const a = casings(parts);
     const dir = frontendApp(a.kebab);
-    const port = options.port ?? 4001;
+    const port = options.port ?? nextFreePort(changes, FRONTEND_PORTS);
     const app = options.appName ?? a.kebab.replace(/-web$/, '');
     if (!/^[a-z][a-z0-9-]*$/.test(app)) {
       throw new Error(`"${app}" is not an app name (lowercase letters, digits and dashes).`);

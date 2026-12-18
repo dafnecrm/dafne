@@ -148,9 +148,9 @@ lib may import only frontend and shared packages.
 ## Add a frontend app
 
 ```sh
-pnpm dafne g frontend-app billing-web --port 4001 --backend-url http://localhost:3002
+pnpm dafne g frontend-app billing-web --backend-url http://localhost:3003
 pnpm install && pnpm nx sync
-cp apps/billing-web/.env.example apps/billing-web/.env
+cp apps/billing/web/.env.example apps/billing/web/.env
 pnpm dafne dev @dafne/auth @dafne/billing-web   # plus its API
 ```
 

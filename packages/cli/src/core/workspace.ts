@@ -204,8 +204,10 @@ export const frontendLibPath = (files: WorkspaceFiles, lib: string, area = DEFAU
 /** A frontend lib's package name, e.g. @dafne/frontend-auth. */
 export const frontendPackage = (lib: string) => `@dafne/frontend-${lib}`;
 
-/** The ports a backend app may take: 3xxx (the frontends take 4xxx). */
+/** The ports a backend app may take: 3xxx. */
 export const BACKEND_PORTS = { from: 3000, to: 3999 };
+/** The ports a frontend app may take: 4xxx. */
+export const FRONTEND_PORTS = { from: 4000, to: 4999 };
 
 /** The `PORT=` of a .env file, if any. */
 const envPort = (source: string | undefined) => /^\s*(?:export\s+)?PORT\s*=\s*["']?(\d+)/m.exec(source ?? '')?.[1];

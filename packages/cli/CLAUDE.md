@@ -188,7 +188,7 @@ erasable syntax (no enums, namespaces or constructor parameter properties;
     its state and the sheet placed after Edit and the menu of the detail
     actions, warned when those aren't found) and `syncHistoryFields`
     (the logged fields the sheet's `fields` lacks).
-  - `frontend-app`: a Next app in `apps/<area>/<name>` (`templates/frontend-app`,
+  - `frontend-app`: a Next app in `apps/<area>/<name>` (`templates/frontend-app`, on `--port`, else the first free 4xxx port (`nextFreePort`, as `backend-app`),
     every file rendered, binaries copied as they are).
   - `remove-backend-db-column`: `removeField` for each column, then
     `syncOne` (with the dropped columns) and `syncDropped`

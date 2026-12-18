@@ -1645,6 +1645,19 @@ describe('frontend-app', () => {
     expect(layout).toContain('<PermissionsProvider permissions={loadMyPermissions()}>');
   });
 
+  it('takes the first 4xxx port no app claims', async () => {
+    // sales-web's `next dev --port 4000`; 4001 in an app's .env.
+    mkdirSync(join(root, 'apps/auth'), { recursive: true });
+    writeFileSync(join(root, 'apps/auth/package.json'), JSON.stringify({ name: '@dafne/auth' }));
+    writeFileSync(join(root, 'apps/auth/.env'), 'PORT=4001\n');
+    await generate(frontendAppGenerator, { name: 'billing-web' });
+    const pkg = JSON.parse(read('apps/billing/web/package.json'));
+    expect(pkg.dafne.dev.port).toBe(4002);
+    expect(pkg.scripts.dev).toBe('next dev --port 4002');
+    await generate(frontendAppGenerator, { name: 'stock-web' });
+    expect(JSON.parse(read('apps/stock/web/package.json')).dafne.dev.port).toBe(4003);
+  });
+
   it('takes the app name given', async () => {
     await generate(frontendAppGenerator, { name: 'billing-web', appName: 'invoicing' });
     expect(read('apps/billing/web/.env.example')).toContain('APP_NAME=invoicing');

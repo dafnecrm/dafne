@@ -64,7 +64,7 @@ Common options:
 | `--app <name>`        | the app to generate into: `backend-lib`, `backend-resource` (default `sales-api`); `frontend-resource`, its parts and `frontend-lib` (default `sales-web`); `backend-changelog`, `backend-fsm`: the app the resource's lib is in (by default the one whose package.json has it, asked when several; else `sales-api`). For a new lib (`backend-lib`, `backend-resource` in a lib of its own, `frontend-lib`) and for `frontend-resource` and its parts it's asked when left out and the workspace has more than one such app; it must be one of them |
 | `--lib <name>`        | `frontend-resource` and its parts but `nav`: the frontend lib for the code (`packages/frontend/<name>`, created if missing); asked when left out, the app with `-y`. `backend-resource`: an existing backend lib for the module (`packages/backend/<area>/<name>/src/<plural>`); asked when left out, a new lib with `-y` |
 | `--area <area>`       | `backend-resource`, `backend-lib`: the area of a new lib (`packages/backend/<area>`; a resource's table goes to `database-<area>`: `core`, `sales` or an area of `g backend-area`); asked when left out, `sales` with `-y`. An existing lib keeps its own. `backend-app`: the area of its database and sign-in (default the name's first word; created when missing) |
-| `--port <port>`       | `backend-app` (the first free 3xxx port; `PORT` overrides it), `frontend-app` (4001)  |
+| `--port <port>`       | `backend-app` (the first free 3xxx port; `PORT` overrides it), `frontend-app` (the first free 4xxx port)  |
 | `--field <spec>`      | `backend-resource`: a field of the new table, repeatable          |
 | `--icon <name>`       | `frontend-resource`, `frontend-list`, `frontend-nav`: a lucide-react icon (default `FileIcon`) |
 | `--section <title>`   | `frontend-resource`, `frontend-nav`: the sidebar section (default `CRM`, created if missing) |
@@ -387,7 +387,7 @@ point and the texts' place in the app (`i18n/request.ts`,
 ### `g frontend-app`
 
 ```sh
-dafne g frontend-app billing-web --port 4001 --backend-url http://localhost:3002
+dafne g frontend-app billing-web --backend-url http://localhost:3003
 ```
 
 A Next.js app in the folder its name gives, split at the first dash
