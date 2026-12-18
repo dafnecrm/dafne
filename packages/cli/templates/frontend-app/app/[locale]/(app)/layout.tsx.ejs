@@ -17,7 +17,7 @@ import {
 import { PermissionsProvider } from "@dafne/frontend-permissions";
 import { loadMyPermissions } from "@dafne/frontend-permissions/server";
 import { accountUrl, passwordUrl, signInUrl } from "@dafne/frontend-auth";
-import { APP_URL, AUTH_WEB_URL } from "@dafne/frontend-api/server";
+import { APP_URL, AUTH_WEB_URL, COOKIE_DOMAIN } from "@dafne/frontend-api/server";
 import { getCurrentUser, isAdmin, requireUser } from "@/lib/session";
 
 /** The account's pages on the central sign-in (apps/auth/web), each coming back here. */
@@ -90,5 +90,5 @@ async function AdminNav() {
 
 async function SidebarUser() {
   const { name, firstname, lastname, email, image } = await requireUser();
-  return <NavUser user={{ name, firstname, lastname, email, image }} links={ACCOUNT_LINKS} locales={routing.locales} />;
+  return <NavUser user={{ name, firstname, lastname, email, image }} links={ACCOUNT_LINKS} locales={routing.locales} cookieDomain={COOKIE_DOMAIN} />;
 }

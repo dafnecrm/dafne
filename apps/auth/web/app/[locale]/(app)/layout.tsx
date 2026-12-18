@@ -12,6 +12,7 @@ import { ThemeToggle } from "@dafne/frontend-ui/components/theme-toggle";
 import { AppSidebar, NavSections } from "@/components/app-sidebar";
 import { NavUser } from "@/components/nav-user";
 import { BreadcrumbProvider, PageBreadcrumb } from "@/components/page-breadcrumb";
+import { COOKIE_DOMAIN } from "@dafne/frontend-api/server";
 import { getCurrentUser, isAdmin, requireUser } from "@/lib/session";
 
 /**
@@ -86,7 +87,7 @@ async function SidebarUser() {
     <>
       {/* The browser's telemetry carries the user's id only. */}
       <TelemetryUser id={id} />
-      <NavUser user={{ name, firstname, lastname, email, image, role }} />
+      <NavUser user={{ name, firstname, lastname, email, image, role }} cookieDomain={COOKIE_DOMAIN} />
     </>
   );
 }

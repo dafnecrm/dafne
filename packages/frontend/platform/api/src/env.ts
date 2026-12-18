@@ -29,6 +29,13 @@ export const AUTH_WEB_URL = process.env.AUTH_WEB_URL ?? "https://auth.dafne.loca
 export const APP_URL = process.env.APP_URL ?? "https://sales-web.dafne.localhost";
 
 /**
+ * The apps' parent domain (e.g. cliente.it, or dafne.localhost), as
+ * COOKIE_DOMAIN of apps/auth/api: the language cookie (NEXT_LOCALE) is set
+ * there, so every app under it shares the language. Empty: this host only.
+ */
+export const COOKIE_DOMAIN = process.env.COOKIE_DOMAIN || undefined;
+
+/**
  * This app's name in app_access (apps/auth/api), e.g. sales or hr: only its
  * users get in (requireUser), and a user created here can use only it.
  * Sent as the `x-dafne-app` header; empty (APP_NAME=) for a frontend of no

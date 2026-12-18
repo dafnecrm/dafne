@@ -34,6 +34,7 @@ import {
 } from "@dafne/frontend-ui/components/sidebar";
 import { Spinner } from "@dafne/frontend-ui/components/spinner";
 import { authClient, type User } from "../client.ts";
+import { localeCookieWrites } from "../cookies.ts";
 
 /** The user in the menu; `role` is optional (shown with `users.role.*`). */
 export type NavUserUser = Pick<User, "name" | "firstname" | "lastname" | "email" | "image"> &
@@ -52,6 +53,11 @@ export interface NavUserProps {
   links: AccountLinks;
   /** The app's languages (`routing.locales`), for the language menu. */
   locales: readonly string[];
+  /**
+   * The apps' parent domain (COOKIE_DOMAIN, `@dafne/frontend-api/server`):
+   * the language is saved for every app under it. Empty: this host only.
+   */
+  cookieDomain?: string;
   /**
    * The links are pages of this app (apps/auth/web): client navigation, and
    * signing out stays in the app. Otherwise (the other apps) they are on
@@ -97,16 +103,18 @@ function languageName(locale: string) {
   return LANGUAGE_NAMES[locale] ?? new Intl.DisplayNames([locale], { type: "language" }).of(locale) ?? locale;
 }
 
-/** Saves the language for a year; the proxy reads it on every request. */
-function saveLocale(locale: string) {
-  document.cookie = `NEXT_LOCALE=${locale}; path=/; max-age=31536000; samesite=lax`;
+/** Saves the language for a year; the proxies read it on every request. */
+function saveLocale(locale: string, cookieDomain?: string) {
+  for (const cookie of localeCookieWrites(locale, cookieDomain)) {
+    document.cookie = cookie;
+  }
 }
 
 /**
  * Signed-in user in the sidebar footer, with the account menu (account,
  * password, language, sign out). Texts: the app's `account.menu.*`.
  */
-export function NavUser({ user, links, locales, internal = false }: NavUserProps) {
+export function NavUser({ user, links, locales, cookieDomain, internal = false }: NavUserProps) {
   const { isMobile, setOpenMobile } = useSidebar();
   const [pending, startTransition] = useTransition();
   const router = useRouter();
@@ -115,7 +123,7 @@ export function NavUser({ user, links, locales, internal = false }: NavUserProps
 
   const changeLocale = (value: string) =>
     startTransition(() => {
-      saveLocale(value);
+      saveLocale(value, cookieDomain);
       // Renders the page again, now in the new language.
       router.refresh();
     });

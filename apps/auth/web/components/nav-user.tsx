@@ -11,7 +11,7 @@ import { useReturnTo } from "@/lib/return-to";
  * The shared user menu (@dafne/frontend-auth), its links pages of this app
  * that keep the return URL: needs <Suspense>.
  */
-export function NavUser({ user }: { user: NavUserUser }) {
+export function NavUser({ user, cookieDomain }: { user: NavUserUser; cookieDomain?: string }) {
   const { withReturnTo } = useReturnTo();
   return (
     <AuthNavUser
@@ -23,6 +23,7 @@ export function NavUser({ user }: { user: NavUserUser }) {
         signIn: withReturnTo("/sign-in"),
       }}
       locales={routing.locales}
+      cookieDomain={cookieDomain}
       internal
     />
   );

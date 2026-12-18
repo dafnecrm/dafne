@@ -21,7 +21,7 @@ import {
 import { getCurrentUser, isAdmin, isSuperAdmin, requireUser } from "@/lib/session";
 import { TelemetryUser } from "@dafne/frontend-logger/telemetry";
 import { accountUrl, passwordUrl, signInUrl } from "@dafne/frontend-auth";
-import { APP_URL, AUTH_WEB_URL } from "@dafne/frontend-api/server";
+import { APP_URL, AUTH_WEB_URL, COOKIE_DOMAIN } from "@dafne/frontend-api/server";
 
 /** The account's pages on the central sign-in (apps/auth/web), each coming back here. */
 const ACCOUNT_LINKS = {
@@ -110,7 +110,7 @@ async function SidebarUser() {
     <>
       {/* The browser's telemetry carries the user's id only. */}
       <TelemetryUser id={id} />
-      <NavUser user={{ name, firstname, lastname, email, image, role }} links={ACCOUNT_LINKS} locales={routing.locales} />
+      <NavUser user={{ name, firstname, lastname, email, image, role }} links={ACCOUNT_LINKS} locales={routing.locales} cookieDomain={COOKIE_DOMAIN} />
     </>
   );
 }

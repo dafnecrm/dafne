@@ -14,6 +14,7 @@ export {
   AUTH_URL,
   AUTH_WEB_URL,
   BACKEND_URL,
+  COOKIE_DOMAIN,
   TASKS_URL,
 } from "./env.ts";
 

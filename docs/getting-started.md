@@ -263,6 +263,7 @@ in a `.env` at the root: the CLI doesn't read it, and it isn't git-ignored.
 | `APP_URL` | `https://auth.dafne.localhost` | Its public URL: one of auth's `AUTH_ALLOWED_HOSTS`, and the apps' `AUTH_WEB_URL`. |
 | `REDIRECT_HOSTS` | `*.dafne.localhost` | The apps' hosts: the only ones sign-in goes back to ([Central sign-in](auth-sign-in.md#central-sign-in)). |
 | `APP_URLS` | `sales=https://sales-web.dafne.localhost` | The apps its home lists, by their name in `app_access`. |
+| `COOKIE_DOMAIN` | `dafne.localhost` | As in sales-web. |
 | `LOG_LEVEL`, `NEXT_PUBLIC_LOG_LEVEL`, `OTEL_EXPORTER_OTLP_ENDPOINT`, `FARO_URL`, `FARO_SAMPLE_RATE` | | As in sales-web. |
 
 ### `apps/sales/web/.env`
@@ -275,6 +276,7 @@ in a `.env` at the root: the CLI doesn't read it, and it isn't git-ignored.
 | `AUTH_WEB_URL` | `https://auth.dafne.localhost` | The central sign-in: signed-out users go to its `/sign-in`, and come back. |
 | `APP_URL` | `https://sales-web.dafne.localhost` | This app's public URL: must be one of auth's `AUTH_ALLOWED_HOSTS` (or `TRUSTED_ORIGINS`). |
 | `APP_NAME` | `sales` | This app's name in `app_access`: only its users get in, and a user created here can use only it. |
+| `COOKIE_DOMAIN` | `dafne.localhost` | The apps' parent domain, as auth's: the language chosen (`NEXT_LOCALE` cookie) is saved there, the same in every app. Empty: this host only. |
 | `LOG_LEVEL`, `NEXT_PUBLIC_LOG_LEVEL` | empty | Server and browser log levels. |
 | `OTEL_EXPORTER_OTLP_ENDPOINT`, `FARO_URL`, `FARO_SAMPLE_RATE` | commented | Server and browser telemetry ([Logs and observability](observability.md)). |
 
@@ -309,7 +311,8 @@ in a `.env` at the root: the CLI doesn't read it, and it isn't git-ignored.
   `TASKS_URL` that point at it, and its `"dafne": { "dev": { "port" } }`
   (sales-web: `next dev --port 4000` in its `package.json`).
 - **The frontend's host**: sales-web's `APP_URL` is in auth's
-  `AUTH_ALLOWED_HOSTS`, under auth's `COOKIE_DOMAIN`.
+  `AUTH_ALLOWED_HOSTS`, under auth's `COOKIE_DOMAIN`; the web apps'
+  `COOKIE_DOMAIN` is auth's, so they share the language.
 - **The service ports**: a `DAFNE_*_PORT` and the port in the URLs that
   use it.
 

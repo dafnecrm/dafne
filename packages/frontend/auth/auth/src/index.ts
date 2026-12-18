@@ -1,6 +1,6 @@
 // Shared by the browser and the server. Runtime code per side lives in
 // "./client" (browser client, hooks) and "./server" (next/headers).
-export { SESSION_COOKIES } from "./cookies.ts";
+export { LOCALE_COOKIE, SESSION_COOKIES, localeCookie, localeCookieWrites } from "./cookies.ts";
 export {
   REDIRECT_PARAM,
   accountUrl,
