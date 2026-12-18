@@ -16,8 +16,11 @@ of its own (no `BACKEND_URL`). Docs: `../../../docs/auth-sign-in.md`
   (public; a signed-in user is sent on, through `/continue`).
 - `app/[locale]/(app)`: `/` (the user's apps: `userApps` among
   `APP_URLS`, `lib/redirect.ts`), `/account` (profile, avatar, passkeys),
-  `/account/password`. A header (`components/header-nav.tsx`,
-  `components/user-menu.tsx`), no sidebar.
+  `/account/password`. Laid out as the apps: a sidebar
+  (`components/app-sidebar.tsx`, the pages in `lib/navigation.ts`, "Back
+  to the app" when there's a return URL; the user in its footer,
+  `components/nav-user.tsx`) and a header with the breadcrumb
+  (`components/page-breadcrumb.tsx`).
 - `app/continue/route.ts`: the only way back to an app.
 
 ## The return URL (`?redirect=`)

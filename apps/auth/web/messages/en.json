@@ -4,8 +4,11 @@
     "description": "Sign in to Dafne"
   },
   "nav": {
+    "tagline": "Sign-in and account",
+    "home": "Home",
     "apps": "Apps",
     "account": "Account",
+    "profile": "Profile",
     "password": "Password",
     "back": "Back to the app"
   },
@@ -238,5 +241,10 @@
     "toolbar": "Formatting",
     "underline": "Underline",
     "undo": "Undo"
+  },
+  "sidebar": {
+    "description": "Displays the mobile sidebar.",
+    "title": "Sidebar",
+    "toggle": "Toggle sidebar"
   }
 }

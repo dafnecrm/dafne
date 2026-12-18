@@ -4,8 +4,11 @@
     "description": "Accedi a Dafne"
   },
   "nav": {
+    "tagline": "Accesso e account",
+    "home": "Home",
     "apps": "App",
     "account": "Account",
+    "profile": "Profilo",
     "password": "Password",
     "back": "Torna all'app"
   },
@@ -238,5 +241,10 @@
     "toolbar": "Formattazione",
     "underline": "Sottolineato",
     "undo": "Annulla"
+  },
+  "sidebar": {
+    "description": "Mostra la barra laterale su mobile.",
+    "title": "Barra laterale",
+    "toggle": "Mostra/nascondi barra laterale"
   }
 }
