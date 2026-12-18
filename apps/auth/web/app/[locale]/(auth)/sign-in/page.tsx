@@ -3,7 +3,6 @@ import { useTranslations } from "next-intl";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { Skeleton } from "@dafne/frontend-ui/components/skeleton";
-import { ReturnToLink } from "@/components/return-to-link";
 import {
   Card,
   CardContent,
@@ -46,19 +45,19 @@ export default function SignInPage() {
   );
 }
 
-function SignUpLink() {
-  const t = useTranslations("auth.signIn");
-  return (
-    <div className="flex justify-center text-muted-foreground mt-4">
-      <span>
-        {t("noAccount")}{" "}
-        <ReturnToLink
-          href="/sign-up"
-          className="text-foreground underline underline-offset-4"
-        >
-          {t("signUp")}
-        </ReturnToLink>
-      </span>
-    </div>
-  );
-}
+// function SignUpLink() {
+//   const t = useTranslations("auth.signIn");
+//   return (
+//     <div className="flex justify-center text-muted-foreground mt-4">
+//       <span>
+//         {t("noAccount")}{" "}
+//         <ReturnToLink
+//           href="/sign-up"
+//           className="text-foreground underline underline-offset-4"
+//         >
+//           {t("signUp")}
+//         </ReturnToLink>
+//       </span>
+//     </div>
+//   );
+// }
