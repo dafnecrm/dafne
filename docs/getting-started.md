@@ -262,7 +262,7 @@ in a `.env` at the root: the CLI doesn't read it, and it isn't git-ignored.
 | `AUTH_URL` | `http://localhost:3000` | apps/auth/api: `/api/auth` is proxied there. |
 | `APP_URL` | `https://auth.dafne.localhost` | Its public URL: one of auth's `AUTH_ALLOWED_HOSTS`, and the apps' `AUTH_WEB_URL`. |
 | `REDIRECT_HOSTS` | `*.dafne.localhost` | The apps' hosts: the only ones sign-in goes back to ([Central sign-in](auth-sign-in.md#central-sign-in)). |
-| `APP_URLS` | `sales=https://sales-web.dafne.localhost` | The apps its home lists, by their name in `app_access`. |
+| `APP_URLS` | `sales=https://sales-web.dafne.localhost` | The apps its home and its user menu list, by their name in `app_access`. |
 | `COOKIE_DOMAIN` | `dafne.localhost` | As in sales-web. |
 | `LOG_LEVEL`, `NEXT_PUBLIC_LOG_LEVEL`, `OTEL_EXPORTER_OTLP_ENDPOINT`, `FARO_URL`, `FARO_SAMPLE_RATE` | | As in sales-web. |
 
@@ -272,6 +272,7 @@ in a `.env` at the root: the CLI doesn't read it, and it isn't git-ignored.
 | -------- | ----------------- | ------------ |
 | `BACKEND_URL` | `http://localhost:3001` | sales-api, for the server-side calls (straight to the port, not through the proxy). |
 | `TASKS_URL` | `http://localhost:3002` | sales-tasks (Admin › Tasks). |
+| `APP_URLS` | `sales=https://sales-web.dafne.localhost` | The apps the user menu switches to, as in auth-web. |
 | `AUTH_URL` | `http://localhost:3000` | apps/auth/api: `/api/auth` is proxied there. |
 | `AUTH_WEB_URL` | `https://auth.dafne.localhost` | The central sign-in: signed-out users go to its `/sign-in`, and come back. |
 | `APP_URL` | `https://sales-web.dafne.localhost` | This app's public URL: must be one of auth's `AUTH_ALLOWED_HOSTS` (or `TRUSTED_ORIGINS`). |

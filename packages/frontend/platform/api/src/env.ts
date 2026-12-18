@@ -51,6 +51,16 @@ export const APP_NAME = process.env.APP_NAME ?? "sales";
  */
 export const APP_API_URLS: Readonly<Record<string, string>> = parseAppUrls(process.env.APP_API_URLS ?? "");
 
+/**
+ * Every app's public URL by its name in app_access (APP_URLS:
+ * `sales=https://sales-web.dafne.localhost,hr=https://hr-web.cliente.it`):
+ * the user's apps on auth-web's home and in the user menu's app switcher.
+ * An app missing here isn't listed. Read at request time.
+ */
+export const APP_URLS: Readonly<Record<string, string>> = parseAppUrls(
+  process.env.APP_URLS ?? "sales=https://sales-web.dafne.localhost",
+);
+
 /** `name=URL` pairs, comma-separated; entries without both, or not http(s), are left out. */
 export function parseAppUrls(value: string): Record<string, string> {
   return Object.fromEntries(

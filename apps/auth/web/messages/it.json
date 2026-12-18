@@ -102,6 +102,8 @@
     "memberSince": "Iscritto dal",
     "menu": {
       "account": "Account",
+      "allApps": "Tutte le app",
+      "apps": "App",
       "changePassword": "Cambia password",
       "label": "Menu account",
       "language": "Lingua",

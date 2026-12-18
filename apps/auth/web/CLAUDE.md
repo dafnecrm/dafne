@@ -16,8 +16,8 @@ API in `APP_API_URLS` (`appFetch`). Docs: `../../../docs/auth-sign-in.md`
 
 - `app/[locale]/(auth)`: sign-in, sign-up, verify-email, two-factor
   (public; a signed-in user is sent on, through `/continue`).
-- `app/[locale]/(app)`: `/` (the user's apps: `userApps` among
-  `APP_URLS`, `lib/redirect.ts`), `/account` (profile, avatar, passkeys),
+- `app/[locale]/(app)`: `/` (the user's apps: `userAppLinks` among
+  `APP_URLS`, `@dafne/frontend-api`; also the user menu's Apps submenu), `/account` (profile, avatar, passkeys),
   `/account/password`. Laid out as the apps: a sidebar
   (`components/app-sidebar.tsx`, the pages in `lib/navigation.ts`, "Back
   to the app" when there's a return URL; the user in its footer,

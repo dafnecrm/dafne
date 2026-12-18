@@ -12,7 +12,8 @@ import { ThemeToggle } from "@dafne/frontend-ui/components/theme-toggle";
 import { AppSidebar, NavSections } from "@/components/app-sidebar";
 import { NavUser } from "@/components/nav-user";
 import { BreadcrumbProvider, PageBreadcrumb } from "@/components/page-breadcrumb";
-import { COOKIE_DOMAIN } from "@dafne/frontend-api/server";
+import { userAppLinks } from "@dafne/frontend-auth";
+import { APP_URLS, COOKIE_DOMAIN } from "@dafne/frontend-api/server";
 import { getCurrentUser, isAdmin, requireUser } from "@/lib/session";
 
 /**
@@ -82,12 +83,17 @@ async function AdminNav() {
 }
 
 async function SidebarUser() {
-  const { id, name, firstname, lastname, email, image, role } = await requireUser();
+  const user = await requireUser();
+  const { id, name, firstname, lastname, email, image, role } = user;
   return (
     <>
       {/* The browser's telemetry carries the user's id only. */}
       <TelemetryUser id={id} />
-      <NavUser user={{ name, firstname, lastname, email, image, role }} cookieDomain={COOKIE_DOMAIN} />
+      <NavUser
+        user={{ name, firstname, lastname, email, image, role }}
+        apps={userAppLinks(user, APP_URLS)}
+        cookieDomain={COOKIE_DOMAIN}
+      />
     </>
   );
 }

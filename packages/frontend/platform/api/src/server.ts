@@ -10,6 +10,7 @@ export { BackendError } from "./errors.ts";
 export {
   APP_API_URLS,
   APP_NAME,
+  APP_URLS,
   APP_URL,
   AUTH_URL,
   AUTH_WEB_URL,

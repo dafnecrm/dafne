@@ -2,7 +2,8 @@ import { ArrowUpRightIcon, LayoutGridIcon } from "lucide-react";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
-import { userApps } from "@dafne/frontend-auth";
+import { userAppLinks } from "@dafne/frontend-auth";
+import { APP_URLS } from "@dafne/frontend-api/server";
 import {
   Empty,
   EmptyDescription,
@@ -27,8 +28,7 @@ import {
   PageContentTitle,
 } from "@dafne/frontend-ui/components/page-content";
 import { Skeleton } from "@dafne/frontend-ui/components/skeleton";
-import { appUrls } from "@/lib/redirect";
-import { isAdmin, requireUser } from "@/lib/session";
+import { requireUser } from "@/lib/session";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("apps");
@@ -50,9 +50,7 @@ export default function AppsPage() {
 async function Apps() {
   const user = await requireUser();
   const t = await getTranslations("apps");
-  const urls = appUrls();
-  const roles = userApps(user);
-  const names = isAdmin(user) ? Object.keys(urls) : Object.keys(roles).filter((name) => urls[name]);
+  const apps = userAppLinks(user, APP_URLS);
 
   return (
     <PageContent>
@@ -61,7 +59,7 @@ async function Apps() {
         <PageContentDescription>{t("description")}</PageContentDescription>
       </PageContentHeader>
       <PageContentBody>
-        {names.length === 0 ? (
+        {apps.length === 0 ? (
           <Empty>
             <EmptyHeader>
               <EmptyMedia variant="icon">
@@ -73,14 +71,14 @@ async function Apps() {
           </Empty>
         ) : (
           <ItemGroup className="gap-2">
-            {names.map((name) => (
-              <Item key={name} variant="outline" render={<a href={urls[name]} />}>
+            {apps.map(({ name, url }) => (
+              <Item key={name} variant="outline" render={<a href={url} />}>
                 <ItemMedia variant="icon">
                   <LayoutGridIcon />
                 </ItemMedia>
                 <ItemContent>
                   <ItemTitle className="capitalize">{name}</ItemTitle>
-                  <ItemDescription>{new URL(urls[name]).host}</ItemDescription>
+                  <ItemDescription>{new URL(url).host}</ItemDescription>
                 </ItemContent>
                 <ItemActions>
                   <ArrowUpRightIcon className="size-4 text-muted-foreground" />

@@ -12,18 +12,3 @@ const REDIRECT_HOSTS = parseHosts(process.env.REDIRECT_HOSTS ?? "*.dafne.localho
 /** `url` when it is on one of the apps' hosts, else null. */
 export const safeRedirect = (url: string | null | undefined) =>
   isAllowedRedirect(url, REDIRECT_HOSTS) ? url : null;
-
-/**
- * Every app's public URL, by its name in app_access (APP_URLS:
- * `sales=https://sales-web.dafne.localhost,hr=https://hr-web.cliente.it`),
- * for the list of the user's apps. An app missing here isn't listed.
- */
-export function appUrls(): Record<string, string> {
-  const value = process.env.APP_URLS ?? "sales=https://sales-web.dafne.localhost";
-  return Object.fromEntries(
-    value
-      .split(",")
-      .map((entry) => entry.split("=").map((part) => part.trim()))
-      .filter(([name, url]) => name && url && /^https?:\/\//.test(url)),
-  );
-}

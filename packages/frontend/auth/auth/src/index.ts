@@ -32,3 +32,19 @@ export const userApps = (user: User | null): Record<string, string> =>
 /** Whether the user can use `app`: theirs in app_access, or a global admin. */
 export const canUseApp = (user: User | null, app: string) =>
   isAdmin(user) || Boolean(userApps(user)[app]);
+
+/** An app the user can switch to: its name in app_access and its public URL. */
+export interface AppLink {
+  name: string;
+  url: string;
+}
+
+/**
+ * The apps the user can use that have a URL (`urls`, APP_URLS of
+ * `@dafne/frontend-api`), in the order of `urls`: every one for a global
+ * admin. For auth-web's home and the user menu's app switcher.
+ */
+export const userAppLinks = (user: User | null, urls: Readonly<Record<string, string>>): AppLink[] =>
+  Object.entries(urls)
+    .filter(([name]) => canUseApp(user, name))
+    .map(([name, url]) => ({ name, url }));

@@ -36,7 +36,8 @@ references (Next compiles the packages' sources).
   (`AUTH_WEB_URL`, docs/auth-sign-in.md, "Central sign-in"). `proxy.ts`
   sends signed-out users to `signInUrl(AUTH_WEB_URL, <this page>)`, as do
   `/session-expired` and sign-out; the user menu links to `accountUrl` /
-  `passwordUrl` there. Only `/no-access` (`app/[locale]/(auth)`) is this
+  `passwordUrl` there, and switches to the user's other apps
+  (`userAppLinks(user, APP_URLS)`, the `.env`'s `APP_URLS`). Only `/no-access` (`app/[locale]/(auth)`) is this
   app's. `proxy.ts` imports `@dafne/frontend-api/env`, never `/server`
   (the middleware can't load next-intl/server).
 - `app/globals.css` imports `tailwindcss`, then the shared theme and

@@ -1,9 +1,11 @@
 "use client";
 
 import {
+  CheckIcon,
   ChevronsUpDownIcon,
   KeyRoundIcon,
   LanguagesIcon,
+  LayoutGridIcon,
   LogOutIcon,
   UserIcon,
 } from "lucide-react";
@@ -35,6 +37,7 @@ import {
 import { Spinner } from "@dafne/frontend-ui/components/spinner";
 import { authClient, type User } from "../client.ts";
 import { localeCookieWrites } from "../cookies.ts";
+import type { AppLink } from "../index.ts";
 
 /** The user in the menu; `role` is optional (shown with `users.role.*`). */
 export type NavUserUser = Pick<User, "name" | "firstname" | "lastname" | "email" | "image"> &
@@ -46,6 +49,8 @@ export interface AccountLinks {
   password: string;
   /** Where signing out lands. */
   signIn: string;
+  /** auth-web's home, every app of the user (`authWebUrl(AUTH_WEB_URL, "/")`); none: no link. */
+  apps?: string;
 }
 
 export interface NavUserProps {
@@ -53,6 +58,14 @@ export interface NavUserProps {
   links: AccountLinks;
   /** The app's languages (`routing.locales`), for the language menu. */
   locales: readonly string[];
+  /**
+   * The apps the user can switch to (`userAppLinks(user, APP_URLS)`, server
+   * side), in the menu's Apps submenu. None, or empty with no `links.apps`:
+   * no submenu.
+   */
+  apps?: readonly AppLink[];
+  /** This app's name in app_access (APP_NAME), checked among `apps`. */
+  currentApp?: string;
   /**
    * The apps' parent domain (COOKIE_DOMAIN, `@dafne/frontend-api/server`):
    * the language is saved for every app under it. Empty: this host only.
@@ -111,10 +124,18 @@ function saveLocale(locale: string, cookieDomain?: string) {
 }
 
 /**
- * Signed-in user in the sidebar footer, with the account menu (account,
- * password, language, sign out). Texts: the app's `account.menu.*`.
+ * Signed-in user in the sidebar footer, with the account menu (switch app,
+ * account, password, language, sign out). Texts: the app's `account.menu.*`.
  */
-export function NavUser({ user, links, locales, cookieDomain, internal = false }: NavUserProps) {
+export function NavUser({
+  user,
+  links,
+  locales,
+  apps = [],
+  currentApp,
+  cookieDomain,
+  internal = false,
+}: NavUserProps) {
   const { isMobile, setOpenMobile } = useSidebar();
   const [pending, startTransition] = useTransition();
   const router = useRouter();
@@ -167,6 +188,39 @@ export function NavUser({ user, links, locales, cookieDomain, internal = false }
               </DropdownMenuLabel>
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
+            {(apps.length > 0 || links.apps) && (
+              <>
+                <DropdownMenuSub>
+                  <DropdownMenuSubTrigger>
+                    <LayoutGridIcon />
+                    {t("apps")}
+                  </DropdownMenuSubTrigger>
+                  <DropdownMenuSubContent>
+                    {apps.map((app) => (
+                      // Another app, another origin: a full navigation.
+                      <DropdownMenuItem
+                        key={app.name}
+                        render={<a href={app.url} onClick={closeMobile} />}
+                        aria-current={app.name === currentApp ? "page" : undefined}
+                      >
+                        <span className="capitalize">{app.name}</span>
+                        {app.name === currentApp && <CheckIcon className="ml-auto" />}
+                      </DropdownMenuItem>
+                    ))}
+                    {links.apps && (
+                      <>
+                        {apps.length > 0 && <DropdownMenuSeparator />}
+                        <DropdownMenuItem render={link(links.apps)}>
+                          <LayoutGridIcon />
+                          {t("allApps")}
+                        </DropdownMenuItem>
+                      </>
+                    )}
+                  </DropdownMenuSubContent>
+                </DropdownMenuSub>
+                <DropdownMenuSeparator />
+              </>
+            )}
             <DropdownMenuItem render={link(links.account)}>
               <UserIcon />
               {t("account")}

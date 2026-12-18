@@ -5,7 +5,8 @@ apps, e.g. `apps/sales/web`). Ships TypeScript sources:
 Next compiles them (`transpilePackages`). Relative imports end in `.ts`.
 
 - `.`: shared by browser and server: `SESSION_COOKIES`, `isAdmin`,
-  `authErrorKey`, `authErrorField`, types `Session` / `User`, and the
+  `authErrorKey`, `authErrorField`, `userApps` / `canUseApp` /
+  `userAppLinks` (the user's apps, app_access), types `Session` / `User`, and the
   central sign-in's links (`src/redirect.ts`): `signInUrl` / `accountUrl`
   (`<auth-web>/sign-in?redirect=<app URL>`) and `isAllowedRedirect`, the
   check auth-web makes before going back (only to the apps' hosts, never
@@ -19,9 +20,11 @@ Next compiles them (`transpilePackages`). Relative imports end in `.ts`.
   `getCurrentUser` / `requireUser` (uses `next/headers`). The app creates
   them once (`apps/sales/web/lib/session.ts`).
 - `./components/nav-user`: `NavUser`, the user menu of every app's sidebar
-  footer (account, password, language, sign out). The app passes its
-  `links` (`accountUrl`, `passwordUrl`, `signInUrl`; auth-web its own
-  pages, `internal`) and `locales` (`routing.locales`). Texts: the app's
+  footer (apps, account, password, language, sign out). The app passes its
+  `links` (`accountUrl`, `passwordUrl`, `signInUrl`, `apps`: auth-web's
+  home; auth-web its own pages, `internal`), `locales` (`routing.locales`),
+  and the user's `apps` (`userAppLinks(user, APP_URLS)`, server side) with
+  `currentApp` (`APP_NAME`) for the Apps submenu. Texts: the app's
   `account.menu.*`, and `users.role.*` when `user.role` is given.
 - User fields and plugins are inferred from `@dafne/auth-options`
   (type only). When the backend adds a server plugin, add its client

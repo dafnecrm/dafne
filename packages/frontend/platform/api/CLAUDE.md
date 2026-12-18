@@ -11,7 +11,8 @@ TypeScript sources, compiled by Next. Relative imports end in `.ts`.
   sends `Origin: APP_URL` for Better Auth's CSRF check, `x-dafne-app:
   APP_NAME` unless empty, and the user's language as `Accept-Language`,
   throws `BackendError`), `BACKEND_URL`,
-  `APP_URL`, `AUTH_WEB_URL` (apps/auth/web, the central sign-in) (env,
+  `APP_URL`, `AUTH_WEB_URL` (apps/auth/web, the central sign-in),
+  `APP_URLS` (every app's public URL by name, for the user's apps) (env,
   with local defaults).
 - `./env`: the same constants (`BACKEND_URL`, `AUTH_URL`, `APP_URL`,
   `AUTH_WEB_URL`, `APP_NAME`…) with no Next import, for the apps'

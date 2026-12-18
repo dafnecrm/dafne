@@ -66,7 +66,10 @@ users, user groups and security settings (`/admin/*`,
   sign-in can't be used as an open redirect.
 - **The user's apps.** Without a `redirect`, `/` lists the apps the user
   can use (`app_access`; every app for a global admin) among `APP_URLS`
-  (`sales=https://sales-web.dafne.localhost,…`).
+  (`sales=https://sales-web.dafne.localhost,…`, `@dafne/frontend-api`;
+  `userAppLinks`). Every app's user menu has the same list, in its Apps
+  submenu (each app's own `APP_URLS`, the current one checked), and links
+  to this home ("All apps").
 - **The account.** The apps' user menu links to auth-web's `/account` and
   `/account/password` (`accountUrl`, `passwordUrl`), with a `redirect`
   back, shown as "Back to the app".
