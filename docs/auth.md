@@ -1,15 +1,18 @@
 # The auth app
 
-`apps/auth` (`@dafne/auth`) is the sign-in of every Dafne app: it runs
+The `auth` area's two apps sign users in for every Dafne app.
+`apps/auth/api` (`@dafne/auth-api`, the auth API) runs
 [Better Auth](https://www.better-auth.com) (`/api/auth/*`), and serves the
 users (`/users`), the apps each one can use (`app_access`) and the user
 groups (`/user-groups`), on the `auth` schema. It is the only app that runs
 Better Auth and writes that schema.
 
 ```
-browser ──► sales-web ──/api/auth/*──► apps/auth ──► auth schema
+browser ──► auth-web (sign-in, account) ──/api/auth/*──► apps/auth/api ──► auth schema
+   │            ▲ signed out: /sign-in?redirect=…            ▲
+   └──────► sales-web ──/api/auth/*───────────────────────────┘
                     └─ data ───────► sales-api ──► sales, core schemas (FK → auth.user)
-                                       └─ session? ─► apps/auth
+                                       └─ session? ─► apps/auth/api
 ```
 
 - **The frontends proxy `/api/auth/*` to it** (`next.config.ts`), so the
@@ -19,14 +22,20 @@ browser ──► sales-web ──/api/auth/*──► apps/auth ──► auth 
   (`SessionModule.forRoot({ app })`) asks it for each cookie's session,
   which carries the user's apps and groups
   ([Sessions in the apps' APIs](auth-sessions.md)).
-- **The apps' frontends hold its pages**: sign-in, sign-up, email
-  verification and the second factor (`app/[locale]/(auth)`), users, user
-  groups and the security settings under Admin (`/admin/users`,
-  `/admin/user-groups`, `/admin/security-settings`), from `@dafne/frontend-auth`,
-  `@dafne/frontend-users` and `@dafne/frontend-user-groups`. They call it
-  from the server with `authFetch` (`AUTH_URL`).
+- **`apps/auth/web` (`@dafne/auth-web`) holds the sign-in pages** and the
+  account, once for every app, at `https://auth.dafne.localhost`: sign-in,
+  sign-up, email verification, the second factor, the profile, avatar,
+  passkeys and password, and a home listing the user's apps. An app sends
+  its signed-out users to `/sign-in?redirect=<the page>`, and auth-web
+  sends them back once signed in ([Central sign-in](auth-sign-in.md#central-sign-in)).
+- **The apps' frontends keep their admin pages**: users, user groups and
+  the security settings under Admin (`/admin/users`, `/admin/user-groups`,
+  `/admin/security-settings`), from `@dafne/frontend-users` and
+  `@dafne/frontend-user-groups`, and `/no-access` (signed in, but not one
+  of the app's users). They call the auth API from the server with
+  `authFetch` (`AUTH_URL`).
 
-It has no feature code of its own: `AuthModule` (`src/auth.module.ts`)
+The auth API has no feature code of its own: `AuthModule` (`src/auth.module.ts`)
 composes the auth area's libs.
 
 | Lib | What |
@@ -70,12 +79,13 @@ way ([Databases](databases.md)).
 
 | Variable | What |
 | -------- | ---- |
-| `PORT` | 3000 (`https://auth.dafne.localhost` under `dafne dev`) |
+| `PORT` | 3000 (`https://auth-api.dafne.localhost` under `dafne dev`; `auth.dafne.localhost` is auth-web) |
 | `DATABASE_URL` | The Dafne database: its owner in development, `dafne_auth` in production ([Roles and grants](databases.md#roles-and-grants)) |
 | `REDIS_URL` | The cache the apps share: a group change drops their cached permissions at once (without it, within a minute) |
 | `BETTER_AUTH_SECRET` | Better Auth's secret (32+ characters) |
 | `AUTH_ALLOWED_HOSTS` | The frontends' hosts (wildcards allowed): each one's email links go back to it; trusted origins too |
-| `BETTER_AUTH_URL` | The public URL of the links when the request has no allowed host; `https://` makes the cookie secure |
+| `BETTER_AUTH_URL` | The public URL of the links when the request has no allowed host (auth-web's); `https://` makes the cookie secure |
+| `AUTH_WEB_URL` | auth-web's public URL: the verification links of the users admins create land on its `/verify-email`, whichever app asked; a trusted origin too |
 | `TRUSTED_ORIGINS` | Other origins allowed to call it |
 | `COOKIE_DOMAIN` | The apps' parent domain, so they share the session cookie |
 | `PASSKEY_RP_ID` | The passkeys' relying party (default `COOKIE_DOMAIN`, else the host of `BETTER_AUTH_URL`) |

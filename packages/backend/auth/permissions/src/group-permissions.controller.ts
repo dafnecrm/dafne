@@ -10,7 +10,7 @@ import { GroupPermissionsService } from './group-permissions.service.js';
 
 /**
  * What a user group can do in this app: admins only (of the app, or
- * global). The groups and their members are on apps/auth (/user-groups).
+ * global). The groups and their members are on apps/auth/api (/user-groups).
  */
 @Roles(['admin'])
 @Controller('user-groups/:id/permissions')

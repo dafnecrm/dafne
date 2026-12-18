@@ -2,7 +2,7 @@
 
 Nest lib of the users: `UsersModule`, its controller and `UsersService`.
 Users are Better Auth's (`auth.user`); creating one goes through
-`AuthService` (`@dafne/backend-auth`). It runs in **`apps/auth`**, so
+`AuthService` (`@dafne/backend-auth`). It runs in **`apps/auth/api`**, so
 every app shares the same users; the frontends call it with `authFetch`
 (`@dafne/frontend-api/server`).
 

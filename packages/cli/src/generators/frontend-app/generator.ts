@@ -21,8 +21,8 @@ const DOTFILES = new Set(['gitignore', 'env.example']);
 
 /**
  * A Next.js app in apps/<area>/<rest> (appDir: billing-web → apps/billing/web), set up like apps/sales/web (frontend libs,
- * next-intl in English and Italian, sign-in through apps/auth, sidebar,
- * account page) but with no resources: their pages come from
+ * next-intl in English and Italian, sidebar; signed-out users go to the
+ * central sign-in, apps/auth/web, which also holds the account) but with no resources: their pages come from
  * `dafne g frontend-resource <name> --app <app>`. The name is used as it is.
  */
 export default async function frontendAppGenerator(tree: Tree, options: FrontendAppSchema) {
@@ -54,9 +54,10 @@ export default async function frontendAppGenerator(tree: Tree, options: Frontend
       next: [
         'pnpm install   # installs the app and links it',
         `cp ${dir}/.env.example ${dir}/.env   # BACKEND_URL: the app's API; APP_NAME=${app}`,
-        `It runs at http://${a.kebab}.dafne.localhost (next dev on port ${port}): in AUTH_ALLOWED_HOSTS of apps/auth`,
-        `Only users with '${app}' in app_access get in: add ${app} to APPS of apps/auth, so admins can give it (a user created here gets it)`,
-        `pnpm dafne dev @dafne/auth @dafne/${a.kebab}   # plus its API`,
+        `It runs at http://${a.kebab}.dafne.localhost (next dev on port ${port}): in AUTH_ALLOWED_HOSTS of apps/auth/api`,
+        `Only users with '${app}' in app_access get in: add ${app} to APPS of apps/auth/api, so admins can give it (a user created here gets it)`,
+        `List it on the central sign-in's home: ${app}=https://${a.kebab}.dafne.localhost in APP_URLS of apps/auth/web`,
+        `pnpm dafne dev @dafne/auth-api @dafne/auth-web @dafne/${a.kebab}   # plus its API`,
         `pnpm dafne g frontend-resource <name> --app ${a.kebab}`,
       ],
     };

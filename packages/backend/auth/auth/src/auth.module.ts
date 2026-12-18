@@ -27,6 +27,7 @@ const list = (value: string | undefined) => value?.split(',').map((item) => item
             ...list(config.get<string>('DEV_AUTH_ALLOWED_HOSTS')),
           ],
           trustedOrigins: list(config.get<string>('TRUSTED_ORIGINS')),
+          authWebUrl: config.get<string>('AUTH_WEB_URL') || undefined,
           resendApiKey: config.getOrThrow<string>('RESEND_API_KEY'),
           cookieDomain: config.get<string>('COOKIE_DOMAIN') || undefined,
           passkeyRpID: config.get<string>('PASSKEY_RP_ID') || undefined,

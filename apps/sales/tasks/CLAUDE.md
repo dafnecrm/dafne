@@ -11,7 +11,7 @@ the tasks' schedules in Redis and serves the admins' API (`/tasks`,
   is imported here (with the lib and its runtime dependencies in this
   app's `package.json`).
 - Needs Postgres (`DATABASE_URL`: the `tasks` schema and the data the
-  tasks work on), Redis (`REDIS_URL`) and apps/auth (`AUTH_URL`) for the
+  tasks work on), Redis (`REDIS_URL`) and apps/auth/api (`AUTH_URL`) for the
   admins' sessions. `TASKS_CONCURRENCY`, `TASKS_RETENTION_DAYS`:
   `.env.example`.
 - Also runs the emails' worker of `@dafne/backend-notifications`

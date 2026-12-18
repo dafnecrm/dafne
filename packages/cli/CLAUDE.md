@@ -308,7 +308,9 @@ erasable syntax (no enums, namespaces or constructor parameter properties;
   `packages/frontend/sales/sales-orders` without its order-specific code, `app/`
   for its route pages),
   `templates/frontend-app` (`apps/sales/web` without its resources and
-  users pages), `templates/frontend-lib` (set up like
+  users pages; no sign-in pages nor account, which are `apps/auth/web`'s:
+  its proxy sends signed-out users to `signInUrl(AUTH_WEB_URL, …)`, and only
+  `no-access` stays), `templates/frontend-lib` (set up like
   `packages/frontend/auth/auth`). Dotfiles are stored without the dot.
 
 ## Rules
@@ -366,7 +368,7 @@ Templates, names, wiring, relations, messages and formatting:
   `sales-api` (backend) and `sales-web` (frontend).
 - **Apps by area:** an app is named by its package (`sales-api`), its
   folder comes from `appDir` (the name split at its first dash:
-  `apps/sales/api`; a one-word name stays at the top, `apps/auth`), and
+  `apps/sales/api`; a one-word name stays at the top, `apps/auth/api`), and
   `workspaceApps` lists both depths back as names. Never build an app's
   path by hand (`apps/${app}`): use `backendApp` / `frontendApp`. Paths
   from an app back to the root (tsconfig references, the templates' `root`)
@@ -409,7 +411,8 @@ Templates, names, wiring, relations, messages and formatting:
   form/list/detail sync).
 - `test/templates.test.ts` checks that `templates/frontend-app/messages`
   hold every key `apps/sales/web/messages` has in the namespaces the shared
-  libs and the account pages read (`common`, `form`, `auth`, `account`):
+  libs, the user menu and the no-access page read (`common`, `form`,
+  `auth`, `account`):
   without them a generated app fails its typecheck. When sales-web gains
   such keys, add them to the template's `en.json.ejs` and `it.json.ejs`.
 - **Changing a template or a generator:** also check the generated code.

@@ -83,7 +83,7 @@ describe('runSetup', () => {
     const root = exampleRoot();
     const { io, lines } = fakeIo(ANSWERS);
     await runSetup(root, {}, io, fakeSteps().steps, noProblems);
-    const secret = readEnv(readFileSync(join(root, 'apps/auth/.env'), 'utf8')).BETTER_AUTH_SECRET;
+    const secret = readEnv(readFileSync(join(root, 'apps/auth/api/.env'), 'utf8')).BETTER_AUTH_SECRET;
     const log = lines.join('\n');
     for (const value of [ANSWERS.password, ANSWERS.adminPassword, ANSWERS.resendApiKey, secret]) {
       expect(log).not.toContain(value);

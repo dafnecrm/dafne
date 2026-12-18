@@ -17,7 +17,7 @@ export function telemetryEnabled(env: NodeJS.ProcessEnv = process.env): boolean 
 }
 
 /**
- * The instrumentations: HTTP in and out (the frontend's and apps/auth's
+ * The instrumentations: HTTP in and out (the frontend's and apps/auth/api's
  * calls, so one trace spans them), Express and Nest's handlers, pg (every
  * Drizzle query), Redis and pino. pino's lines get trace_id and span_id, and
  * are sent to the OpenTelemetry logs (Loki). Off: fs, dns and net, and a

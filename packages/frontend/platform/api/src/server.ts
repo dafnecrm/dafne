@@ -1,33 +1,20 @@
 import { getLocale } from "next-intl/server";
 import { headers } from "next/headers";
 import { connection } from "next/server";
+import { APP_NAME, APP_URL, AUTH_URL, BACKEND_URL, TASKS_URL } from "./env.ts";
 import { BackendError, errorMessage, type BackendErrorBody } from "./errors.ts";
 
 export { BackendError } from "./errors.ts";
 
-/** Base URL of the app's Nest API (e.g. apps/sales/api). */
-export const BACKEND_URL = process.env.BACKEND_URL ?? "http://localhost:3001";
-
-/** Base URL of the app's scheduled tasks (e.g. apps/sales/tasks: /tasks, for admins). */
-export const TASKS_URL = process.env.TASKS_URL ?? "http://localhost:3002";
-
-/** Base URL of apps/auth: sign-in (Better Auth) and users, shared by the apps. */
-export const AUTH_URL = process.env.AUTH_URL ?? "http://localhost:3000";
-
-/**
- * Public URL of this app. Sent as the `Origin` header so Better Auth's CSRF
- * check accepts requests that carry the session cookie. It must be one of
- * apps/auth's AUTH_ALLOWED_HOSTS (or TRUSTED_ORIGINS). The default is the
- * CRM's host under `dafne dev`.
- */
-export const APP_URL = process.env.APP_URL ?? "https://sales-web.dafne.localhost";
-
-/**
- * This app's name in app_access (apps/auth), e.g. sales or hr: only its
- * users get in (requireUser), and a user created here can use only it.
- * Sent as the `x-dafne-app` header.
- */
-export const APP_NAME = process.env.APP_NAME ?? "sales";
+// Also from ./env (no Next import), for the proxy.
+export {
+  APP_NAME,
+  APP_URL,
+  AUTH_URL,
+  AUTH_WEB_URL,
+  BACKEND_URL,
+  TASKS_URL,
+} from "./env.ts";
 
 /**
  * Calls the app's API from the server, forwarding the browser's cookies and
@@ -38,7 +25,7 @@ export function backendFetch(path: string, init: RequestInit = {}) {
   return fetchFrom(BACKEND_URL, path, init);
 }
 
-/** Like backendFetch, for apps/auth (e.g. the users: /users). */
+/** Like backendFetch, for apps/auth/api (e.g. the users: /users). */
 export function authFetch(path: string, init: RequestInit = {}) {
   return fetchFrom(AUTH_URL, path, init);
 }

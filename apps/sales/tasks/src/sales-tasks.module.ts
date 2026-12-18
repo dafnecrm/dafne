@@ -29,7 +29,7 @@ import { SalesTasksController } from './sales-tasks.controller.js';
     LoggerModule.forRoot({ app: 'sales-tasks' }),
     // The sales, core and auth tables, with their relations.
     DatabaseModule.forRoot({ relations }),
-    // The admins of the sales app (app_access: sales), signed in on apps/auth.
+    // The admins of the sales app (app_access: sales), signed in on apps/auth/api.
     SessionModule.forRoot({ app: 'sales' }),
     TasksModule,
     // The feature libs' tasks (their ./tasks entry: no controllers).

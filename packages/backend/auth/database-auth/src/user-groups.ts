@@ -13,7 +13,7 @@ import { authDb } from './auth-db.ts';
 import { user } from './better-auth.ts';
 
 /**
- * A group of users, shared by every app (apps/auth manages it). What its
+ * A group of users, shared by every app (apps/auth/api manages it). What its
  * members can do is each app's own: userGroupPermission, by app.
  * Deletion is logical: `deletedAt` is set and the row is hidden from every
  * query, but kept in the table.

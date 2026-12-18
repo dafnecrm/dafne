@@ -113,7 +113,7 @@ export async function updateUser(
 }
 
 /**
- * Calls apps/auth for an admin action on a user: null when it worked,
+ * Calls apps/auth/api for an admin action on a user: null when it worked,
  * else an error message (the backend's reason for 400 and 403, e.g.
  * acting on yourself or on a super-admin).
  */
@@ -184,7 +184,7 @@ export async function setUserApps(id: string, values: SetUserAppsBodyInput): Pro
   });
 }
 
-/** The apps an admin can give a user (GET /users/apps: APPS of apps/auth), or an error. */
+/** The apps an admin can give a user (GET /users/apps: APPS of apps/auth/api), or an error. */
 export async function listKnownApps(): Promise<string[] | ActionError> {
   try {
     return (await (await authFetch("/users/apps")).json()) as string[];
@@ -238,7 +238,7 @@ export async function getUserChanges(
  * The users whose name contains `search` (all when blank), by name, only
  * those with one of `roles` when given, never banned ones:
  * the first `limit`, for a picker that searches as the user types
- * (UserSelect). Any signed-in user (GET /users/options, apps/auth).
+ * (UserSelect). Any signed-in user (GET /users/options, apps/auth/api).
  */
 export async function searchUserOptions({
   search = "",

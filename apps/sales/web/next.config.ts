@@ -53,9 +53,9 @@ const nextConfig: NextConfig = {
   // `dafne dev` serves the apps at https://<app>.dafne.localhost: next dev
   // only serves its dev assets and HMR to the origins listed here.
   allowedDevOrigins: ["*.dafne.localhost"],
-  // Better Auth runs in apps/auth (shared by the apps); the browser calls it
+  // Better Auth runs in apps/auth/api (shared by the apps); the browser calls it
   // on this origin, so there's no CORS and its session cookies belong to the
-  // frontend (to the parent domain with COOKIE_DOMAIN in apps/auth).
+  // frontend (to the parent domain with COOKIE_DOMAIN in apps/auth/api).
   //
   // The browser's telemetry (Grafana Faro, <Telemetry />) posts to
   // /telemetry on this origin too, so ad blockers let it through: it goes

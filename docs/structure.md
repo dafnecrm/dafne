@@ -32,8 +32,8 @@ folder with a `package.json` is a workspace package and an Nx project (see
 **A scenario's apps are grouped by area**, like the libs:
 `apps/<area>/<app>`, the folder being the package's name without its area
 (`@dafne/sales-api` in `apps/sales/api`, `@dafne/billing-web` in
-`apps/billing/web`). The apps in no scenario stay at the top: `apps/auth`
-(shared by every app) and `apps/site`. Commands and the CLI's `--app` name an
+`apps/billing/web`). The shared sign-in is the `auth` area, `apps/auth/api`
+and `apps/auth/web`; `apps/site`, in no area, stays at the top. Commands and the CLI's `--app` name an
 app by its package (`pnpm nx build @dafne/sales-api`, `--app sales-api`), never
 by its folder.
 
@@ -45,7 +45,8 @@ Each project has one scope tag (see [Project boundaries](boundaries.md)).
 
 | Package          | Folder          | Scope   | Role                                                                                   |
 | ---------------- | --------------- | ------- | -------------------------------------------------------------------------------------- |
-| `@dafne/auth`    | `apps/auth`     | backend | Sign-in (Better Auth), users, app access, on the `auth` schema. Shared by every app: see [The auth app](auth.md). |
+| `@dafne/auth-api`    | `apps/auth/api`     | backend | Sign-in (Better Auth), users, app access, on the `auth` schema. Shared by every app: see [The auth app](auth.md). |
+| `@dafne/auth-web`    | `apps/auth/web`     | frontend | The sign-in pages and the account, shared by every app: see [Central sign-in](auth-sign-in.md#central-sign-in). |
 | `@dafne/sales-api` | `apps/sales/api` | backend  | The sales app's NestJS API: composes the backend libs, on the `sales` schema: see [The sales app](sales.md). |
 | `@dafne/sales-tasks` | `apps/sales/tasks` | backend | The sales app's scheduled tasks: BullMQ worker, schedules and admin API, on the `tasks` schema: see [Sales tasks](sales-tasks.md). |
 | `@dafne/sales-web` | `apps/sales/web` | frontend | The sales app's Next.js frontend: talks to the APIs over HTTP.                         |
@@ -90,7 +91,7 @@ with its tables, their relations, its migrations and its `Database` type.
 | Package                        | Role                                                                                                |
 | ------------------------------ | --------------------------------------------------------------------------------------------------- |
 | `@dafne/backend-database-auth` | The `auth` schema: Better Auth tables, `app_access`, user groups and their permissions (by app), migrations |
-| `@dafne/backend-auth`          | Better Auth in Nest (`AuthModule`), used only by `apps/auth`                                        |
+| `@dafne/backend-auth`          | Better Auth in Nest (`AuthModule`), used only by `apps/auth/api`                                        |
 | `@dafne/backend-session`       | Session guard for the apps' APIs (`SessionModule.forRoot({ app })`, `@Session()`, `@Roles()`)        |
 | `@dafne/backend-users`, `-user-groups` | Users and groups APIs                                                                       |
 | `@dafne/backend-permissions`   | What a user may do (CASL), from their groups' permissions for the app (`@Can()`)                    |

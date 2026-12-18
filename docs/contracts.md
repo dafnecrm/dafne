@@ -108,7 +108,7 @@ them too (`new NotFoundException(msg('customers.notFound'))`). Keys follow
 ## Calling the API
 
 The frontend calls the APIs from its server, with `backendFetch` (the
-app's API) and `authFetch` (`apps/auth`) from `@dafne/frontend-api/server`.
+app's API) and `authFetch` (`apps/auth/api`) from `@dafne/frontend-api/server`.
 They forward the browser's cookies, the user's language
 (`Accept-Language`) and `Origin: APP_URL` (Better Auth's CSRF check). A
 response is typed as `Json<<Singular>Detail>`; an error is a

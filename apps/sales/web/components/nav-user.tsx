@@ -7,7 +7,6 @@ import {
   LogOutIcon,
   UserIcon,
 } from "lucide-react";
-import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useTransition } from "react";
@@ -41,6 +40,14 @@ type NavUserProps = Pick<
   User,
   "name" | "firstname" | "lastname" | "email" | "image" | "role"
 >;
+
+/** The user's pages on the central sign-in (apps/auth/web), each coming back here. */
+export interface AccountLinks {
+  account: string;
+  password: string;
+  /** Where signing out lands. */
+  signIn: string;
+}
 
 function UserAvatar({ user }: { user: NavUserProps }) {
   const initials =
@@ -80,7 +87,7 @@ function saveLocale(locale: AppLocale) {
 }
 
 /** Signed-in user in the sidebar footer, with the account menu. */
-export function NavUser({ user }: { user: NavUserProps }) {
+export function NavUser({ user, links }: { user: NavUserProps; links: AccountLinks }) {
   const { isMobile, setOpenMobile } = useSidebar();
   const [pending, startTransition] = useTransition();
   const router = useRouter();
@@ -96,10 +103,10 @@ export function NavUser({ user }: { user: NavUserProps }) {
 
   const signOut = () =>
     startTransition(async () => {
-      // Ends the session on the backend and clears its cookies.
+      // Ends the session on the backend (every app's) and clears its cookies,
+      // then to the central sign-in, which comes back here.
       await authClient.signOut();
-      router.replace("/sign-in");
-      router.refresh();
+      window.location.assign(links.signIn);
     });
 
   return (
@@ -127,20 +134,14 @@ export function NavUser({ user }: { user: NavUserProps }) {
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
             <DropdownMenuItem
-              render={
-                <Link href="/account" onClick={() => setOpenMobile(false)} />
-              }
+              // The account is on apps/auth/web: a full navigation.
+              render={<a href={links.account} onClick={() => setOpenMobile(false)} />}
             >
               <UserIcon />
               {t("account")}
             </DropdownMenuItem>
             <DropdownMenuItem
-              render={
-                <Link
-                  href="/account/password"
-                  onClick={() => setOpenMobile(false)}
-                />
-              }
+              render={<a href={links.password} onClick={() => setOpenMobile(false)} />}
             >
               <KeyRoundIcon />
               {t("changePassword")}

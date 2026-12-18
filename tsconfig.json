@@ -51,7 +51,7 @@
       "path": "./packages/backend/auth/session"
     },
     {
-      "path": "./apps/auth"
+      "path": "./apps/auth/api"
     },
     {
       "path": "./packages/backend/sales/sales-orders"

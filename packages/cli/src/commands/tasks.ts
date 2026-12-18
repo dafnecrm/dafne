@@ -13,7 +13,7 @@ import { cancelled } from './field-prompts.ts';
  */
 
 /** What `dafne dev` starts without projects. */
-const DEV_DEFAULT = ['@dafne/auth', '@dafne/sales-api', '@dafne/sales-tasks', '@dafne/sales-web'];
+const DEV_DEFAULT = ['@dafne/auth-api', '@dafne/auth-web', '@dafne/sales-api', '@dafne/sales-tasks', '@dafne/sales-web'];
 
 interface TaskOptions {
   pick?: boolean;
@@ -125,7 +125,7 @@ function proxyPort(): number | undefined {
 /**
  * `dafne dev`: the dev proxy (https://<app>.dafne.localhost with mkcert,
  * else http://, see core/dev-proxy.ts), then the projects' "dev" scripts.
- * The apps get the hosts served in DEV_AUTH_ALLOWED_HOSTS (apps/auth
+ * The apps get the hosts served in DEV_AUTH_ALLOWED_HOSTS (apps/auth/api
  * trusts them).
  */
 async function runDev(projects: string[], options: DevOptions) {

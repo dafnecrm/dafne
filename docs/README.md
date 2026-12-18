@@ -91,7 +91,7 @@ OpenTelemetry and pino send logs, traces and browser telemetry to Grafana
 
 | Page | What's in it |
 | ---- | ------------ |
-| [The auth app](auth.md)                 | `apps/auth`: the shared sign-in, its libs, schema, startup, configuration |
+| [The auth app](auth.md)                 | `apps/auth/api` and `apps/auth/web`: the shared sign-in, its pages, libs, schema, startup, configuration |
 | [Sign-in and sessions](auth-sign-in.md) | Email and password, verification, cookies, several frontends, what the session carries |
 | [Sessions in the apps' APIs](auth-sessions.md) | `@dafne/backend-session`: the guard, decorators, the current user |
 | [Users and roles](auth-users.md)        | Roles, super-admins, app access, the users' API, bans, the change log |

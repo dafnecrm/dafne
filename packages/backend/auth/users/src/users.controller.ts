@@ -72,7 +72,7 @@ export function createUserSource(headers: IncomingHttpHeaders): CreateUserSource
 
 /**
  * Users: list, get, create, update and delete, and their change log, for
- * admins and super-admins (Better Auth's session, in apps/auth); `me` is the
+ * admins and super-admins (Better Auth's session, in apps/auth/api); `me` is the
  * signed-in user, `options` what a user picker offers (any signed-in user).
  */
 @Controller('users')
@@ -114,7 +114,7 @@ export class UsersController
   }
 
   /**
-   * The apps an admin can give a user (APPS of apps/auth). Declared before
+   * The apps an admin can give a user (APPS of apps/auth/api). Declared before
    * :id, which would catch it.
    */
   @Get('apps')

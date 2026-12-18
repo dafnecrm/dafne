@@ -5,8 +5,8 @@ import { describe, expect, it } from 'vitest';
 const REPO = join(import.meta.dirname, '../../..');
 
 /**
- * The namespaces the shared frontend libs (auth, forms…) and the account
- * pages read from the app's catalog: a generated app needs every key
+ * The namespaces the shared frontend libs (auth, forms…), the user menu and
+ * the no-access page read from the app's catalog: a generated app needs every key
  * apps/sales/web has there, or its typecheck fails (next-intl's typed keys).
  */
 const SHARED_NAMESPACES = ['common', 'form', 'auth', 'account'];

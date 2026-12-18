@@ -18,7 +18,7 @@ This page describes what every app shares; each app's events and settings
 are in its page ([Sales notifications](sales-notifications.md)).
 
 The sign-up verification email is not part of it: `@dafne/backend-auth`
-sends it in `apps/auth`.
+sends it in `apps/auth/api`.
 
 ## Pieces
 

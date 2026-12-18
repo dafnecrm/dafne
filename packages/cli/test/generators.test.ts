@@ -662,8 +662,8 @@ describe('backend-app', () => {
 
   it('takes the first 3xxx port no app or compose service claims', async () => {
     // Claimed: auth by its package.json, sales-api by its .env, the next one by compose.yaml.
-    mkdirSync(join(root, 'apps/auth'), { recursive: true });
-    writeFileSync(join(root, 'apps/auth/package.json'), JSON.stringify({ name: '@dafne/auth', dafne: { dev: { host: 'auth', port: 3000 } } }));
+    mkdirSync(join(root, 'apps/auth/api'), { recursive: true });
+    writeFileSync(join(root, 'apps/auth/api/package.json'), JSON.stringify({ name: '@dafne/auth-api', dafne: { dev: { host: 'auth-api', port: 3000 } } }));
     writeFileSync(join(root, 'apps/sales/api/.env'), 'PORT=3001\n');
     writeFileSync(join(root, 'compose.yaml'), 'services:\n  x:\n    ports:\n      - "127.0.0.1:${DAFNE_X_PORT:-3002}:80"\n');
     await generate(backendAppGenerator, { name: 'worker', area: 'sales' });
@@ -1631,8 +1631,11 @@ describe('frontend-app', () => {
     expect(read('apps/billing/web/package.json')).toContain("readFileSync('apps/billing/web/.env','utf8')");
     expect(read('apps/billing/web/.gitignore')).toContain('/.next/');
     expect(changes).toContain('CREATE apps/billing/web/app/favicon.ico');
-    expect(changes).toContain('CREATE apps/billing/web/app/[locale]/(app)/account/page.tsx');
-    expect(changes).toContain('CREATE apps/billing/web/app/[locale]/(auth)/sign-in/page.tsx');
+    // Sign-in and the account are the central sign-in's (apps/auth/web).
+    expect(changes.filter((change) => /\/account\/|sign-in|sign-up|verify-email|two-factor|avatar/.test(change))).toEqual([]);
+    expect(read('apps/billing/web/.env.example')).toContain('AUTH_WEB_URL=https://auth.dafne.localhost');
+    expect(read('apps/billing/web/proxy.ts')).toContain('signInUrl(AUTH_WEB_URL, `${APP_URL}${pathname}${search}`)');
+    expect(read('apps/billing/web/app/[locale]/(app)/layout.tsx')).toContain('account: accountUrl(AUTH_WEB_URL, APP_URL),');
     expect(changes.filter((change) => /customers|products|activities|users|country|geo/.test(change))).toEqual([]);
     const en = JSON.parse(read('apps/billing/web/messages/en.json'));
     expect(en.nav.tagline).toBe('Billing web');
@@ -1647,9 +1650,9 @@ describe('frontend-app', () => {
 
   it('takes the first 4xxx port no app claims', async () => {
     // sales-web's `next dev --port 4000`; 4001 in an app's .env.
-    mkdirSync(join(root, 'apps/auth'), { recursive: true });
-    writeFileSync(join(root, 'apps/auth/package.json'), JSON.stringify({ name: '@dafne/auth' }));
-    writeFileSync(join(root, 'apps/auth/.env'), 'PORT=4001\n');
+    mkdirSync(join(root, 'apps/auth/api'), { recursive: true });
+    writeFileSync(join(root, 'apps/auth/api/package.json'), JSON.stringify({ name: '@dafne/auth-api' }));
+    writeFileSync(join(root, 'apps/auth/api/.env'), 'PORT=4001\n');
     await generate(frontendAppGenerator, { name: 'billing-web' });
     const pkg = JSON.parse(read('apps/billing/web/package.json'));
     expect(pkg.dafne.dev.port).toBe(4002);

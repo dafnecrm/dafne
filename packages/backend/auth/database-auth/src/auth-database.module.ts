@@ -6,7 +6,7 @@ import { postgresUrl } from './postgres-url.ts';
 import { authDatabaseRelations } from './schema.ts';
 
 /**
- * The auth schema, through @nestjs/drizzle, for the auth app (apps/auth) only:
+ * The auth schema, through @nestjs/drizzle, for the auth app (apps/auth/api) only:
  * inject it with `@InjectDrizzle() private readonly db: AuthDatabase`.
  * Global, like the apps' DatabaseModule: an app has one of them. It doesn't
  * migrate (@dafne/backend-migrator does).

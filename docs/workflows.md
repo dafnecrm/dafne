@@ -151,13 +151,16 @@ lib may import only frontend and shared packages.
 pnpm dafne g frontend-app billing-web --backend-url http://localhost:3003
 pnpm install && pnpm nx sync
 cp apps/billing/web/.env.example apps/billing/web/.env
-pnpm dafne dev @dafne/auth @dafne/billing-web   # plus its API
+pnpm dafne dev @dafne/auth-api @dafne/auth-web @dafne/billing-web   # plus its API
 ```
 
 A Next.js app like `apps/sales/web`, without its resources. `dafne dev`
-serves it at <https://billing-web.dafne.localhost>, which `apps/auth`
-already trusts (`AUTH_ALLOWED_HOSTS=*.dafne.localhost`): its email links go
-back to it, and it shares the sign-in with the other apps. Then add its
+serves it at <https://billing-web.dafne.localhost>, which `apps/auth/api`
+already trusts (`AUTH_ALLOWED_HOSTS=*.dafne.localhost`), and whose
+signed-out users go to the central sign-in, <https://auth.dafne.localhost>
+(`REDIRECT_HOSTS=*.dafne.localhost`), which brings them back: it shares the
+sign-in with the other apps. Add `billing=https://billing-web.dafne.localhost`
+to `APP_URLS` of `apps/auth/web` to list it on the sign-in's home. Then add its
 pages with `pnpm dafne g frontend-resource <name> --app billing-web`.
 
 ## Add a shadcn component

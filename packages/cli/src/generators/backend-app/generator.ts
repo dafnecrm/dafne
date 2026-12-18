@@ -61,7 +61,7 @@ const AUTH_LIBS = ['session', 'permissions'];
 /**
  * A NestJS app in apps/<area>/<rest> (appDir: billing-api → apps/billing/api), built like apps/sales/api (nest + rspack, vitest
  * with SWC, oxlint): a root module with the database of its area (created
- * when missing), the sessions of apps/auth, the permissions and the cache
+ * when missing), the sessions of apps/auth/api, the permissions and the cache
  * they need, and a health controller.
  * Backend libs are added with `dafne g backend-lib|backend-resource ... --app <name>`.
  */
@@ -106,7 +106,7 @@ export default async function backendAppGenerator(tree: Tree, options: BackendAp
         ...(newArea
           ? [
               `pnpm dafne db generate ${databasePackage(area)} --name init   # after its first table: creates the "${area}" schema`,
-              `# who may use it: '${area}' in APPS of apps/auth (admins give it on the user's page; a user created from its web app gets it), DEFAULT_APPS for sign-ups`,
+              `# who may use it: '${area}' in APPS of apps/auth/api (admins give it on the user's page; a user created from its web app gets it), DEFAULT_APPS for sign-ups`,
             ]
           : []),
         `pnpm dafne dev ${appPackage(a.kebab)}`,

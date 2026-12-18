@@ -40,7 +40,7 @@ import { <%= a.pascal %>Controller } from './<%= a.kebab %>.controller.js';
     }),
     // The <%= area %> tables, with core's and auth's, and their relations.
     DatabaseModule.forRoot({ relations }),
-    // The users of the <%= area %> app (app_access: <%= area %>), signed in on apps/auth.
+    // The users of the <%= area %> app (app_access: <%= area %>), signed in on apps/auth/api.
     SessionModule.forRoot({ app: '<%= area %>' }),
     // What the user groups may do in this app (@Can, /me/permissions).
     PermissionsModule,

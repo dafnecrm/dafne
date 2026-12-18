@@ -17,7 +17,8 @@ another name, user or password.
 | `@dafne/sales-web` (Next.js)    | <https://sales-web.dafne.localhost>, port 4000   | `apps/sales/web/.env`                                      |
 | `@dafne/sales-api` (NestJS)     | <https://sales-api.dafne.localhost>, port 3001   | `apps/sales/api/.env`                                      |
 | `@dafne/sales-tasks` (NestJS)   | <https://sales-tasks.dafne.localhost>, port 3002 | `apps/sales/tasks/.env`                                    |
-| `@dafne/auth` (NestJS)          | <https://auth.dafne.localhost>, port 3000        | `apps/auth/.env`                                           |
+| `@dafne/auth-web` (Next.js)     | <https://auth.dafne.localhost>, port 4001        | `apps/auth/web/.env`                                       |
+| `@dafne/auth-api` (NestJS)      | <https://auth-api.dafne.localhost>, port 3000    | `apps/auth/api/.env`                                       |
 | PostgreSQL 18                   | `db.dafne.localhost:5432`                        | `DATABASE_URL` (apps), `MIGRATIONS_DATABASE_URL` (migrator) |
 | Redis 8                         | `redis.dafne.localhost:6379`                     | `REDIS_URL` (auth, sales-api, sales-tasks)                 |
 | Gotenberg 8 (DOCX → PDF)        | `gotenberg.dafne.localhost:3100`                 | `GOTENBERG_URL` (sales-api)                                |
@@ -104,7 +105,7 @@ stops it; what it wrote stays.
 services of `compose.yaml`:
 
 ```sh
-for dir in apps/auth apps/sales/api apps/sales/tasks apps/sales/web packages/backend/platform/migrator; do
+for dir in apps/auth/api apps/auth/web apps/sales/api apps/sales/tasks apps/sales/web packages/backend/platform/migrator; do
   cp -n "$dir/.env.example" "$dir/.env"
 done
 ```
@@ -139,19 +140,21 @@ In order, `dafne dev`:
 3. **runs `migrate:dev`** (`@dafne/backend-migrator`) before the APIs: if the
    database or its owner is missing it creates them (as `pnpm dafne db
    create`, with `ADMIN_DATABASE_URL`), then applies every pending migration;
-4. **starts the apps** (`@dafne/auth`, `@dafne/sales-api`,
-   `@dafne/sales-tasks`, `@dafne/sales-web`) in watch mode. On startup
-   `apps/auth` creates the admin user.
+4. **starts the apps** (`@dafne/auth-api`, `@dafne/auth-web`,
+   `@dafne/sales-api`, `@dafne/sales-tasks`, `@dafne/sales-web`) in watch
+   mode. On startup
+   `apps/auth/api` creates the admin user.
 
 <https://dafne.localhost> lists the running apps (Nx's terminal UI hides
 the URLs printed before it).
 
 ### 5. Sign in
 
-Open <https://sales-web.dafne.localhost> and sign in with `ADMIN_EMAIL` /
-`ADMIN_PASSWORD`. Use the `*.dafne.localhost` URL, not `localhost:4000`: the
-session cookie belongs to `dafne.localhost` (`COOKIE_DOMAIN`), which every
-app shares.
+Open <https://sales-web.dafne.localhost>: it sends you to the central
+sign-in, <https://auth.dafne.localhost>. Sign in with `ADMIN_EMAIL` /
+`ADMIN_PASSWORD`, and it brings you back. Use the `*.dafne.localhost` URLs,
+not `localhost:4000`: the session cookie belongs to `dafne.localhost`
+(`COOKIE_DOMAIN`), which every app shares.
 
 ### 6. Stop
 
@@ -175,7 +178,7 @@ pnpm dafne services up              # PostgreSQL, Redis, Gotenberg (--telemetry:
 pnpm dafne db create                # the database and its owner, from MIGRATIONS_DATABASE_URL, as ADMIN_DATABASE_URL
 pnpm dafne db migrate               # every schema's pending migrations
 pnpm dafne dev --no-services        # the apps only
-pnpm dafne dev @dafne/auth @dafne/sales-api   # only some apps
+pnpm dafne dev @dafne/auth-api @dafne/sales-api   # only some apps
 ```
 
 ## Configuration
@@ -184,7 +187,7 @@ pnpm dafne dev @dafne/auth @dafne/sales-api   # only some apps
 
 | Process | Reads | How |
 | ------- | ----- | --- |
-| `apps/auth`, `apps/sales/api`, `apps/sales/tasks` | their own `.env` | Nest's `ConfigModule` (`envFilePath: ['.env']`) |
+| `apps/auth/api`, `apps/sales/api`, `apps/sales/tasks` | their own `.env` | Nest's `ConfigModule` (`envFilePath: ['.env']`) |
 | `apps/sales/web` | `apps/sales/web/.env` | Next.js (`FARO_URL` and `NEXT_PUBLIC_*` when the app is built) |
 | `@dafne/backend-migrator` (`dafne db create / migrate`, `migrate:dev`) | `packages/backend/platform/migrator/.env` | `process.loadEnvFile` |
 | `dafne` CLI and `docker compose` (`COMPOSE_PROJECT_NAME`, `DAFNE_*`) | **the shell only** | `process.env`; no file is read |
@@ -204,7 +207,7 @@ For the CLI's variables, `export` them in the shell, or keep them in an
 `.envrc` with [direnv](https://direnv.net) (git-ignore it). Don't put them
 in a `.env` at the root: the CLI doesn't read it, and it isn't git-ignored.
 
-### `apps/auth/.env`
+### `apps/auth/api/.env`
 
 | Variable | Default (example) | What it does |
 | -------- | ----------------- | ------------ |
@@ -213,9 +216,10 @@ in a `.env` at the root: the CLI doesn't read it, and it isn't git-ignored.
 | `REDIS_URL` | `redis://redis.dafne.localhost:6379` | The cache it shares with the apps: the **same** Redis as theirs, so a change to a user group applies at once. Empty: in memory (the apps see changes within a minute). |
 | `BETTER_AUTH_SECRET` | placeholder | Signs sessions and tokens; 32+ characters. |
 | `AUTH_ALLOWED_HOSTS` | `*.dafne.localhost,localhost:4000` | The frontends' hosts (comma-separated, wildcards): each proxies `/api/auth` here, and its email links go back to it. `dafne dev` adds the hosts it serves. |
-| `BETTER_AUTH_URL` | `https://sales-web.dafne.localhost` | Public URL of the email links when the request has no allowed host. `https://` makes the cookie secure. |
+| `BETTER_AUTH_URL` | `https://auth.dafne.localhost` | Public URL of the email links when the request has no allowed host. `https://` makes the cookie secure. |
+| `AUTH_WEB_URL` | `https://auth.dafne.localhost` | The central sign-in (auth-web): the verification links of the users admins create land on its `/verify-email`. |
 | `TRUSTED_ORIGINS` | empty | Other origins allowed to call it. |
-| `COOKIE_DOMAIN` | `dafne.localhost` | Parent domain of the apps, so they share the session cookie. Empty: this host only. |
+| `COOKIE_DOMAIN` | `dafne.localhost` | Parent domain of the apps, so they share the session cookie; required by the central sign-in, on another host. Empty: this host only. |
 | `PASSKEY_RP_ID` | empty | The passkeys' domain ([Two-factor authentication](auth-two-factor.md)). Empty: `COOKIE_DOMAIN`. |
 | `DEFAULT_APPS` | `sales` | Apps a user who signs up can use from the start (one created from a web app gets that app). |
 | `APPS` | `sales` | Every app: those an admin can give a user. |
@@ -231,7 +235,7 @@ in a `.env` at the root: the CLI doesn't read it, and it isn't git-ignored.
 | -------- | ----------------- | ------------ |
 | `PORT` | `3001` | Its port (`BACKEND_URL` of sales-web and its dev route point here). |
 | `DATABASE_URL` | as auth's | The Dafne database (production: `dafne_sales`, [The sales app](sales.md#database-role)). |
-| `AUTH_URL` | `http://localhost:3000` | `apps/auth`, asked for the session of each request. |
+| `AUTH_URL` | `http://localhost:3000` | `apps/auth/api`, asked for the session of each request. |
 | `REDIS_URL` | `redis://redis.dafne.localhost:6379` | The cache (in memory if empty) and the queues it enqueues to (tasks, emails): the same Redis as sales-tasks. |
 | `GOTENBERG_URL` | `http://gotenberg.dafne.localhost:3100` | Converts the documents to PDF ([Documents](documents.md)). Only PDF downloads need it. |
 | `EMAIL_TEMPLATE_QUOTATION_SENT` | empty | Fallback Resend template; the ones set in Settings → Email templates come first. |
@@ -244,12 +248,22 @@ in a `.env` at the root: the CLI doesn't read it, and it isn't git-ignored.
 | -------- | ----------------- | ------------ |
 | `PORT` | `3002` | Its port (`TASKS_URL` of sales-web points here). |
 | `DATABASE_URL` | as auth's | The Dafne database (its role is sales-api's). |
-| `AUTH_URL` | `http://localhost:3000` | `apps/auth`, for the admins' API. |
+| `AUTH_URL` | `http://localhost:3000` | `apps/auth/api`, for the admins' API. |
 | `REDIS_URL` | `redis://redis.dafne.localhost:6379` | The queues (BullMQ): **required**, the same Redis as sales-api. Empty: `redis://localhost:6379`. |
 | `TASKS_CONCURRENCY`, `TASKS_RETENTION_DAYS` | `4`, `30` | Runs at once per instance; days runs are kept ([Scheduled tasks](tasks.md)). |
 | `RESEND_API_KEY` | `re_xxx` | Required: the emails' worker sends with it. |
 | `EMAIL_FROM`, `EMAIL_TEMPLATE_*`, `NOTIFICATIONS_RETENTION_DAYS` | empty, `90` | Sender, fallback templates, days the emails' records are kept ([Notifications](notifications.md)). |
 | `MIGRATE_ON_START`, `MIGRATIONS_DATABASE_URL`, `LOG_*`, `OTEL_*` | | As in auth. |
+
+### `apps/auth/web/.env`
+
+| Variable | Default (example) | What it does |
+| -------- | ----------------- | ------------ |
+| `AUTH_URL` | `http://localhost:3000` | apps/auth/api: `/api/auth` is proxied there. |
+| `APP_URL` | `https://auth.dafne.localhost` | Its public URL: one of auth's `AUTH_ALLOWED_HOSTS`, and the apps' `AUTH_WEB_URL`. |
+| `REDIRECT_HOSTS` | `*.dafne.localhost` | The apps' hosts: the only ones sign-in goes back to ([Central sign-in](auth-sign-in.md#central-sign-in)). |
+| `APP_URLS` | `sales=https://sales-web.dafne.localhost` | The apps its home lists, by their name in `app_access`. |
+| `LOG_LEVEL`, `NEXT_PUBLIC_LOG_LEVEL`, `OTEL_EXPORTER_OTLP_ENDPOINT`, `FARO_URL`, `FARO_SAMPLE_RATE` | | As in sales-web. |
 
 ### `apps/sales/web/.env`
 
@@ -257,7 +271,8 @@ in a `.env` at the root: the CLI doesn't read it, and it isn't git-ignored.
 | -------- | ----------------- | ------------ |
 | `BACKEND_URL` | `http://localhost:3001` | sales-api, for the server-side calls (straight to the port, not through the proxy). |
 | `TASKS_URL` | `http://localhost:3002` | sales-tasks (Admin › Tasks). |
-| `AUTH_URL` | `http://localhost:3000` | apps/auth: `/api/auth` is proxied there. |
+| `AUTH_URL` | `http://localhost:3000` | apps/auth/api: `/api/auth` is proxied there. |
+| `AUTH_WEB_URL` | `https://auth.dafne.localhost` | The central sign-in: signed-out users go to its `/sign-in`, and come back. |
 | `APP_URL` | `https://sales-web.dafne.localhost` | This app's public URL: must be one of auth's `AUTH_ALLOWED_HOSTS` (or `TRUSTED_ORIGINS`). |
 | `APP_NAME` | `sales` | This app's name in `app_access`: only its users get in, and a user created here can use only it. |
 | `LOG_LEVEL`, `NEXT_PUBLIC_LOG_LEVEL` | empty | Server and browser log levels. |
@@ -353,7 +368,7 @@ hand:
 1. Migrator (`packages/backend/platform/migrator/.env`): the database and
    owner you want in `MIGRATIONS_DATABASE_URL`, a superuser of that server
    in `ADMIN_DATABASE_URL`.
-2. `DATABASE_URL` in `apps/auth`, `apps/sales/api` and `apps/sales/tasks`:
+2. `DATABASE_URL` in `apps/auth/api`, `apps/sales/api` and `apps/sales/tasks`:
    the same database (in production, each app's own role:
    [Roles and grants](databases.md#roles-and-grants)).
 3. TLS: add it to the URLs, e.g. `?sslmode=require`.
@@ -405,7 +420,7 @@ they use.
 
 ### Another Redis
 
-`pnpm dafne setup` with your own services asks for it. By hand: `REDIS_URL` in `apps/auth`, `apps/sales/api` and `apps/sales/tasks`, the
+`pnpm dafne setup` with your own services asks for it. By hand: `REDIS_URL` in `apps/auth/api`, `apps/sales/api` and `apps/sales/tasks`, the
 same in all three: `redis://[:password@]host:port[/db]`, `rediss://` for
 TLS (e.g. `redis://:s3cret@cache.internal:6379/2`). A server already on
 port 6379 is left alone by `dafne dev`. Without `REDIS_URL` the cache is in

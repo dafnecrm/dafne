@@ -91,7 +91,7 @@ keys of `messages/en.ts`; `it.ts` must have the same keys (typed by
   `MIGRATE_ON_START=true` the built app migrates every schema before
   starting (`src/main.ts`; `rspack.config.js` copies the migrations into
   `dist/migrations`).
-- Sign-in is `apps/auth`'s. This API has no Better Auth: the global
+- Sign-in is `apps/auth/api`'s. This API has no Better Auth: the global
   `SessionGuard` (`@dafne/backend-session`, `SessionModule.forRoot({ app:
   'sales' })`) asks `AUTH_URL` for the session of each request's cookie and
   lets in the users with the `sales` app (or global admins). Controllers use

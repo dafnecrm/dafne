@@ -9,7 +9,7 @@ import type { UserGroupDetail } from "./types.ts";
 
 /*
  * User group mutations shared by the apps: the group and its members on
- * apps/auth (authFetch), its permissions on this app's API (backendFetch).
+ * apps/auth/api (authFetch), its permissions on this app's API (backendFetch).
  * Both check the session (forwarded) on every call, since these can be
  * invoked by any POST.
  */
@@ -101,7 +101,7 @@ export async function saveUserGroup(
 }
 
 /**
- * Deletes an user group (logically: apps/auth sets deletedAt; every app
+ * Deletes an user group (logically: apps/auth/api sets deletedAt; every app
  * then ignores its permissions). The caller refreshes or leaves the page.
  * Returns an error message when it fails.
  */
@@ -128,7 +128,7 @@ export interface UserOption {
 
 /**
  * Users whose name or email contains `search`, for the members picker:
- * apps/auth's GET /users (admins and super-admins), by name and by email.
+ * apps/auth/api's GET /users (admins and super-admins), by name and by email.
  */
 export async function searchUsers(search: string, limit = 20): Promise<UserOption[]> {
   const query = search.trim();

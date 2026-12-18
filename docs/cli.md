@@ -273,7 +273,7 @@ health controller (`GET /`, open). Its `main.ts` migrates on startup with
   A missing area is created as `g backend-area` does (rule and schema
   package); an area without a schema package (`platform`…) is refused.
 - `SessionModule.forRoot({ app: '<area>' })` and `CurrentUserInterceptor`:
-  every route needs a session of apps/auth (`AUTH_URL`) and a `<area>` row
+  every route needs a session of apps/auth/api (`AUTH_URL`) and a `<area>` row
   in `app_access`.
 - `PermissionsModule` (`@Can`, `/me/permissions`) and the global
   `CacheModule` it needs (Redis at `REDIS_URL`, memory without it).
@@ -392,9 +392,13 @@ dafne g frontend-app billing-web --backend-url http://localhost:3003
 
 A Next.js app in the folder its name gives, split at the first dash
 (`billing-web` → `apps/billing/web`), set up like `apps/sales/web` without its
-resources: the frontend libs, next-intl (English and Italian), sign-in
-through `apps/auth`, sidebar, account page and an empty dashboard. Tagged
-`scope:frontend`. Its URL must be in `TRUSTED_ORIGINS` of `apps/auth`; its
+resources: the frontend libs, next-intl (English and Italian), sidebar and
+an empty dashboard. No sign-in pages nor account: its `proxy.ts` sends
+signed-out users to the central sign-in (`apps/auth/web`, `AUTH_WEB_URL`),
+which comes back, and its user menu links to the account there; only
+`/no-access` is its own. Tagged `scope:frontend`. Its URL must be in
+`AUTH_ALLOWED_HOSTS` (or `TRUSTED_ORIGINS`) of `apps/auth/api` and in
+`REDIRECT_HOSTS` of `apps/auth/web`; its
 pages come from `g frontend-resource … --app <name>`. Its `.env.example`
 has `APP_NAME` (`--app-name`, default the name without `-web`): only the
 users with it in `app_access` get in (the others see `/no-access`), and a
@@ -572,7 +576,7 @@ any later change to what it asks: running it again is safe.
    `secret`), the admin's email and password, whether the admin is a
    super-admin, and a Resend API key (optional). Passwords are asked
    hidden; an empty answer keeps the current one.
-3. **Writes the 5 `.env` files** (`apps/auth`, `apps/sales/api`,
+3. **Writes the 6 `.env` files** (`apps/auth/api`, `apps/auth/web`, `apps/sales/api`,
    `apps/sales/tasks`, `apps/sales/web`, `packages/backend/platform/migrator`)
    after showing, file by file, the keys that change (passwords, keys and
    secrets hidden) and asking to confirm.
@@ -619,7 +623,7 @@ packages. `migrate` needs `MIGRATIONS_DATABASE_URL`. See
 ## Running tasks
 
 ```sh
-dafne dev                            # @dafne/auth, @dafne/sales-api, @dafne/sales-tasks, @dafne/sales-web in watch mode, at https://<app>.dafne.localhost
+dafne dev                            # @dafne/auth-api, @dafne/auth-web, @dafne/sales-api, @dafne/sales-tasks, @dafne/sales-web in watch mode, at https://<app>.dafne.localhost
 dafne dev @dafne/worker              # given projects
 dafne test                           # every project
 dafne test @dafne/backend-customers
@@ -662,7 +666,7 @@ so there is no hosts file to edit.
   redirect from port 80 is skipped when that port is taken.
 - **`DAFNE_PROXY_PORT=<port>`** fixes the port: no fallback, an error if
   it's taken. **`--no-proxy`**: no proxy, only `localhost:<port>`.
-- The apps get the hosts served in `DEV_AUTH_ALLOWED_HOSTS`: `apps/auth`
+- The apps get the hosts served in `DEV_AUTH_ALLOWED_HOSTS`: `apps/auth/api`
   trusts them (with the port, when it isn't the default one), on top of
   `AUTH_ALLOWED_HOSTS`.
 - **<https://dafne.localhost>** lists the running apps as links. Nx's

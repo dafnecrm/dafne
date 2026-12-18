@@ -23,7 +23,7 @@ type Executor = AuthDatabase | TransactionOf<typeof authDatabaseRelations>;
  * What each group (auth.user_group, shared by every app) can do in this
  * app: its rows of auth.user_group_permission (the app of
  * SessionModule.forRoot). The groups themselves and their members are
- * apps/auth's.
+ * apps/auth/api's.
  */
 @Injectable()
 export class GroupPermissionsService {

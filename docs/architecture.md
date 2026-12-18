@@ -4,21 +4,26 @@
 
 Dafne is a family of apps that share sign-in and users. Each app has a
 frontend (Next.js), an API (NestJS) and its own schema in the Postgres
-database. One service,
-`apps/auth`, handles sign-in for all of them.
+database. One area, `auth`, handles sign-in for all of them: its API,
+`apps/auth/api`, and its pages, `apps/auth/web`.
 
 ```
-browser ──► sales-web ──/api/auth/*──► apps/auth ──► auth schema
+browser ──► auth-web (sign-in, account) ──/api/auth/*──► apps/auth/api ──► auth schema
+   │            ▲ signed out: /sign-in?redirect=…            ▲
+   └──────► sales-web ──/api/auth/*───────────────────────────┘
                     └─ data ───────► sales-api ──► sales, core schemas (FK → auth.user)
-                                       └─ session? ─► apps/auth
+                                       └─ session? ─► apps/auth/api
 ```
 
-## Shared sign-in: `apps/auth`
+## Shared sign-in: `apps/auth/api`
 
-One app, [`apps/auth`](auth.md), runs [Better Auth](https://www.better-auth.com)
+One app, [`apps/auth/api`](auth.md), runs [Better Auth](https://www.better-auth.com)
 for every app, on the `auth` schema, and serves the users, the app access
-and the user groups. The frontends proxy `/api/auth/*` to it, so the
-session cookie is theirs (shared by the apps under `COOKIE_DOMAIN`); the
+and the user groups. Its pages are one frontend of their own,
+`apps/auth/web`: the apps send signed-out users there and get them back
+([Central sign-in](auth-sign-in.md#central-sign-in)). The frontends proxy
+`/api/auth/*` to it, so the session cookie is theirs (shared by the apps
+under `COOKIE_DOMAIN`); the
 apps' APIs never run Better Auth, they check sessions with
 `@dafne/backend-session`. Details, under Apps › Auth:
 
@@ -58,7 +63,7 @@ Details: [Change log](changelog.md).
 
 A new app has the same shape as sales: an API and a tasks app that check
 sessions with `SessionModule.forRoot({ app: '<name>' })`, a frontend that
-proxies `/api/auth` to `apps/auth`, and an area of its own
+proxies `/api/auth` to `apps/auth/api`, and an area of its own
 (`packages/backend/<name>`, `packages/frontend/<name>`) with its schema
 `<name>`. It reuses the `core` libs (customers, products…), never another
 app's ([Project boundaries](boundaries.md#backend-areas)). The steps, CLI

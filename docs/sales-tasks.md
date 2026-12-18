@@ -62,7 +62,7 @@ Write it in its feature lib, in the lib's tasks-only module
 | ------------------------------------ | -------------------------------------------------------------------------------- |
 | `PORT`                               | 3002                                                                             |
 | `DATABASE_URL`                       | The Dafne database (the `tasks` schema and the sales data the tasks work on)     |
-| `AUTH_URL`                           | `apps/auth`, for the admins' sessions                                            |
+| `AUTH_URL`                           | `apps/auth/api`, for the admins' sessions                                            |
 | `REDIS_URL`                          | The queues' Redis (tasks and emails)                                             |
 | `TASKS_CONCURRENCY`                  | Runs of different tasks at once, per instance (default 4)                        |
 | `TASKS_RETENTION_DAYS`               | Finished runs kept (default 30)                                                  |

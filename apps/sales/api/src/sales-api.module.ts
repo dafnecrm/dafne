@@ -62,7 +62,7 @@ import { SalesPricingModule, SalesPriceConditionsModule } from '@dafne/backend-s
     ActivitiesModule,
     GeoModule,
     ProductsModule,
-    // The users of the sales app (app_access: sales), signed in on apps/auth.
+    // The users of the sales app (app_access: sales), signed in on apps/auth/api.
     SessionModule.forRoot({ app: 'sales' }),
     SalesOrdersModule,
     SalesOrderTypesModule,

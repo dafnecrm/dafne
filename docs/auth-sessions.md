@@ -17,7 +17,7 @@ This registers a global `SessionGuard`. For each request it:
 3. puts the session on the request: the user, with `apps` and `groups`
    ([what the session carries](auth-sign-in.md#what-the-session-carries)).
 
-If `apps/auth` is unreachable the answer is **503**, not "signed out".
+If `apps/auth/api` is unreachable the answer is **503**, not "signed out".
 
 The `app` names the app everywhere: its row in `app_access`, the user's
 role in it, its groups' permissions (`auth.user_group_permission.app`).
@@ -52,5 +52,5 @@ request's user available to the code it calls, without passing it:
 ## The frontend
 
 The frontend calls the APIs from its server with `backendFetch` (the app's
-API) and `authFetch` (`apps/auth`), which forward the browser's cookies
+API) and `authFetch` (`apps/auth/api`), which forward the browser's cookies
 ([Contracts](contracts.md#calling-the-api)).

@@ -30,7 +30,7 @@ interface Signed {
 }
 
 /**
- * The user groups and their members, shared by every app (apps/auth):
+ * The user groups and their members, shared by every app (apps/auth/api):
  * admins and super-admins, like the users they pick from. What a group can
  * do is set on each app (PUT /user-groups/:id/permissions on its API).
  */

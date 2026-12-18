@@ -3,7 +3,7 @@ import type { Json } from "@dafne/contracts";
 
 /*
  * API types come from the backend's contracts (dates arrive as strings,
- * hence Json<...>), so they can't drift from what apps/auth returns.
+ * hence Json<...>), so they can't drift from what apps/auth/api returns.
  */
 export type ListedUser = Json<contracts.ListedUser>;
 export type UsersList = Json<contracts.UsersList>;

@@ -213,6 +213,17 @@ describe('AuthService', () => {
     });
   });
 
+  it('sends the verification link to the central sign-in, with AUTH_WEB_URL', async () => {
+    env.AUTH_WEB_URL = 'https://auth.dafne.localhost';
+    const service = await createService();
+
+    await service.sendVerificationEmail('ada@example.com');
+
+    expect(api.sendVerificationEmail).toHaveBeenCalledWith({
+      body: { email: 'ada@example.com', callbackURL: 'https://auth.dafne.localhost/verify-email' },
+    });
+  });
+
   it("sends the link from the admin's app, in their language", async () => {
     const service = await createService();
 

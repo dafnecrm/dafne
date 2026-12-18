@@ -6,7 +6,7 @@ import { USERS_DEFAULT_SORT } from "./users-table.ts";
 
 /*
  * Reads, for server components (authFetch forwards the browser's cookies,
- * so it only runs on the server). The users are apps/auth's.
+ * so it only runs on the server). The users are apps/auth/api's.
  */
 
 /**

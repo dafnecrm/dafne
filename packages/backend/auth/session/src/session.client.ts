@@ -7,7 +7,7 @@ const CACHE_MS = 5_000;
 const CACHE_MAX = 1_000;
 
 /**
- * Asks apps/auth for the session of a cookie (Better Auth's get-session),
+ * Asks apps/auth/api for the session of a cookie (Better Auth's get-session),
  * with a short in-memory cache: one call per cookie every few seconds.
  */
 @Injectable()

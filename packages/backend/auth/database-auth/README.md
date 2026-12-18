@@ -22,7 +22,7 @@ users with foreign keys and join them (e.g. `customer.createdBy`).
 - `user`, `session`, `account`, `verification`, `appAccess`,
   `authSchema`, `authDatabaseRelations`, `AuthDatabase`, `AUTH_SCHEMA`,
   `authDb`.
-- `AuthDatabaseModule`: the connection (`DATABASE_URL`), for `apps/auth`
+- `AuthDatabaseModule`: the connection (`DATABASE_URL`), for `apps/auth/api`
   only.
 
 ## Migrations

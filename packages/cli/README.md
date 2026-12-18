@@ -170,7 +170,7 @@ Safe to run again: only the keys it asks about change. See
 ## Running tasks
 
 ```sh
-dafne dev                            # @dafne/auth, @dafne/sales-api and @dafne/sales-web in watch mode, at https://<app>.dafne.localhost
+dafne dev                            # @dafne/auth-api, @dafne/sales-api and @dafne/sales-web in watch mode, at https://<app>.dafne.localhost
 dafne dev --no-proxy                 # without the dev proxy (localhost:<port> only)
 dafne dev --no-services              # without starting PostgreSQL and Redis (compose.yaml)
 dafne services up | down | status | logs   # PostgreSQL and Redis alone

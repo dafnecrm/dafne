@@ -173,12 +173,12 @@ describe('devRoutes', () => {
       writeFileSync(join(root, 'apps', dir, 'package.json'), JSON.stringify(pkg));
     };
     app('sales/web', { name: '@dafne/sales-web', dafne: { dev: { host: 'sales-web', port: 4000 } } });
-    app('auth', { name: '@dafne/auth', dafne: { dev: { host: 'auth', port: 3000 } } });
+    app('auth/api', { name: '@dafne/auth-api', dafne: { dev: { host: 'auth-api', port: 3000 } } });
     app('worker', { name: '@dafne/worker' });
     // An area folder with no package.json of its own, and nothing in it.
     mkdirSync(join(root, 'apps', 'billing'), { recursive: true });
     expect(devRoutes(root)).toEqual([
-      { project: '@dafne/auth', host: 'auth', port: 3000 },
+      { project: '@dafne/auth-api', host: 'auth-api', port: 3000 },
       { project: '@dafne/sales-web', host: 'sales-web', port: 4000 },
     ]);
     expect(devRoutes(root, ['@dafne/sales-web', '@dafne/worker'])).toEqual([

@@ -1,7 +1,7 @@
 # @dafne/frontend-auth
 
 Authentication in the frontend, with the [Better Auth](https://www.better-auth.com)
-client. Better Auth runs in `apps/auth` (`@dafne/backend-auth`), shared by
+client. Better Auth runs in `apps/auth/api` (`@dafne/backend-auth`), shared by
 the apps; the frontend proxies `/api/auth/*` to it (`AUTH_URL`).
 
 ## Entry points
@@ -18,9 +18,9 @@ The user's fields and plugins are inferred from the backend's options
 ## Usage
 
 ```ts
-// apps/sales/web/lib/session.ts: created once
+// lib/session.ts of each app (apps/sales/web, apps/auth/web): created once
 export const { getCurrentUser, requireUser } = createSessionHelpers({
-  backendUrl: AUTH_URL, // apps/auth
+  backendUrl: AUTH_URL, // apps/auth/api
   appUrl: APP_URL,
 });
 

@@ -26,7 +26,7 @@ interface SessionRequest {
 }
 
 /**
- * Global guard: every route needs a session from apps/auth, for a user who
+ * Global guard: every route needs a session from apps/auth/api, for a user who
  * can use this app (`app` in their apps, or a global admin), unless it's
  * marked @AllowAnonymous() or @OptionalAuth(). @Roles() narrows it to the
  * user's role in this app, @SuperAdmin() to global super-admins.

@@ -7,7 +7,8 @@ Calls the Nest API (`apps/sales/api`) from the frontend's server.
 | Import                       | What                                                                                                                           |
 | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
 | `@dafne/frontend-api`        | `BackendError` (status + message), `errorMessage`. No Next imports: safe in client code.                                       |
-| `@dafne/frontend-api/server` | `backendFetch(path, init)` (the app's API), `authFetch(path, init)` (`apps/auth`: users), `BACKEND_URL`, `AUTH_URL`, `APP_URL` |
+| `@dafne/frontend-api/server` | `backendFetch(path, init)` (the app's API), `authFetch(path, init)` (`apps/auth/api`: users), `BACKEND_URL`, `AUTH_URL`, `APP_URL`, `AUTH_WEB_URL` (the central sign-in, `apps/auth/web`) |
+| `@dafne/frontend-api/env` | The same URLs and `APP_NAME`, without Next imports: for `proxy.ts` (the middleware can't load `./server`) |
 
 `backendFetch` forwards the browser's cookies, sends `Origin: APP_URL`
 (Better Auth's CSRF check) and the user's language (`Accept-Language`, so
@@ -29,7 +30,7 @@ const customer: CustomerDetail = await res.json();
 `BACKEND_URL` (default `http://localhost:3001`), `AUTH_URL` (default
 `http://localhost:3000`) and `APP_URL` (default
 `https://sales-web.dafne.localhost`, the host `dafne dev` serves; it must be
-one of `apps/auth`'s `AUTH_ALLOWED_HOSTS` or `TRUSTED_ORIGINS`).
+one of `apps/auth/api`'s `AUTH_ALLOWED_HOSTS` or `TRUSTED_ORIGINS`).
 
 ## Tasks
 

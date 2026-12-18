@@ -4,7 +4,7 @@ import { getCurrentUser, isAdmin } from "@/lib/session";
 
 /**
  * User groups and their permissions: admins only, anyone else gets a 404.
- * The backends check it again on every call: apps/auth for the groups and
+ * The backends check it again on every call: apps/auth/api for the groups and
  * their members (shared by every app), the API for their permissions here.
  */
 export default function UserGroupsLayout({ children }: { children: ReactNode }) {

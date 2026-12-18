@@ -12,7 +12,8 @@
  * A service's port is its `DAFNE_<X>_PORT` (the environment, then the
  * root .env, as compose reads it), else the default of compose.yaml.
  * A frontend's backend URLs are its `*_URL` variables but its own
- * (APP_URL), Faro's and OpenTelemetry's; one reaches the app of its port
+ * (APP_URL), the central sign-in's (AUTH_WEB_URL), Faro's and
+ * OpenTelemetry's; one reaches the app of its port
  * (localhost) or of its dev host (`<host>.dafne.localhost`, the dev
  * proxy). Database passwords are masked.
  */
@@ -49,8 +50,8 @@ function maskPassword(url) {
   return url.replace(/(:\/\/[^:/@]+:)[^@]+@/, "$1***@");
 }
 
-/** Variables ending in _URL that aren't a backend's. */
-const NOT_BACKEND = /^(APP_URL|FARO_URL|OTEL_\w+)$/;
+/** Variables ending in _URL that aren't a backend's (AUTH_WEB_URL: the central sign-in's public URL, for the browser). */
+const NOT_BACKEND = /^(APP_URL|AUTH_WEB_URL|FARO_URL|OTEL_\w+)$/;
 
 /** A frontend's backend URLs: its `*_URL` variables, sorted, without NOT_BACKEND. */
 function backendUrls(env) {

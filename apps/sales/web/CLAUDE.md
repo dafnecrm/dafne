@@ -25,10 +25,17 @@ references (Next compiles the packages' sources).
 - `@dafne/frontend-data-table`: table config and URL state (`.`), the
   `DataTable` component (`./table`).
 - `@dafne/frontend-api`, `@dafne/frontend-auth`: see above.
-- **Sign-in and users are `apps/auth`'s** (shared by every Dafne app):
+- **Sign-in and users are `apps/auth/api`'s** (shared by every Dafne app):
   `next.config.ts` proxies `/api/auth/*` to `AUTH_URL`, `lib/session.ts`
   reads sessions there, and the users pages call it with `authFetch`. The
   CRM's data comes from `apps/sales/api` (`backendFetch`, `BACKEND_URL`).
+- **No sign-in pages nor account here**: they are `apps/auth/web`'s
+  (`AUTH_WEB_URL`, docs/auth-sign-in.md, "Central sign-in"). `proxy.ts`
+  sends signed-out users to `signInUrl(AUTH_WEB_URL, <this page>)`, as do
+  `/session-expired` and sign-out; the user menu links to `accountUrl` /
+  `passwordUrl` there. Only `/no-access` (`app/[locale]/(auth)`) is this
+  app's. `proxy.ts` imports `@dafne/frontend-api/env`, never `/server`
+  (the middleware can't load next-intl/server).
 - `app/globals.css` imports `tailwindcss`, then the shared theme and
   styles (`@dafne/frontend-ui/styles/globals.css`, which also scans the
   libs for Tailwind classes); the app's own look goes after them, as

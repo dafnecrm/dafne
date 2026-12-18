@@ -12,13 +12,13 @@ import type { UserInfo } from "./users.ts";
 /* ---------- Requests ---------- */
 
 /*
- * The user groups are shared by every app: apps/auth serves them and their
+ * The user groups are shared by every app: apps/auth/api serves them and their
  * members (/user-groups). What a group can do is each app's own: see
  * permissions.ts (GET and PUT /user-groups/:id/permissions on the app's API).
  */
 
 /**
- * Body of POST /user-groups and PUT /user-groups/:id (apps/auth). PUT
+ * Body of POST /user-groups and PUT /user-groups/:id (apps/auth/api). PUT
  * replaces the whole user group: omitted optional fields are cleared.
  */
 export const userGroupBodySchema = z.strictObject({
@@ -95,7 +95,7 @@ export interface ListedUserGroup {
 export type UserGroupsList = Page<ListedUserGroup>;
 
 /**
- * A group of the signed-in user, in GET /me/user-groups (apps/auth, by
+ * A group of the signed-in user, in GET /me/user-groups (apps/auth/api, by
  * name). Only the groups they're a member of: all-users groups are left out.
  */
 export type MyUserGroup = Pick<ListedUserGroup, "id" | "name" | "description">;

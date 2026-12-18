@@ -32,7 +32,7 @@ export const FRONTEND_LIBS = 'packages/frontend';
  * An app's folder, by area as the libs: apps/<area>/<rest of the name>,
  * the area being the name's first word (sales-api → apps/sales/api,
  * sales-web → apps/sales/web); a one-word name stays at the top
- * (auth → apps/auth, site → apps/site).
+ * (site → apps/site; auth-api → apps/auth/api).
  */
 export function appDir(app: string) {
   const dash = app.indexOf('-');

@@ -7,7 +7,7 @@ export const PERMISSIONS_VERSION_KEY = 'permissions:version';
 /**
  * The version of the groups, in the cache every app shares (Redis): the
  * apps key their cached permissions by it (@dafne/backend-permissions), so
- * bumping it after a write to a group (its members, here in apps/auth, or
+ * bumping it after a write to a group (its members, here in apps/auth/api, or
  * an app's permissions) applies the change at once everywhere. Needs the
  * app's global CacheModule.
  */

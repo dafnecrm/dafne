@@ -1,0 +1,13 @@
+@import "tailwindcss";
+/* The shared theme and styles of the frontend apps (@dafne/frontend-ui). */
+@import "@dafne/frontend-ui/styles/globals.css";
+
+/*
+ * This app's look: override here the variables of the shared theme
+ * (colors, --radius, sidebar…) for light (:root) and dark (.dark), e.g.
+ *
+ *   :root { --primary: oklch(0.55 0.2 260); --radius: 0.375rem; }
+ *   .dark { --primary: oklch(0.7 0.15 260); }
+ *
+ * The font is set in app/[locale]/layout.tsx (next/font, --font-sans).
+ */

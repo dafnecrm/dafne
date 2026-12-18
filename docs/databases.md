@@ -11,7 +11,7 @@ drizzle-kit.
 
 | Schema   | Owner                                         | What                                                  |
 | -------- | --------------------------------------------- | ----------------------------------------------------- |
-| `auth`   | `@dafne/backend-database-auth` (`apps/auth`)  | Users, sessions, accounts, verification, `app_access`, user groups, their members and their permissions (by app) |
+| `auth`   | `@dafne/backend-database-auth` (`apps/auth/api`)  | Users, sessions, accounts, verification, `app_access`, user groups, their members and their permissions (by app) |
 | `core`   | `@dafne/backend-database-core`                | The data every scenario shares: customers and their addresses, products, units and their conversions, countries, payment terms, document templates, activities, the assistant's settings and chats |
 | `sales`  | `@dafne/backend-database-sales` (`apps/sales/api`) | The sales scenario: sales order types, quotations, sales orders, invoices, with their items |
 | `<app>`  | the app's schema package                      | One per new scenario                                  |
@@ -272,7 +272,7 @@ so inserting needs `USAGE` on the sequences too.
 ```sql
 CREATE ROLE dafne_auth LOGIN PASSWORD '…';
 
--- apps/auth: the auth schema (Better Auth: users, sessions, accounts,
+-- apps/auth/api: the auth schema (Better Auth: users, sessions, accounts,
 -- verification, app_access).
 GRANT USAGE ON SCHEMA auth TO dafne_auth;
 GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA auth TO dafne_auth;
@@ -283,7 +283,7 @@ ALTER DEFAULT PRIVILEGES FOR ROLE dafne IN SCHEMA auth
   GRANT USAGE ON SEQUENCES TO dafne_auth;
 
 -- The change log, written and read, never changed (the users' changes
--- are logged by apps/auth, the records' by the apps' APIs).
+-- are logged by apps/auth/api, the records' by the apps' APIs).
 GRANT USAGE ON SCHEMA changelog TO dafne_auth;
 GRANT SELECT, INSERT ON ALL TABLES IN SCHEMA changelog TO dafne_auth;
 GRANT USAGE ON ALL SEQUENCES IN SCHEMA changelog TO dafne_auth;

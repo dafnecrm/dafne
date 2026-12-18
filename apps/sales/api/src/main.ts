@@ -13,7 +13,7 @@ async function bootstrap() {
     log: (line) => logger.log(line),
   });
 
-  // Sign-in is apps/auth's: this API checks the session (@dafne/backend-session).
+  // Sign-in is apps/auth/api's: this API checks the session (@dafne/backend-session).
   // bufferLogs: what Nest logs while starting waits for pino (LoggerModule).
   const app = await NestFactory.create(SalesApiModule, { bufferLogs: true });
   useAppLogger(app);

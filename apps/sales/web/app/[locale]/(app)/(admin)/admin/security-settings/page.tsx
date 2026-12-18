@@ -40,7 +40,7 @@ export default function SecuritySettingsPage() {
 
 async function Settings() {
   const t = await getTranslations("users.securitySettings");
-  // apps/auth checks it again.
+  // apps/auth/api checks it again.
   if (!isAdmin(await requireUser())) {
     return <NotAllowed>{t("notAllowed")}</NotAllowed>;
   }
