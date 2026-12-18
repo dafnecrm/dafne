@@ -10,7 +10,11 @@
     "account": "Account",
     "profile": "Profile",
     "password": "Password",
-    "back": "Back to the app"
+    "back": "Back to the app",
+    "users": "Users",
+    "userGroups": "User groups",
+    "securitySettings": "Security",
+    "admin": "Administration"
   },
   "apps": {
     "title": "Your apps",
@@ -246,5 +250,34 @@
     "description": "Displays the mobile sidebar.",
     "title": "Sidebar",
     "toggle": "Toggle sidebar"
+  },
+  "breadcrumb": {
+    "edit": "Edit",
+    "new": "New"
+  },
+  "dataTable": {
+    "actions": "Actions",
+    "and": " and ",
+    "any": "Any {label}",
+    "clear": "Clear",
+    "filter": "Filter",
+    "filterContains": "{label} contains “{value}”",
+    "filterIs": "{label} is “{value}”",
+    "filters": "Filters",
+    "filtersActive": "Filters ({count})",
+    "next": "Next",
+    "noMatches": "No matches",
+    "noResults": "No results",
+    "none": "0 {unit}",
+    "nothingWhere": "Nothing where {filter}.",
+    "nothingYet": "There's nothing here yet.",
+    "perPage": "{size} / page",
+    "previous": "Previous",
+    "range": "{first}–{last} of {total} {unit}",
+    "results": "results",
+    "rowsPerPage": "Rows per page",
+    "sortAsc": "{label}, ascending",
+    "sortBy": "Sort by",
+    "sortDesc": "{label}, descending"
   }
 }

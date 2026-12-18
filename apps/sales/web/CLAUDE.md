@@ -27,7 +27,10 @@ references (Next compiles the packages' sources).
 - `@dafne/frontend-api`, `@dafne/frontend-auth`: see above.
 - **Sign-in and users are `apps/auth/api`'s** (shared by every Dafne app):
   `next.config.ts` proxies `/api/auth/*` to `AUTH_URL`, `lib/session.ts`
-  reads sessions there, and the users pages call it with `authFetch`. The
+  reads sessions there, and the user pickers call it with `authFetch`.
+  The pages of the users, user groups and security settings are
+  `apps/auth/web`'s (`/admin/*` there): the sidebar links to them
+  (`authWeb: true` in `lib/navigation.ts`, `authWebUrl`). The
   CRM's data comes from `apps/sales/api` (`backendFetch`, `BACKEND_URL`).
 - **No sign-in pages nor account here**: they are `apps/auth/web`'s
   (`AUTH_WEB_URL`, docs/auth-sign-in.md, "Central sign-in"). `proxy.ts`

@@ -9,16 +9,24 @@ import {
 } from "@dafne/frontend-ui/components/sidebar";
 import { Skeleton } from "@dafne/frontend-ui/components/skeleton";
 import { ThemeToggle } from "@dafne/frontend-ui/components/theme-toggle";
-import { AppSidebar } from "@/components/app-sidebar";
+import { AppSidebar, NavSections } from "@/components/app-sidebar";
 import { NavUser } from "@/components/nav-user";
-import { PageBreadcrumb } from "@/components/page-breadcrumb";
-import { requireUser } from "@/lib/session";
+import { BreadcrumbProvider, PageBreadcrumb } from "@/components/page-breadcrumb";
+import { getCurrentUser, isAdmin, requireUser } from "@/lib/session";
 
-/** The signed-in pages (the user's apps, their account), laid out as the apps'. */
+/**
+ * The signed-in pages (the user's apps, their account; the users, groups
+ * and security settings for admins), laid out as the apps'.
+ */
 export default function AppLayout({ children }: { children: ReactNode }) {
   return (
     <SidebarProvider style={{ "--sidebar-width": "19rem" } as CSSProperties}>
       <AppSidebar
+        adminNav={
+          <Suspense fallback={null}>
+            <AdminNav />
+          </Suspense>
+        }
         footer={
           // The session is read per request, so the user streams in behind a boundary.
           <Suspense fallback={<UserSkeleton />}>
@@ -27,22 +35,25 @@ export default function AppLayout({ children }: { children: ReactNode }) {
         }
       />
       <SidebarInset>
-        {/* Stays on top while the page scrolls under it. */}
-        <header className="sticky top-0 z-20 flex h-16 shrink-0 items-center gap-2 rounded-t-[inherit] bg-background px-4">
-          <SidebarTrigger className="-ml-1" />
-          <Separator
-            orientation="vertical"
-            className="mr-2 data-vertical:h-4 data-vertical:self-auto"
-          />
-          <PageBreadcrumb />
-          <div className="ml-auto flex items-center gap-1">
-            <ThemeToggle />
-          </div>
-        </header>
-        {/* Asks before leaving a form with unsaved changes (useResetOnLeave). */}
-        <LeaveGuardProvider>
-          <div className="flex flex-1 flex-col gap-4 p-4 pt-0">{children}</div>
-        </LeaveGuardProvider>
+        {/* Pages name their level of the breadcrumb (<BreadcrumbLabel>). */}
+        <BreadcrumbProvider>
+          {/* Stays on top while the page scrolls under it. */}
+          <header className="sticky top-0 z-20 flex h-16 shrink-0 items-center gap-2 rounded-t-[inherit] bg-background px-4">
+            <SidebarTrigger className="-ml-1" />
+            <Separator
+              orientation="vertical"
+              className="mr-2 data-vertical:h-4 data-vertical:self-auto"
+            />
+            <PageBreadcrumb />
+            <div className="ml-auto flex items-center gap-1">
+              <ThemeToggle />
+            </div>
+          </header>
+          {/* Asks before leaving a form with unsaved changes (useResetOnLeave). */}
+          <LeaveGuardProvider>
+            <div className="flex flex-1 flex-col gap-4 p-4 pt-0">{children}</div>
+          </LeaveGuardProvider>
+        </BreadcrumbProvider>
       </SidebarInset>
     </SidebarProvider>
   );
@@ -59,6 +70,14 @@ function UserSkeleton() {
       </div>
     </div>
   );
+}
+
+/** Admin-only sidebar sections (global admins); nothing for other users. */
+async function AdminNav() {
+  if (!isAdmin(await getCurrentUser())) {
+    return null;
+  }
+  return <NavSections admin />;
 }
 
 async function SidebarUser() {

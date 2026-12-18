@@ -57,8 +57,11 @@ export function isAllowedRedirect(url: string | null | undefined, allowedHosts: 
   return allowedHosts.some((pattern) => hostMatches(pattern, hostname, host));
 }
 
-/** `path` on auth-web, with `returnTo` as its redirect parameter. */
-function authWebUrl(authWeb: string, path: string, returnTo?: string) {
+/**
+ * `path` on auth-web, with `returnTo` as its redirect parameter (e.g. its
+ * admin pages, /admin/users, linked from the apps' sidebars).
+ */
+export function authWebUrl(authWeb: string, path: string, returnTo?: string) {
   const url = new URL(path, authWeb);
   if (returnTo) {
     url.searchParams.set(REDIRECT_PARAM, returnTo);

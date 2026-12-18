@@ -60,7 +60,7 @@ export const it: UserGroupsMessages = {
       UomConversion: "Conversioni di unità"
     }
   },
-  sections: { details: "Dettagli", members: "Membri", permissions: "Permessi" },
+  sections: { details: "Dettagli", members: "Membri", permissions: "Permessi", appPermissions: "Permessi in {app}" },
   singular: "Gruppo utenti",
   title: "Gruppi utenti"
 };

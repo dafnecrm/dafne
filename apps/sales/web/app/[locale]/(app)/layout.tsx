@@ -94,7 +94,13 @@ async function AdminNav() {
   if (!isAdmin(user)) {
     return null;
   }
-  return <NavSections admin superAdmin={isSuperAdmin(user)} />;
+  return (
+    <NavSections
+      admin
+      superAdmin={isSuperAdmin(user)}
+      authWeb={{ url: AUTH_WEB_URL, returnTo: APP_URL }}
+    />
+  );
 }
 
 async function SidebarUser() {

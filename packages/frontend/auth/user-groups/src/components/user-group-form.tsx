@@ -18,18 +18,21 @@ import { InputGroupAddon } from "@dafne/frontend-ui/components/input-group";
 
 /**
  * Creates an user group, or edits `userGroup`. Saving opens the user group's page
- * (`<path>/<id>`, `path` being the app's user groups list).
+ * (`<path>/<id>`, `path` being the app's user groups list). One permissions
+ * grid per app of `apps` (those whose API the frontend calls, APP_API_URLS).
  */
 export function UserGroupForm({
   userGroup,
   path,
+  apps,
 }: {
   userGroup?: UserGroupDetail;
   path: string;
+  apps: readonly string[];
 }) {
   const t = useTranslations();
   const form = useAppForm({
-    ...userGroupFormOpts(userGroup),
+    ...userGroupFormOpts(apps, userGroup),
     // Validate on submit, then on every change.
     validationLogic: revalidateLogic(),
     validators: { onDynamic: userGroupSchema },
@@ -86,17 +89,19 @@ export function UserGroupForm({
             </form.AppField>
           </DetailSection>
 
-          <DetailSection title={t("userGroups.sections.permissions")}>
-            <FieldDescription>{t("userGroups.permissions.hint")}</FieldDescription>
-            <form.Field name="permissions">
-              {(field) => (
-                <PermissionsGrid
-                  value={field.state.value}
-                  onValueChange={field.handleChange}
-                />
-              )}
-            </form.Field>
-          </DetailSection>
+          {apps.map((app) => (
+            <DetailSection key={app} title={t("userGroups.sections.appPermissions", { app })}>
+              <FieldDescription>{t("userGroups.permissions.hint")}</FieldDescription>
+              <form.Field name={`permissions.${app}`}>
+                {(field) => (
+                  <PermissionsGrid
+                    value={field.state.value ?? []}
+                    onValueChange={field.handleChange}
+                  />
+                )}
+              </form.Field>
+            </DetailSection>
+          ))}
 
           {userGroup?.allUsers ? (
             <DetailSection title={t("userGroups.sections.members")}>

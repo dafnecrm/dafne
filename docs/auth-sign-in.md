@@ -47,7 +47,9 @@ URLs and the hooks.
 The sign-in pages are one app, `apps/auth/web` (`@dafne/auth-web`,
 `https://auth.dafne.localhost`), not each app's. Its pages: `/sign-in`,
 `/sign-up`, `/verify-email`, `/two-factor`, `/account`,
-`/account/password`, and `/`, the user's apps.
+`/account/password`, `/`, the user's apps, and, for global admins, the
+users, user groups and security settings (`/admin/*`,
+[The auth app](auth.md)).
 
 - **There and back.** An app's `proxy.ts` sends a request without a
   session cookie to `<AUTH_WEB_URL>/sign-in?redirect=<the page asked for>`

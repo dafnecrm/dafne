@@ -15,7 +15,7 @@ import { Badge } from "@dafne/frontend-ui/components/badge";
 import type { UserGroupDetail } from "../types.ts";
 import { UserHoverCard } from "@dafne/frontend-users/components/user-text";
 
-/** The details of an user group: its fields, then who created and updated it. */
+/** The details of an user group: its fields, its permissions in each app, its members, then who created and updated it. */
 export function UserGroupDetails({
   userGroup,
 }: {
@@ -38,24 +38,26 @@ export function UserGroupDetails({
           {userGroup.memberCount}
         </Detail>
       </DetailSection>
-      <DetailSection title={t("userGroups.sections.permissions")}>
-        {userGroup.permissions.length === 0 ? (
-          <p className="text-muted-foreground">—</p>
-        ) : (
-          <div className="flex flex-wrap gap-1">
-            {userGroup.permissions.map((permission) => {
-              const [subject, action] = permission.split(".");
-              return (
-                <Badge key={permission} variant="secondary">
-                  {t(`userGroups.permissions.subjects.${subject}` as "userGroups.permissions.subjects.Customer")}
-                  {": "}
-                  {t(`userGroups.permissions.actions.${action}` as "userGroups.permissions.actions.create")}
-                </Badge>
-              );
-            })}
-          </div>
-        )}
-      </DetailSection>
+      {Object.entries(userGroup.permissions).map(([app, permissions]) => (
+        <DetailSection key={app} title={t("userGroups.sections.appPermissions", { app })}>
+          {permissions.length === 0 ? (
+            <p className="text-muted-foreground">—</p>
+          ) : (
+            <div className="flex flex-wrap gap-1">
+              {permissions.map((permission) => {
+                const [subject, action] = permission.split(".");
+                return (
+                  <Badge key={permission} variant="secondary">
+                    {t(`userGroups.permissions.subjects.${subject}` as "userGroups.permissions.subjects.Customer")}
+                    {": "}
+                    {t(`userGroups.permissions.actions.${action}` as "userGroups.permissions.actions.create")}
+                  </Badge>
+                );
+              })}
+            </div>
+          )}
+        </DetailSection>
+      ))}
       <DetailSection title={t("userGroups.sections.members")}>
         {userGroup.allUsers ? (
           <p className="text-muted-foreground">{t("userGroups.allUsers.hint")}</p>

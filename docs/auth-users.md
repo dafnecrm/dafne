@@ -28,7 +28,9 @@ that app: the frontend names itself in every call (`APP_NAME`, sent as
 the `x-dafne-app` header by `@dafne/frontend-api`), and the verification
 link goes back to it (its `Origin`, when it is one of
 `AUTH_ALLOWED_HOSTS`; else `BETTER_AUTH_URL`), in the admin's language.
-A user who signs up, or is created without an app, gets `DEFAULT_APPS`.
+A user who signs up, or is created without an app (from `apps/auth/web`'s
+users pages: its `APP_NAME` is empty, so it sends no header), gets
+`DEFAULT_APPS`.
 Admins give other apps on the user's page (Apps…, `PUT /users/:id/apps`),
 among `APPS` of `apps/auth/api`. Global admins can use every app anyway.
 

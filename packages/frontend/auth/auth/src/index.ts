@@ -4,6 +4,7 @@ export { SESSION_COOKIES } from "./cookies.ts";
 export {
   REDIRECT_PARAM,
   accountUrl,
+  authWebUrl,
   isAllowedRedirect,
   parseHosts,
   passwordUrl,

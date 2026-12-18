@@ -17,7 +17,7 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from "@dafne/frontend-ui/components/sidebar";
-import { NAV_SECTIONS, type NavTitle } from "@/lib/navigation";
+import { NAV_SECTIONS, type NavTitle, type NavVisibility } from "@/lib/navigation";
 import { CONTINUE_PATH, useReturnTo, withReturnTo } from "@/lib/return-to";
 
 /**
@@ -33,12 +33,14 @@ function NavLink({ href, ...props }: ComponentProps<typeof Link> & { href: strin
 
 /**
  * Floating sidebar with the sections and their pages, minimizing to an
- * icon rail, as the apps'. `footer` is the signed-in user.
+ * icon rail, as the apps'. Rendered on the server: `footer` is the
+ * signed-in user, `adminNav` the admin-only sections (empty for others).
  */
-export function AppSidebar({ footer }: { footer: ReactNode }) {
+export function AppSidebar({ footer, adminNav }: { footer: ReactNode; adminNav?: ReactNode }) {
   return (
     <NavSidebar rail linkComponent={NavLink} header={<Brand />} footer={footer}>
       <NavSections />
+      {adminNav}
     </NavSidebar>
   );
 }
@@ -67,25 +69,28 @@ function Brand() {
 }
 
 /**
- * The sections, as collapsible groups of pages. The URL (the active page,
- * the return URL) isn't known when prerendering, so it's read behind a
- * Suspense boundary; until then the sections show with no active page.
+ * The visible sections (`admin`: the admin-only ones, else the others), as
+ * collapsible groups of pages. A server component can render it: icons
+ * can't be passed as props. The URL (the active page, the return URL)
+ * isn't known when prerendering, so it's read behind a Suspense boundary;
+ * until then the sections show with no active page.
  */
-function NavSections() {
+export function NavSections({ admin = false }: { admin?: boolean }) {
   return (
-    <Suspense fallback={<Sections pathname={null} />}>
-      <ActiveSections />
+    <Suspense fallback={<Sections admin={admin} pathname={null} />}>
+      <ActiveSections admin={admin} />
     </Suspense>
   );
 }
 
-function ActiveSections() {
+function ActiveSections({ admin }: { admin: boolean }) {
   const pathname = usePathname();
   const { returnTo } = useReturnTo();
   return (
     <ReturnToContext value={returnTo}>
-      {returnTo && <BackToApp returnTo={returnTo} />}
-      <Sections pathname={pathname} />
+      {/* Once, above everyone's sections. */}
+      {returnTo && !admin && <BackToApp returnTo={returnTo} />}
+      <Sections admin={admin} pathname={pathname} />
     </ReturnToContext>
   );
 }
@@ -107,10 +112,11 @@ function BackToApp({ returnTo }: { returnTo: string }) {
   );
 }
 
-function Sections({ pathname }: { pathname: string | null }) {
+function Sections({ admin, pathname }: { admin: boolean; pathname: string | null }) {
   const t = useTranslations("nav");
-  // Translated. Section titles (the top level) don't link anywhere.
-  const translate = (node: NavNode<NavTitle>, top = false): NavNode =>
+  // Translated, without the app's fields. Section titles (the top level)
+  // don't link anywhere.
+  const translate = (node: NavNode<NavTitle, NavVisibility>, top = false): NavNode =>
     isNavGroup(node)
       ? {
           label: t(node.label),
@@ -120,6 +126,8 @@ function Sections({ pathname }: { pathname: string | null }) {
           children: node.children.map((child) => translate(child)),
         }
       : { label: t(node.label), url: node.url, icon: node.icon };
-  const items = NAV_SECTIONS.map((section) => translate(section, true)) as NavItem[];
+  const items = NAV_SECTIONS.filter((section) => !!section.adminOnly === admin).map((section) =>
+    translate(section, true),
+  ) as NavItem[];
   return <NavSidebarItems items={items} pathname={pathname} />;
 }

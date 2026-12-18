@@ -62,7 +62,7 @@ export const en = {
       UomConversion: "Unit conversions"
     }
   },
-  sections: { details: "Details", members: "Members", permissions: "Permissions" },
+  sections: { details: "Details", members: "Members", permissions: "Permissions", appPermissions: "Permissions in {app}" },
   singular: "User group",
   title: "User groups"
 };

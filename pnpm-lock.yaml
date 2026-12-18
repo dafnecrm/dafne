@@ -596,6 +596,12 @@ importers:
       '@dafne/frontend-auth':
         specifier: workspace:*
         version: link:../../../packages/frontend/auth/auth
+      '@dafne/frontend-changelog':
+        specifier: workspace:*
+        version: link:../../../packages/frontend/platform/changelog
+      '@dafne/frontend-data-table':
+        specifier: workspace:*
+        version: link:../../../packages/frontend/platform/data-table
       '@dafne/frontend-forms':
         specifier: workspace:*
         version: link:../../../packages/frontend/platform/forms

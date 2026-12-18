@@ -31,6 +31,26 @@ export const APP_URL = process.env.APP_URL ?? "https://sales-web.dafne.localhost
 /**
  * This app's name in app_access (apps/auth/api), e.g. sales or hr: only its
  * users get in (requireUser), and a user created here can use only it.
- * Sent as the `x-dafne-app` header.
+ * Sent as the `x-dafne-app` header; empty (APP_NAME=) for a frontend of no
+ * app (apps/auth/web), which then sends none.
  */
 export const APP_NAME = process.env.APP_NAME ?? "sales";
+
+/**
+ * The apps' APIs by their name in app_access (APP_API_URLS:
+ * `sales=http://localhost:3001,hr=http://localhost:3011`), for a frontend
+ * serving every app (apps/auth/web: each app's part of the user groups'
+ * permissions). An app's own frontend uses BACKEND_URL.
+ */
+export const APP_API_URLS: Readonly<Record<string, string>> = parseAppUrls(process.env.APP_API_URLS ?? "");
+
+/** `name=URL` pairs, comma-separated; entries without both, or not http(s), are left out. */
+export function parseAppUrls(value: string): Record<string, string> {
+  return Object.fromEntries(
+    value
+      .split(",")
+      .map((entry) => entry.split("=").map((part) => part.trim()))
+      .filter(([name, url]) => name && url && /^https?:\/\//.test(url))
+      .map(([name, url]) => [name, url.replace(/\/+$/, "")]),
+  );
+}

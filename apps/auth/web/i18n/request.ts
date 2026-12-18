@@ -1,4 +1,5 @@
 import { CONTRACT_MESSAGES } from "@dafne/contracts";
+import { CHANGELOG_MESSAGES } from "@dafne/frontend-changelog";
 import { hasLocale } from "next-intl";
 import { getRequestConfig } from "next-intl/server";
 import { locale as rootLocale } from "next/root-params";
@@ -35,7 +36,10 @@ export default getRequestConfig(async ({ locale, requestLocale }) => {
       {
         // Validation and API error texts, shared with the backend.
         contracts: CONTRACT_MESSAGES[resolved],
-        // The user's fields, roles and groups, on the account page.
+        // A user's change log, on the admin's user page.
+        changelog: CHANGELOG_MESSAGES[resolved],
+        // The users, the user groups and the security settings: the
+        // account page and the admin pages.
         users: USERS_MESSAGES[resolved],
         userGroups: USER_GROUPS_MESSAGES[resolved],
       },

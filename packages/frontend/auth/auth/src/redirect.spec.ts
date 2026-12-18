@@ -1,4 +1,4 @@
-import { accountUrl, isAllowedRedirect, parseHosts, passwordUrl, signInUrl } from "./redirect.ts";
+import { accountUrl, authWebUrl, isAllowedRedirect, parseHosts, passwordUrl, signInUrl } from "./redirect.ts";
 
 const hosts = parseHosts(" *.dafne.localhost, sales.cliente.it ,localhost:4000");
 
@@ -52,5 +52,11 @@ describe("signInUrl, accountUrl and passwordUrl", () => {
       "https://auth.dafne.localhost/account/password?redirect=https%3A%2F%2Fsales-web.dafne.localhost",
     );
     expect(signInUrl("https://auth.dafne.localhost")).toBe("https://auth.dafne.localhost/sign-in");
+  });
+
+  it("authWebUrl links any of auth-web's pages", () => {
+    expect(authWebUrl("https://auth.dafne.localhost", "/admin/users", "https://sales-web.dafne.localhost")).toBe(
+      "https://auth.dafne.localhost/admin/users?redirect=https%3A%2F%2Fsales-web.dafne.localhost",
+    );
   });
 });

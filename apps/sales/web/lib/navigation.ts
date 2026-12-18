@@ -43,6 +43,12 @@ export interface NavVisibility {
   superAdminOnly?: boolean;
   /** Not in the sidebar, only in the breadcrumb (sections). */
   hidden?: boolean;
+  /**
+   * A page of apps/auth/web (pages): `url` is its path there, linked with
+   * a way back here (authWebUrl). The users, groups and security settings
+   * are every app's.
+   */
+  authWeb?: boolean;
 }
 
 /**
@@ -110,9 +116,10 @@ export const NAV_SECTIONS: NavItem<NavTitle, NavVisibility>[] = [
         label: "access",
         icon: KeyRoundIcon,
         children: [
-          { label: "users", url: "/admin/users", icon: UsersIcon },
-          { label: "userGroups", url: "/admin/user-groups", icon: UsersRoundIcon },
-          { label: "securitySettings", url: "/admin/security-settings", icon: ShieldCheckIcon }
+          // On apps/auth/web, shared by every app.
+          { label: "users", url: "/admin/users", icon: UsersIcon, authWeb: true },
+          { label: "userGroups", url: "/admin/user-groups", icon: UsersRoundIcon, authWeb: true },
+          { label: "securitySettings", url: "/admin/security-settings", icon: ShieldCheckIcon, authWeb: true }
         ]
       },
       {
