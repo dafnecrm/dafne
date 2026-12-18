@@ -1641,6 +1641,13 @@ describe('frontend-app', () => {
     expect(en.nav.tagline).toBe('Billing web');
     expect(en.customers).toBeUndefined();
     expect(read('apps/billing/web/lib/navigation.ts')).not.toContain('customers');
+    // Admins reach the users, groups and security settings on apps/auth/web, as in sales-web.
+    const nav = read('apps/billing/web/lib/navigation.ts');
+    for (const url of ['/admin/users', '/admin/user-groups', '/admin/security-settings']) {
+      expect(nav).toContain(`url: "${url}"`);
+    }
+    expect(en.nav.securitySettings).toBe('Security');
+    expect(read('apps/billing/web/app/[locale]/(app)/layout.tsx')).toContain('authWeb={{ url: AUTH_WEB_URL, returnTo: APP_URL }}');
     // <Can> needs the user's permissions: without the provider it allows nothing.
     expect(pkg.dependencies['@dafne/frontend-permissions']).toBe('workspace:*');
     expect(read('apps/billing/web/next.config.ts')).toContain('"@dafne/frontend-permissions"');

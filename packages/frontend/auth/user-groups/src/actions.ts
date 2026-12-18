@@ -3,13 +3,14 @@
 import { getTranslations } from "next-intl/server";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { authFetch, BackendError, backendFetch } from "@dafne/frontend-api/server";
+import { APP_API_URLS, appFetch, authFetch, BackendError } from "@dafne/frontend-api/server";
 import { userGroupSchema, type UserGroupFormValues } from "./schema.ts";
 import type { UserGroupDetail } from "./types.ts";
 
 /*
  * User group mutations shared by the apps: the group and its members on
- * apps/auth/api (authFetch), its permissions on this app's API (backendFetch).
+ * apps/auth/api (authFetch), its permissions on each app's API (appFetch,
+ * APP_API_URLS).
  * Both check the session (forwarded) on every call, since these can be
  * invoked by any POST.
  */
@@ -43,7 +44,7 @@ async function actionError(error: unknown): Promise<ActionError> {
 
 /**
  * Creates an user group (no `id`) or replaces one, then its permissions in
- * this app, then opens its page (`<path>/<id>`, `path` being the app's user
+ * each app, then opens its page (`<path>/<id>`, `path` being the app's user
  * groups list). Returns an error message when it fails. Two calls, so not
  * one transaction: if the permissions fail, the group is saved anyway (a
  * new one then opens in edit, to retry them).
@@ -58,7 +59,8 @@ export async function saveUserGroup(
     throw new Error(`Invalid path: ${path}`);
   }
   const parsed = userGroupSchema.safeParse(values);
-  if (!parsed.success) {
+  // Only the apps whose API this frontend knows (any POST can call this).
+  if (!parsed.success || Object.keys(parsed.data.permissions).some((app) => !Object.hasOwn(APP_API_URLS, app))) {
     return { error: (await getTranslations())("common.errors.invalid"), status: 400 };
   }
 
@@ -77,13 +79,17 @@ export async function saveUserGroup(
   }
   const href = `${path}/${encodeURIComponent(savedId)}`;
   let permissionsError: ActionError | null = null;
-  try {
-    await backendFetch(`/user-groups/${encodeURIComponent(savedId)}/permissions`, {
-      method: "PUT",
-      body: JSON.stringify(parsed.data.permissions),
-    });
-  } catch (error) {
-    permissionsError = await actionError(error);
+  const saved = await Promise.allSettled(
+    Object.entries(parsed.data.permissions).map(([app, body]) =>
+      appFetch(app, `/user-groups/${encodeURIComponent(savedId)}/permissions`, {
+        method: "PUT",
+        body: JSON.stringify(body),
+      }),
+    ),
+  );
+  const failed = saved.find((result) => result.status === "rejected");
+  if (failed) {
+    permissionsError = await actionError(failed.reason);
   }
   if (permissionsError) {
     if (id) {

@@ -64,6 +64,15 @@ export interface GroupPermissions {
   permissions: Permission[];
 }
 
+/**
+ * Response of GET /permissions (the app's API): the permissions a group can
+ * be given in this app, those of the subjects its routes check (@Can), in
+ * the catalog's order. Another app's subjects (e.g. hr's in sales) aren't.
+ */
+export interface AppPermissions {
+  permissions: Permission[];
+}
+
 /** Response of GET /me/permissions: what the signed-in user can do. */
 export interface MyPermissions {
   /** Admins (global or of the app): everything. */

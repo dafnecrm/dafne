@@ -1,5 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import createMiddleware from "next-intl/middleware";
+// ./env, not ./server: the proxy can't load next-intl/server.
+import { APP_URL } from "@dafne/frontend-api/env";
 import { REDIRECT_PARAM, SESSION_COOKIES } from "@dafne/frontend-auth";
 import { routing } from "@/i18n/routing";
 
@@ -15,14 +17,18 @@ const ROUTE_HANDLERS = ["/session-expired", "/continue"];
 const intl = createMiddleware(routing);
 
 /**
- * A redirect within this app, keeping the return URL (`?redirect=`). The
- * Location is relative: behind the dev proxy, request.url holds the address
- * Next listens on, not the one the browser used.
+ * A redirect within this app, keeping the return URL (`?redirect=`). On
+ * APP_URL, not request.url: behind the dev proxy, request.url holds the
+ * address Next listens on. Absolute, since Next parses a proxy response's
+ * Location without a base (a relative one fails with "Invalid URL").
  */
 function redirectTo(request: NextRequest, path: string) {
+  const url = new URL(path, APP_URL);
   const returnTo = request.nextUrl.searchParams.get(REDIRECT_PARAM);
-  const location = returnTo ? `${path}?${new URLSearchParams({ [REDIRECT_PARAM]: returnTo })}` : path;
-  return new NextResponse(null, { status: 307, headers: { location } });
+  if (returnTo) {
+    url.searchParams.set(REDIRECT_PARAM, returnTo);
+  }
+  return NextResponse.redirect(url, 307);
 }
 
 /**

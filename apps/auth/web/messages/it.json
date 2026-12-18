@@ -10,7 +10,11 @@
     "account": "Account",
     "profile": "Profilo",
     "password": "Password",
-    "back": "Torna all'app"
+    "back": "Torna all'app",
+    "users": "Utenti",
+    "userGroups": "Gruppi utenti",
+    "securitySettings": "Sicurezza",
+    "admin": "Amministrazione"
   },
   "apps": {
     "title": "Le tue app",
@@ -98,6 +102,8 @@
     "memberSince": "Iscritto dal",
     "menu": {
       "account": "Account",
+      "allApps": "Tutte le app",
+      "apps": "App",
       "changePassword": "Cambia password",
       "label": "Menu account",
       "language": "Lingua",
@@ -246,5 +252,34 @@
     "description": "Mostra la barra laterale su mobile.",
     "title": "Barra laterale",
     "toggle": "Mostra/nascondi barra laterale"
+  },
+  "breadcrumb": {
+    "edit": "Modifica",
+    "new": "Nuovo"
+  },
+  "dataTable": {
+    "actions": "Azioni",
+    "and": " e ",
+    "any": "Qualsiasi {label}",
+    "clear": "Azzera",
+    "filter": "Filtra",
+    "filterContains": "{label} contiene “{value}”",
+    "filterIs": "{label} è “{value}”",
+    "filters": "Filtri",
+    "filtersActive": "Filtri ({count})",
+    "next": "Successiva",
+    "noMatches": "Nessuna corrispondenza",
+    "noResults": "Nessun risultato",
+    "none": "0 {unit}",
+    "nothingWhere": "Nessun elemento dove {filter}.",
+    "nothingYet": "Non c'è ancora niente qui.",
+    "perPage": "{size} / pagina",
+    "previous": "Precedente",
+    "range": "{first}–{last} di {total} {unit}",
+    "results": "risultati",
+    "rowsPerPage": "Righe per pagina",
+    "sortAsc": "{label}, crescente",
+    "sortBy": "Ordina per",
+    "sortDesc": "{label}, decrescente"
   }
 }

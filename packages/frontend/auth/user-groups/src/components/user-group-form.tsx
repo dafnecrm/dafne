@@ -12,24 +12,29 @@ import { setServerError, useAppForm } from "@dafne/frontend-forms/client";
 import { useResetOnLeave } from "@dafne/frontend-forms/client";
 import { saveUserGroup } from "../actions.ts";
 import { userGroupFormOpts, userGroupSchema } from "../schema.ts";
-import type { UserGroupDetail } from "../types.ts";
+import type { PermissionsByApp, UserGroupDetail } from "../types.ts";
 import { TextIcon } from "lucide-react";
 import { InputGroupAddon } from "@dafne/frontend-ui/components/input-group";
 
 /**
  * Creates an user group, or edits `userGroup`. Saving opens the user group's page
- * (`<path>/<id>`, `path` being the app's user groups list).
+ * (`<path>/<id>`, `path` being the app's user groups list). One permissions
+ * grid per app of `catalogs` (those whose API the frontend calls,
+ * APP_API_URLS), with what that app lets a group be given
+ * (getPermissionCatalogs).
  */
 export function UserGroupForm({
   userGroup,
   path,
+  catalogs,
 }: {
   userGroup?: UserGroupDetail;
   path: string;
+  catalogs: PermissionsByApp;
 }) {
   const t = useTranslations();
   const form = useAppForm({
-    ...userGroupFormOpts(userGroup),
+    ...userGroupFormOpts(catalogs, userGroup),
     // Validate on submit, then on every change.
     validationLogic: revalidateLogic(),
     validators: { onDynamic: userGroupSchema },
@@ -86,17 +91,23 @@ export function UserGroupForm({
             </form.AppField>
           </DetailSection>
 
-          <DetailSection title={t("userGroups.sections.permissions")}>
-            <FieldDescription>{t("userGroups.permissions.hint")}</FieldDescription>
-            <form.Field name="permissions">
-              {(field) => (
-                <PermissionsGrid
-                  value={field.state.value}
-                  onValueChange={field.handleChange}
-                />
-              )}
-            </form.Field>
-          </DetailSection>
+          {Object.entries(catalogs)
+            // An app whose routes check no permission: nothing to give there.
+            .filter(([, catalog]) => catalog.length > 0)
+            .map(([app, catalog]) => (
+              <DetailSection key={app} title={t("userGroups.sections.appPermissions", { app })}>
+                <FieldDescription>{t("userGroups.permissions.hint")}</FieldDescription>
+                <form.Field name={`permissions.${app}`}>
+                  {(field) => (
+                    <PermissionsGrid
+                      permissions={catalog}
+                      value={field.state.value ?? []}
+                      onValueChange={field.handleChange}
+                    />
+                  )}
+                </form.Field>
+              </DetailSection>
+            ))}
 
           {userGroup?.allUsers ? (
             <DetailSection title={t("userGroups.sections.members")}>

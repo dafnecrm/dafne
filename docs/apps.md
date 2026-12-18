@@ -71,7 +71,10 @@ lines are wired by hand.
    whose signed-out users go to the central sign-in (`apps/auth/web`) and
    come back; its host goes in `AUTH_ALLOWED_HOSTS` of `apps/auth/api` and
    `REDIRECT_HOSTS` of `apps/auth/web` (both `*.dafne.localhost` already),
-   and `<name>=<its URL>` in `APP_URLS` of `apps/auth/web`, which lists it. Its `APP_NAME` (`.env`, default the name without `-web`,
+   and `<name>=<its URL>` in `APP_URLS` of `apps/auth/web` and of the other
+   apps, which list it (home, user menu)
+   (and `<name>=<its API's URL>` in its `APP_API_URLS`, for the user groups'
+   permissions in it). Its `APP_NAME` (`.env`, default the name without `-web`,
    `--app-name`) is the app in `app_access`: only those users get in, and
    a user created there gets only it. Its pages: `dafne g frontend-resource <resource> --app
    <name>-web` ([CLI](cli.md#g-frontend-app)).

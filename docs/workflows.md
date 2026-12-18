@@ -160,7 +160,8 @@ already trusts (`AUTH_ALLOWED_HOSTS=*.dafne.localhost`), and whose
 signed-out users go to the central sign-in, <https://auth.dafne.localhost>
 (`REDIRECT_HOSTS=*.dafne.localhost`), which brings them back: it shares the
 sign-in with the other apps. Add `billing=https://billing-web.dafne.localhost`
-to `APP_URLS` of `apps/auth/web` to list it on the sign-in's home. Then add its
+to `APP_URLS` of `apps/auth/web` and of the other apps to list it on the
+sign-in's home and in their user menus. Then add its
 pages with `pnpm dafne g frontend-resource <name> --app billing-web`.
 
 ## Add a shadcn component

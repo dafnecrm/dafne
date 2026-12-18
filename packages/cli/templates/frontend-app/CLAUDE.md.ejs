@@ -37,7 +37,8 @@ references (Next compiles the packages' sources).
   `apps/auth/web`'s** (`AUTH_WEB_URL`): `proxy.ts` sends signed-out users
   to its `/sign-in?redirect=<this page>` (`signInUrl`,
   `@dafne/frontend-auth`), and the user menu links to its account
-  (`accountUrl`). Only `no-access` stays here (it depends on `APP_NAME`). The app's data comes from its API (`backendFetch`,
+  (`accountUrl`) and switches to the user's other apps (`userAppLinks(user,
+  APP_URLS)`, the `.env`'s `APP_URLS`). Only `no-access` stays here (it depends on `APP_NAME`). The app's data comes from its API (`backendFetch`,
   `BACKEND_URL`).
 - **Pages of a resource** come from the CLI: `pnpm dafne g frontend-resource
   <name> --app <%= a.kebab %>` (or one part: `frontend-list`, `frontend-detail`,
@@ -82,7 +83,8 @@ a workspace dependency compiled by Next (`transpilePackages`).
 English and Italian (`i18n/routing.ts`; Italian is the default). Every
 route lives under `app/[locale]/`, but the locale is never in the URL: the
 proxy (`proxy.ts`) picks it from the `NEXT_LOCALE` cookie (set by the
-language menu in `nav-user.tsx`), else `Accept-Language`, and rewrites
+language menu of `NavUser`, `@dafne/frontend-auth/components/nav-user`; on
+`COOKIE_DOMAIN`, when set, so every app shares it), else `Accept-Language`, and rewrites
 `/customers` to `/it/customers`. Links and redirects stay unprefixed
 (`/customers`). Pages are prerendered once per locale.
 

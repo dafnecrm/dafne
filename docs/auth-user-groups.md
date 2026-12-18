@@ -33,7 +33,8 @@ permissions from every app.
 
 Admins are global ones (`admin`, `super-admin`). A group's permissions
 are on each app's API (`GET`/`PUT /user-groups/:id/permissions`, its
-admins), so the frontend's group page calls both.
+admins), so the group's page (`apps/auth/web`, `/admin/user-groups`) calls
+apps/auth/api and every app's API in its `APP_API_URLS`.
 
 ## Changes apply at once
 

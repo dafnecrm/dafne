@@ -10,12 +10,16 @@
     // next/* and next-intl resolve through their package exports.
     "module": "esnext",
     "moduleResolution": "bundler",
+    "jsx": "react-jsx",
     "types": ["vitest/globals"]
   },
   "include": [
     "src"
   ],
   "references": [
+    {
+      "path": "../../platform/ui"
+    },
     {
       "path": "../../../contracts"
     },

@@ -1,30 +1,36 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { PERMISSIONS, PERMISSION_KEYS, PERMISSION_SUBJECTS, type Permission } from "@dafne/contracts";
+import { PERMISSIONS, PERMISSION_SUBJECTS, type Permission, type PermissionSubject } from "@dafne/contracts";
 import { Button } from "@dafne/frontend-ui/components/button";
 import { Checkbox } from "@dafne/frontend-ui/components/checkbox";
 
-/** Every action, in the catalog's order: the grid's columns. */
-const ACTIONS = [...new Set(PERMISSION_SUBJECTS.flatMap((subject) => [...PERMISSIONS[subject]]))];
-
 /**
- * A group's permissions as a grid: one row per subject (customers, orders…),
- * one checkbox per action it has (contracts/permissions.ts), with buttons
- * to select all of them or none.
+ * A group's permissions in one app as a grid: one row per subject of
+ * `permissions` (what the app lets a group be given, its API's GET
+ * /permissions), one column per action, in the catalog's order
+ * (contracts/permissions.ts), with buttons to select all of them or none.
  */
 export function PermissionsGrid({
+  permissions,
   value,
   onValueChange,
 }: {
+  permissions: readonly Permission[];
   value: Permission[];
   onValueChange: (permissions: Permission[]) => void;
 }) {
+  const subjects = PERMISSION_SUBJECTS.filter((subject) =>
+    permissions.some((permission) => permission.startsWith(`${subject}.`)),
+  );
+  const actions = [...new Set(subjects.flatMap((subject) => [...PERMISSIONS[subject]]))];
+  const offered = (subject: PermissionSubject, action: string) =>
+    permissions.includes(`${subject}.${action}` as Permission);
   const t = useTranslations("userGroups.permissions");
   const toggle = (permission: Permission, on: boolean) =>
     onValueChange(on ? [...value, permission] : value.filter((p) => p !== permission));
 
-  const all = PERMISSION_KEYS.every((permission) => value.includes(permission));
+  const all = permissions.every((permission) => value.includes(permission));
 
   return (
     <div className="flex flex-col gap-2">
@@ -35,7 +41,7 @@ export function PermissionsGrid({
           variant="outline"
           size="sm"
           disabled={all}
-          onClick={() => onValueChange([...PERMISSION_KEYS])}
+          onClick={() => onValueChange([...permissions])}
         >
           {t("selectAll")}
         </Button>
@@ -54,14 +60,14 @@ export function PermissionsGrid({
       <table className="w-full min-w-xl table-fixed text-sm">
         <colgroup>
           <col className="w-36" />
-          {ACTIONS.map((action) => (
+          {actions.map((action) => (
             <col key={action} />
           ))}
         </colgroup>
         <thead>
           <tr className="text-muted-foreground">
             <th className="py-2 pr-4 text-left font-normal" />
-            {ACTIONS.map((action) => (
+            {actions.map((action) => (
               <th key={action} className="px-2 py-2 text-center font-normal whitespace-nowrap">
                 {t(`actions.${action}`)}
               </th>
@@ -69,13 +75,13 @@ export function PermissionsGrid({
           </tr>
         </thead>
         <tbody>
-          {PERMISSION_SUBJECTS.map((subject) => (
+          {subjects.map((subject) => (
             <tr key={subject} className="border-t">
               <th scope="row" className="py-2 pr-4 text-left font-medium whitespace-nowrap">
                 {t(`subjects.${subject}`)}
               </th>
-              {ACTIONS.map((action) => {
-                const has = (PERMISSIONS[subject] as readonly string[]).includes(action);
+              {actions.map((action) => {
+                const has = offered(subject, action);
                 const permission = `${subject}.${action}` as Permission;
                 return (
                   <td key={action} className="px-2 py-2">

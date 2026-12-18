@@ -1,16 +1,30 @@
 import type { Messages } from "next-intl";
 import type { NavItem } from "@dafne/frontend-ui/lib/nav-items";
-import { HouseIcon, UserIcon } from "lucide-react";
+import {
+  HouseIcon,
+  KeyRoundIcon,
+  SettingsIcon,
+  ShieldCheckIcon,
+  UserIcon,
+  UsersIcon,
+  UsersRoundIcon,
+} from "lucide-react";
 
 /** A label: a key of the `nav` messages, translated where it's shown. */
 export type NavTitle = keyof Messages["nav"];
 
-/** Who sees a section. */
+/** Who sees a section, group or page. */
 export interface NavVisibility {
-  /** Only shown to users with the `admin` role. */
+  /** Only shown to users with the `admin` role (sections). */
   adminOnly?: boolean;
-  /** Not in the sidebar, only in the breadcrumb. */
+  /** Not in the sidebar, only in the breadcrumb (sections). */
   hidden?: boolean;
+  /**
+   * A page of apps/auth/web (pages): `url` is its path there, linked with
+   * a way back here (authWebUrl). The users, groups and security settings
+   * are every app's.
+   */
+  authWeb?: boolean;
 }
 
 /**
@@ -29,5 +43,24 @@ export const NAV_SECTIONS: NavItem<NavTitle, NavVisibility>[] = [
     url: "/account",
     children: [{ label: "account", url: "/account", icon: UserIcon }],
     hidden: true,
+  },
+  // Admin
+  {
+    label: "settings",
+    icon: SettingsIcon,
+    adminOnly: true,
+    defaultOpen: false,
+    children: [
+      {
+        label: "access",
+        icon: KeyRoundIcon,
+        children: [
+          // On apps/auth/web, shared by every app.
+          { label: "users", url: "/admin/users", icon: UsersIcon, authWeb: true },
+          { label: "userGroups", url: "/admin/user-groups", icon: UsersRoundIcon, authWeb: true },
+          { label: "securitySettings", url: "/admin/security-settings", icon: ShieldCheckIcon, authWeb: true },
+        ],
+      },
+    ],
   },
 ];

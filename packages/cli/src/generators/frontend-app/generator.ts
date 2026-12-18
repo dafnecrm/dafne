@@ -56,7 +56,7 @@ export default async function frontendAppGenerator(tree: Tree, options: Frontend
         `cp ${dir}/.env.example ${dir}/.env   # BACKEND_URL: the app's API; APP_NAME=${app}`,
         `It runs at http://${a.kebab}.dafne.localhost (next dev on port ${port}): in AUTH_ALLOWED_HOSTS of apps/auth/api`,
         `Only users with '${app}' in app_access get in: add ${app} to APPS of apps/auth/api, so admins can give it (a user created here gets it)`,
-        `List it on the central sign-in's home: ${app}=https://${a.kebab}.dafne.localhost in APP_URLS of apps/auth/web`,
+        `List it on the central sign-in's home and in the apps' user menus: ${app}=https://${a.kebab}.dafne.localhost in APP_URLS of apps/auth/web and of the other apps`,
         `pnpm dafne dev @dafne/auth-api @dafne/auth-web @dafne/${a.kebab}   # plus its API`,
         `pnpm dafne g frontend-resource <name> --app ${a.kebab}`,
       ],

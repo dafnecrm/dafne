@@ -21,6 +21,8 @@
     "@dafne/contracts": "workspace:*",
     "@dafne/frontend-api": "workspace:*",
     "@dafne/frontend-auth": "workspace:*",
+    "@dafne/frontend-changelog": "workspace:*",
+    "@dafne/frontend-data-table": "workspace:*",
     "@dafne/frontend-forms": "workspace:*",
     "@dafne/frontend-logger": "workspace:*",
     "@dafne/frontend-ui": "workspace:*",
@@ -67,6 +69,9 @@
           "^production",
           {
             "env": "AUTH_URL"
+          },
+          {
+            "env": "APP_API_URLS"
           },
           {
             "runtime": "node -e \"try{process.stdout.write(require('fs').readFileSync('apps/auth/web/.env','utf8'))}catch{}\""

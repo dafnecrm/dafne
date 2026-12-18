@@ -14,7 +14,8 @@ import { PermissionsService } from './permissions.service.js';
 
 export const CAN = 'dafne:can';
 
-interface Required {
+/** What @Can() sets on a route, under CAN. */
+export interface CanMetadata {
   action: PermissionAction;
   subject: PermissionSubject;
 }
@@ -31,7 +32,7 @@ export class AbilityGuard implements CanActivate {
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
-    const required = this.reflector.getAllAndOverride<Required | undefined>(CAN, [
+    const required = this.reflector.getAllAndOverride<CanMetadata | undefined>(CAN, [
       context.getHandler(),
       context.getClass(),
     ]);

@@ -1,27 +1,45 @@
-import { authFetch, backendFetch } from "@dafne/frontend-api/server";
-import type { GroupPermissions, Json } from "@dafne/contracts";
+import { appFetch, authFetch } from "@dafne/frontend-api/server";
+import type { AppPermissions, GroupPermissions, Json } from "@dafne/contracts";
 import type { TableFilters, TableSort } from "@dafne/frontend-data-table";
 import { USER_GROUPS_DEFAULT_SORT } from "./user-groups-table.ts";
-import type { MyUserGroup, UserGroupDetail, UserGroupsList } from "./types.ts";
+import type { MyUserGroup, PermissionsByApp, UserGroupDetail, UserGroupsList } from "./types.ts";
 
 /*
  * Reads, for server components (authFetch and backendFetch forward the
  * browser's cookies, so they only run on the server). The groups are
- * apps/auth/api's, shared by every app; their permissions are this app's.
+ * apps/auth/api's, shared by every app; their permissions each app's own.
  */
 
 /**
- * A group (apps/auth/api's GET /user-groups/:id) with its permissions in this
- * app (the API's GET /user-groups/:id/permissions). Throws a BackendError
- * with status 404 when the user group doesn't exist or was deleted.
+ * A group (apps/auth/api's GET /user-groups/:id) with its permissions in
+ * each of `apps` (their APIs' GET /user-groups/:id/permissions, APP_API_URLS).
+ * Throws a BackendError with status 404 when the user group doesn't exist or
+ * was deleted.
  */
-export async function getUserGroup(id: string): Promise<UserGroupDetail> {
+export async function getUserGroup(id: string, apps: readonly string[]): Promise<UserGroupDetail> {
   const path = `/user-groups/${encodeURIComponent(id)}`;
-  const [group, granted] = await Promise.all([
+  const [group, ...granted] = await Promise.all([
     authFetch(path).then((res) => res.json() as Promise<Omit<UserGroupDetail, "permissions">>),
-    backendFetch(`${path}/permissions`).then((res) => res.json() as Promise<Json<GroupPermissions>>),
+    ...apps.map((app) =>
+      appFetch(app, `${path}/permissions`).then((res) => res.json() as Promise<Json<GroupPermissions>>),
+    ),
   ]);
-  return { ...group, permissions: granted.permissions };
+  return {
+    ...group,
+    permissions: Object.fromEntries(apps.map((app, i) => [app, granted[i].permissions])),
+  };
+}
+
+/**
+ * What a group can be given in each of `apps` (their APIs' GET
+ * /permissions): the subjects each app checks, e.g. not sales' customers in
+ * hr. The form shows one grid each.
+ */
+export async function getPermissionCatalogs(apps: readonly string[]): Promise<PermissionsByApp> {
+  const catalogs = await Promise.all(
+    apps.map((app) => appFetch(app, "/permissions").then((res) => res.json() as Promise<Json<AppPermissions>>)),
+  );
+  return Object.fromEntries(apps.map((app, i) => [app, catalogs[i].permissions]));
 }
 
 /**

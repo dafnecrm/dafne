@@ -27,13 +27,17 @@ references (Next compiles the packages' sources).
 - `@dafne/frontend-api`, `@dafne/frontend-auth`: see above.
 - **Sign-in and users are `apps/auth/api`'s** (shared by every Dafne app):
   `next.config.ts` proxies `/api/auth/*` to `AUTH_URL`, `lib/session.ts`
-  reads sessions there, and the users pages call it with `authFetch`. The
+  reads sessions there, and the user pickers call it with `authFetch`.
+  The pages of the users, user groups and security settings are
+  `apps/auth/web`'s (`/admin/*` there): the sidebar links to them
+  (`authWeb: true` in `lib/navigation.ts`, `authWebUrl`). The
   CRM's data comes from `apps/sales/api` (`backendFetch`, `BACKEND_URL`).
 - **No sign-in pages nor account here**: they are `apps/auth/web`'s
   (`AUTH_WEB_URL`, docs/auth-sign-in.md, "Central sign-in"). `proxy.ts`
   sends signed-out users to `signInUrl(AUTH_WEB_URL, <this page>)`, as do
   `/session-expired` and sign-out; the user menu links to `accountUrl` /
-  `passwordUrl` there. Only `/no-access` (`app/[locale]/(auth)`) is this
+  `passwordUrl` there, and switches to the user's other apps
+  (`userAppLinks(user, APP_URLS)`, the `.env`'s `APP_URLS`). Only `/no-access` (`app/[locale]/(auth)`) is this
   app's. `proxy.ts` imports `@dafne/frontend-api/env`, never `/server`
   (the middleware can't load next-intl/server).
 - `app/globals.css` imports `tailwindcss`, then the shared theme and
@@ -76,7 +80,8 @@ a workspace dependency compiled by Next (`transpilePackages`).
 English and Italian (`i18n/routing.ts`; English is the default). Every
 route lives under `app/[locale]/`, but the locale is never in the URL: the
 proxy (`proxy.ts`) picks it from the `NEXT_LOCALE` cookie (set by the
-language menu in `nav-user.tsx`), else `Accept-Language`, and rewrites
+language menu of `NavUser`, `@dafne/frontend-auth/components/nav-user`; on
+`COOKIE_DOMAIN`, when set, so every app shares it), else `Accept-Language`, and rewrites
 `/customers` to `/it/customers`. Links and redirects stay unprefixed
 (`/customers`). Pages are prerendered once per locale.
 

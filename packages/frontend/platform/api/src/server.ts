@@ -1,18 +1,21 @@
 import { getLocale } from "next-intl/server";
 import { headers } from "next/headers";
 import { connection } from "next/server";
-import { APP_NAME, APP_URL, AUTH_URL, BACKEND_URL, TASKS_URL } from "./env.ts";
+import { APP_API_URLS, APP_NAME, APP_URL, AUTH_URL, BACKEND_URL, TASKS_URL } from "./env.ts";
 import { BackendError, errorMessage, type BackendErrorBody } from "./errors.ts";
 
 export { BackendError } from "./errors.ts";
 
 // Also from ./env (no Next import), for the proxy.
 export {
+  APP_API_URLS,
   APP_NAME,
+  APP_URLS,
   APP_URL,
   AUTH_URL,
   AUTH_WEB_URL,
   BACKEND_URL,
+  COOKIE_DOMAIN,
   TASKS_URL,
 } from "./env.ts";
 
@@ -35,6 +38,19 @@ export function tasksFetch(path: string, init: RequestInit = {}) {
   return fetchFrom(TASKS_URL, path, init);
 }
 
+/**
+ * Like backendFetch, for another app's API, by its name in app_access
+ * (APP_API_URLS), e.g. a user group's permissions in each app from
+ * apps/auth/web. Throws when the app has no URL there.
+ */
+export function appFetch(app: string, path: string, init: RequestInit = {}) {
+  const baseUrl = APP_API_URLS[app];
+  if (!baseUrl) {
+    throw new Error(`No API URL for the app ${app} (APP_API_URLS)`);
+  }
+  return fetchFrom(baseUrl, path, init);
+}
+
 async function fetchFrom(baseUrl: string, path: string, init: RequestInit) {
   // Request time only: a call may start outside any Suspense boundary (the
   // layout's loadMyPermissions()), and the fetch reads the clock, which Next
@@ -46,7 +62,9 @@ async function fetchFrom(baseUrl: string, path: string, init: RequestInit) {
     requestHeaders.set("cookie", cookie);
   }
   requestHeaders.set("origin", APP_URL);
-  requestHeaders.set("x-dafne-app", APP_NAME);
+  if (APP_NAME) {
+    requestHeaders.set("x-dafne-app", APP_NAME);
+  }
   // The backend answers errors in this language.
   requestHeaders.set("accept-language", await getLocale());
   // JSON unless said otherwise; FormData sets its own (multipart, with its boundary).

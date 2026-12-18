@@ -1,4 +1,5 @@
 import type { ContractMessages } from "@dafne/contracts";
+import type { ChangelogMessages } from "@dafne/frontend-changelog";
 import type en from "../messages/en.json";
 import type { routing } from "./routing";
 import type { AppMessages } from "@dafne/frontend-ui/lib/messages";
@@ -15,6 +16,6 @@ import type { UsersMessages } from "@dafne/frontend-users";
 declare module "next-intl" {
   interface AppConfig {
     Locale: (typeof routing.locales)[number];
-    Messages: AppMessages<typeof en, { contracts: ContractMessages; users: UsersMessages; userGroups: UserGroupsMessages }>;
+    Messages: AppMessages<typeof en, { contracts: ContractMessages; changelog: ChangelogMessages; users: UsersMessages; userGroups: UserGroupsMessages }>;
   }
 }

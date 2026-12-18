@@ -596,6 +596,12 @@ importers:
       '@dafne/frontend-auth':
         specifier: workspace:*
         version: link:../../../packages/frontend/auth/auth
+      '@dafne/frontend-changelog':
+        specifier: workspace:*
+        version: link:../../../packages/frontend/platform/changelog
+      '@dafne/frontend-data-table':
+        specifier: workspace:*
+        version: link:../../../packages/frontend/platform/data-table
       '@dafne/frontend-forms':
         specifier: workspace:*
         version: link:../../../packages/frontend/platform/forms
@@ -3447,12 +3453,18 @@ importers:
       '@dafne/contracts':
         specifier: workspace:*
         version: link:../../../contracts
+      '@dafne/frontend-ui':
+        specifier: workspace:*
+        version: link:../../platform/ui
       '@simplewebauthn/browser':
         specifier: 'catalog:'
         version: 13.3.0
       better-auth:
         specifier: 'catalog:'
         version: 1.7.12(@opentelemetry/api@1.10.0)(drizzle-kit@1.0.0-rc.5(drizzle-orm@1.0.0-rc.5(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(mysql2@3.24.6(@types/node@26.6.6))(pg@8.23.1)(zod@4.6.7)))(drizzle-orm@1.0.0-rc.5(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(mysql2@3.24.6(@types/node@26.6.6))(pg@8.23.1)(zod@4.6.7))(mysql2@3.24.6(@types/node@26.6.6))(next@16.4.6(@babel/core@7.29.7(supports-color@7.2.0))(@opentelemetry/api@1.10.0)(@types/node@26.6.6)(babel-plugin-macros@3.1.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(pg@8.23.1)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(vitest@4.1.12)
+      lucide-react:
+        specifier: 'catalog:'
+        version: 1.82.0(@types/react@19.3.0)(react@19.3.0)
     devDependencies:
       '@dafne/auth-options':
         specifier: workspace:*

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { useTranslations } from "next-intl";
 import { getTranslations } from "next-intl/server";
+import { Suspense } from "react";
 import {
   PageContent,
   PageContentBody,
@@ -8,8 +9,9 @@ import {
   PageContentHeader,
   PageContentTitle,
 } from "@dafne/frontend-ui/components/page-content";
+import { Skeleton } from "@dafne/frontend-ui/components/skeleton";
 import { UserGroupForm } from "@dafne/frontend-user-groups/components/user-group-form";
-import { userGroupsTable } from "@/lib/user-groups";
+import { userGroupCatalogs, userGroupsTable } from "@/lib/user-groups";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations();
@@ -27,8 +29,15 @@ export default function NewUserGroupPage() {
         </PageContentDescription>
       </PageContentHeader>
       <PageContentBody>
-        <UserGroupForm path={userGroupsTable.path} />
+        <Suspense fallback={<Skeleton className="h-96 w-full" />}>
+          <NewUserGroupForm />
+        </Suspense>
       </PageContentBody>
     </PageContent>
   );
+}
+
+/** The form, once each app's API says what a group can be given there. */
+async function NewUserGroupForm() {
+  return <UserGroupForm path={userGroupsTable.path} catalogs={await userGroupCatalogs()} />;
 }

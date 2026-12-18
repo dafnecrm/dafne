@@ -28,12 +28,15 @@ browser ──► auth-web (sign-in, account) ──/api/auth/*──► apps/au
   passkeys and password, and a home listing the user's apps. An app sends
   its signed-out users to `/sign-in?redirect=<the page>`, and auth-web
   sends them back once signed in ([Central sign-in](auth-sign-in.md#central-sign-in)).
-- **The apps' frontends keep their admin pages**: users, user groups and
-  the security settings under Admin (`/admin/users`, `/admin/user-groups`,
-  `/admin/security-settings`), from `@dafne/frontend-users` and
-  `@dafne/frontend-user-groups`, and `/no-access` (signed in, but not one
-  of the app's users). They call the auth API from the server with
-  `authFetch` (`AUTH_URL`).
+- **auth-web also holds the admin pages** of what every app shares, for
+  global admins: users, user groups and the security settings
+  (`/admin/users`, `/admin/user-groups`, `/admin/security-settings`), from
+  `@dafne/frontend-users` and `@dafne/frontend-user-groups`. They call the
+  auth API from the server with `authFetch` (`AUTH_URL`), and each app's
+  API for its part of the groups' permissions (`appFetch`, `APP_API_URLS`,
+  [Permissions](auth-permissions.md#groups-and-their-permissions)). The
+  apps' sidebars link there, with a way back (`authWebUrl`). An app's
+  frontend keeps `/no-access` (signed in, but not one of the app's users).
 
 The auth API has no feature code of its own: `AuthModule` (`src/auth.module.ts`)
 composes the auth area's libs.

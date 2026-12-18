@@ -1,4 +1,4 @@
-import { canUseApp, userApps } from "./index.ts";
+import { canUseApp, userAppLinks, userApps } from "./index.ts";
 import type { User } from "./client.ts";
 
 const user = (fields: Record<string, unknown>) => fields as unknown as User;
@@ -18,5 +18,23 @@ describe("canUseApp", () => {
     expect(canUseApp(null, "hr")).toBe(false);
     expect(canUseApp(user({ role: "user" }), "hr")).toBe(false);
     expect(userApps(user({ role: "user" }))).toEqual({});
+  });
+});
+
+describe("userAppLinks", () => {
+  const urls = { sales: "https://sales-web.example.com", hr: "https://hr-web.example.com" };
+
+  it("lists the user's apps that have a URL", () => {
+    expect(userAppLinks(user({ role: "user", apps: { hr: "user", crm: "user" } }), urls)).toEqual([
+      { name: "hr", url: "https://hr-web.example.com" },
+    ]);
+  });
+
+  it("lists every app for a global admin", () => {
+    expect(userAppLinks(user({ role: "admin" }), urls).map((app) => app.name)).toEqual(["sales", "hr"]);
+  });
+
+  it("lists none for no user", () => {
+    expect(userAppLinks(null, urls)).toEqual([]);
   });
 });

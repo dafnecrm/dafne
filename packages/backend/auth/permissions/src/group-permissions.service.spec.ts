@@ -1,4 +1,4 @@
-import { NotFoundException } from '@nestjs/common';
+import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { GroupPermissionsService } from './group-permissions.service.js';
 
 function setup({ group = [{ id: 1 }], granted = [{ permission: 'Customer.create' }] } = {}) {
@@ -15,7 +15,14 @@ function setup({ group = [{ id: 1 }], granted = [{ permission: 'Customer.create'
     transaction: vi.fn((run: (tx: unknown) => unknown) => run(db)),
   };
   const permissions = { invalidate: vi.fn() };
-  return { service: new GroupPermissionsService(db as never, permissions as never, { app: 'sales' }), db, insert, permissions };
+  // This app checks customers only.
+  const catalog = { has: (permission: string) => permission.startsWith('Customer.') };
+  return {
+    service: new GroupPermissionsService(db as never, permissions as never, { app: 'sales' }, catalog as never),
+    db,
+    insert,
+    permissions,
+  };
 }
 
 describe('GroupPermissionsService', () => {
@@ -45,6 +52,15 @@ describe('GroupPermissionsService', () => {
     const { service, db, permissions } = setup({ group: [] });
     await expect(service.get(9)).rejects.toBeInstanceOf(NotFoundException);
     await expect(service.replace(9, { permissions: [] })).rejects.toBeInstanceOf(NotFoundException);
+    expect(db.delete).not.toHaveBeenCalled();
+    expect(permissions.invalidate).not.toHaveBeenCalled();
+  });
+
+  it("refuses with 400 a permission this app doesn't check, writing nothing", async () => {
+    const { service, db, permissions } = setup();
+    await expect(service.replace(1, { permissions: ['Customer.create', 'Product.create'] })).rejects.toBeInstanceOf(
+      BadRequestException,
+    );
     expect(db.delete).not.toHaveBeenCalled();
     expect(permissions.invalidate).not.toHaveBeenCalled();
   });

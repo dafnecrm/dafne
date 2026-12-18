@@ -53,12 +53,23 @@ function maskPassword(url) {
 /** Variables ending in _URL that aren't a backend's (AUTH_WEB_URL: the central sign-in's public URL, for the browser). */
 const NOT_BACKEND = /^(APP_URL|AUTH_WEB_URL|FARO_URL|OTEL_\w+)$/;
 
-/** A frontend's backend URLs: its `*_URL` variables, sorted, without NOT_BACKEND. */
+/**
+ * A frontend's backend URLs: its `*_URL` variables, sorted, without
+ * NOT_BACKEND, then the apps' APIs of APP_API_URLS (`name=URL`,
+ * comma-separated: apps/auth/web's, for the groups' permissions), as
+ * `APP_API_URLS[name]`.
+ */
 function backendUrls(env) {
-  return Object.keys(env)
+  const single = Object.keys(env)
     .filter((key) => key.endsWith("_URL") && !NOT_BACKEND.test(key) && /^https?:\/\//.test(env[key]))
     .sort()
     .map((key) => ({ key, url: env[key] }));
+  const apis = (env.APP_API_URLS ?? "")
+    .split(",")
+    .map((entry) => entry.split("=").map((part) => part.trim()))
+    .filter(([name, url]) => name && url)
+    .map(([name, url]) => ({ key: `APP_API_URLS[${name}]`, url }));
+  return [...single, ...apis];
 }
 
 /** The app a URL reaches: by port on localhost, by dev host on the dev proxy's domain. */
