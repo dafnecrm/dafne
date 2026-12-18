@@ -65,7 +65,7 @@ describe('runSetup', () => {
     const io: SetupIo = { ...fakeIo(ANSWERS).io, ask: async (current) => ({ ...current, services: 'docker' }) };
     await runSetup(root, {}, io, fakeSteps().steps, noProblems);
     const migrator = readEnv(readFileSync(join(root, 'packages/backend/platform/migrator/.env'), 'utf8'));
-    const salesApi = readEnv(readFileSync(join(root, 'apps/sales-api/.env'), 'utf8'));
+    const salesApi = readEnv(readFileSync(join(root, 'apps/sales/api/.env'), 'utf8'));
     expect(migrator.ADMIN_DATABASE_URL).toBe(DEFAULT_ANSWERS.adminDatabaseUrl);
     expect(salesApi.REDIS_URL).toBe(DEFAULT_ANSWERS.redisUrl);
     expect(salesApi.GOTENBERG_URL).toBe(DEFAULT_ANSWERS.gotenbergUrl);
@@ -83,7 +83,7 @@ describe('runSetup', () => {
     const root = exampleRoot();
     const { io, lines } = fakeIo(ANSWERS);
     await runSetup(root, {}, io, fakeSteps().steps, noProblems);
-    const secret = readEnv(readFileSync(join(root, 'apps/auth/.env'), 'utf8')).BETTER_AUTH_SECRET;
+    const secret = readEnv(readFileSync(join(root, 'apps/auth/api/.env'), 'utf8')).BETTER_AUTH_SECRET;
     const log = lines.join('\n');
     for (const value of [ANSWERS.password, ANSWERS.adminPassword, ANSWERS.resendApiKey, secret]) {
       expect(log).not.toContain(value);

@@ -247,7 +247,7 @@ export function syncHistoryFields(changes: Changes, names: ResourceNames, target
 
 /**
  * The history of a logged resource's existing pages, in `target` (by
- * default where its frontend is in apps/<app>): `addHistory`, then the
+ * default where its frontend is in apps/<area>/<app>): `addHistory`, then the
  * sheet's fields in line with the log's (`syncHistoryFields`). Nothing when
  * the resource keeps no change log, has no pages, or the workspace has no
  * changelog lib (warned). Returns what was added, as "path: what".

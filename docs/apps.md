@@ -16,9 +16,9 @@ platform:
 
 | Part | Sales | What |
 | ---- | ----- | ---- |
-| An API | `apps/sales-api` | NestJS: composes the backend libs, checks sessions with `SessionModule.forRoot({ app: '<name>' })`, connects with `DatabaseModule.forRoot({ relations })` |
-| A tasks app | `apps/sales-tasks` | NestJS: runs its [scheduled tasks](tasks.md) and sends the emails; `SessionModule.forRoot({ app: '<name>' })` too, for its admins' API |
-| A frontend | `apps/sales-web` | Next.js: talks to its API and tasks app over HTTP, proxies sign-in to `apps/auth` |
+| An API | `apps/sales/api` | NestJS: composes the backend libs, checks sessions with `SessionModule.forRoot({ app: '<name>' })`, connects with `DatabaseModule.forRoot({ relations })` |
+| A tasks app | `apps/sales/tasks` | NestJS: runs its [scheduled tasks](tasks.md) and sends the emails; `SessionModule.forRoot({ app: '<name>' })` too, for its admins' API |
+| A frontend | `apps/sales/web` | Next.js: talks to its API and tasks app over HTTP, proxies `/api/auth` to `apps/auth/api`, sends signed-out users to the central sign-in (`apps/auth/web`) |
 | An area | `packages/backend/sales/*`, `packages/frontend/sales/*` | Its libs, which may use platform, auth, tasks, notifications and core ([Project boundaries](boundaries.md#backend-areas)) |
 | A schema | `sales` (`@dafne/backend-database-sales`) | Its tables; what every app shares lives in `core` ([Databases](databases.md)) |
 
@@ -53,11 +53,12 @@ lines are wired by hand.
    <port>` writes the area when it's missing (`packages/backend/<name>`,
    its boundary rule in `tools/boundaries.mjs`, its schema package
    `@dafne/backend-database-<name>`, schema `<name>`, merging core's
-   relations; [CLI](cli.md#g-backend-area)) and a NestJS app with
+   relations; [CLI](cli.md#g-backend-area)) and a NestJS app in
+   `apps/<name>/api` (the apps of a scenario share its folder) with
    logging, translated errors, migrations on startup, its area's
    `DatabaseModule.forRoot({ relations })`, sign-in
    (`SessionModule.forRoot({ app: '<name>' })`: 401 without a session of
-   apps/auth, 403 for a user without `<name>` in `app_access`),
+   apps/auth/api, 403 for a user without `<name>` in `app_access`),
    `PermissionsModule` and the Redis cache they share
    ([Sessions in the apps' APIs](auth-sessions.md),
    [CLI](cli.md#g-backend-app)). `--area` when the area isn't the
@@ -66,9 +67,11 @@ lines are wired by hand.
    --app <name>-api`, `dafne g backend-resource <resource> --area <name>
    --app <name>-api` (and `--area core` for what every app shares).
 3. **The frontend**: `dafne g frontend-app <name>-web --port <port>
-   --backend-url <the API's URL>` writes a Next.js app with sign-in
-   through `apps/auth`; its host goes in `AUTH_ALLOWED_HOSTS` of
-   `apps/auth`. Its `APP_NAME` (`.env`, default the name without `-web`,
+   --backend-url <the API's URL>` writes, in `apps/<name>/web`, a Next.js app
+   whose signed-out users go to the central sign-in (`apps/auth/web`) and
+   come back; its host goes in `AUTH_ALLOWED_HOSTS` of `apps/auth/api` and
+   `REDIRECT_HOSTS` of `apps/auth/web` (both `*.dafne.localhost` already),
+   and `<name>=<its URL>` in `APP_URLS` of `apps/auth/web`, which lists it. Its `APP_NAME` (`.env`, default the name without `-web`,
    `--app-name`) is the app in `app_access`: only those users get in, and
    a user created there gets only it. Its pages: `dafne g frontend-resource <resource> --app
    <name>-web` ([CLI](cli.md#g-frontend-app)).
@@ -80,7 +83,7 @@ lines are wired by hand.
    `@dafne/backend-tasks`): make it configurable before a second tasks
    app shares the Redis.
 5. **Who may use it**: users need a `<name>` row in `app_access`. Add
-   `<name>` to `APPS` (`apps/auth`), so admins can give it on the user's
+   `<name>` to `APPS` (`apps/auth/api`), so admins can give it on the user's
    page; a user created from `<name>-web` gets it. `DEFAULT_APPS` only if
    those who sign up should get it. Its admins are
    `admin` there (or global admins).

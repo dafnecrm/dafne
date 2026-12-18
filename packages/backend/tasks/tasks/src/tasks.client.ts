@@ -23,7 +23,7 @@ export interface TriggerOptions {
 
 /**
  * Starts tasks from any backend (TasksClientModule): records the run and
- * queues it for the tasks app (apps/sales-tasks), which runs it.
+ * queues it for the tasks app (apps/sales/tasks), which runs it.
  *
  *   const { runId, skipped } = await tasks.trigger('quotations.expire', { actor: session.user, source: 'sales' });
  *

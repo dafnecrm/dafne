@@ -67,7 +67,7 @@ describe('SessionGuard', () => {
     }
   });
 
-  it("doesn't ask apps/auth without a cookie", async () => {
+  it("doesn't ask apps/auth/api without a cookie", async () => {
     const { guard, context, request, sessions } = setup(session({ sales: 'user' }), { [ALLOW_ANONYMOUS]: true });
     request.headers = {};
     await guard.canActivate(context);

@@ -67,7 +67,7 @@ const userSummary = { columns: { id: true, name: true, email: true, role: true }
 
 /**
  * The user groups and their members, shared by every app (auth schema,
- * served by apps/auth). What a group can do is each app's own
+ * served by apps/auth/api). What a group can do is each app's own
  * (@dafne/backend-permissions). Not through CrudHooks: those run on an
  * app's database (@dafne/backend-crud), and no lib hooks into the groups.
  */

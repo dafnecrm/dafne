@@ -24,7 +24,7 @@ export interface UserGroupFormValues {
 /**
  * Validates the values as the backends do (their own schemas and messages),
  * the members as their ids: the output is the two bodies to send, the
- * group's (apps/auth) and its permissions (this app's API).
+ * group's (apps/auth/api) and its permissions (this app's API).
  */
 export const userGroupSchema = z
   .object({
@@ -46,7 +46,7 @@ export const userGroupSchema = z
     return z.NEVER;
   }) as z.ZodType<UserGroupBodies, UserGroupFormValues>;
 
-/** What saving a group sends: to apps/auth, then to this app's API. */
+/** What saving a group sends: to apps/auth/api, then to this app's API. */
 export interface UserGroupBodies {
   group: UserGroupBody;
   permissions: GroupPermissionsBody;

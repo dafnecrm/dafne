@@ -6,7 +6,7 @@ import { UserGroupsController } from './user-groups.controller.js';
 import { UserGroupsService } from './user-groups.service.js';
 
 /**
- * The user groups and their members (auth schema), for apps/auth. Needs
+ * The user groups and their members (auth schema), for apps/auth/api. Needs
  * the app's global CacheModule, shared with the other apps (Redis): a
  * write bumps PermissionsVersion, so their cached permissions drop.
  */

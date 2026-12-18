@@ -40,6 +40,13 @@ export interface CreateAuthOptions {
    */
   allowedHosts?: string[];
   trustedOrigins?: string[];
+  /**
+   * The central sign-in (apps/auth/web, e.g. https://auth.cliente.it): the
+   * verification links of the users admins create land on its
+   * /verify-email, whichever app asked. A trusted origin too, so Better
+   * Auth follows those absolute callback URLs.
+   */
+  authWebUrl?: string;
   resendApiKey?: string;
   /**
    * The parent domain of the apps (e.g. cliente.it, or localhost): the
@@ -115,6 +122,18 @@ export function passkeyRpID({ passkeyRpID, cookieDomain, baseURL }: Pick<CreateA
 }
 
 /** The Better Auth instance: the shared options plus database and environment. */
+/** The origin of `url`, as a list: empty without it or when it isn't a URL. */
+function originOf(url: string | undefined): string[] {
+  if (!url) {
+    return [];
+  }
+  try {
+    return [new URL(url).origin];
+  } catch {
+    return [];
+  }
+}
+
 export function createAuth(db: AuthDatabase, options: CreateAuthOptions) {
   // The schema CLI passes no API key, and the Resend constructor throws without one.
   const resend = options.resendApiKey ? new Resend(options.resendApiKey) : undefined;
@@ -125,7 +144,7 @@ export function createAuth(db: AuthDatabase, options: CreateAuthOptions) {
     ...authOptions,
     secret: options.secret,
     baseURL,
-    trustedOrigins: options.trustedOrigins,
+    trustedOrigins: [...(options.trustedOrigins ?? []), ...originOf(options.authWebUrl)],
     database: drizzleAdapter(db, {
       provider: 'pg',
       schema: authSchema,

@@ -30,7 +30,7 @@ link goes back to it (its `Origin`, when it is one of
 `AUTH_ALLOWED_HOSTS`; else `BETTER_AUTH_URL`), in the admin's language.
 A user who signs up, or is created without an app, gets `DEFAULT_APPS`.
 Admins give other apps on the user's page (Apps…, `PUT /users/:id/apps`),
-among `APPS` of `apps/auth`. Global admins can use every app anyway.
+among `APPS` of `apps/auth/api`. Global admins can use every app anyway.
 
 The session carries the rows as `user.apps`: each app's API answers 403
 to a user without its row

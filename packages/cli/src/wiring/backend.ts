@@ -15,7 +15,7 @@ import {
 } from './ast.ts';
 import { Node } from 'ts-morph';
 
-import { appModule, backendApp, BACKEND_LIBS, backendLib, FRONTEND_LIBS, backendPackage, CONTRACTS_SRC, databaseLib, databasePackage, DEFAULT_APP, libPath, PLATFORM_AREA, areaRules, tableAreas } from '../core/workspace.ts';
+import { appModule, appToRoot, backendApp, BACKEND_LIBS, backendLib, FRONTEND_LIBS, backendPackage, CONTRACTS_SRC, databaseLib, databasePackage, DEFAULT_APP, libPath, PLATFORM_AREA, areaRules, tableAreas } from '../core/workspace.ts';
 
 export { CONTRACTS_SRC };
 /** An area's schema.ts: its tables and relations, e.g. packages/backend/sales/database-sales/src/schema.ts. */
@@ -149,7 +149,7 @@ export function ensureAppLib(changes: Changes, app: string, libDir: string, name
   walk(deps);
   for (const tsconfig of ['tsconfig.json', 'tsconfig.build.json']) {
     if (changes.exists(`${dir}/${tsconfig}`)) {
-      ensureReference(changes, `${dir}/${tsconfig}`, `../../${libDir}`);
+      ensureReference(changes, `${dir}/${tsconfig}`, `${appToRoot(app)}${libDir}`);
     }
   }
   ensureReference(changes, 'tsconfig.json', `./${libDir}`);

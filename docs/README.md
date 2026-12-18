@@ -91,7 +91,7 @@ OpenTelemetry and pino send logs, traces and browser telemetry to Grafana
 
 | Page | What's in it |
 | ---- | ------------ |
-| [The auth app](auth.md)                 | `apps/auth`: the shared sign-in, its libs, schema, startup, configuration |
+| [The auth app](auth.md)                 | `apps/auth/api` and `apps/auth/web`: the shared sign-in, its pages, libs, schema, startup, configuration |
 | [Sign-in and sessions](auth-sign-in.md) | Email and password, verification, cookies, several frontends, what the session carries |
 | [Sessions in the apps' APIs](auth-sessions.md) | `@dafne/backend-session`: the guard, decorators, the current user |
 | [Users and roles](auth-users.md)        | Roles, super-admins, app access, the users' API, bans, the change log |
@@ -112,7 +112,7 @@ OpenTelemetry and pino send logs, traces and browser telemetry to Grafana
 | [Sales pricing](sales-pricing.md)       | The sales order type dimension, when quotations and orders are priced, repricing |
 | [Sales documents](sales-documents.md)   | The PDFs of quotations, sales orders and invoices |
 | [Sales notifications](sales-notifications.md) | The sales emails: events, sending a quotation or an invoice, configuration |
-| [Sales tasks](sales-tasks.md)           | `apps/sales-tasks`: its modules and tasks, adding a task, configuration, deploying |
+| [Sales tasks](sales-tasks.md)           | `apps/sales/tasks`: its modules and tasks, adding a task, configuration, deploying |
 | [Sales assistant](sales-assistant.md)   | The assistant in sales-api and sales-web, the sales tools, the seeded agent, model eval |
 
 ### CLI

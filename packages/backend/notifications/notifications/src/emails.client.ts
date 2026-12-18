@@ -20,7 +20,7 @@ export interface EnqueueOptions {
 }
 
 /**
- * Enqueues emails, from any backend: EmailsWorker (apps/sales-tasks)
+ * Enqueues emails, from any backend: EmailsWorker (apps/sales/tasks)
  * sends them, retrying with backoff and within Resend's rate limit.
  * Needs the app's DatabaseModule ("notifications"."email").
  */

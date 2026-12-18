@@ -3,7 +3,7 @@ import type { Changes } from '../core/changes.ts';
 import type { ResourceNames } from '../core/names.ts';
 import { render } from '../core/templates.ts';
 import { posix } from 'node:path';
-import { backendApp, backendLib, backendPackage, DEFAULT_APP, DEFAULT_AREA, libPath, PLATFORM_AREA, tableAreaOf } from '../core/workspace.ts';
+import { appToRoot, backendApp, backendLib, backendPackage, DEFAULT_APP, DEFAULT_AREA, libPath, PLATFORM_AREA, tableAreaOf } from '../core/workspace.ts';
 import { addField } from '../fields/operations.ts';
 import { toSpec } from '../fields/parse.ts';
 import { contractFile, tableFile } from '../pieces/backend.ts';
@@ -609,7 +609,7 @@ function wireFsmLib(changes: Changes, lib: string, app: string) {
   }
   for (const tsconfig of ['tsconfig.json', 'tsconfig.build.json']) {
     if (changes.exists(`${appDir}/${tsconfig}`)) {
-      ensureReference(changes, `${appDir}/${tsconfig}`, `../../${FSM_DIR}`);
+      ensureReference(changes, `${appDir}/${tsconfig}`, `${appToRoot(app)}${FSM_DIR}`);
     }
   }
   ensureReference(changes, 'tsconfig.json', `./${FSM_DIR}`);

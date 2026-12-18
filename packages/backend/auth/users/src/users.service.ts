@@ -226,7 +226,7 @@ export class UsersService
     return this.get(id);
   }
 
-  /** The apps an admin can give a user (APPS of apps/auth). */
+  /** The apps an admin can give a user (APPS of apps/auth/api). */
   knownApps(): string[] {
     return this.auth.knownApps();
   }

@@ -7,7 +7,7 @@ const CACHE_MS = 5_000;
 const CACHE_MAX = 1_000;
 
 /**
- * Asks apps/auth for the session of a cookie (Better Auth's get-session),
+ * Asks apps/auth/api for the session of a cookie (Better Auth's get-session),
  * with a short in-memory cache: one call per cookie every few seconds.
  */
 @Injectable()
@@ -17,7 +17,7 @@ export class SessionClient {
   private readonly cache = new Map<string, { session: UserSession | null; until: number }>();
 
   constructor(config: ConfigService) {
-    const auth = config.get<string>('AUTH_URL') ?? 'http://localhost:3001';
+    const auth = config.get<string>('AUTH_URL') ?? 'http://localhost:3000';
     this.url = `${auth.replace(/\/$/, '')}/api/auth/get-session`;
   }
 

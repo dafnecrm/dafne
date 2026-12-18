@@ -2,7 +2,7 @@
 
 Authentication with [Better Auth](https://www.better-auth.com), mounted in
 Nest by `@thallesp/nestjs-better-auth` under `/api/auth/*`. It runs in
-**`apps/auth`** only, on the `auth` schema (`@dafne/backend-database-auth`):
+**`apps/auth/api`** only, on the `auth` schema (`@dafne/backend-database-auth`):
 the apps' APIs check sessions through `@dafne/backend-session`. The
 frontends call it through their own origin (they proxy `/api/auth`), so
 the session cookies (`dafne.session_token`) belong to them, or to the

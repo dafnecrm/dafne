@@ -4,10 +4,12 @@
 
 *                    @lula
 
-/apps/sales-api/           @lula
-/apps/auth/              @lula
+/apps/sales/api/     @lula
+/apps/sales/tasks/   @lula
+/apps/auth/api/      @lula
 /packages/backend/   @lula
-/apps/sales-web/      @lula
+/apps/sales/web/     @lula
+/apps/auth/web/      @lula
 /packages/frontend/  @lula
 # Shared by the backend and the frontend: both owners.
 /packages/contracts/ @lula

@@ -26,7 +26,7 @@ export const navigation = (app: string) => `${frontendApp(app)}/lib/navigation.t
 const JSON_FORMAT = { formattingOptions: { insertSpaces: true, tabSize: 2, eol: '\n' } };
 
 /**
- * Registers a frontend lib in apps/<app>: its dependency, Next's
+ * Registers a frontend lib in apps/<area>/<app>: its dependency, Next's
  * `transpilePackages` (it ships sources), `nx.sync.ignoredDependencies` in
  * the app's tsconfig (Next compiles the sources, no project references) and
  * the root's project reference, as `nx sync` would write it. The new
@@ -50,7 +50,7 @@ export function wireFrontendLib(changes: Changes, lib: string, app: string) {
 }
 
 /**
- * Registers an existing frontend lib in apps/<app> (`wireFrontendLib`), with
+ * Registers an existing frontend lib in apps/<area>/<app> (`wireFrontendLib`), with
  * its texts in the app's next-intl messages (`libMessageCatalogs`), the
  * tables the app's pages import (`wireLibTableConfigs`), and the
  * same for the frontend libs it depends on, all the way down: Next compiles
@@ -237,7 +237,7 @@ function stringProperty(object: ObjectLiteralExpression, name: string) {
 export const navKey = (title: string) => casings(words(title)).camel;
 
 /**
- * Adds a sidebar link to apps/<app>/lib/navigation.ts, unless one with the
+ * Adds a sidebar link to apps/<area>/<app>/lib/navigation.ts, unless one with the
  * same href exists. Titles there are keys of the `nav` messages, whose
  * texts are added to the app's messages if missing.
  */
@@ -310,7 +310,7 @@ export const libFormHook = (root: string) => `${root}/src/form-hook.ts`;
 /**
  * An empty frontend lib, `@dafne/frontend-<lib>` in
  * packages/frontend/<area>/<lib> (`lib` already kebab-case, tagged
- * `area:<area>`), registered in apps/<app>.
+ * `area:<area>`), registered in apps/<area>/<app>.
  */
 export function createFrontendLib(changes: Changes, lib: string, app: string, area: string) {
   const l = casings(words(lib));
@@ -408,7 +408,7 @@ export function wireResourceLib(changes: Changes, names: ResourceNames, target: 
   wireLibMessages(changes, names, target);
 }
 
-/** The app's configuration of a lib, apps/<app>/lib/<lib>.ts, created (its header) if missing. */
+/** The app's configuration of a lib, apps/<area>/<app>/lib/<lib>.ts, created (its header) if missing. */
 function ensureAppConfig(changes: Changes, target: Pick<LibTarget, 'app' | 'lib'>): string {
   const path = appConfigFile(target);
   if (!changes.exists(path)) {
@@ -513,7 +513,7 @@ export interface LibMessages {
 }
 
 /**
- * Merges a lib's texts into apps/<app>'s next-intl messages (i18n/request.ts)
+ * Merges a lib's texts into apps/<area>/<app>'s next-intl messages (i18n/request.ts)
  * and their `Messages` type (i18n/global.d.ts), unless they're there. Warns
  * when a file isn't as expected.
  */

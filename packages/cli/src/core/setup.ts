@@ -11,14 +11,15 @@ import { readEnv, setEnv } from './env-file.ts';
  */
 
 export const ENV_FILES = [
-  'apps/auth/.env',
-  'apps/sales-api/.env',
-  'apps/sales-tasks/.env',
-  'apps/sales-web/.env',
+  'apps/auth/api/.env',
+  'apps/auth/web/.env',
+  'apps/sales/api/.env',
+  'apps/sales/tasks/.env',
+  'apps/sales/web/.env',
   'packages/backend/platform/migrator/.env',
 ] as const;
 
-const [AUTH, SALES_API, SALES_TASKS, , MIGRATOR] = ENV_FILES;
+const [AUTH, , SALES_API, SALES_TASKS, , MIGRATOR] = ENV_FILES;
 
 /** The host of the compose PostgreSQL: another one means "own services". */
 const COMPOSE_DB_HOST = 'db.dafne.localhost';

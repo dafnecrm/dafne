@@ -1,6 +1,6 @@
 # @dafne/backend-database-tasks
 
-The `tasks` schema: the scheduled tasks of `apps/sales-tasks`, written only
+The `tasks` schema: the scheduled tasks of `apps/sales/tasks`, written only
 through `@dafne/backend-tasks`.
 
 - `tasks.task`: a task's settings (cron, time zone, enabled, timeout), one

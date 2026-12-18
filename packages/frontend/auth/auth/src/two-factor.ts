@@ -4,7 +4,7 @@ import type { AuthError } from "./errors.ts";
 import { authClient } from "./client.ts";
 
 /*
- * Dafne's endpoints of the second factor (apps/auth, `dafneTwoFactor`):
+ * Dafne's endpoints of the second factor (apps/auth/api, `dafneTwoFactor`):
  * what the pending sign-in may use, and the passkey channel. The email
  * channel is Better Auth's own (`authClient.twoFactor.sendOtp`,
  * `verifyOtp`). See docs/auth-two-factor.md.
@@ -24,7 +24,7 @@ export async function getTwoFactorChallenge(): Promise<Result<Json<TwoFactorChal
 }
 
 /**
- * Proves the second factor with a passkey: asks apps/auth for a challenge,
+ * Proves the second factor with a passkey: asks apps/auth/api for a challenge,
  * lets the browser sign it (the user picks the passkey), sends the answer.
  * On success the session cookie is set.
  */

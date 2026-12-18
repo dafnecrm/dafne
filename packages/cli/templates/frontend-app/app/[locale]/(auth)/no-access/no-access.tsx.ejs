@@ -1,7 +1,6 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useRouter } from "next/navigation";
 import { useTransition } from "react";
 import { Button } from "@dafne/frontend-ui/components/button";
 import {
@@ -15,17 +14,16 @@ import { Spinner } from "@dafne/frontend-ui/components/spinner";
 import { authClient } from "@dafne/frontend-auth/client";
 
 /** "You can't use this app", with a way to sign in as someone else. */
-export function NoAccess({ email }: { email: string }) {
+export function NoAccess({ email, signInUrl }: { email: string; signInUrl: string }) {
   const t = useTranslations("auth.noAccess");
-  const router = useRouter();
   const [pending, startTransition] = useTransition();
 
   const signOut = () =>
     startTransition(async () => {
-      // Ends the session on the backend (every app's) and clears its cookies.
+      // Ends the session on the backend (every app's) and clears its cookies,
+      // then to the central sign-in (apps/auth/web), which comes back here.
       await authClient.signOut();
-      router.replace("/sign-in");
-      router.refresh();
+      window.location.assign(signInUrl);
     });
 
   return (

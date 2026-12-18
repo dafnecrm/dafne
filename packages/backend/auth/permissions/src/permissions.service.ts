@@ -21,7 +21,7 @@ const TTL_MS = 60_000;
  * (auth.user_group, shared by every app; the session carries them as
  * `user.groups`), plus the all-users groups' if they have access to the app
  * (app_access). Admins, global or of the app, can do everything. Cached per
- * user and groups; every write to a group (its members in apps/auth, its
+ * user and groups; every write to a group (its members in apps/auth/api, its
  * permissions here) bumps PermissionsVersion, so a change applies at once
  * on every instance and app sharing the cache (Redis).
  */
@@ -51,7 +51,7 @@ export class PermissionsService {
     if (cached) {
       return { admin: false, permissions: cached };
     }
-    // A session without groups (an older apps/auth) falls back to a query.
+    // A session without groups (an older apps/auth/api) falls back to a query.
     const member = user.groups
       ? inArray(userGroup.id, user.groups)
       : sql`exists (select 1 from ${userGroupMember} where ${userGroupMember.groupId} = ${userGroup.id} and ${userGroupMember.userId} = ${user.id})`;

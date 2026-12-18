@@ -47,7 +47,7 @@ export function UserAppsDetail({ user }: { user: AppsUser }) {
 }
 
 /**
- * Sets the apps a user can use: one checkbox per app apps/auth knows
+ * Sets the apps a user can use: one checkbox per app apps/auth/api knows
  * (APPS) or the user has, and whether they are its admin.
  */
 export function UserAppsDialog({ user, onClose }: { user: AppsUser; onClose: () => void }) {

@@ -7,9 +7,10 @@ export default defineConfig({
   test: {
     projects: [
       'apps/*/vitest.config.ts',
+      'apps/*/*/vitest.config.ts',
       'packages/*/vitest.config.ts',
-      'packages/backend/*/vitest.config.ts',
-      'packages/frontend/*/vitest.config.ts',
+      'packages/backend/*/*/vitest.config.ts',
+      'packages/frontend/*/*/vitest.config.ts',
     ],
   },
 });

@@ -4,7 +4,7 @@ import type { ListedTask, TaskDetail, TaskRunDetail, TaskRunsList } from "./type
 
 /*
  * Reads, for server components: the app's scheduled tasks
- * (apps/sales-tasks, TASKS_URL), admins only (a 403 for the others).
+ * (apps/sales/tasks, TASKS_URL), admins only (a 403 for the others).
  */
 
 /** Every task (GET /tasks). */

@@ -2,12 +2,12 @@
 
 Nest lib of the customers resource: `CustomersModule`, with its
 controller (REST API) and `CustomersService` (Drizzle queries).
-Registered in `apps/sales-api` (`SalesApiModule`).
+Registered in `apps/sales/api` (`SalesApiModule`).
 
 ## API
 
 Every route needs a signed-in user of the CRM (the session cookie of
-`apps/auth`, checked by `@dafne/backend-session`).
+`apps/auth/api`, checked by `@dafne/backend-session`).
 
 | Method   | Path             | What                                                        |
 | -------- | ---------------- | ----------------------------------------------------------- |

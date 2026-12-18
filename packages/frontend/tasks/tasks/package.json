@@ -1,7 +1,7 @@
 {
   "name": "@dafne/frontend-tasks",
   "version": "0.0.1",
-  "description": "Admin pages of the scheduled tasks (apps/sales-tasks): their settings, runs and logs",
+  "description": "Admin pages of the scheduled tasks (apps/sales/tasks): their settings, runs and logs",
   "private": true,
   "license": "AGPL-3.0-only",
   "type": "module",

@@ -6,8 +6,10 @@
 dafne/
 ├── apps/                 what runs or is deployed
 │   ├── auth/             sign-in, users, app access (shared by every app)
-│   ├── sales-api/        the sales app's NestJS API
-│   ├── sales-web/        the sales app's Next.js frontend
+│   ├── sales/            the sales app's projects, by area as the libs
+│   │   ├── api/          its NestJS API (@dafne/sales-api)
+│   │   ├── tasks/        its scheduled tasks (@dafne/sales-tasks)
+│   │   └── web/          its Next.js frontend (@dafne/sales-web)
 │   └── site/             the documentation site (these pages, on GitHub Pages)
 ├── packages/             what is shared or published
 │   ├── backend/<area>/*  Nest libs of the backend (@dafne/backend-*), by area
@@ -27,6 +29,14 @@ dafne/
 folder with a `package.json` is a workspace package and an Nx project (see
 [Build system](nx.md)).
 
+**A scenario's apps are grouped by area**, like the libs:
+`apps/<area>/<app>`, the folder being the package's name without its area
+(`@dafne/sales-api` in `apps/sales/api`, `@dafne/billing-web` in
+`apps/billing/web`). The shared sign-in is the `auth` area, `apps/auth/api`
+and `apps/auth/web`; `apps/site`, in no area, stays at the top. Commands and the CLI's `--app` name an
+app by its package (`pnpm nx build @dafne/sales-api`, `--app sales-api`), never
+by its folder.
+
 ## Projects
 
 Each project has one scope tag (see [Project boundaries](boundaries.md)).
@@ -35,10 +45,11 @@ Each project has one scope tag (see [Project boundaries](boundaries.md)).
 
 | Package          | Folder          | Scope   | Role                                                                                   |
 | ---------------- | --------------- | ------- | -------------------------------------------------------------------------------------- |
-| `@dafne/auth`    | `apps/auth`     | backend | Sign-in (Better Auth), users, app access, on the `auth` schema. Shared by every app: see [The auth app](auth.md). |
-| `@dafne/sales-api` | `apps/sales-api` | backend  | The sales app's NestJS API: composes the backend libs, on the `sales` schema: see [The sales app](sales.md). |
-| `@dafne/sales-tasks` | `apps/sales-tasks` | backend | The sales app's scheduled tasks: BullMQ worker, schedules and admin API, on the `tasks` schema: see [Sales tasks](sales-tasks.md). |
-| `@dafne/sales-web` | `apps/sales-web` | frontend | The sales app's Next.js frontend: talks to the APIs over HTTP.                         |
+| `@dafne/auth-api`    | `apps/auth/api`     | backend | Sign-in (Better Auth), users, app access, on the `auth` schema. Shared by every app: see [The auth app](auth.md). |
+| `@dafne/auth-web`    | `apps/auth/web`     | frontend | The sign-in pages and the account, shared by every app: see [Central sign-in](auth-sign-in.md#central-sign-in). |
+| `@dafne/sales-api` | `apps/sales/api` | backend  | The sales app's NestJS API: composes the backend libs, on the `sales` schema: see [The sales app](sales.md). |
+| `@dafne/sales-tasks` | `apps/sales/tasks` | backend | The sales app's scheduled tasks: BullMQ worker, schedules and admin API, on the `tasks` schema: see [Sales tasks](sales-tasks.md). |
+| `@dafne/sales-web` | `apps/sales/web` | frontend | The sales app's Next.js frontend: talks to the APIs over HTTP.                         |
 | `@dafne/site` | `apps/site` | docs | The documentation site: these pages (`docs/*.md`) with Astro Starlight, published on GitHub Pages: see [CI and contributing](contributing.md#the-documentation-site). |
 
 ### Backend libs (`packages/backend/<area>/*`)
@@ -80,7 +91,7 @@ with its tables, their relations, its migrations and its `Database` type.
 | Package                        | Role                                                                                                |
 | ------------------------------ | --------------------------------------------------------------------------------------------------- |
 | `@dafne/backend-database-auth` | The `auth` schema: Better Auth tables, `app_access`, user groups and their permissions (by app), migrations |
-| `@dafne/backend-auth`          | Better Auth in Nest (`AuthModule`), used only by `apps/auth`                                        |
+| `@dafne/backend-auth`          | Better Auth in Nest (`AuthModule`), used only by `apps/auth/api`                                        |
 | `@dafne/backend-session`       | Session guard for the apps' APIs (`SessionModule.forRoot({ app })`, `@Session()`, `@Roles()`)        |
 | `@dafne/backend-users`, `-user-groups` | Users and groups APIs                                                                       |
 | `@dafne/backend-permissions`   | What a user may do (CASL), from their groups' permissions for the app (`@Can()`)                    |
@@ -92,7 +103,7 @@ with its tables, their relations, its migrations and its `Database` type.
 | `@dafne/backend-database-tasks` | The `tasks` schema: task settings, runs and their logs, migrations |
 | `@dafne/backend-tasks`         | Scheduled tasks (BullMQ): `@Task` handlers, `TasksModule` (worker, schedules, admin API), `TasksClient` to start them from any backend |
 | `@dafne/backend-database-notifications` | The `notifications` schema: the emails enqueued, by key, and their outcome, migrations |
-| `@dafne/backend-notifications` | Emails (Resend) through a BullMQ queue: `EmailsClient` (any backend), `EmailsWorker` (`apps/sales-tasks`), the email templates' API ([Notifications](notifications.md)) |
+| `@dafne/backend-notifications` | Emails (Resend) through a BullMQ queue: `EmailsClient` (any backend), `EmailsWorker` (`apps/sales/tasks`), the email templates' API ([Notifications](notifications.md)) |
 
 **core**
 
@@ -111,7 +122,7 @@ with its tables, their relations, its migrations and its `Database` type.
 | `@dafne/backend-database-sales` | The `sales` schema: sales order types, quotations, sales orders, invoices; re-exports the core package, and its `relations` hold the core and auth tables too |
 | `@dafne/backend-sales-order-types` | Sales order types (translated descriptions)                                                     |
 | `@dafne/backend-sales-orders`  | Sales orders; `/items`: the hooks a document with items shares (draft-only updates, logged items)   |
-| `@dafne/backend-quotations`    | Quotations (accepting one creates its sales order); `/tasks`: the expiry task, for `apps/sales-tasks` |
+| `@dafne/backend-quotations`    | Quotations (accepting one creates its sales order); `/tasks`: the expiry task, for `apps/sales/tasks` |
 | `@dafne/backend-invoices`      | Invoices                                                                                            |
 | `@dafne/backend-dashboard`     | The dashboard's figures                                                                             |
 | `@dafne/backend-assistant-sales` | The assistant's sales tools (quotations, orders, invoices), a toolkit                             |
@@ -152,7 +163,7 @@ Some of them:
 
 ## Dependencies and versions
 
-- Folders in the workspace: `apps/*`, `packages/*`, `packages/backend/*/*`,
+- Folders in the workspace: `apps/*`, `apps/*/*`, `packages/*`, `packages/backend/*/*`,
   `packages/frontend/*/*` (`pnpm-workspace.yaml`).
 - **Workspace packages** are referenced as `"workspace:*"`.
 - **Versions shared by several projects** live in the `catalog:` of

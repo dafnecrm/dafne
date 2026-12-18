@@ -26,7 +26,7 @@ dafne g frontend-resource invoice        # list, detail, form, actions, data and
 dafne g frontend-resource invoice --lib invoices   # the same, in packages/frontend/sales/invoices
 dafne g frontend-list invoice            # one part: list | detail | form | actions | data | nav
 dafne g frontend-app billing-web         # Next.js app in apps/billing-web
-dafne g frontend-lib charts              # @dafne/frontend-charts, used by apps/sales-web
+dafne g frontend-lib charts              # @dafne/frontend-charts, used by apps/sales/web
 dafne g frontend-lib users --app hr-web  # an existing lib: wired into another app, with its texts
 ```
 
@@ -82,7 +82,7 @@ the same way (`@Can` on `POST :id/status`, its own migration), and
 (`@dafne/frontend-permissions`) when the app checks permissions.
 
 `g frontend-resource` (and each part) writes the pages in
-`apps/<app>/app/[locale]/(app)/<plural>/`, synced with the contract's
+`apps/<area>/<app>/app/[locale]/(app)/<plural>/`, synced with the contract's
 fields, and adds their message keys to the app's catalogs. A part also
 generates the parts it needs. It asks whether the code goes into the app
 or into a frontend lib (`--lib <name>`; `-y` without it: the app). In a
@@ -170,7 +170,7 @@ Safe to run again: only the keys it asks about change. See
 ## Running tasks
 
 ```sh
-dafne dev                            # @dafne/auth, @dafne/sales-api and @dafne/sales-web in watch mode, at https://<app>.dafne.localhost
+dafne dev                            # @dafne/auth-api, @dafne/sales-api and @dafne/sales-web in watch mode, at https://<app>.dafne.localhost
 dafne dev --no-proxy                 # without the dev proxy (localhost:<port> only)
 dafne dev --no-services              # without starting PostgreSQL and Redis (compose.yaml)
 dafne services up | down | status | logs   # PostgreSQL and Redis alone

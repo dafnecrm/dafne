@@ -37,7 +37,7 @@ export class EmailsClientModule {}
 
 /**
  * The emails' worker: sends what EmailsClient enqueued, with Resend
- * (RESEND_API_KEY). Only apps/sales-tasks imports it.
+ * (RESEND_API_KEY). Only apps/sales/tasks imports it.
  */
 @Module({
   imports: [EmailsClientModule],

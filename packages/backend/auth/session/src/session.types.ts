@@ -1,4 +1,4 @@
-/** The signed-in user, as apps/auth's session returns it. */
+/** The signed-in user, as apps/auth/api's session returns it. */
 export interface SessionUser {
   id: string;
   name: string;

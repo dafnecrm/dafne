@@ -8,7 +8,7 @@ import { QUOTATION_EXPIRY_STATE_MACHINE, QuotationsExpiryTask } from './quotatio
 
 /**
  * The quotations' scheduled tasks (`@Task` providers): only
- * apps/sales-tasks imports it, next to TasksModule. Its state machine
+ * apps/sales/tasks imports it, next to TasksModule. Its state machine
  * has the one transition they make (sent → expired), with the same
  * transition and change log as QuotationsModule's, and none of its
  * controllers, hooks or modules (sales orders, documents, emails).

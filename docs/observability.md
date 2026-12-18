@@ -173,7 +173,7 @@ layout is prerendered and the rewrites are fixed at build time.
 
 ### Next server
 
-`apps/sales-web/instrumentation.ts` starts the OpenTelemetry SDK when
+`apps/sales/web/instrumentation.ts` starts the OpenTelemetry SDK when
 `OTEL_EXPORTER_OTLP_ENDPOINT` is set (`instrumentation.node.ts`). Next
 traces requests, rendering and `fetch`, and `backendFetch` calls carry
 `traceparent` to the APIs.

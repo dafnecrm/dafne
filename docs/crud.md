@@ -33,7 +33,7 @@ backend-resource` writes them, and the CLI's syncs rely on their names.
   /activities/:id/close`, `POST /sales-orders/:id/status`,
   `GET /:id/changes`).
 - **A resource that lacks some of the five** implements a `Pick` of the
-  interface: `users` (in `apps/auth`) has `list`, `get` and `create`, and
+  interface: `users` (in `apps/auth/api`) has `list`, `get` and `create`, and
   no write hooks, since Better Auth writes them.
 - **Who may call** a route is decided by Nest guards (`@Can`, `@Roles`;
   [Permissions](auth-permissions.md)), not by the interface.

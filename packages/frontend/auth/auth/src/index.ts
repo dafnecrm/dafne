@@ -1,6 +1,14 @@
 // Shared by the browser and the server. Runtime code per side lives in
 // "./client" (browser client, hooks) and "./server" (next/headers).
 export { SESSION_COOKIES } from "./cookies.ts";
+export {
+  REDIRECT_PARAM,
+  accountUrl,
+  isAllowedRedirect,
+  parseHosts,
+  passwordUrl,
+  signInUrl,
+} from "./redirect.ts";
 export { authErrorField, authErrorKey, type AuthError, type AuthErrorKey } from "./errors.ts";
 export type { Session, User } from "./client.ts";
 
@@ -15,7 +23,7 @@ export const isSuperAdmin = (user: User | null) => isSuperAdminRole(user?.role);
 
 /**
  * The apps the user can use, with their role in each (app_access): the
- * session carries them (apps/auth's customSession), not Better Auth's type.
+ * session carries them (apps/auth/api's customSession), not Better Auth's type.
  */
 export const userApps = (user: User | null): Record<string, string> =>
   (user as { apps?: Record<string, string> } | null)?.apps ?? {};

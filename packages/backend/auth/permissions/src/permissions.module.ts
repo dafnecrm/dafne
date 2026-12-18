@@ -7,10 +7,10 @@ import { PermissionsController } from './permissions.controller.js';
 import { PermissionsService } from './permissions.service.js';
 
 /**
- * What the user groups (shared, apps/auth) can do in this app, and what the
+ * What the user groups (shared, apps/auth/api) can do in this app, and what the
  * signed-in user can (/me/permissions). A lib whose controllers use @Can()
  * imports this module (it provides AbilityGuard). Needs the app's global
- * CacheModule, shared with apps/auth (Redis).
+ * CacheModule, shared with apps/auth/api (Redis).
  */
 @Module({
   imports: [],

@@ -32,9 +32,9 @@ the [data scope](sales-data-scope.md); its items are priced by the
 
 | Project | Folder | Port (`dafne dev`) | What |
 | ------- | ------ | ------------------ | ---- |
-| `@dafne/sales-api`   | `apps/sales-api`   | 3000, `https://sales-api.dafne.localhost`   | The API: the core and sales libs, `SessionModule.forRoot({ app: 'sales' })` |
-| `@dafne/sales-tasks` | `apps/sales-tasks` | 3002, `https://sales-tasks.dafne.localhost` | Scheduled tasks and the emails' worker, `SessionModule.forRoot({ app: 'sales' })` for its admins ([Sales tasks](sales-tasks.md)) |
-| `@dafne/sales-web`   | `apps/sales-web`   | 4000, `https://sales-web.dafne.localhost`   | The Next.js frontend |
+| `@dafne/sales-api`   | `apps/sales/api`   | 3001, `https://sales-api.dafne.localhost`   | The API: the core and sales libs, `SessionModule.forRoot({ app: 'sales' })` |
+| `@dafne/sales-tasks` | `apps/sales/tasks` | 3002, `https://sales-tasks.dafne.localhost` | Scheduled tasks and the emails' worker, `SessionModule.forRoot({ app: 'sales' })` for its admins ([Sales tasks](sales-tasks.md)) |
+| `@dafne/sales-web`   | `apps/sales/web`   | 4000, `https://sales-web.dafne.localhost`   | The Next.js frontend |
 
 ## Its area and schema
 
@@ -136,5 +136,5 @@ ALTER DEFAULT PRIVILEGES FOR ROLE dafne IN SCHEMA notifications
 | [Sales pricing](sales-pricing.md) | The order type dimension, when quotations and orders are priced |
 | [Sales documents](sales-documents.md) | The PDFs of quotations, orders and invoices |
 | [Sales notifications](sales-notifications.md) | Its emails: events, templates, configuration |
-| [Sales tasks](sales-tasks.md) | `apps/sales-tasks`: its tasks, configuration |
+| [Sales tasks](sales-tasks.md) | `apps/sales/tasks`: its tasks, configuration |
 | [Sales assistant](sales-assistant.md) | The assistant's sales tools, the seeded agent, model eval |

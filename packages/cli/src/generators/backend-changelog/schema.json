@@ -18,7 +18,7 @@
     },
     "app": {
       "type": "string",
-      "description": "Backend app the resource's lib is registered in (apps/<app>).",
+      "description": "Backend app the resource's lib is registered in (apps/<area>/<app>).",
       "default": "sales-api"
     },
     "force": { "type": "boolean", "description": "Overwrite files that already exist.", "default": false }

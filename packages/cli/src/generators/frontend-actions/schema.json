@@ -11,7 +11,7 @@
       "$default": { "$source": "argv", "index": 0 },
       "x-prompt": "Resource name (e.g. invoice)"
     },
-    "app": { "type": "string", "description": "Frontend app the pages go into (apps/<app>).", "default": "sales-web" },
+    "app": { "type": "string", "description": "Frontend app the pages go into (apps/<area>/<app>).", "default": "sales-web" },
     "lib": {
       "type": "string",
       "description": "Frontend lib (packages/frontend/<area>/<lib>, created if missing) the code goes into; the route pages stay in the app. Without it: where the resource already is, else the app."

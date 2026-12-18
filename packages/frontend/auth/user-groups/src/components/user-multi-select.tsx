@@ -21,7 +21,7 @@ const SEARCH_DELAY_MS = 250;
 
 /**
  * Picks several users by typing part of their name or email (searched on
- * apps/auth as the user types); the chosen ones show as chips.
+ * apps/auth/api as the user types); the chosen ones show as chips.
  */
 export function UserMultiSelect({
   value,

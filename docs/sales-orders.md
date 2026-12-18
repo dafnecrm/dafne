@@ -9,7 +9,7 @@ accepted [quotation](sales-quotations.md). Once completed, it is
 | `@dafne/backend-sales-orders` | `SalesOrdersController` (`/sales-orders`), `SalesOrdersService`, the state machine, its hooks, the PDF source; `./items`, what documents with items share (`draftOnlyHook`, `loggedItems`) |
 | `sales.sales_order`, `sales.sales_order_item` | The order and its items (`@dafne/backend-database-sales`) |
 | `@dafne/contracts` (`sales-orders.ts`) | Bodies, queries, responses, `SALES_ORDER_STATUSES`, the items' schema documents share |
-| `@dafne/frontend-sales-orders` | The pages (`/sales-orders` in `apps/sales-web`) |
+| `@dafne/frontend-sales-orders` | The pages (`/sales-orders` in `apps/sales/web`) |
 
 ## A sales order
 

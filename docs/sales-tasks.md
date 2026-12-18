@@ -1,6 +1,6 @@
 # Sales tasks
 
-`apps/sales-tasks` (`@dafne/sales-tasks`) is the sales app's tasks app: a
+`apps/sales/tasks` (`@dafne/sales-tasks`) is the sales app's tasks app: a
 NestJS app that runs the sales app's [scheduled tasks](tasks.md) and sends
 the emails every backend enqueued. It listens on port 3002
 (`https://sales-tasks.dafne.localhost` under `pnpm dafne dev`).
@@ -10,10 +10,10 @@ the emails every backend enqueued. It listens on port 3002
   `/task-runs/:id`).
 - Its admins are those of the sales app (`SessionModule.forRoot({ app:
   'sales' })`, `app_access` role `admin`) and the global ones. They see the
-  tasks in `apps/sales-web` under **Admin › Scheduled tasks**
+  tasks in `apps/sales/web` under **Admin › Scheduled tasks**
   (`/admin/tasks`), which calls the API from the server (`tasksFetch`,
   `TASKS_URL`, default `http://localhost:3002`).
-- `apps/sales-api` starts tasks with `TasksClient` (`TasksClientModule`).
+- `apps/sales/api` starts tasks with `TasksClient` (`TasksClientModule`).
 
 ## Its modules
 
@@ -50,19 +50,19 @@ Write it in its feature lib, in the lib's tasks-only module
 1. import that module (from the lib's `./tasks` entry) in
    `SalesTasksModule`;
 2. list the lib, and the runtime dependencies of what the entry imports, in
-   `apps/sales-tasks/package.json` (rspack bundles the `@dafne/*` sources,
+   `apps/sales/tasks/package.json` (rspack bundles the `@dafne/*` sources,
    not npm packages);
 3. name it in `@dafne/frontend-tasks`' messages.
 
 ## Configuration
 
-`apps/sales-tasks/.env.example`:
+`apps/sales/tasks/.env.example`:
 
 | Variable                             | What                                                                             |
 | ------------------------------------ | -------------------------------------------------------------------------------- |
 | `PORT`                               | 3002                                                                             |
 | `DATABASE_URL`                       | The Dafne database (the `tasks` schema and the sales data the tasks work on)     |
-| `AUTH_URL`                           | `apps/auth`, for the admins' sessions                                            |
+| `AUTH_URL`                           | `apps/auth/api`, for the admins' sessions                                            |
 | `REDIS_URL`                          | The queues' Redis (tasks and emails)                                             |
 | `TASKS_CONCURRENCY`                  | Runs of different tasks at once, per instance (default 4)                        |
 | `TASKS_RETENTION_DAYS`               | Finished runs kept (default 30)                                                  |

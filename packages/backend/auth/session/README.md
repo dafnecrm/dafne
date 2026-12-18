@@ -1,7 +1,7 @@
 # @dafne/backend-session
 
-Sign-in for the apps' APIs (e.g. `apps/sales-api`), without Better Auth in
-them. The session is `apps/auth`'s.
+Sign-in for the apps' APIs (e.g. `apps/sales/api`), without Better Auth in
+them. The session is `apps/auth/api`'s.
 
 ## How it works
 
@@ -14,7 +14,7 @@ them. The session is `apps/auth`'s.
    app (`user.apps[app]`, from `app_access`; global admins always can);
 3. puts the session on the request for `@Session()`.
 
-An unreachable or failing `apps/auth` is a 503, not "signed out".
+An unreachable or failing `apps/auth/api` is a 503, not "signed out".
 
 ## Usage
 
@@ -40,7 +40,7 @@ changes its import.
 
 ## Configuration
 
-`AUTH_URL` (default `http://localhost:3001`).
+`AUTH_URL` (default `http://localhost:3000`).
 
 ## Tasks
 

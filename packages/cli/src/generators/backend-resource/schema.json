@@ -32,7 +32,7 @@
     },
     "app": {
       "type": "string",
-      "description": "Backend app the lib is registered in (apps/<app>).",
+      "description": "Backend app the lib is registered in (apps/<area>/<app>).",
       "default": "sales-api"
     },
     "lib": {

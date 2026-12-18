@@ -67,7 +67,7 @@
             "env": "AUTH_URL"
           },
           {
-            "runtime": "node -e \"try{process.stdout.write(require('fs').readFileSync('apps/<%= a.kebab %>/.env','utf8'))}catch{}\""
+            "runtime": "node -e \"try{process.stdout.write(require('fs').readFileSync('<%= dir %>/.env','utf8'))}catch{}\""
           }
         ]
       }

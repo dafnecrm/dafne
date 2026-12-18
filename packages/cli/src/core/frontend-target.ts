@@ -4,7 +4,7 @@ import { DEFAULT_AREA, DEFAULT_FRONTEND_APP, FRONTEND_LIBS, frontendApp, fronten
 
 /*
  * Where a resource's frontend lives. In the app: everything under
- * apps/<app> (lib/<plural>.ts, the route folder). In a lib (as
+ * apps/<area>/<app> (lib/<plural>.ts, the route folder). In a lib (as
  * packages/frontend/sales/sales-orders): data, actions and components in
  * packages/frontend/<area>/<lib>/src (or src/<plural> when the lib isn't named
  * after the resource), its texts in the lib's own catalogs; the route
@@ -108,7 +108,7 @@ export function findFrontendTarget(changes: Changes, names: ResourceNames, app =
   return undefined;
 }
 
-/** The folder of a resource's pages, e.g. apps/sales-web/app/[locale]/(app)/invoices: in the app either way. */
+/** The folder of a resource's pages, e.g. apps/sales/web/app/[locale]/(app)/invoices: in the app either way. */
 export const routeDir = ({ p }: ResourceNames, target: FrontendTarget | string) =>
   `${frontendApp(toTarget(target).app)}/app/[locale]/(app)/${p.kebab}`;
 
@@ -144,7 +144,7 @@ export function dataFiles(names: ResourceNames, target: FrontendTarget | string)
   };
 }
 
-/** The app's configuration of a lib (its tables, its hidden fields): apps/<app>/lib/<lib>.ts. */
+/** The app's configuration of a lib (its tables, its hidden fields): apps/<area>/<app>/lib/<lib>.ts. */
 export const appConfigFile = (target: Pick<LibTarget, 'app' | 'lib'>) => `${frontendApp(target.app)}/lib/${target.lib}.ts`;
 
 /** Server actions and the delete confirmation. */

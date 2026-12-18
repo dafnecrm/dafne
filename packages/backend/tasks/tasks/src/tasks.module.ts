@@ -9,7 +9,7 @@ import { TasksService } from './tasks.service.js';
 import { TasksWorker } from './tasks.worker.js';
 
 /**
- * The tasks app's side (apps/sales-tasks): the worker that runs the
+ * The tasks app's side (apps/sales/tasks): the worker that runs the
  * tasks found in the app (`@Task` providers), their schedules, and the
  * admins' API (/tasks, /task-runs). Only one app imports it; the others
  * start tasks with TasksClientModule.

@@ -13,7 +13,7 @@ record's page.
 | `@dafne/frontend-changelog` | The History sheet (`changelog-drawer.tsx`), how values and lists show (`formatChangeValue`, `diffListElements`), its texts under `changelog` |
 
 Only `@dafne/backend-changelog` writes the schema. It depends only on
-`auth` (the actor is a user), so any app can log to it, `apps/auth`
+`auth` (the actor is a user), so any app can log to it, `apps/auth/api`
 included.
 
 ## Turning it on

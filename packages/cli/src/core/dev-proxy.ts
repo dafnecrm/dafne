@@ -1,4 +1,4 @@
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
 import * as http from 'node:http';
 import type { IncomingMessage, ServerResponse } from 'node:http';
@@ -38,18 +38,34 @@ export interface DevRoute {
   port: number;
 }
 
-/** The apps' dev routes (apps/<app>/package.json, "dafne.dev"), of `projects` or every app. */
-export function devRoutes(root: string, projects: string[] = []): DevRoute[] {
+/** The apps' package.json files: apps/<app>, or apps/<area>/<app> (one level down). */
+function appPackageFiles(root: string): string[] {
   const apps = join(root, 'apps');
   if (!existsSync(apps)) {
     return [];
   }
+  return readdirSync(apps)
+    .sort()
+    .flatMap((dir) => {
+      const own = join(apps, dir, 'package.json');
+      if (existsSync(own)) {
+        return [own];
+      }
+      const area = join(apps, dir);
+      if (!statSync(area).isDirectory()) {
+        return [];
+      }
+      return readdirSync(area)
+        .sort()
+        .map((sub) => join(area, sub, 'package.json'))
+        .filter((file) => existsSync(file));
+    });
+}
+
+/** The apps' dev routes (their package.json's "dafne.dev"), of `projects` or every app. */
+export function devRoutes(root: string, projects: string[] = []): DevRoute[] {
   const routes: DevRoute[] = [];
-  for (const dir of readdirSync(apps).sort()) {
-    const file = join(apps, dir, 'package.json');
-    if (!existsSync(file)) {
-      continue;
-    }
+  for (const file of appPackageFiles(root)) {
     const pkg = JSON.parse(readFileSync(file, 'utf8')) as { name: string; dafne?: { dev?: { host?: string; port?: number } } };
     const dev = pkg.dafne?.dev;
     if (!dev?.host || !dev.port || (projects.length && !projects.includes(pkg.name))) {

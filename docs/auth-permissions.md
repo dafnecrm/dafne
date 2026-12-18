@@ -25,7 +25,7 @@ admins (`@Roles(['admin'])`):
 | `GET /me/permissions` | The signed-in user's, in this app (any user) |
 
 The admins manage them on the group's page (Admin → Accesso → Gruppi di
-utenti), which calls both apps/auth (the group, its members) and the app's
+utenti), which calls both apps/auth/api (the group, its members) and the app's
 API (its permissions).
 
 The all-users group ("Tutti gli utenti", `all_users`) applies to every
@@ -38,7 +38,7 @@ gives it to that group too (`… FROM "auth"."user_group" WHERE "all_users"`).
 - **Backend**: `@Can('create', 'Customer')` on a route (the controller's
   module imports `PermissionsModule`) answers 403 without the permission.
   `PermissionsService` caches each user's permissions for a minute; any
-  write to a group (members in apps/auth, permissions in the app) bumps
+  write to a group (members in apps/auth/api, permissions in the app) bumps
   `PermissionsVersion` in the cache the apps share (Redis, `REDIS_URL`),
   which drops them ([Changes apply at once](auth-user-groups.md#changes-apply-at-once)).
 - **Frontend**: the `(app)` layout passes `GET /me/permissions` to

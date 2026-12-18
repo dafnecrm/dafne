@@ -9,7 +9,7 @@ A quotation offers a customer some products at given prices, until a date
 | `@dafne/backend-quotations` | `QuotationsController` (`/quotations`), `QuotationsService`, the state machine, its hooks, the PDF source, the expiry task (`./tasks`) |
 | `sales.quotation`, `sales.quotation_item` | The quotation and its items (`@dafne/backend-database-sales`) |
 | `@dafne/contracts` (`quotations.ts`) | Bodies, queries, responses, `QUOTATION_STATUSES` |
-| `@dafne/frontend-quotations` | The pages (`/quotations` in `apps/sales-web`) |
+| `@dafne/frontend-quotations` | The pages (`/quotations` in `apps/sales/web`) |
 
 ## A quotation
 

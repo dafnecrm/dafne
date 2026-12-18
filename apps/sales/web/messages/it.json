@@ -1,0 +1,233 @@
+{
+  "account": {
+    "menu": {
+      "account": "Account",
+      "changePassword": "Cambia password",
+      "label": "Menu account",
+      "language": "Lingua",
+      "signOut": "Esci"
+    }
+  },
+  "app": {
+    "description": "Un viaggio purrfetto",
+    "title": "Dafne"
+  },
+  "auth": {
+    "errors": {
+      "invalidAvatar": "Questa immagine non può essere usata. Scegli un'immagine PNG, JPEG o WebP.",
+      "invalidCredentials": "Email o password non validi.",
+      "tooManyAttempts": "Troppi tentativi. Attendi un momento e riprova.",
+      "userExists": "Esiste già un account con questa email.",
+      "wrongPassword": "La password attuale non è corretta.",
+      "invalidCode": "Il codice è errato. Controllalo e riprova.",
+      "codeExpired": "Il codice è scaduto. Richiedine uno nuovo.",
+      "tooManyCodeAttempts": "Troppi tentativi errati. Accedi di nuovo.",
+      "signInAgain": "L'accesso è scaduto. Accedi di nuovo.",
+      "passkeyFailed": "Non è stato possibile verificare la passkey. Riprova.",
+      "passkeyCancelled": "La richiesta della passkey è stata annullata o non è stata trovata nessuna passkey.",
+      "twoFactorAdminManaged": "L'autenticazione a due fattori è gestita dagli amministratori.",
+      "channelNotAllowed": "Questo metodo non è disponibile per il tuo account."
+    },
+    "noAccess": {
+      "description": "Hai effettuato l'accesso come <email></email>, che non può usare questa app. Chiedi l'accesso a un amministratore, o accedi con un altro account.",
+      "meta": "Accesso negato",
+      "signOut": "Accedi con un altro account",
+      "title": "Non puoi usare questa app"
+    }
+  },
+  "breadcrumb": {
+    "edit": "Modifica",
+    "new": "Nuovo"
+  },
+  "common": {
+    "actions": "Azioni",
+    "actionsFor": "Azioni per {name}",
+    "breadcrumb": "Percorso",
+    "cancel": "Annulla",
+    "close": "Chiudi",
+    "closeToast": "Chiudi notifica",
+    "copied": "Copiato!",
+    "copy": "Copia",
+    "copyEmail": "Copia email",
+    "delete": "Elimina",
+    "deleteTitle": "Eliminare {name}?",
+    "duplicate": "Duplica",
+    "edit": "Modifica",
+    "editTitle": "Modifica {name}",
+    "emailPlaceholder": "nome@esempio.it",
+    "errors": {
+      "generic": "Qualcosa è andato storto. Riprova.",
+      "invalid": "Alcuni campi non sono validi.",
+      "sessionExpired": "La sessione è scaduta. Accedi di nuovo."
+    },
+    "listHint": "Filtra per un campo, o clicca una colonna per ordinare.",
+    "more": "Altro",
+    "no": "No",
+    "record": {
+      "created": "Creato",
+      "createdBy": "Creato da",
+      "title": "Registro",
+      "updated": "Aggiornato",
+      "updatedBy": "Aggiornato da"
+    },
+    "saveChanges": "Salva modifiche",
+    "search": "Cerca",
+    "translations": {
+      "hint": "I testi nelle altre lingue. Se vuoti, si vede quello in {language}.",
+      "none": "Nessuna traduzione: ogni lingua mostra il testo predefinito.",
+      "title": "Traduzioni"
+    },
+    "viewDetails": "Vedi dettagli",
+    "yes": "Sì"
+  },
+  "dashboard": {
+    "kpi": {
+      "receivables": "Crediti da incassare",
+      "receivablesHint": "{count, plural, one {# fattura inviata} other {# fatture inviate}}",
+      "overdue": "{amount} scaduti",
+      "invoicedThisMonth": "Fatturato del mese",
+      "vsLastMonth": "{delta} rispetto al mese scorso",
+      "noLastMonth": "Niente fatturato il mese scorso",
+      "pipeline": "Offerte in corso",
+      "pipelineHint": "{count, plural, one {# offerta in attesa di risposta} other {# offerte in attesa di risposta}}",
+      "winRate": "Tasso di successo delle offerte",
+      "winRateHint": "{accepted} accettate su {closed} chiuse in {days} giorni",
+      "noWinRate": "Nessuna offerta chiusa in {days} giorni",
+      "openSalesOrders": "Ordini aperti",
+      "openSalesOrdersHint": "{amount} ordinati",
+      "activities": "Attività in scadenza oggi",
+      "activitiesOverdue": "{count, plural, one {# scaduta} other {# scadute}}"
+    },
+    "lists": {
+      "seeAll": "Vedi tutti",
+      "overdueInvoices": "Fatture scadute",
+      "overdueInvoicesEmpty": "Nessuna fattura scaduta.",
+      "expiringQuotations": "Offerte in scadenza",
+      "expiringQuotationsHint": "Inviate, valide ancora al massimo {days} giorni",
+      "expiringQuotationsEmpty": "Nessuna offerta scade nei prossimi {days} giorni.",
+      "openActivities": "Attività aperte",
+      "openActivitiesEmpty": "Nessuna attività aperta.",
+      "salesOrdersToInvoice": "Ordini da fatturare",
+      "salesOrdersToInvoiceEmpty": "Tutti gli ordini sono fatturati.",
+      "number": "N.",
+      "customer": "Cliente",
+      "dueAt": "Scadenza",
+      "daysOverdue": "Giorni di ritardo",
+      "validUntil": "Valida fino al",
+      "amount": "Importo",
+      "activity": "Attività",
+      "type": "Tipo",
+      "dueDate": "Scadenza",
+      "noDueDate": "Senza scadenza",
+      "status": "Stato",
+      "toInvoice": "Da fatturare"
+    },
+    "signedInAs": "Accesso effettuato come {email}",
+    "welcome": "Ciao, {name}!"
+  },
+  "dataTable": {
+    "actions": "Azioni",
+    "and": " e ",
+    "any": "Qualsiasi {label}",
+    "clear": "Azzera",
+    "filter": "Filtra",
+    "filterContains": "{label} contiene “{value}”",
+    "filterIs": "{label} è “{value}”",
+    "filters": "Filtri",
+    "filtersActive": "Filtri ({count})",
+    "next": "Successiva",
+    "noMatches": "Nessuna corrispondenza",
+    "noResults": "Nessun risultato",
+    "none": "0 {unit}",
+    "nothingWhere": "Nessun elemento dove {filter}.",
+    "nothingYet": "Non c'è ancora niente qui.",
+    "perPage": "{size} / pagina",
+    "previous": "Precedente",
+    "range": "{first}–{last} di {total} {unit}",
+    "results": "risultati",
+    "rowsPerPage": "Righe per pagina",
+    "sortAsc": "{label}, crescente",
+    "sortBy": "Ordina per",
+    "sortDesc": "{label}, decrescente"
+  },
+  "editor": {
+    "bold": "Grassetto",
+    "bulletList": "Elenco puntato",
+    "heading": "Titolo",
+    "italic": "Corsivo",
+    "link": "Link",
+    "linkPrompt": "URL del link (vuoto per rimuoverlo)",
+    "numberedList": "Elenco numerato",
+    "quote": "Citazione",
+    "redo": "Ripeti",
+    "strikethrough": "Barrato",
+    "subheading": "Sottotitolo",
+    "toolbar": "Formattazione",
+    "underline": "Sottolineato",
+    "undo": "Annulla"
+  },
+  "form": {
+    "hasErrors": "Il modulo contiene errori!",
+    "hidePassword": "Nascondi password",
+    "leave": {
+      "description": "Se esci perderai le modifiche fatte al modulo.",
+      "discard": "Esci senza salvare",
+      "stay": "Resta",
+      "title": "Modifiche non salvate"
+    },
+    "pickDate": "Scegli una data",
+    "serverError": "Qualcosa è andato storto",
+    "serverRejected": "Salvataggio non riuscito",
+    "showPassword": "Mostra password",
+    "timeOf": "{label} (ora)"
+  },
+  "nav": {
+    "access": "Accessi",
+    "account": "Account",
+    "activities": "Attività",
+    "assistant": "Assistente IA",
+    "assistantAgents": "Agenti IA",
+    "assistantModels": "Modelli IA",
+    "assistantProviders": "Provider IA",
+    "changePassword": "Cambia password",
+    "crm": "CRM",
+    "customers": "Clienti",
+    "dashboard": "Dashboard",
+    "documentTemplates": "Modelli di documento",
+    "home": "Home",
+    "products": "Prodotti",
+    "quotations": "Offerte",
+    "sales": "Vendite",
+    "salesOrderTypes": "Sales order types",
+    "salesOrders": "Ordini di vendita",
+    "settings": "Impostazioni",
+    "tagline": "Un viaggio purrfetto",
+    "tasks": "Attività pianificate",
+    "uomConversions": "Conversioni",
+    "uoms": "Unità di misura",
+    "userGroups": "Gruppi utenti",
+    "users": "Utenti",
+    "invoices": "Fatture",
+    "paymentTerms": "Termini di pagamento",
+    "emailTemplates": "Modelli di email",
+    "priceConditions": "Tutte le condizioni di prezzo",
+    "salesPriceConditions": "Condizioni di prezzo di vendita",
+    "securitySettings": "Sicurezza"
+  },
+  "sidebar": {
+    "description": "Mostra la barra laterale su mobile.",
+    "title": "Barra laterale",
+    "toggle": "Mostra/nascondi barra laterale"
+  },
+  "theme": {
+    "change": "Cambia tema",
+    "dark": "Scuro",
+    "light": "Chiaro",
+    "system": "Sistema"
+  },
+  "customers": {
+    "fields": {
+      "assignedToId": "Agente"
+    }
+  }
+}

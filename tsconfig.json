@@ -36,9 +36,6 @@
       "path": "./packages/contracts"
     },
     {
-      "path": "./apps/sales-api"
-    },
-    {
       "path": "./packages/auth-options"
     },
     {
@@ -54,7 +51,7 @@
       "path": "./packages/backend/auth/session"
     },
     {
-      "path": "./apps/auth"
+      "path": "./apps/auth/api"
     },
     {
       "path": "./packages/backend/sales/sales-orders"
@@ -91,9 +88,6 @@
     },
     {
       "path": "./packages/backend/platform/telemetry"
-    },
-    {
-      "path": "./apps/sales-tasks"
     },
     {
       "path": "./packages/backend/tasks/database-tasks"
@@ -205,6 +199,12 @@
     },
     {
       "path": "./packages/frontend/sales/sales-pricing"
+    },
+    {
+      "path": "./apps/sales/tasks"
+    },
+    {
+      "path": "./apps/sales/api"
     }
   ]
 }

@@ -22,7 +22,7 @@ const SEARCH_DELAY_MS = 250;
 const SEARCH_LIMIT = 20;
 
 /**
- * Picks a user by typing part of their name: apps/auth searches (GET
+ * Picks a user by typing part of their name: apps/auth/api searches (GET
  * /users/options, through a server action) as the user types; any
  * signed-in user can use it. With `roles` it offers only the users with
  * one of those roles (e.g. ["salesrep"]); each option shows the user's

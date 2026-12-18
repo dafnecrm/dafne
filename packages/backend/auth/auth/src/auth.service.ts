@@ -18,10 +18,20 @@ import { TRUST_DEVICE_IDENTIFIER_PREFIX } from './two-factor/context.js';
 import { appRoleOf, type Auth } from './auth.js';
 
 /**
- * Frontend page that verification links send the user back to (the
- * frontend's app/(auth)/verify-email, also used by sign-up).
+ * Page that verification links send the user back to: apps/auth/web's
+ * app/(auth)/verify-email, also used by sign-up.
  */
 export const VERIFY_EMAIL_CALLBACK_PATH = '/verify-email';
+
+/**
+ * The callback URL of a verification link: on the central sign-in
+ * (AUTH_WEB_URL, apps/auth/web), whichever app asked for the email, since
+ * the apps have no sign-in pages of their own. Relative without it: the
+ * page of the frontend the link goes to.
+ */
+export function verifyEmailCallbackURL(authWebUrl: string | undefined) {
+  return authWebUrl ? new URL(VERIFY_EMAIL_CALLBACK_PATH, authWebUrl).toString() : VERIFY_EMAIL_CALLBACK_PATH;
+}
 
 /** Where a verification email is asked from: the admin's app and language. */
 export interface VerificationEmailSource {
@@ -250,7 +260,7 @@ export class AuthService implements OnModuleInit {
   async sendVerificationEmail(email: string, source: VerificationEmailSource = {}) {
     const request = verificationRequest(source);
     await this.betterAuth.api.sendVerificationEmail({
-      body: { email, callbackURL: VERIFY_EMAIL_CALLBACK_PATH },
+      body: { email, callbackURL: verifyEmailCallbackURL(this.config.get<string>('AUTH_WEB_URL') || undefined) },
       // A request makes Better Auth answer a Response unless told otherwise.
       ...(request ? { request, asResponse: false } : {}),
     });

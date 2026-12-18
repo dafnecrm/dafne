@@ -1,5 +1,5 @@
 {
-  "extends": "../../tsconfig.base.json",
+  "extends": "<%= root %>tsconfig.base.json",
   "compilerOptions": {
     "rootDir": ".",
     "outDir": "out-tsc",
@@ -9,19 +9,19 @@
   "include": ["src"],
   "references": [
     {
-      "path": "../../packages/backend/platform/common"
+      "path": "<%= root %>packages/backend/platform/common"
     },
     {
-      "path": "../../packages/contracts"
+      "path": "<%= root %>packages/contracts"
     },
     {
-      "path": "../../packages/backend/platform/migrator"
+      "path": "<%= root %>packages/backend/platform/migrator"
     },
     {
-      "path": "../../packages/backend/platform/logger"
+      "path": "<%= root %>packages/backend/platform/logger"
     },
     {
-      "path": "../../packages/backend/platform/telemetry"
+      "path": "<%= root %>packages/backend/platform/telemetry"
     }
   ]
 }

@@ -7,7 +7,7 @@ import { updateTaskBodySchema } from "@dafne/contracts";
 import type { TaskRunDetail, TaskSettingsValues } from "./types.ts";
 
 /*
- * Mutations of the scheduled tasks (apps/sales-tasks). The API checks the
+ * Mutations of the scheduled tasks (apps/sales/tasks). The API checks the
  * session (forwarded) and the admin role on every call, since these can be
  * invoked by any POST.
  */

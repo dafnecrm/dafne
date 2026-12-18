@@ -10,9 +10,9 @@ used by the apps: enqueue with `EmailsClient`.
 | Piece                  | Where               | What                                                                 |
 | ---------------------- | ------------------- | -------------------------------------------------------------------- |
 | `EmailsClientModule`   | any backend (with its `DatabaseModule`) | The queue, `EmailsClient.enqueue({ key, to, templateId, variables })` and `EmailTemplateResolver.templateIdFor(event, language)` |
-| `EmailTemplatesModule` | only `apps/sales-api` | The email templates' CRUD (`/email-templates`, `EmailTemplate` permissions) |
-| `EmailsWorkerModule`   | only `apps/sales-tasks` | `EmailsWorker` and `EmailsService` (`RESEND_API_KEY`)             |
-| `NotificationsTasksModule` (`./tasks`) | only `apps/sales-tasks` | `notifications.cleanup`: lost jobs, old rows (`NOTIFICATIONS_RETENTION_DAYS`, 90) |
+| `EmailTemplatesModule` | only `apps/sales/api` | The email templates' CRUD (`/email-templates`, `EmailTemplate` permissions) |
+| `EmailsWorkerModule`   | only `apps/sales/tasks` | `EmailsWorker` and `EmailsService` (`RESEND_API_KEY`)             |
+| `NotificationsTasksModule` (`./tasks`) | only `apps/sales/tasks` | `notifications.cleanup`: lost jobs, old rows (`NOTIFICATIONS_RETENTION_DAYS`, 90) |
 | `EmailsService`        | the worker          | Resend's client; sends from `EMAIL_FROM` when set (else the template's sender); throws `EmailSendError` when Resend answers with one |
 
 - **Templates**: subject and body are Resend's. `notifications.email_template`

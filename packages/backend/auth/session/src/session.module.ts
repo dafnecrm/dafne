@@ -5,7 +5,7 @@ import { SESSION_OPTIONS, SessionGuard, type SessionOptions } from './session.gu
 
 /**
  * Sign-in for an app's API, without Better Auth in it: SessionGuard (global)
- * asks apps/auth (AUTH_URL, default http://localhost:3001) for the session
+ * asks apps/auth/api (AUTH_URL, default http://localhost:3000) for the session
  * of the request's cookie, and lets in the users of this app.
  *
  *   SessionModule.forRoot({ app: 'sales' })

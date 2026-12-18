@@ -3,7 +3,7 @@ import { msg } from "../messages/index.ts";
 import { optionalText, pageQuery, requiredText, type Page } from "../common.ts";
 
 /*
- * The scheduled tasks of apps/sales-tasks (its API, /tasks): admins see
+ * The scheduled tasks of apps/sales/tasks (its API, /tasks): admins see
  * their runs, change their schedule and start them.
  */
 

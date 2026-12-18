@@ -42,7 +42,7 @@ describe('planEnvChanges and applyEnvChanges', () => {
     applyEnvChanges(root, changes);
     expect(ENV_FILES.every((file) => existsSync(join(root, file)))).toBe(true);
     expect(planEnvChanges(root, currentAnswers(root))).toEqual([]);
-    expect(env(root, 'apps/auth/.env').BETTER_AUTH_SECRET).toBe('S');
+    expect(env(root, 'apps/auth/api/.env').BETTER_AUTH_SECRET).toBe('S');
   });
 
   it('writes a password with special characters that reads back the same, in 4 equal URLs', () => {
@@ -51,9 +51,9 @@ describe('planEnvChanges and applyEnvChanges', () => {
     applyEnvChanges(root, planEnvChanges(root, { ...DEFAULT_ANSWERS, password }));
     expect(currentAnswers(root).password).toBe(password);
     const urls = [
-      env(root, 'apps/auth/.env').DATABASE_URL,
-      env(root, 'apps/sales-api/.env').DATABASE_URL,
-      env(root, 'apps/sales-tasks/.env').DATABASE_URL,
+      env(root, 'apps/auth/api/.env').DATABASE_URL,
+      env(root, 'apps/sales/api/.env').DATABASE_URL,
+      env(root, 'apps/sales/tasks/.env').DATABASE_URL,
       env(root, 'packages/backend/platform/migrator/.env').MIGRATIONS_DATABASE_URL,
     ];
     expect(new Set(urls).size).toBe(1);
@@ -62,12 +62,12 @@ describe('planEnvChanges and applyEnvChanges', () => {
   it('keeps the values of an existing file it does not ask about', () => {
     const root = exampleRoot();
     applyEnvChanges(root, planEnvChanges(root, DEFAULT_ANSWERS));
-    const file = join(root, 'apps/sales-api/.env');
+    const file = join(root, 'apps/sales/api/.env');
     writeFileSync(file, `${readFileSync(file, 'utf8')}ANTHROPIC_API_KEY=sk-1\nLOG_LEVEL=info\n`);
     const before = readFileSync(file, 'utf8');
     const changes = planEnvChanges(root, { ...currentAnswers(root), redisUrl: 'redis://cache:6380' });
-    const salesApi = changes.find((change) => change.file === 'apps/sales-api/.env');
-    expect(salesApi).toEqual({ file: 'apps/sales-api/.env', action: 'update', values: { REDIS_URL: 'redis://cache:6380' } });
+    const salesApi = changes.find((change) => change.file === 'apps/sales/api/.env');
+    expect(salesApi).toEqual({ file: 'apps/sales/api/.env', action: 'update', values: { REDIS_URL: 'redis://cache:6380' } });
     applyEnvChanges(root, changes);
     expect(readFileSync(file, 'utf8')).toBe(before.replace('REDIS_URL=redis://redis.dafne.localhost:6379', 'REDIS_URL=redis://cache:6380'));
   });
@@ -75,10 +75,10 @@ describe('planEnvChanges and applyEnvChanges', () => {
   it('removes the admin from SUPER_ADMIN_EMAILS without super-admin, keeping the others', () => {
     const root = exampleRoot();
     applyEnvChanges(root, planEnvChanges(root, DEFAULT_ANSWERS));
-    const file = join(root, 'apps/auth/.env');
+    const file = join(root, 'apps/auth/api/.env');
     writeFileSync(file, readFileSync(file, 'utf8').replace(/^SUPER_ADMIN_EMAILS=.*$/m, 'SUPER_ADMIN_EMAILS=a@x.it,admin@example.com'));
     const changes = planEnvChanges(root, { ...currentAnswers(root), superAdmin: false });
-    expect(changes.find((change) => change.file === 'apps/auth/.env')?.values).toEqual({ SUPER_ADMIN_EMAILS: 'a@x.it' });
+    expect(changes.find((change) => change.file === 'apps/auth/api/.env')?.values).toEqual({ SUPER_ADMIN_EMAILS: 'a@x.it' });
   });
 
   it('reads own services back from a non-compose superuser URL', () => {

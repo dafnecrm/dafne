@@ -2,8 +2,8 @@ import { getTranslations } from "next-intl/server";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
-import { canUseApp } from "@dafne/frontend-auth";
-import { APP_NAME } from "@dafne/frontend-api/server";
+import { canUseApp, signInUrl } from "@dafne/frontend-auth";
+import { APP_NAME, APP_URL, AUTH_WEB_URL } from "@dafne/frontend-api/server";
 import { Skeleton } from "@dafne/frontend-ui/components/skeleton";
 import { getCurrentUser } from "@/lib/session";
 import { NoAccess } from "./no-access";
@@ -34,5 +34,5 @@ async function NoAccessForUser() {
   if (canUseApp(user, APP_NAME)) {
     redirect("/");
   }
-  return <NoAccess email={user.email} />;
+  return <NoAccess email={user.email} signInUrl={signInUrl(AUTH_WEB_URL, APP_URL)} />;
 }

@@ -26,7 +26,7 @@ describe('migrationCopyPatterns', () => {
       '{"name":"@dafne/backend-customers"}',
     );
 
-    expect(migrationCopyPatterns(join(root, 'apps/sales-api'))).toEqual([
+    expect(migrationCopyPatterns(join(root, 'apps/sales/api'))).toEqual([
       {
         from: '*/migration.sql',
         context: join(root, 'packages/backend/auth/database-auth/migrations'),
