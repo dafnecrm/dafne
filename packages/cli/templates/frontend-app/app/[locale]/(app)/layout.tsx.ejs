@@ -84,7 +84,7 @@ async function AdminNav() {
   if (!isAdmin(await getCurrentUser())) {
     return null;
   }
-  return <NavSections admin />;
+  return <NavSections admin authWeb={{ url: AUTH_WEB_URL, returnTo: APP_URL }} />;
 }
 
 async function SidebarUser() {

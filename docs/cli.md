@@ -396,7 +396,10 @@ resources: the frontend libs, next-intl (English and Italian), sidebar and
 an empty dashboard. No sign-in pages nor account: its `proxy.ts` sends
 signed-out users to the central sign-in (`apps/auth/web`, `AUTH_WEB_URL`),
 which comes back, and its user menu links to the account there; only
-`/no-access` is its own. Tagged `scope:frontend`. Its URL must be in
+`/no-access` is its own. Admins see, as in `apps/sales/web`, a Settings
+section with Access (users, user groups, security settings): pages of
+`apps/auth/web`, linked with a way back (`authWeb: true` in
+`lib/navigation.ts`). Tagged `scope:frontend`. Its URL must be in
 `AUTH_ALLOWED_HOSTS` (or `TRUSTED_ORIGINS`) of `apps/auth/api` and in
 `REDIRECT_HOSTS` of `apps/auth/web`; its
 pages come from `g frontend-resource … --app <name>`. Its `.env.example`

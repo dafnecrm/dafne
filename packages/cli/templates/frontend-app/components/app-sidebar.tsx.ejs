@@ -19,6 +19,7 @@ import {
 } from "@dafne/frontend-ui/components/sidebar";
 import { NAV_SECTIONS, type NavTitle, type NavVisibility } from "@/lib/navigation";
 import { useIsMobile } from "@dafne/frontend-ui/hooks/use-mobile";
+import { authWebUrl } from "@dafne/frontend-auth";
 
 /**
  * Floating sidebar with sections and their pages, minimizing to an icon
@@ -79,21 +80,43 @@ function Brand() {
  * routes such as /users/[id], so it's read behind a Suspense boundary; until
  * then the sections show with no active page.
  */
-export function NavSections({ admin = false }: { admin?: boolean }) {
+export function NavSections({
+  admin = false,
+  authWeb,
+}: {
+  admin?: boolean;
+  /** apps/auth/web's URL and the URL to come back to, for its pages (`authWeb`); without it they're hidden. */
+  authWeb?: AuthWebLinks;
+}) {
   return (
-    <Suspense fallback={<Sections admin={admin} pathname={null} />}>
-      <ActiveSections admin={admin} />
+    <Suspense fallback={<Sections admin={admin} authWeb={authWeb} pathname={null} />}>
+      <ActiveSections admin={admin} authWeb={authWeb} />
     </Suspense>
   );
 }
 
-function ActiveSections({ admin }: { admin: boolean }) {
-  return <Sections admin={admin} pathname={usePathname()} />;
+/** Where apps/auth/web is (AUTH_WEB_URL), and where it sends the user back (APP_URL). */
+export interface AuthWebLinks {
+  url: string;
+  returnTo: string;
 }
 
-function Sections({ admin, pathname }: { admin: boolean; pathname: string | null }) {
+interface SectionsProps {
+  admin: boolean;
+  authWeb?: AuthWebLinks;
+}
+
+function ActiveSections(props: SectionsProps) {
+  return <Sections {...props} pathname={usePathname()} />;
+}
+
+function Sections({ admin, authWeb, pathname }: SectionsProps & { pathname: string | null }) {
   const t = useTranslations("nav");
-  // A node, translated, without the app's fields. Section titles
+  const visible = (node: NavVisibility) => !node.authWeb || !!authWeb;
+  // A page's link: auth-web's pages there, with a way back here.
+  const href = (node: NavVisibility & { url: string }) =>
+    node.authWeb && authWeb ? authWebUrl(authWeb.url, node.url, authWeb.returnTo) : node.url;
+  // A visible node, translated, without the app's fields. Section titles
   // (the top level) don't link anywhere.
   const translate = (node: NavNode<NavTitle, NavVisibility>, top = false): NavNode =>
     isNavGroup(node)
@@ -102,12 +125,12 @@ function Sections({ admin, pathname }: { admin: boolean; pathname: string | null
           url: top ? undefined : node.url,
           icon: node.icon,
           defaultOpen: node.defaultOpen,
-          children: node.children.map((child) => translate(child)),
+          children: node.children.filter(visible).map((child) => translate(child)),
         }
-      : { label: t(node.label), url: node.url, icon: node.icon };
+      : { label: t(node.label), url: href(node), icon: node.icon };
   // Same depth as NAV_SECTIONS (a NavItem[]): at most 3 levels.
   const items = NAV_SECTIONS.filter(
-    (section) => !section.hidden && !!section.adminOnly === admin,
+    (section) => !section.hidden && !!section.adminOnly === admin && visible(section),
   ).map((section) => translate(section, true)) as NavItem[];
   return <NavSidebarItems items={items} pathname={pathname} />;
 }
